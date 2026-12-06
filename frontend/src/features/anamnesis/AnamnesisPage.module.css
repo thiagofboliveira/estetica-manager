@@ -48,7 +48,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--accent, #0d9488);
+  background: var(--accent, #4a6b57);
   color: #ffffff;
   font-weight: 600;
   font-size: 0.9rem;
@@ -143,8 +143,8 @@
 }
 
 .tabBtnActive {
-  color: var(--accent, #0d9488);
-  border-bottom-color: var(--accent, #0d9488);
+  color: var(--accent, #4a6b57);
+  border-bottom-color: var(--accent, #4a6b57);
   font-weight: 600;
 }
 
@@ -168,7 +168,7 @@
 }
 
 .questionCard:hover {
-  border-color: var(--border-hover, #cbd5e1);
+  border-color: var(--border-hover, #d6cec2);
   box-shadow: var(--shadow-sm, 0 1px 3px 0 rgba(0, 0, 0, 0.05));
 }
 
@@ -180,8 +180,8 @@
 }
 
 .questionOrderBadge {
-  background: var(--bg-hover, #f1f5f9);
-  color: var(--text-muted, #475569);
+  background: var(--bg-hover, #f3efe9);
+  color: var(--text-muted, #5c554b);
   font-size: 0.8rem;
   font-weight: 700;
   width: 28px;
@@ -210,7 +210,7 @@
 
 .questionDesc {
   font-size: 0.85rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   margin: 0;
 }
 
@@ -227,8 +227,8 @@
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #334155;
+  background: #f3efe9;
+  color: #4a443d;
 }
 
 .badgeRequired {
@@ -236,8 +236,8 @@
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eef3ef;
+  color: #3b5846;
 }
 
 .badgeRisk {
@@ -246,7 +246,7 @@
   padding: 2px 8px;
   border-radius: 4px;
   background: #fef2f2;
-  color: #dc2626;
+  color: #b4473c;
   border: 1px solid #fecaca;
   display: inline-flex;
   align-items: center;
@@ -262,7 +262,7 @@
 .iconBtn {
   background: transparent;
   border: 1px solid transparent;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   padding: 6px;
   border-radius: 6px;
   cursor: pointer;
@@ -273,9 +273,9 @@
 }
 
 .iconBtn:hover:not(:disabled) {
-  background: var(--bg-hover, #f8fafc);
-  color: var(--text-h, #0f172a);
-  border-color: var(--border, #e2e8f0);
+  background: var(--bg-hover, #faf8f5);
+  color: var(--text-h, #2a2622);
+  border-color: var(--border, #e7e1d8);
 }
 
 .iconBtn:disabled {
@@ -285,7 +285,7 @@
 
 .iconBtnDanger:hover:not(:disabled) {
   background: #fef2f2;
-  color: #dc2626;
+  color: #b4473c;
   border-color: #fecaca;
 }
 
@@ -297,9 +297,9 @@
   width: 100%;
   padding: 16px;
   background: transparent;
-  border: 2px dashed var(--border, #cbd5e1);
+  border: 2px dashed var(--border, #d6cec2);
   border-radius: 12px;
-  color: var(--accent, #0d9488);
+  color: var(--accent, #4a6b57);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -308,7 +308,7 @@
 
 .addQuestionDashedBtn:hover {
   background: #f0fdfa;
-  border-color: var(--accent, #0d9488);
+  border-color: var(--accent, #4a6b57);
 }
 
 /* Modal Styles */
@@ -354,14 +354,14 @@
 .modalCloseBtn {
   background: transparent;
   border: none;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #a39a8e);
   cursor: pointer;
   padding: 4px;
   border-radius: 6px;
 }
 
 .modalCloseBtn:hover {
-  color: var(--text-h, #1e293b);
+  color: var(--text-h, #38342d);
 }
 
 .modalBody {
@@ -394,17 +394,17 @@
 .label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-h, #1e293b);
+  color: var(--text-h, #38342d);
 }
 
 .sublabel {
   font-size: 0.8rem;
-  color: var(--text-muted, #475569);
+  color: var(--text-muted, #5c554b);
   font-weight: 500;
 }
 
 .requiredAsterisk {
-  color: #dc2626;
+  color: #b4473c;
 }
 
 .input,
@@ -413,9 +413,9 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid var(--border, #cbd5e1);
+  border: 1px solid var(--border, #d6cec2);
   background: var(--bg-input, #ffffff);
-  color: var(--text, #0f172a);
+  color: var(--text, #2a2622);
   font-size: 0.9rem;
   font-family: inherit;
   box-sizing: border-box;
@@ -425,7 +425,7 @@
 .select:focus,
 .textarea:focus {
   outline: none;
-  border-color: var(--accent, #0d9488);
+  border-color: var(--accent, #4a6b57);
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
@@ -445,8 +445,8 @@
 }
 
 .riskAlertSection {
-  background: #fffbeb;
-  border: 1px solid #fef3c7;
+  background: #fbf6e9;
+  border: 1px solid #f6ecd5;
   border-radius: 10px;
   padding: 14px;
   display: flex;
@@ -459,7 +459,7 @@
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  color: #92400e;
+  color: #8a5a14;
 }
 
 .riskDetails {
@@ -471,7 +471,7 @@
 
 .riskHelp {
   font-size: 0.8rem;
-  color: #b45309;
+  color: #8a5a14;
   margin: 0;
   line-height: 1.4;
 }
@@ -479,7 +479,7 @@
 .formError {
   background: #fef2f2;
   border: 1px solid #fecaca;
-  color: #b91c1c;
+  color: #8f3128;
   padding: 10px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -501,21 +501,21 @@
 }
 
 .submissionsTable th {
-  background: #f8fafc;
+  background: #faf8f5;
   padding: 12px 16px;
   font-weight: 600;
-  color: #475569;
-  border-bottom: 1px solid var(--border, #e2e8f0);
+  color: #5c554b;
+  border-bottom: 1px solid var(--border, #e7e1d8);
 }
 
 .submissionsTable td {
   padding: 14px 16px;
-  border-bottom: 1px solid var(--border, #f1f5f9);
-  color: var(--text, #334155);
+  border-bottom: 1px solid var(--border, #f3efe9);
+  color: var(--text, #4a443d);
 }
 
 .submissionsTable tr:hover td {
-  background: #f8fafc;
+  background: #faf8f5;
 }
 
 .submissionAlertBadge {
@@ -523,7 +523,7 @@
   align-items: center;
   gap: 4px;
   background: #fef2f2;
-  color: #dc2626;
+  color: #b4473c;
   border: 1px solid #fecaca;
   padding: 3px 8px;
   border-radius: 6px;
@@ -535,9 +535,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #f0fdf4;
-  color: #16a34a;
-  border: 1px solid #bbf7d0;
+  background: #eef3ef;
+  color: #4a6b57;
+  border: 1px solid #cfdcd3;
   padding: 3px 8px;
   border-radius: 6px;
   font-size: 0.8rem;
@@ -547,7 +547,7 @@
 .emptyState {
   padding: 48px 24px;
   text-align: center;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   display: flex;
   flex-direction: column;
   align-items: center;

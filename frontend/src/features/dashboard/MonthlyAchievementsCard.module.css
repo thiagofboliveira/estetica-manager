@@ -1,6 +1,6 @@
 .card {
   background: var(--bg-card);
-  border: 1px solid rgba(217, 119, 6, 0.2);
+  border: 1px solid rgba(183, 121, 31, 0.2);
   border-radius: var(--radius-lg, 12px);
   padding: 20px;
   display: flex;
@@ -8,7 +8,7 @@
   gap: 16px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 15px rgba(217, 119, 6, 0.05);
+  box-shadow: 0 4px 15px rgba(183, 121, 31, 0.05);
 }
 
 .topBar {
@@ -23,9 +23,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #fef3c7;
-  color: #b45309;
-  border: 1px solid #fde68a;
+  background: #f6ecd5;
+  color: #8a5a14;
+  border: 1px solid #ecdcae;
   border-radius: 20px;
   padding: 4px 12px;
   font-size: 12px;
@@ -112,7 +112,7 @@
 }
 
 .metricValueHighlight {
-  color: #16a34a;
+  color: #4a6b57;
 }
 
 .metricSubtext {
@@ -186,7 +186,7 @@
 
 .previewPaper {
   background: #fffdfa;
-  border: 1px solid #fde68a;
+  border: 1px solid #ecdcae;
   border-radius: 8px;
   padding: 16px;
   font-family: monospace;
@@ -200,13 +200,13 @@
 .goalSection {
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  border: 1px solid rgba(74, 107, 87, 0.2);
   border-radius: 12px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.04);
+  box-shadow: 0 2px 8px rgba(74, 107, 87, 0.04);
 }
 
 .goalHeader {
@@ -226,13 +226,13 @@
 .goalTitle {
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
   margin: 0;
 }
 
 .goalBadge {
-  background: rgba(99, 102, 241, 0.12);
-  color: var(--accent, #6366f1);
+  background: rgba(74, 107, 87, 0.12);
+  color: var(--accent, #4a6b57);
   padding: 2px 8px;
   border-radius: 12px;
   font-size: 11.5px;
@@ -240,18 +240,18 @@
 }
 
 .goalBadgeBeaten {
-  background: #dcfce7;
-  color: #15803d;
+  background: #eef3ef;
+  color: #3b5846;
 }
 
 .goalEditBtn {
   background: transparent;
-  border: 1px solid var(--border, #cbd5e1);
+  border: 1px solid var(--border, #d6cec2);
   border-radius: 6px;
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   cursor: pointer;
   transition: all 0.15s ease;
   display: inline-flex;
@@ -260,14 +260,14 @@
 }
 
 .goalEditBtn:hover {
-  border-color: var(--accent, #6366f1);
-  color: var(--accent, #6366f1);
+  border-color: var(--accent, #4a6b57);
+  color: var(--accent, #4a6b57);
 }
 
 .progressBarContainer {
   width: 100%;
   height: 14px;
-  background: #e2e8f0;
+  background: #e7e1d8;
   border-radius: 8px;
   overflow: hidden;
   position: relative;
@@ -288,7 +288,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   font-weight: 600;
 }
 
@@ -299,7 +299,7 @@
   flex-wrap: wrap;
   gap: 8px;
   font-size: 12.5px;
-  color: var(--text, #334155);
+  color: var(--text, #4a443d);
 }
 
 .goalInputRow {
@@ -311,21 +311,21 @@
 
 .goalInput {
   background: #ffffff;
-  border: 1px solid var(--border, #cbd5e1);
+  border: 1px solid var(--border, #d6cec2);
   border-radius: 6px;
   padding: 6px 10px;
   font-size: 13px;
-  color: var(--text, #0f172a);
+  color: var(--text, #2a2622);
   width: 140px;
   outline: none;
 }
 
 .goalInput:focus {
-  border-color: var(--accent, #6366f1);
+  border-color: var(--accent, #4a6b57);
 }
 
 .goalSaveBtn {
-  background: var(--accent, #6366f1);
+  background: var(--accent, #4a6b57);
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -337,11 +337,11 @@
 
 .goalCancelBtn {
   background: transparent;
-  border: 1px solid var(--border, #cbd5e1);
+  border: 1px solid var(--border, #d6cec2);
   border-radius: 6px;
   padding: 6px 12px;
   font-size: 12px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   cursor: pointer;
 }
 
@@ -354,11 +354,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.08);
+  box-shadow: 0 2px 6px rgba(74, 107, 87, 0.08);
 }
 
 .breakevenIconCircle {
-  background: #10b981;
+  background: #4a6b57;
   color: #ffffff;
   width: 36px;
   height: 36px;
@@ -378,13 +378,13 @@
 .breakevenTitle {
   font-size: 13.5px;
   font-weight: 700;
-  color: #166534;
+  color: #2c4335;
   margin: 0;
 }
 
 .breakevenSubtitle {
   font-size: 12px;
-  color: #15803d;
+  color: #3b5846;
   margin: 0;
   line-height: 1.4;
 }

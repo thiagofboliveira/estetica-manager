@@ -55,7 +55,7 @@ export function CreateVialModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          {error && <div style={{ color: "var(--danger, #dc2626)", fontSize: "13px" }}>{error}</div>}
+          {error && <div style={{ color: "var(--danger, #b4473c)", fontSize: "13px" }}>{error}</div>}
 
           <div className={styles.formGroup}>
             <label className={styles.formLabel}>Medicamento / Insumo</label>
@@ -209,7 +209,7 @@ export function ConsumeVialModal({
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          {error && <div style={{ color: "var(--danger, #dc2626)", fontSize: "13px" }}>{error}</div>}
+          {error && <div style={{ color: "var(--danger, #b4473c)", fontSize: "13px" }}>{error}</div>}
 
           <p style={{ margin: 0, fontSize: "13px", color: "var(--text-muted)" }}>
             Frasco: <strong>{vial.medication_name}</strong> • Saldo atual:{" "}

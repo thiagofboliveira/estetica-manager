@@ -72,7 +72,7 @@ export function CreateSupplyModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
-          {error && <div style={{ color: "var(--danger, #dc2626)", fontSize: "13px" }}>{error}</div>}
+          {error && <div style={{ color: "var(--danger, #b4473c)", fontSize: "13px" }}>{error}</div>}
 
           <div className={styles.formGroup}>
             <label className={styles.formLabel}>Nome do Insumo / Produto</label>
@@ -262,9 +262,9 @@ export function RecordMovementModal({
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
-          {error && <div style={{ color: "var(--danger, #dc2626)", fontSize: "13px" }}>{error}</div>}
+          {error && <div style={{ color: "var(--danger, #b4473c)", fontSize: "13px" }}>{error}</div>}
 
-          <div style={{ background: "var(--surface-hover, #f8fafc)", padding: "10px 14px", borderRadius: "8px", width: "100%", boxSizing: "border-box", wordBreak: "break-word" }}>
+          <div style={{ background: "var(--surface-hover, #faf8f5)", padding: "10px 14px", borderRadius: "8px", width: "100%", boxSizing: "border-box", wordBreak: "break-word" }}>
             <p style={{ margin: 0, fontSize: "14px", fontWeight: 600, color: "var(--text)", wordBreak: "break-word" }}>
               {supply.name}
             </p>

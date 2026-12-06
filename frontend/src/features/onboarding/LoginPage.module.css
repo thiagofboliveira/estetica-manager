@@ -36,7 +36,7 @@
 /* Left: Brand Side */
 .brandSide {
   flex: 1;
-  background-color: #0f172a;
+  background-color: #2a2622;
   color: #ffffff;
   padding: 44px;
   display: flex;
@@ -92,7 +92,7 @@
 .brandBody p {
   font-size: 14px;
   line-height: 1.6;
-  color: #94a3b8;
+  color: #a39a8e;
   margin: 0 0 24px;
 }
 
@@ -107,7 +107,7 @@
   align-items: center;
   gap: 10px;
   font-size: 13.5px;
-  color: #cbd5e1;
+  color: #d6cec2;
 }
 
 .featureDot {
@@ -127,7 +127,7 @@
 }
 
 .backLink {
-  color: #94a3b8;
+  color: #a39a8e;
   text-decoration: none;
   font-size: 13px;
   font-weight: 500;

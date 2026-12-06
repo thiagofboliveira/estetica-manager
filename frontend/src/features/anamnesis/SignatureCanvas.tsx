@@ -29,7 +29,7 @@ export function SignatureCanvas({
       ctx.scale(dpr, dpr);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "#0f172a";
+      ctx.strokeStyle = "#2a2622";
       ctx.lineWidth = 2.5;
     }
   }, [height]);
@@ -114,7 +114,7 @@ export function SignatureCanvas({
     <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
       <div
         style={{
-          border: "2px dashed #94a3b8",
+          border: "2px dashed #a39a8e",
           borderRadius: "10px",
           background: "#ffffff",
           position: "relative",
@@ -148,7 +148,7 @@ export function SignatureCanvas({
               alignItems: "center",
               justifyContent: "center",
               pointerEvents: "none",
-              color: "#94a3b8",
+              color: "#a39a8e",
               fontSize: "0.875rem",
             }}
           >
@@ -158,7 +158,7 @@ export function SignatureCanvas({
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
+        <span style={{ fontSize: "0.75rem", color: "#766d62" }}>
           {hasSignature ? "✓ Assinatura capturada" : "A assinatura é obrigatória"}
         </span>
         {hasSignature && (
@@ -168,7 +168,7 @@ export function SignatureCanvas({
             style={{
               background: "transparent",
               border: "none",
-              color: "#dc2626",
+              color: "#b4473c",
               fontSize: "0.8125rem",
               fontWeight: 500,
               cursor: "pointer",

@@ -145,7 +145,7 @@ export function PlansPage() {
     return (
       <div className={styles.container}>
         <div style={{ textAlign: "center", padding: "4rem" }}>
-          <p style={{ color: "#ef4444" }}>Erro ao carregar os planos. Recarregue a página.</p>
+          <p style={{ color: "#b4473c" }}>Erro ao carregar os planos. Recarregue a página.</p>
         </div>
       </div>
     );
@@ -226,7 +226,7 @@ export function PlansPage() {
   return (
     <div className={styles.container}>
       {inactive && (
-        <div role="alert" style={{ padding: 16, borderRadius: 12, marginBottom: 16, border: "1px solid #dc2626", background: "rgba(220,38,38,.08)" }}>
+        <div role="alert" style={{ padding: 16, borderRadius: 12, marginBottom: 16, border: "1px solid #b4473c", background: "rgba(180, 71, 60,.08)" }}>
           <strong>Sua assinatura está inativa.</strong> Escolha um plano abaixo para voltar a usar o sistema.
           Seus dados continuam guardados.
         </div>
@@ -406,7 +406,7 @@ export function PlansPage() {
             </div>
 
             {appliedCoupon && (
-              <div className={styles.summaryRow} style={{ color: "#059669" }}>
+              <div className={styles.summaryRow} style={{ color: "#4a6b57" }}>
                 <span>Desconto Cupom ({appliedCoupon.code})</span>
                 <span>- {formatBRL(discountAmount)}</span>
               </div>
@@ -414,7 +414,7 @@ export function PlansPage() {
 
             <div className={styles.summaryRow}>
               <span>Período de Degustação</span>
-              <span style={{ color: "#059669", fontWeight: 600 }}>14 dias grátis</span>
+              <span style={{ color: "#4a6b57", fontWeight: 600 }}>14 dias grátis</span>
             </div>
 
             <div className={styles.summaryTotal}>
@@ -435,7 +435,7 @@ export function PlansPage() {
 
           {checkoutError && (
             <div style={{ marginBottom: "1rem" }}>
-              <p style={{ color: "#dc2626", fontSize: "0.875rem", margin: "0 0 0.5rem" }}>
+              <p style={{ color: "#b4473c", fontSize: "0.875rem", margin: "0 0 0.5rem" }}>
                 {checkoutError}
               </p>
               {!user && (

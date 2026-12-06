@@ -30,18 +30,18 @@
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: rgba(99, 102, 241, 0.1);
-  color: #6366f1;
+  background: rgba(74, 107, 87, 0.1);
+  color: #4a6b57;
 }
 
 .iconWarning {
-  background: rgba(245, 158, 11, 0.12);
-  color: #d97706;
+  background: rgba(183, 121, 31, 0.12);
+  color: #b7791f;
 }
 
 .iconDanger {
-  background: rgba(239, 68, 68, 0.12);
-  color: #dc2626;
+  background: rgba(180, 71, 60, 0.12);
+  color: #b4473c;
 }
 
 .title {
@@ -84,14 +84,14 @@
 }
 
 .actionBtnPrimary {
-  background: var(--accent, #6366f1);
+  background: var(--accent, #4a6b57);
   color: #ffffff;
   border-color: transparent;
 }
 
 .actionBtnPrimary:hover {
   filter: brightness(0.95);
-  background: var(--accent, #6366f1);
+  background: var(--accent, #4a6b57);
 }
 
 .vialsList {
@@ -139,17 +139,17 @@
 
 .badgeNormal {
   background: rgba(34, 197, 94, 0.12);
-  color: #16a34a;
+  color: #4a6b57;
 }
 
 .badgeWarning {
-  background: rgba(245, 158, 11, 0.15);
-  color: #d97706;
+  background: rgba(183, 121, 31, 0.15);
+  color: #b7791f;
 }
 
 .badgeDanger {
-  background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  background: rgba(180, 71, 60, 0.15);
+  color: #b4473c;
 }
 
 .progressBarContainer {
@@ -168,17 +168,17 @@
 
 .progressBarFill {
   height: 100%;
-  background: var(--accent, #6366f1);
+  background: var(--accent, #4a6b57);
   border-radius: 4px;
   transition: width 0.3s ease;
 }
 
 .progressBarFillWarning {
-  background: #f59e0b;
+  background: #b7791f;
 }
 
 .progressBarFillDanger {
-  background: #ef4444;
+  background: #b4473c;
 }
 
 .progressInfo {
@@ -198,15 +198,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px dashed rgba(245, 158, 11, 0.4);
+  background: rgba(183, 121, 31, 0.08);
+  border: 1px dashed rgba(183, 121, 31, 0.4);
   border-radius: 6px;
   padding: 8px 12px;
   font-size: 12.5px;
 }
 
 .riskText {
-  color: #b45309;
+  color: #8a5a14;
 }
 
 .vialItemActions {
@@ -345,7 +345,7 @@
 }
 
 .formInput:focus {
-  border-color: var(--accent, #6366f1);
+  border-color: var(--accent, #4a6b57);
 }
 
 .formRow {

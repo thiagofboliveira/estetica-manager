@@ -250,8 +250,8 @@ export function DashboardPage() {
               <div
                 className={styles.cardIcon}
                 style={{
-                  background: unconfirmedSessions.length > 0 ? "rgba(245, 158, 11, 0.12)" : undefined,
-                  color: unconfirmedSessions.length > 0 ? "#d97706" : undefined,
+                  background: unconfirmedSessions.length > 0 ? "rgba(183, 121, 31, 0.12)" : undefined,
+                  color: unconfirmedSessions.length > 0 ? "#b7791f" : undefined,
                 }}
               >
                 {unconfirmedSessions.length > 0 ? (
@@ -265,7 +265,7 @@ export function DashboardPage() {
             {unconfirmedSessions.length > 0 && (
               <span
                 className={styles.countBadge}
-                style={{ background: "rgba(245, 158, 11, 0.15)", color: "#d97706" }}
+                style={{ background: "rgba(183, 121, 31, 0.15)", color: "#b7791f" }}
               >
                 {unconfirmedSessions.length} pendente{unconfirmedSessions.length === 1 ? "" : "s"}
               </span>
@@ -300,7 +300,7 @@ export function DashboardPage() {
                       display: "inline-flex",
                       alignItems: "center",
                       gap: "4px",
-                      color: "#16a34a",
+                      color: "#4a6b57",
                       fontWeight: 600,
                       fontSize: "12.5px",
                     }}
@@ -340,7 +340,7 @@ export function DashboardPage() {
                   dueRetentionCards.length > 0
                     ? "rgba(225, 29, 72, 0.15)"
                     : "rgba(34, 197, 94, 0.15)",
-                color: dueRetentionCards.length > 0 ? "#e11d48" : "#16a34a",
+                color: dueRetentionCards.length > 0 ? "#e11d48" : "#4a6b57",
               }}
             >
               {dueRetentionCards.length > 0
@@ -378,7 +378,7 @@ export function DashboardPage() {
                         <span
                           style={{
                             fontWeight: 600,
-                            color: isOverdue ? "#dc2626" : "#4f46e5",
+                            color: isOverdue ? "#b4473c" : "#3b5846",
                           }}
                         >
                           {isOverdue ? `${Math.abs(daysDiff)}d atrasado` : "Na janela"}
@@ -394,7 +394,7 @@ export function DashboardPage() {
                           display: "inline-flex",
                           alignItems: "center",
                           gap: "4px",
-                          color: "#16a34a",
+                          color: "#4a6b57",
                           fontWeight: 600,
                           fontSize: "12.5px",
                           textDecoration: "none",

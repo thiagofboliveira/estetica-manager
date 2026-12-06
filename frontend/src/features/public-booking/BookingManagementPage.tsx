@@ -337,8 +337,8 @@ export function BookingManagementPage() {
             {!isCancelled && !isRescheduling && anamnesisToken && (
               <div
                 style={{
-                  background: anamnesisSubmitted ? "#f8fafc" : "#f0fdf4",
-                  border: `1px solid ${anamnesisSubmitted ? "#e2e8f0" : "#bbf7d0"}`,
+                  background: anamnesisSubmitted ? "#faf8f5" : "#eef3ef",
+                  border: `1px solid ${anamnesisSubmitted ? "#e7e1d8" : "#cfdcd3"}`,
                   borderRadius: "16px",
                   padding: "20px",
                   display: "flex",
@@ -355,7 +355,7 @@ export function BookingManagementPage() {
                     margin: 0,
                     fontSize: "1.1rem",
                     fontWeight: 700,
-                    color: anamnesisSubmitted ? "#334155" : "#166534",
+                    color: anamnesisSubmitted ? "#4a443d" : "#2c4335",
                   }}
                 >
                   {anamnesisSubmitted
@@ -366,7 +366,7 @@ export function BookingManagementPage() {
                   style={{
                     margin: 0,
                     fontSize: "0.88rem",
-                    color: "#475569",
+                    color: "#5c554b",
                     maxWidth: "480px",
                   }}
                 >
@@ -382,7 +382,7 @@ export function BookingManagementPage() {
                     width: "auto",
                     padding: "10px 22px",
                     fontSize: "0.95rem",
-                    background: anamnesisSubmitted ? "#475569" : "var(--accent)",
+                    background: anamnesisSubmitted ? "#5c554b" : "var(--accent)",
                   }}
                 >
                   {anamnesisSubmitted ? "Rever Minhas Respostas" : "Preencher Ficha de Anamnese Agora"}

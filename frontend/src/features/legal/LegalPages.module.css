@@ -2,13 +2,13 @@
   max-width: 860px;
   margin: 0 auto;
   padding: 3rem 1.5rem 5rem;
-  color: #1e293b;
+  color: #38342d;
   line-height: 1.7;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .header {
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e7e1d8;
   padding-bottom: 1.5rem;
   margin-bottom: 2rem;
 }
@@ -19,7 +19,7 @@
   gap: 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #6366f1;
+  color: #4a6b57;
   text-decoration: none;
   margin-bottom: 1rem;
 }
@@ -31,19 +31,19 @@
 .title {
   font-size: 2rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #2a2622;
   margin: 0 0 0.5rem;
 }
 
 .meta {
   font-size: 0.875rem;
-  color: #64748b;
+  color: #766d62;
 }
 
 .content h2 {
   font-size: 1.35rem;
   font-weight: 600;
-  color: #1e293b;
+  color: #38342d;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }
@@ -51,14 +51,14 @@
 .content h3 {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #334155;
+  color: #4a443d;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
 }
 
 .content p, .content ul, .content ol {
   margin-bottom: 1rem;
-  color: #334155;
+  color: #4a443d;
 }
 
 .content ul, .content ol {
@@ -70,8 +70,8 @@
 }
 
 .callout {
-  background-color: #f8fafc;
-  border-left: 4px solid #6366f1;
+  background-color: #faf8f5;
+  border-left: 4px solid #4a6b57;
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
   border-radius: 0 6px 6px 0;
@@ -92,17 +92,17 @@
 
 .table th, .table td {
   padding: 0.75rem 1rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e7e1d8;
 }
 
 .table th {
-  background-color: #f1f5f9;
+  background-color: #f3efe9;
   font-weight: 600;
-  color: #1e293b;
+  color: #38342d;
 }
 
 .table tr:nth-child(even) {
-  background-color: #f8fafc;
+  background-color: #faf8f5;
 }
 
 /* Modal de Aceite */
@@ -133,7 +133,7 @@
 .modalTitle {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #2a2622;
   margin: 0;
   display: flex;
   align-items: center;
@@ -142,13 +142,13 @@
 
 .modalBody {
   font-size: 0.925rem;
-  color: #475569;
+  color: #5c554b;
   line-height: 1.6;
 }
 
 .termsLinks {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background-color: #faf8f5;
+  border: 1px solid #e7e1d8;
   border-radius: 8px;
   padding: 1rem;
   display: flex;
@@ -161,7 +161,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #6366f1;
+  color: #4a6b57;
   font-weight: 500;
   text-decoration: none;
 }
@@ -175,7 +175,7 @@
   align-items: flex-start;
   gap: 0.75rem;
   font-size: 0.875rem;
-  color: #1e293b;
+  color: #38342d;
   cursor: pointer;
   user-select: none;
 }
@@ -186,7 +186,7 @@
 }
 
 .acceptBtn {
-  background-color: #6366f1;
+  background-color: #4a6b57;
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -202,10 +202,10 @@
 }
 
 .acceptBtn:hover:not(:disabled) {
-  background-color: #4f46e5;
+  background-color: #3b5846;
 }
 
 .acceptBtn:disabled {
-  background-color: #cbd5e1;
+  background-color: #d6cec2;
   cursor: not-allowed;
 }

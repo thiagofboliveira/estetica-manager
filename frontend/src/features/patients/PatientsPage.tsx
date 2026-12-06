@@ -176,16 +176,16 @@ export function PatientsPage() {
                                   : p.vip_tier === "GOLD"
                                   ? "#fef9c3"
                                   : p.vip_tier === "SILVER"
-                                  ? "#f1f5f9"
-                                  : "#fef3c7",
+                                  ? "#f3efe9"
+                                  : "#f6ecd5",
                               color:
                                 p.vip_tier === "DIAMOND"
                                   ? "#0369a1"
                                   : p.vip_tier === "GOLD"
                                   ? "#854d0e"
                                   : p.vip_tier === "SILVER"
-                                  ? "#334155"
-                                  : "#92400e",
+                                  ? "#4a443d"
+                                  : "#8a5a14",
                             }}
                           >
                             {p.vip_tier === "DIAMOND"
@@ -198,7 +198,7 @@ export function PatientsPage() {
                           </span>
                         )}
                         {p.loyalty_points ? (
-                          <span style={{ fontSize: "0.76rem", color: "#059669", fontWeight: 700 }}>
+                          <span style={{ fontSize: "0.76rem", color: "#4a6b57", fontWeight: 700 }}>
                             {p.loyalty_points} pts
                           </span>
                         ) : null}

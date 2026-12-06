@@ -26,15 +26,15 @@
 }
 
 .toastSuccess {
-  background-color: #16a34a;
+  background-color: #4a6b57;
   color: #ffffff;
-  border: 1px solid #15803d;
+  border: 1px solid #3b5846;
 }
 
 .toastError {
-  background-color: #dc2626;
+  background-color: #b4473c;
   color: #ffffff;
-  border: 1px solid #b91c1c;
+  border: 1px solid #8f3128;
 }
 
 .toastInfo {

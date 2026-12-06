@@ -183,7 +183,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
 
       <div className="form__field" style={{ marginTop: "8px", marginBottom: "8px" }}>
         <span style={{ fontWeight: 600, fontSize: "0.95rem" }}>🖼️ Foto do Procedimento (Vitrine & Agendamento)</span>
-        <p style={{ margin: "2px 0 8px", fontSize: "0.82rem", color: "#64748b" }}>
+        <p style={{ margin: "2px 0 8px", fontSize: "0.82rem", color: "#766d62" }}>
           Foto exibida para os clientes na agenda pública e catálogo.
         </p>
 
@@ -198,7 +198,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                   height: "75px",
                   objectFit: "cover",
                   borderRadius: "8px",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid #e7e1d8",
                 }}
               />
               {currentImageUrl && (
@@ -209,7 +209,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                     position: "absolute",
                     top: "-6px",
                     right: "-6px",
-                    background: "#ef4444",
+                    background: "#b4473c",
                     color: "#fff",
                     border: "none",
                     borderRadius: "50%",
@@ -236,13 +236,13 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               style={{ width: "100%", fontSize: "0.85rem" }}
             />
             {errors.image_url && (
-              <span role="alert" style={{ color: "#ef4444", fontSize: "0.8rem", display: "block", marginTop: "2px" }}>
+              <span role="alert" style={{ color: "#b4473c", fontSize: "0.8rem", display: "block", marginTop: "2px" }}>
                 {errors.image_url.message}
               </span>
             )}
 
             <div style={{ marginTop: "8px" }}>
-              <span style={{ fontSize: "0.78rem", color: "#64748b", display: "block", marginBottom: "4px" }}>
+              <span style={{ fontSize: "0.78rem", color: "#766d62", display: "block", marginBottom: "4px" }}>
                 Ou selecione uma foto da nossa biblioteca clínica:
               </span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
@@ -255,9 +255,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                       fontSize: "0.74rem",
                       padding: "3px 8px",
                       borderRadius: "12px",
-                      border: currentImageUrl === photo.url ? "1.5px solid #d97706" : "1px solid #cbd5e1",
-                      background: currentImageUrl === photo.url ? "#fef3c7" : "#f8fafc",
-                      color: currentImageUrl === photo.url ? "#92400e" : "#334155",
+                      border: currentImageUrl === photo.url ? "1.5px solid #b7791f" : "1px solid #d6cec2",
+                      background: currentImageUrl === photo.url ? "#f6ecd5" : "#faf8f5",
+                      color: currentImageUrl === photo.url ? "#8a5a14" : "#4a443d",
                       cursor: "pointer",
                     }}
                   >
@@ -292,7 +292,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
           <button
             type="button"
             className="button--text"
-            style={{ fontSize: "0.78rem", color: "#b45309", cursor: "pointer", background: "none", border: "none", padding: "0 2px", textDecoration: "underline" }}
+            style={{ fontSize: "0.78rem", color: "#8a5a14", cursor: "pointer", background: "none", border: "none", padding: "0 2px", textDecoration: "underline" }}
             onClick={() => {
               const p = Number(watch("price")) || 0;
               const defaultCost = p > 0 ? (p * 0.2).toFixed(2) : "30.00";
@@ -314,7 +314,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
             />
           )}
         />
-        <span style={{ fontSize: "0.76rem", color: "#64748b" }}>
+        <span style={{ fontSize: "0.76rem", color: "#766d62" }}>
           Insumos e materiais consumidos na sessão. Você pode ajustar a qualquer momento.
         </span>
       </label>
@@ -325,9 +325,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
           marginTop: "12px",
           marginBottom: "16px",
           padding: "16px",
-          background: "#f8fafc",
+          background: "#faf8f5",
           borderRadius: "12px",
-          border: "1.5px solid #e2e8f0",
+          border: "1.5px solid #e7e1d8",
         }}
       >
         <div
@@ -345,7 +345,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 margin: 0,
                 fontSize: "0.98rem",
                 fontWeight: 600,
-                color: "#0f172a",
+                color: "#2a2622",
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",
@@ -353,7 +353,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
             >
               🧪 Ficha Técnica do Procedimento (Baixa Automática)
             </h3>
-            <p style={{ margin: "3px 0 0", fontSize: "0.82rem", color: "#64748b" }}>
+            <p style={{ margin: "3px 0 0", fontSize: "0.82rem", color: "#766d62" }}>
               Insumos e doses que este procedimento consome. O sistema dará baixa no estoque automaticamente a cada sessão realizada ou venda.
             </p>
           </div>
@@ -365,9 +365,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 toast.show(`Custo estimado atualizado para R$ ${totalSuppliesCost.toFixed(2)} com base na ficha!`, "info");
               }}
               style={{
-                background: "#fef3c7",
-                color: "#92400e",
-                border: "1px solid #f59e0b",
+                background: "#f6ecd5",
+                color: "#8a5a14",
+                border: "1px solid #b7791f",
                 borderRadius: "6px",
                 padding: "5px 12px",
                 fontSize: "0.8rem",
@@ -389,7 +389,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               flex: "1 1 240px",
               padding: "8px 10px",
               borderRadius: "6px",
-              border: "1px solid #cbd5e1",
+              border: "1px solid #d6cec2",
               fontSize: "0.85rem",
               background: "#fff",
             }}
@@ -403,7 +403,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
           </select>
 
           <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-            <span style={{ fontSize: "0.8rem", color: "#475569" }}>Dose/Qtd:</span>
+            <span style={{ fontSize: "0.8rem", color: "#5c554b" }}>Dose/Qtd:</span>
             <input
               type="number"
               step="any"
@@ -414,7 +414,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 width: "80px",
                 padding: "8px",
                 borderRadius: "6px",
-                border: "1px solid #cbd5e1",
+                border: "1px solid #d6cec2",
                 fontSize: "0.85rem",
                 background: "#fff",
               }}
@@ -427,7 +427,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
             disabled={!selectedSupplyId}
             style={{
               padding: "8px 14px",
-              background: selectedSupplyId ? "#0f766e" : "#94a3b8",
+              background: selectedSupplyId ? "#0f766e" : "#a39a8e",
               color: "#fff",
               border: "none",
               borderRadius: "6px",
@@ -448,10 +448,10 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 padding: "14px",
                 background: "#fff",
                 borderRadius: "8px",
-                border: "1px dashed #cbd5e1",
+                border: "1px dashed #d6cec2",
                 textAlign: "center",
                 fontSize: "0.82rem",
-                color: "#64748b",
+                color: "#766d62",
               }}
             >
               Nenhum insumo vinculado ainda. Selecione um insumo acima para automatizar o controle de estoque e custo real.
@@ -475,21 +475,21 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                       background: "#fff",
                       padding: "8px 12px",
                       borderRadius: "6px",
-                      border: "1px solid #e2e8f0",
+                      border: "1px solid #e7e1d8",
                       fontSize: "0.85rem",
                       gap: "8px",
                       flexWrap: "wrap",
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: "1 1 200px" }}>
-                      <span style={{ fontWeight: 600, color: "#1e293b" }}>{name}</span>
+                      <span style={{ fontWeight: 600, color: "#38342d" }}>{name}</span>
                       <span
                         style={{
                           fontSize: "0.72rem",
-                          background: "#f1f5f9",
+                          background: "#f3efe9",
                           padding: "2px 6px",
                           borderRadius: "4px",
-                          color: "#475569",
+                          color: "#5c554b",
                           fontWeight: 500,
                         }}
                       >
@@ -499,7 +499,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
 
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                        <span style={{ fontSize: "0.78rem", color: "#64748b" }}>Qtd:</span>
+                        <span style={{ fontSize: "0.78rem", color: "#766d62" }}>Qtd:</span>
                         <input
                           type="number"
                           step="any"
@@ -510,17 +510,17 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                             padding: "4px 6px",
                             fontSize: "0.82rem",
                             borderRadius: "4px",
-                            border: "1px solid #cbd5e1",
+                            border: "1px solid #d6cec2",
                           }}
                         />
                       </div>
 
                       <div style={{ textAlign: "right", minWidth: "90px" }}>
-                        <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#0f172a" }}>
+                        <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#2a2622" }}>
                           R$ {subtotal.toFixed(2)}
                         </div>
                         {unitCost > 0 && (
-                          <div style={{ fontSize: "0.72rem", color: "#64748b" }}>
+                          <div style={{ fontSize: "0.72rem", color: "#766d62" }}>
                             R$ {unitCost.toFixed(2)} / {unit}
                           </div>
                         )}
@@ -532,7 +532,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                         style={{
                           background: "none",
                           border: "none",
-                          color: "#ef4444",
+                          color: "#b4473c",
                           cursor: "pointer",
                           padding: "4px",
                           fontSize: "1rem",
@@ -551,9 +551,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 style={{
                   marginTop: "8px",
                   padding: "10px 14px",
-                  background: "#f0fdf4",
+                  background: "#eef3ef",
                   borderRadius: "8px",
-                  border: "1px solid #bbf7d0",
+                  border: "1px solid #cfdcd3",
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
@@ -563,15 +563,15 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 }}
               >
                 <div>
-                  <span style={{ color: "#166534", fontWeight: 600 }}>Custo Total em Insumos: </span>
-                  <span style={{ color: "#15803d", fontWeight: 700 }}>R$ {totalSuppliesCost.toFixed(2)}</span>
+                  <span style={{ color: "#2c4335", fontWeight: 600 }}>Custo Total em Insumos: </span>
+                  <span style={{ color: "#3b5846", fontWeight: 700 }}>R$ {totalSuppliesCost.toFixed(2)}</span>
                 </div>
                 {priceVal > 0 && (
                   <div>
-                    <span style={{ color: "#166534" }}>Margem Bruta Estimada: </span>
+                    <span style={{ color: "#2c4335" }}>Margem Bruta Estimada: </span>
                     <span
                       style={{
-                        color: currentMarginPct >= 50 ? "#15803d" : "#b45309",
+                        color: currentMarginPct >= 50 ? "#3b5846" : "#8a5a14",
                         fontWeight: 700,
                       }}
                     >
@@ -618,7 +618,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               <button
                 type="button"
                 className="button--text"
-                style={{ fontSize: "0.78rem", color: "#b45309", cursor: "pointer", background: "none", border: "none", padding: "0 2px", textDecoration: "underline" }}
+                style={{ fontSize: "0.78rem", color: "#8a5a14", cursor: "pointer", background: "none", border: "none", padding: "0 2px", textDecoration: "underline" }}
                 onClick={() => {
                   setValue("return_interval_days", "30", { shouldDirty: true });
                   toast.show("Retorno sugerido para 30 dias.", "info");
@@ -633,7 +633,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               min={0}
               placeholder="ex: 30"
             />
-            <span style={{ fontSize: "0.76rem", color: "#64748b" }}>
+            <span style={{ fontSize: "0.76rem", color: "#766d62" }}>
               Intervalo para alimentar a fila inteligente "Quem chamar hoje?".
             </span>
           </label>

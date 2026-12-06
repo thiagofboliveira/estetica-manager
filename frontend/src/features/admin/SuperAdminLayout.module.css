@@ -12,7 +12,7 @@
 
 .sidebar {
   width: 250px;
-  background-color: #0f172a;
+  background-color: #2a2622;
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -53,7 +53,7 @@
 
 .brandSub {
   font-size: 10.5px;
-  color: #94a3b8;
+  color: #a39a8e;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
@@ -71,7 +71,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #94a3b8;
+  color: #a39a8e;
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 500;
@@ -109,7 +109,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: #334155;
+  background-color: #4a443d;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -135,7 +135,7 @@
 
 .userRole {
   font-size: 11px;
-  color: #94a3b8;
+  color: #a39a8e;
 }
 
 .btnLogout {
@@ -144,7 +144,7 @@
   justify-content: center;
   gap: 6px;
   background: rgba(255, 255, 255, 0.05) !important;
-  color: #94a3b8 !important;
+  color: #a39a8e !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   padding: 8px 12px !important;
   border-radius: 6px !important;
@@ -157,9 +157,9 @@
 }
 
 .btnLogout:hover {
-  background: rgba(239, 68, 68, 0.15) !important;
+  background: rgba(180, 71, 60, 0.15) !important;
   color: #f87171 !important;
-  border-color: rgba(239, 68, 68, 0.3) !important;
+  border-color: rgba(180, 71, 60, 0.3) !important;
 }
 
 .main {
@@ -196,7 +196,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px;
-    background-color: #0f172a;
+    background-color: #2a2622;
     color: #ffffff;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     position: sticky;
@@ -246,7 +246,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background-color: #334155;
+    background-color: #4a443d;
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -291,7 +291,7 @@
     justify-content: center;
     background: transparent;
     border: none;
-    color: #94a3b8;
+    color: #a39a8e;
     cursor: pointer;
     padding: 6px;
     border-radius: 6px;

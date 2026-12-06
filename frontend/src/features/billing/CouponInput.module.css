@@ -21,7 +21,7 @@
 .icon {
   position: absolute;
   left: 0.75rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #a39a8e);
   pointer-events: none;
 }
 
@@ -33,9 +33,9 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border-radius: 8px;
-  border: 1px solid var(--border-color, #e2e8f0);
+  border: 1px solid var(--border-color, #e7e1d8);
   background: var(--bg-surface, #ffffff);
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -50,9 +50,9 @@
   font-size: 0.875rem;
   font-weight: 600;
   border-radius: 8px;
-  border: 1px solid var(--border-color, #cbd5e1);
-  background: var(--bg-surface-elevated, #f8fafc);
-  color: var(--text-primary, #0f172a);
+  border: 1px solid var(--border-color, #d6cec2);
+  background: var(--bg-surface-elevated, #faf8f5);
+  color: var(--text-primary, #2a2622);
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
@@ -74,10 +74,10 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.6rem 0.85rem;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(74, 107, 87, 0.1);
+  border: 1px solid rgba(74, 107, 87, 0.3);
   border-radius: 8px;
-  color: #065f46;
+  color: #2c4335;
   font-size: 0.875rem;
 }
 
@@ -91,7 +91,7 @@
 .removeBtn {
   background: none;
   border: none;
-  color: #065f46;
+  color: #2c4335;
   font-size: 0.8rem;
   text-decoration: underline;
   cursor: pointer;
@@ -104,6 +104,6 @@
 
 .errorText {
   font-size: 0.8rem;
-  color: #dc2626;
+  color: #b4473c;
   margin: 0;
 }

@@ -16,13 +16,13 @@
 .title {
   font-size: 16px;
   font-weight: 700;
-  color: #0f172a;
+  color: #2a2622;
   margin: 0;
 }
 
 .subtitle {
   font-size: 13px;
-  color: #64748b;
+  color: #766d62;
   margin: 2px 0 16px;
   max-width: 60ch;
 }
@@ -56,7 +56,7 @@
 .groupLabel {
   font-size: 13px;
   font-weight: 600;
-  color: #475569;
+  color: #5c554b;
 }
 
 .list {
@@ -70,8 +70,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #faf8f5;
+  border: 1px solid #e7e1d8;
   border-radius: 10px;
   padding: 10px 14px;
 }
@@ -86,10 +86,10 @@
 .rowName {
   font-weight: 600;
   font-size: 14px;
-  color: #0f172a;
+  color: #2a2622;
 }
 
 .rowMeta {
   font-size: 12px;
-  color: #64748b;
+  color: #766d62;
 }

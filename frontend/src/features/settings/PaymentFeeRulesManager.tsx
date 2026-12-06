@@ -152,7 +152,7 @@ export function PaymentFeeRulesManager() {
 
           <label className="form__field">
             <span>Método de Pagamento</span>
-            <select {...register("payment_method")} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1" }}>
+            <select {...register("payment_method")} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #d6cec2" }}>
               <option value="CREDIT">Cartão de Crédito</option>
               <option value="DEBIT">Cartão de Débito</option>
               <option value="PIX">Pix</option>

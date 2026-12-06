@@ -62,7 +62,7 @@ export function CancelSubscriptionCard() {
           </>
         )}
         {cancel.isError && (
-          <p role="alert" style={{ color: "#b91c1c" }}>
+          <p role="alert" style={{ color: "#8f3128" }}>
             Não foi possível cancelar agora. Tente novamente em instantes.
           </p>
         )}

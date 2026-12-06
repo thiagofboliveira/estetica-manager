@@ -2,7 +2,7 @@
   max-width: 760px;
   margin: 0 auto;
   padding: 60px 24px 100px;
-  color: #1e293b;
+  color: #38342d;
 }
 
 .title {
@@ -15,7 +15,7 @@
 .intro {
   font-size: 1.05rem;
   line-height: 1.6;
-  color: #475569;
+  color: #5c554b;
   margin: 0 0 40px;
 }
 
@@ -26,7 +26,7 @@
 }
 
 .rule {
-  border-left: 3px solid #6366f1;
+  border-left: 3px solid #4a6b57;
   padding-left: 20px;
 }
 
@@ -34,22 +34,22 @@
   font-size: 1.1rem;
   font-weight: 700;
   margin: 0 0 8px;
-  color: #0f172a;
+  color: #2a2622;
 }
 
 .ruleBody {
   font-size: 0.98rem;
   line-height: 1.6;
-  color: #475569;
+  color: #5c554b;
   margin: 0;
 }
 
 .footer {
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #e7e1d8;
   font-size: 0.95rem;
   line-height: 1.6;
-  color: #64748b;
+  color: #766d62;
   font-style: italic;
 }

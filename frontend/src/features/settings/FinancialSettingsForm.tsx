@@ -97,8 +97,8 @@ export function FinancialSettingsForm({ initial }: Props) {
     <div className="settings-section">
       <form onSubmit={submit} noValidate className="form">
         <div style={{
-          background: "#fffbeb",
-          border: "1px solid #fde68a",
+          background: "#fbf6e9",
+          border: "1px solid #ecdcae",
           borderRadius: "8px",
           padding: "12px 14px",
           display: "flex",
@@ -108,7 +108,7 @@ export function FinancialSettingsForm({ initial }: Props) {
           flexWrap: "wrap",
         }}>
           <div>
-            <strong style={{ fontSize: "0.85rem", color: "#92400e", display: "block" }}>
+            <strong style={{ fontSize: "0.85rem", color: "#8a5a14", display: "block" }}>
               💡 Não tem certeza das suas taxas ou modelo agora?
             </strong>
             <span style={{ fontSize: "0.78rem", color: "#78350f" }}>
@@ -267,7 +267,7 @@ export function FinancialSettingsForm({ initial }: Props) {
           id="meta-faturamento"
           className="form__field"
           style={{
-            background: "#f0fdf4",
+            background: "#eef3ef",
             border: "1.5px solid #86efac",
             borderRadius: "10px",
             padding: "16px 18px",
@@ -279,25 +279,25 @@ export function FinancialSettingsForm({ initial }: Props) {
             style={{
               fontSize: "0.95rem",
               fontWeight: 700,
-              color: "#166534",
+              color: "#2c4335",
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
               padding: "0 8px",
               background: "#ffffff",
-              border: "1px solid #bbf7d0",
+              border: "1px solid #cfdcd3",
               borderRadius: "6px",
             }}
           >
-            <span>🎯 Meta de Faturamento Mensal</span>
+            <span>Meta de Faturamento Mensal</span>
           </legend>
-          <p className="form__hint" style={{ color: "#15803d", marginTop: "4px", fontSize: "0.85rem", lineHeight: 1.4 }}>
+          <p className="form__hint" style={{ color: "#3b5846", marginTop: "4px", fontSize: "0.85rem", lineHeight: 1.4 }}>
             Defina quanto sua clínica almeja faturar a cada mês. Essa meta alimenta o termômetro de conquista, previsibilidade de caixa e as celebrações de metas batidas no Dashboard.
           </p>
 
           <div style={{ marginTop: "12px" }}>
             <label className="form__field" style={{ marginBottom: "8px" }}>
-              <span style={{ fontWeight: 600, color: "#166534", fontSize: "0.9rem" }}>
+              <span style={{ fontWeight: 600, color: "#2c4335", fontSize: "0.9rem" }}>
                 Valor da meta do mês (R$)
               </span>
               <div style={{ position: "relative", maxWidth: "280px" }}>
@@ -325,7 +325,7 @@ export function FinancialSettingsForm({ initial }: Props) {
                     paddingLeft: "42px",
                     fontWeight: 700,
                     fontSize: "1.05rem",
-                    color: "#14532d",
+                    color: "#2c4335",
                     border: "1.5px solid #86efac",
                     borderRadius: "6px",
                     width: "100%",
@@ -336,7 +336,7 @@ export function FinancialSettingsForm({ initial }: Props) {
 
             {/* Sugestões Rápidas de Meta */}
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginTop: "10px" }}>
-              <span style={{ fontSize: "0.78rem", color: "#166534", fontWeight: 600 }}>
+              <span style={{ fontSize: "0.78rem", color: "#2c4335", fontWeight: 600 }}>
                 Sugestões rápidas:
               </span>
               {[
@@ -355,7 +355,7 @@ export function FinancialSettingsForm({ initial }: Props) {
                     borderRadius: "6px",
                     border: "1px solid #86efac",
                     background: "#ffffff",
-                    color: "#15803d",
+                    color: "#3b5846",
                     cursor: "pointer",
                     fontWeight: 600,
                     transition: "all 0.15s ease",
@@ -371,9 +371,9 @@ export function FinancialSettingsForm({ initial }: Props) {
                   fontSize: "0.78rem",
                   padding: "4px 10px",
                   borderRadius: "6px",
-                  border: "1px dashed #cbd5e1",
+                  border: "1px dashed #d6cec2",
                   background: "transparent",
-                  color: "#64748b",
+                  color: "#766d62",
                   cursor: "pointer",
                 }}
                 onClick={() => setValue("monthly_revenue_goal", "", { shouldDirty: true })}

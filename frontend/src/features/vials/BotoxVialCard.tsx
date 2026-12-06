@@ -88,7 +88,7 @@ export function BotoxVialCard() {
       {totalRiskBrl > 0 && (
         <div className={styles.riskBanner} style={{ marginTop: "4px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: 1 }}>
-            <IconAlertTriangle width="16" height="16" color="#d97706" />
+            <IconAlertTriangle width="16" height="16" color="#b7791f" />
             <span className={styles.riskText}>
               Atenção: <strong>{formatBRL(money(totalRiskBrl.toFixed(2)))}</strong> em risco de desperdício caso os frascos não sejam aproveitados a tempo.
             </span>
@@ -96,7 +96,7 @@ export function BotoxVialCard() {
           <Link
             to="/retornos"
             className={styles.actionBtnSmall}
-            style={{ borderColor: "#d97706", color: "#b45309", background: "rgba(245, 158, 11, 0.1)" }}
+            style={{ borderColor: "#b7791f", color: "#8a5a14", background: "rgba(183, 121, 31, 0.1)" }}
           >
             <span>Chamar Clientes para Retoque</span>
             <IconArrowRight width="12" height="12" />

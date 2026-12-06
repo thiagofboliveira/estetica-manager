@@ -610,7 +610,7 @@
 }
 
 .btnActionComplete:hover {
-  background: #047857 !important;
+  background: #3b5846 !important;
 }
 
 .btnActionWhatsApp {
@@ -618,7 +618,7 @@
   align-items: center;
   gap: 4px;
   background: rgba(37, 211, 102, 0.1) !important;
-  color: #15803d !important;
+  color: #3b5846 !important;
   border: 1px solid rgba(37, 211, 102, 0.3) !important;
   padding: 4px 8px !important;
   border-radius: 6px !important;
@@ -637,9 +637,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(99, 102, 241, 0.1) !important;
-  color: #4f46e5 !important;
-  border: 1px solid rgba(99, 102, 241, 0.25) !important;
+  background: rgba(74, 107, 87, 0.1) !important;
+  color: #3b5846 !important;
+  border: 1px solid rgba(74, 107, 87, 0.25) !important;
   padding: 4px 8px !important;
   border-radius: 6px !important;
   font-size: 11.5px !important;
@@ -649,5 +649,5 @@
 }
 
 .btnActionConfirm:hover {
-  background: rgba(99, 102, 241, 0.2) !important;
+  background: rgba(74, 107, 87, 0.2) !important;
 }

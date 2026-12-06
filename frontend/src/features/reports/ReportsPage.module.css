@@ -239,13 +239,13 @@
 }
 
 .kpiCardAlert {
-  border-color: #ef4444;
-  background: rgba(239, 68, 68, 0.04);
+  border-color: #b4473c;
+  background: rgba(180, 71, 60, 0.04);
 }
 
 .kpiCardSuccess {
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.04);
+  border-color: #4a6b57;
+  background: rgba(74, 107, 87, 0.04);
 }
 
 /* Charts Grid */
@@ -358,18 +358,18 @@
 }
 
 .badgeSuccess {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
+  background: rgba(74, 107, 87, 0.12);
+  color: #4a6b57;
 }
 
 .badgeWarning {
-  background: rgba(245, 158, 11, 0.12);
-  color: #d97706;
+  background: rgba(183, 121, 31, 0.12);
+  color: #b7791f;
 }
 
 .badgeDanger {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  background: rgba(180, 71, 60, 0.12);
+  color: #b4473c;
 }
 
 .badgeNeutral {

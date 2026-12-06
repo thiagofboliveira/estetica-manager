@@ -40,7 +40,7 @@ export function PublicVipCardPage() {
       <div className={styles.wrapper}>
         <div className={styles.centerBox}>
           <h2 style={{ color: "#f87171", fontSize: "1.4rem" }}>Link Inválido</h2>
-          <p style={{ color: "#94a3b8", maxWidth: "380px" }}>
+          <p style={{ color: "#a39a8e", maxWidth: "380px" }}>
             Nenhum código de Cartão VIP foi informado. Verifique o link e tente novamente.
           </p>
         </div>
@@ -53,7 +53,7 @@ export function PublicVipCardPage() {
       <div className={styles.wrapper}>
         <div className={styles.centerBox}>
           <div className={styles.spinner} />
-          <p style={{ color: "#94a3b8" }}>Carregando seu Cartão VIP...</p>
+          <p style={{ color: "#a39a8e" }}>Carregando seu Cartão VIP...</p>
         </div>
       </div>
     );
@@ -64,7 +64,7 @@ export function PublicVipCardPage() {
       <div className={styles.wrapper}>
         <div className={styles.centerBox}>
           <h2 style={{ color: "#f87171", fontSize: "1.4rem" }}>Cartão VIP não encontrado</h2>
-          <p style={{ color: "#94a3b8", maxWidth: "380px" }}>
+          <p style={{ color: "#a39a8e", maxWidth: "380px" }}>
             Não encontramos nenhum cartão vinculado ao código <strong>{cleanCode}</strong>.
             Verifique o link enviado pela clínica ou solicite um novo acesso.
           </p>
@@ -201,7 +201,7 @@ export function PublicVipCardPage() {
 
           <div className={styles.codeBox}>
             <div>
-              <div style={{ fontSize: "0.72rem", color: "#94a3b8", textTransform: "uppercase" }}>
+              <div style={{ fontSize: "0.72rem", color: "#a39a8e", textTransform: "uppercase" }}>
                 Seu Código de Indicação
               </div>
               <span className={styles.codeText}>{card.referral_code}</span>
@@ -232,7 +232,7 @@ export function PublicVipCardPage() {
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#94a3b8",
+                color: "#a39a8e",
                 fontSize: "0.82rem",
                 cursor: "pointer",
                 textDecoration: "underline",
@@ -249,7 +249,7 @@ export function PublicVipCardPage() {
           <section className={styles.rewardsSection}>
             <div className={styles.sectionHeading}>
               <span>Catálogo de Resgates VIP</span>
-              <span style={{ fontSize: "0.82rem", color: "#94a3b8", fontWeight: 400 }}>
+              <span style={{ fontSize: "0.82rem", color: "#a39a8e", fontWeight: 400 }}>
                 {card.loyalty_points} pts disponíveis
               </span>
             </div>
@@ -289,10 +289,10 @@ export function PublicVipCardPage() {
         {/* CTA Agendamento Público */}
         {card.public_booking_slug && (
           <div className={styles.bookingCtaCard}>
-            <div style={{ fontSize: "1.02rem", fontWeight: 700, color: "#f8fafc" }}>
+            <div style={{ fontSize: "1.02rem", fontWeight: 700, color: "#faf8f5" }}>
               Deseja agendar sua próxima sessão?
             </div>
-            <p style={{ margin: 0, fontSize: "0.84rem", color: "#94a3b8", maxWidth: "360px" }}>
+            <p style={{ margin: 0, fontSize: "0.84rem", color: "#a39a8e", maxWidth: "360px" }}>
               Escolha o melhor dia e horário diretamente na agenda online da clínica.
             </p>
             <Link

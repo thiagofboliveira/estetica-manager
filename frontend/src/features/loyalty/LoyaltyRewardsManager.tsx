@@ -273,7 +273,7 @@ export function LoyaltyRewardsManager() {
 
             <form onSubmit={handleSubmit} className={styles.formGrid}>
               {formError && (
-                <div style={{ color: "#dc2626", fontSize: "0.85rem", fontWeight: 500 }}>
+                <div style={{ color: "#b4473c", fontSize: "0.85rem", fontWeight: 500 }}>
                   {formError}
                 </div>
               )}

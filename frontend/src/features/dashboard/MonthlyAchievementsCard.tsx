@@ -210,7 +210,7 @@ ${
       <div className={styles.goalSection}>
         <div className={styles.goalHeader}>
           <div className={styles.goalTitleGroup}>
-            <h4 className={styles.goalTitle}>🎯 Meta de Faturamento Mensal</h4>
+            <h4 className={styles.goalTitle}>Meta de Faturamento Mensal</h4>
             {hasGoal && (
               <span className={`${styles.goalBadge} ${isGoalBeaten ? styles.goalBadgeBeaten : ""}`}>
                 {isGoalBeaten ? "Meta batida" : `${goalPercent}% Atingido`}
@@ -391,7 +391,7 @@ ${
                 className={styles.shareBtn}
                 onClick={handleCopy}
               >
-                {copied ? <IconCheck width="14" height="14" color="#16a34a" /> : <IconCopy width="14" height="14" />}
+                {copied ? <IconCheck width="14" height="14" color="#4a6b57" /> : <IconCopy width="14" height="14" />}
                 <span>{copied ? "Copiado!" : "Copiar Texto"}</span>
               </button>
               <a

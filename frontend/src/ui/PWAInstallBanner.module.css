@@ -6,7 +6,7 @@
   max-width: 440px;
   margin: 0 auto;
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: var(--radius-lg, 12px);
   padding: 14px 16px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
@@ -39,7 +39,7 @@
   width: 40px;
   height: 40px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  background: linear-gradient(135deg, #4a6b57 0%, #a3485a 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -58,13 +58,13 @@
 .title {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--text, #0f172a);
+  color: var(--text, #2a2622);
   margin: 0;
 }
 
 .subtitle {
   font-size: 12px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   margin: 0;
   line-height: 1.35;
 }
@@ -77,7 +77,7 @@
 }
 
 .installBtn {
-  background: var(--accent, #6366f1);
+  background: var(--accent, #4a6b57);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -96,7 +96,7 @@
 .closeBtn {
   background: none;
   border: none;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #a39a8e);
   cursor: pointer;
   padding: 4px;
   display: flex;
@@ -106,5 +106,5 @@
 }
 
 .closeBtn:hover {
-  color: var(--text, #0f172a);
+  color: var(--text, #2a2622);
 }

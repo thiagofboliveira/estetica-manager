@@ -137,16 +137,16 @@ export function PatientDetailPage() {
                               : patient.vip_tier === "GOLD"
                               ? "#fef9c3"
                               : patient.vip_tier === "SILVER"
-                              ? "#f1f5f9"
-                              : "#fef3c7",
+                              ? "#f3efe9"
+                              : "#f6ecd5",
                           color:
                             patient.vip_tier === "DIAMOND"
                               ? "#0369a1"
                               : patient.vip_tier === "GOLD"
                               ? "#854d0e"
                               : patient.vip_tier === "SILVER"
-                              ? "#334155"
-                              : "#92400e",
+                              ? "#4a443d"
+                              : "#8a5a14",
                           border: "1px solid currentColor",
                         }}
                       >
@@ -308,13 +308,13 @@ export function PatientDetailPage() {
                       </p>
                     </div>
 
-                    <hr style={{ borderColor: "#e2e8f0", margin: "8px 0" }} />
+                    <hr style={{ borderColor: "#e7e1d8", margin: "8px 0" }} />
 
                     <div>
-                      <h3 style={{ fontSize: "15px", fontWeight: 700, marginBottom: "8px", color: "#0f172a" }}>
+                      <h3 style={{ fontSize: "15px", fontWeight: 700, marginBottom: "8px", color: "#2a2622" }}>
                         Privacidade & Direitos do Titular (LGPD)
                       </h3>
-                      <p style={{ fontSize: "13px", color: "#64748b", marginBottom: "16px" }}>
+                      <p style={{ fontSize: "13px", color: "#766d62", marginBottom: "16px" }}>
                         Ações para atender aos direitos de revogação de consentimento, portabilidade e eliminação de dados.
                       </p>
 
@@ -335,7 +335,7 @@ export function PatientDetailPage() {
                             onClick={handleOptOut}
                             disabled={optOut.isPending}
                             className="button button--secondary tap-target"
-                            style={{ fontSize: "13px", color: "#d97706" }}
+                            style={{ fontSize: "13px", color: "#b7791f" }}
                           >
                             🚫 Registrar Opt-Out
                           </button>
@@ -346,7 +346,7 @@ export function PatientDetailPage() {
                           onClick={handleAnonymize}
                           disabled={anonymize.isPending}
                           className="button tap-target"
-                          style={{ fontSize: "13px", background: "#ef4444", color: "#fff" }}
+                          style={{ fontSize: "13px", background: "#b4473c", color: "#fff" }}
                         >
                           🗑️ Anonimizar Paciente
                         </button>
@@ -414,7 +414,7 @@ export function PatientDetailPage() {
                               {sub.has_risk_alerts ? (
                                 <span style={{
                                   background: "#fef2f2",
-                                  color: "#dc2626",
+                                  color: "#b4473c",
                                   border: "1px solid #fecaca",
                                   padding: "3px 8px",
                                   borderRadius: "6px",
@@ -429,9 +429,9 @@ export function PatientDetailPage() {
                                 </span>
                               ) : (
                                 <span style={{
-                                  background: "#f0fdf4",
-                                  color: "#16a34a",
-                                  border: "1px solid #bbf7d0",
+                                  background: "#eef3ef",
+                                  color: "#4a6b57",
+                                  border: "1px solid #cfdcd3",
                                   padding: "3px 8px",
                                   borderRadius: "6px",
                                   fontSize: "0.8rem",
@@ -444,12 +444,12 @@ export function PatientDetailPage() {
 
                             {sub.has_risk_alerts && (
                               <div style={{
-                                background: "#fffbeb",
-                                border: "1px solid #fef3c7",
+                                background: "#fbf6e9",
+                                border: "1px solid #f6ecd5",
                                 borderRadius: "8px",
                                 padding: "10px 14px",
                                 marginBottom: "14px",
-                                color: "#92400e",
+                                color: "#8a5a14",
                                 fontSize: "0.85rem",
                               }}>
                                 <strong>Alertas apontados:</strong> {sub.risk_alerts_summary?.join(", ")}
@@ -458,7 +458,7 @@ export function PatientDetailPage() {
 
                             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                               {Object.entries(sub.answers || {}).map(([key, val]) => (
-                                <div key={key} style={{ fontSize: "0.88rem", padding: "6px 0", borderBottom: "1px solid var(--border-light, #f1f5f9)" }}>
+                                <div key={key} style={{ fontSize: "0.88rem", padding: "6px 0", borderBottom: "1px solid var(--border-light, #f3efe9)" }}>
                                   <span style={{ fontWeight: 500, color: "var(--text)" }}>
                                     {val !== undefined && val !== null ? String(val) : "—"}
                                   </span>
@@ -481,9 +481,9 @@ export function PatientDetailPage() {
                                 {sub.tcle_accepted ? (
                                   <span
                                     style={{
-                                      background: "#ecfdf5",
-                                      color: "#059669",
-                                      border: "1px solid #a7f3d0",
+                                      background: "#eef3ef",
+                                      color: "#4a6b57",
+                                      border: "1px solid #cfdcd3",
                                       padding: "3px 8px",
                                       borderRadius: "6px",
                                       fontSize: "0.78rem",
@@ -495,9 +495,9 @@ export function PatientDetailPage() {
                                 ) : (
                                   <span
                                     style={{
-                                      background: "#f1f5f9",
-                                      color: "#64748b",
-                                      border: "1px solid #e2e8f0",
+                                      background: "#f3efe9",
+                                      color: "#766d62",
+                                      border: "1px solid #e7e1d8",
                                       padding: "3px 8px",
                                       borderRadius: "6px",
                                       fontSize: "0.78rem",

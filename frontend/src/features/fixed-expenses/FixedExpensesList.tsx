@@ -147,7 +147,7 @@ export function FixedExpensesList() {
       </div>
 
       {archiveError && (
-        <div style={{ background: "#fee2e2", color: "#b91c1c", padding: "10px 14px", borderRadius: "8px", marginBottom: "16px", fontSize: "14px" }}>
+        <div style={{ background: "#fee2e2", color: "#8f3128", padding: "10px 14px", borderRadius: "8px", marginBottom: "16px", fontSize: "14px" }}>
           {archiveError}
         </div>
       )}

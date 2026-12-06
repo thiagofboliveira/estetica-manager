@@ -375,7 +375,7 @@ export function AnamnesisPage() {
                     <IconAlertTriangle width="16" height="16" />
                     Alertas Clínicos Identificados:
                   </span>
-                  <ul style={{ margin: "4px 0 0 18px", padding: 0, color: "#b45309", fontSize: "0.9rem" }}>
+                  <ul style={{ margin: "4px 0 0 18px", padding: 0, color: "#8a5a14", fontSize: "0.9rem" }}>
                     {selectedSubmission.risk_alerts_summary.map((alertItem, i) => (
                       <li key={i}>{alertItem}</li>
                     ))}
@@ -402,7 +402,7 @@ export function AnamnesisPage() {
                         style={{
                           marginTop: "6px",
                           fontSize: "0.95rem",
-                          color: ans ? "var(--text, #1f2937)" : "#94a3b8",
+                          color: ans ? "var(--text, #1f2937)" : "#a39a8e",
                           fontWeight: ans ? 500 : 400,
                         }}
                       >
@@ -416,7 +416,7 @@ export function AnamnesisPage() {
               </div>
 
               {selectedSubmission.signature_name && (
-                <div style={{ marginTop: "10px", fontSize: "0.85rem", color: "var(--text-muted, #64748b)" }}>
+                <div style={{ marginTop: "10px", fontSize: "0.85rem", color: "var(--text-muted, #766d62)" }}>
                   Declaração confirmada por: <strong>{selectedSubmission.signature_name}</strong>
                 </div>
               )}

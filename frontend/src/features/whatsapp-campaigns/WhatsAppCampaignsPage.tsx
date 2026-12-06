@@ -232,7 +232,7 @@ export function WhatsAppCampaignsPage() {
 
         <div className={`${styles.metricCard} ${retentionCards.length > 0 ? styles.metricCardAlert : ""}`}>
           <span className={styles.metricLabel}>Retornos a Chamar</span>
-          <span className={styles.metricValue} style={{ color: retentionCards.length > 0 ? "#b45309" : undefined }}>
+          <span className={styles.metricValue} style={{ color: retentionCards.length > 0 ? "#8a5a14" : undefined }}>
             {retentionCards.length}
           </span>
           <span className={styles.metricNote}>
@@ -399,7 +399,7 @@ export function WhatsAppCampaignsPage() {
             </button>
           </div>
 
-          <div style={{ background: "rgba(99, 102, 241, 0.08)", padding: "12px 16px", borderRadius: "10px", fontSize: "13px", color: "var(--text)" }}>
+          <div style={{ background: "rgba(74, 107, 87, 0.08)", padding: "12px 16px", borderRadius: "10px", fontSize: "13px", color: "var(--text)" }}>
             <IconInfo width="14" height="14" style={{ verticalAlign: "-2px", marginRight: "6px", color: "var(--accent)" }} />
             Modelos de copywriting com gatilhos mentais para estética. Você pode personalizar o texto, criar novos modelos exclusivos para sua clínica ou disparar diretamente para qualquer paciente cadastrada no WhatsApp.
           </div>
@@ -487,7 +487,7 @@ export function WhatsAppCampaignsPage() {
                       type="button"
                       className={styles.wppButton}
                       style={{
-                        background: copiedId === tpl.id ? "#15803d" : undefined,
+                        background: copiedId === tpl.id ? "#3b5846" : undefined,
                         flex: 1,
                       }}
                       onClick={() => handleCopyText(tpl.id, tpl.message_text)}
@@ -1049,16 +1049,16 @@ function DispatchCampaignModal({
                               : p.vip_tier === "GOLD"
                               ? "#fef9c3"
                               : p.vip_tier === "SILVER"
-                              ? "#f1f5f9"
-                              : "#fef3c7",
+                              ? "#f3efe9"
+                              : "#f6ecd5",
                           color:
                             p.vip_tier === "DIAMOND"
                               ? "#0369a1"
                               : p.vip_tier === "GOLD"
                               ? "#854d0e"
                               : p.vip_tier === "SILVER"
-                              ? "#334155"
-                              : "#92400e",
+                              ? "#4a443d"
+                              : "#8a5a14",
                         }}
                       >
                         {p.vip_tier === "DIAMOND"
@@ -1071,7 +1071,7 @@ function DispatchCampaignModal({
                       </span>
                     )}
                     {p.loyalty_points ? (
-                      <span style={{ fontSize: "11px", color: "#16a34a", fontWeight: 700 }}>
+                      <span style={{ fontSize: "11px", color: "#4a6b57", fontWeight: 700 }}>
                         {p.loyalty_points} pts
                       </span>
                     ) : null}

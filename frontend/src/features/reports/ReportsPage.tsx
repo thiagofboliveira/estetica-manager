@@ -139,7 +139,7 @@ export function ReportsPage() {
       </div>
 
       {period === "custom" && isInvalidRange ? (
-        <p className="form__error" style={{ color: "#ef4444" }}>
+        <p className="form__error" style={{ color: "#b4473c" }}>
           A data final deve ser maior ou igual à data inicial.
         </p>
       ) : period === "custom" && !(dateFrom && dateTo) ? (

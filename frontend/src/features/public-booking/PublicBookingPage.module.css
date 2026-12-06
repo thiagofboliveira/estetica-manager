@@ -51,7 +51,7 @@
 
 .profileCover {
   height: 90px;
-  background: linear-gradient(135deg, var(--accent) 0%, #0d9488 50%, #14b8a6 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, #4a6b57 50%, #4a6b57 100%);
   position: relative;
 }
 
@@ -741,7 +741,7 @@
 .emptySearch {
   text-align: center;
   padding: 32px 16px;
-  background: var(--bg-main, #f8fafc);
+  background: var(--bg-main, #faf8f5);
   border-radius: 14px;
   border: 1px dashed var(--border);
   color: var(--text-muted);
@@ -885,7 +885,7 @@
 }
 
 .nextBtn:hover:not(:disabled) {
-  background: var(--accent-dark, #0d9488);
+  background: var(--accent-dark, #4a6b57);
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(15, 118, 110, 0.35);
 }

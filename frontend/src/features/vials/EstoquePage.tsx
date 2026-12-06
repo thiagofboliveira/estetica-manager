@@ -83,7 +83,7 @@ export function EstoquePage() {
             <h1 className={styles.title}>Estoque & Insumos da Clínica</h1>
           </div>
         </header>
-        <p style={{ color: "var(--text-muted, #64748b)" }}>Carregando dados de estoque...</p>
+        <p style={{ color: "var(--text-muted, #766d62)" }}>Carregando dados de estoque...</p>
       </div>
     );
   }
@@ -130,7 +130,7 @@ export function EstoquePage() {
 
         <div className={`${styles.metricCard} ${lowStockCount > 0 ? styles.metricCardAlert : ""}`}>
           <span className={styles.metricLabel}>Alerta de Reposição</span>
-          <span className={styles.metricValue} style={{ color: lowStockCount > 0 ? "#b45309" : undefined }}>
+          <span className={styles.metricValue} style={{ color: lowStockCount > 0 ? "#8a5a14" : undefined }}>
             {lowStockCount} {lowStockCount === 1 ? "insumo baixo" : "insumos baixos"}
           </span>
           <span className={styles.metricNote}>
@@ -140,7 +140,7 @@ export function EstoquePage() {
 
         <div className={styles.metricCard}>
           <span className={styles.metricLabel}>Frascos Abertos em Uso</span>
-          <span className={styles.metricValue} style={{ color: "var(--accent, #6366f1)" }}>
+          <span className={styles.metricValue} style={{ color: "var(--accent, #4a6b57)" }}>
             {activeVials.length}
           </span>
           <span className={styles.metricNote}>Toxinas / Bioestimuladores com validade</span>
@@ -148,7 +148,7 @@ export function EstoquePage() {
 
         <div className={`${styles.metricCard} ${totalRiskBrl > 0 ? styles.metricCardAlert : ""}`}>
           <span className={styles.metricLabel}>Risco de Desperdício</span>
-          <span className={styles.metricValue} style={{ color: totalRiskBrl > 0 ? "#b45309" : undefined }}>
+          <span className={styles.metricValue} style={{ color: totalRiskBrl > 0 ? "#8a5a14" : undefined }}>
             {formatBRL(money(totalRiskBrl.toFixed(2)))}
           </span>
           <span className={styles.metricNote}>
@@ -311,20 +311,20 @@ export function EstoquePage() {
               <tbody>
                 {movements.map((mov) => {
                   let badgeBg = "rgba(34, 197, 94, 0.12)";
-                  let badgeColor = "#15803d";
+                  let badgeColor = "#3b5846";
                   let label = "Entrada / Compra";
 
                   if (mov.movement_type === "EXIT") {
-                    badgeBg = "rgba(59, 130, 246, 0.12)";
-                    badgeColor = "#1d4ed8";
+                    badgeBg = "rgba(74, 107, 87, 0.12)";
+                    badgeColor = "#2c4335";
                     label = "Saída / Atendimento";
                   } else if (mov.movement_type === "LOSS") {
-                    badgeBg = "rgba(239, 68, 68, 0.15)";
-                    badgeColor = "#dc2626";
+                    badgeBg = "rgba(180, 71, 60, 0.15)";
+                    badgeColor = "#b4473c";
                     label = "Perda / Descarte";
                   } else if (mov.movement_type === "ADJUSTMENT") {
-                    badgeBg = "rgba(245, 158, 11, 0.15)";
-                    badgeColor = "#b45309";
+                    badgeBg = "rgba(183, 121, 31, 0.15)";
+                    badgeColor = "#8a5a14";
                     label = "Ajuste de Balanço";
                   }
 
@@ -538,9 +538,9 @@ function ActiveVialCardItem({
               width: `${percentageRemaining}%`,
               background:
                 isCritical || vial.is_expired
-                  ? "var(--danger, #dc2626)"
+                  ? "var(--danger, #b4473c)"
                   : isModerate
-                  ? "#d97706"
+                  ? "#b7791f"
                   : undefined,
             }}
           />
@@ -557,14 +557,14 @@ function ActiveVialCardItem({
 
       {lossValue > 0 && (
         <div className={styles.riskBanner}>
-          <IconAlertTriangle width="16" height="16" color="#d97706" />
+          <IconAlertTriangle width="16" height="16" color="#b7791f" />
           <span>
             <strong>{formatBRL(money(lossValue.toFixed(2)))}</strong> em risco caso vença.
           </span>
           <Link
             to="/retornos"
             className={styles.actionBtn}
-            style={{ marginLeft: "auto", borderColor: "#d97706", color: "#b45309", background: "rgba(245, 158, 11, 0.1)" }}
+            style={{ marginLeft: "auto", borderColor: "#b7791f", color: "#8a5a14", background: "rgba(183, 121, 31, 0.1)" }}
           >
             <IconTarget width="12" height="12" />
             <span>Chamar Retoque</span>

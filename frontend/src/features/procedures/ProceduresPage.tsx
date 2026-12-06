@@ -117,7 +117,7 @@ export function ProceduresPage() {
                             borderRadius: "8px",
                             objectFit: "cover",
                             flexShrink: 0,
-                            border: "1px solid #e2e8f0",
+                            border: "1px solid #e7e1d8",
                           }}
                         />
                         <div className="list__item-main" style={{ flex: 1 }}>
@@ -136,7 +136,7 @@ export function ProceduresPage() {
                           {p.estimated_cost && Number(p.estimated_cost) >= Number(p.price) && (
                             <span
                               className="list__item-badge"
-                              style={{ background: "#fef2f2", color: "#b91c1c", borderColor: "#fecaca" }}
+                              style={{ background: "#fef2f2", color: "#8f3128", borderColor: "#fecaca" }}
                               title="Custo de insumos igual ou maior que o preço cobrado"
                             >
                               ⚠️ Margem no vermelho

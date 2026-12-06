@@ -107,7 +107,7 @@ export function RetentionReportTab({ params }: Props) {
 
               <div className={`${styles.kpiCard} ${metrics.overdueCount > 0 ? styles.kpiCardAlert : ""}`}>
                 <span className={styles.kpiLabel}>Retornos em Atraso</span>
-                <strong className={styles.kpiValue} style={{ color: metrics.overdueCount > 0 ? "#ef4444" : undefined }}>
+                <strong className={styles.kpiValue} style={{ color: metrics.overdueCount > 0 ? "#b4473c" : undefined }}>
                   {metrics.overdueCount}
                 </strong>
                 <span className={styles.kpiNote}>
@@ -117,7 +117,7 @@ export function RetentionReportTab({ params }: Props) {
 
               <div className={styles.kpiCard}>
                 <span className={styles.kpiLabel}>Retornos para Esta Semana</span>
-                <strong className={styles.kpiValue} style={{ color: "#f59e0b" }}>
+                <strong className={styles.kpiValue} style={{ color: "#b7791f" }}>
                   {metrics.dueCount}
                 </strong>
                 <span className={styles.kpiNote}>

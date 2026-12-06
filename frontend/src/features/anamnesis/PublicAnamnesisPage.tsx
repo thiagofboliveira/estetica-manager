@@ -37,7 +37,7 @@ export function PublicAnamnesisPage() {
     return (
       <div className={styles.wrapper}>
         <div className={styles.container}>
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#64748b" }}>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "#766d62" }}>
             Carregando formulário de anamnese...
           </div>
         </div>
@@ -49,7 +49,7 @@ export function PublicAnamnesisPage() {
     return (
       <div className={styles.wrapper}>
         <div className={styles.container}>
-          <div className={styles.headerCard} style={{ background: "#475569" }}>
+          <div className={styles.headerCard} style={{ background: "#5c554b" }}>
             <h1 className={styles.formTitle}>Ficha não encontrada</h1>
             <p className={styles.formDesc}>
               Este link de anamnese é inválido ou já expirou. Entre em contato com a clínica para receber um novo link.
@@ -73,7 +73,7 @@ export function PublicAnamnesisPage() {
               Suas respostas foram registradas e já estão disponíveis para a profissional{" "}
               <strong>{form.professional_name}</strong> preparar o seu atendimento com total segurança.
             </p>
-            <p className={styles.successText} style={{ fontSize: "0.85rem", color: "#64748b" }}>
+            <p className={styles.successText} style={{ fontSize: "0.85rem", color: "#766d62" }}>
               Muito obrigada por colaborar com a sua saúde e segurança!
             </p>
           </div>
@@ -163,7 +163,7 @@ export function PublicAnamnesisPage() {
             <h3 className={styles.sectionHeading}>Identificação</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "10px" }}>
               <div>
-                <label htmlFor="an-name" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+                <label htmlFor="an-name" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#38342d" }}>
                   Seu Nome Completo <span className={styles.requiredAsterisk}>*</span>
                 </label>
                 <input
@@ -179,7 +179,7 @@ export function PublicAnamnesisPage() {
               </div>
 
               <div>
-                <label htmlFor="an-phone" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+                <label htmlFor="an-phone" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#38342d" }}>
                   Seu WhatsApp / Telefone
                 </label>
                 <input
@@ -312,7 +312,7 @@ Afirmo sob minha responsabilidade que todas as informações de saúde prestadas
                 style={{ marginTop: "2px" }}
                 required
               />
-              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#38342d" }}>
                 Declaro que li, compreendi e aceito integralmente o Termo de Consentimento e todas as orientações pós-procedimento acima, atestando a veracidade das minhas respostas. <span className={styles.requiredAsterisk}>*</span>
               </span>
             </label>
@@ -320,7 +320,7 @@ Afirmo sob minha responsabilidade que todas as informações de saúde prestadas
 
           <div className={styles.agreementBlock}>
             <div>
-              <label htmlFor="an-sign" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+              <label htmlFor="an-sign" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#38342d" }}>
                 Nome Completo do Declarante (Assinatura do Titular) <span className={styles.requiredAsterisk}>*</span>
               </label>
               <input
@@ -336,7 +336,7 @@ Afirmo sob minha responsabilidade que todas as informações de saúde prestadas
             </div>
 
             <div style={{ marginTop: "10px" }}>
-              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b", marginBottom: "6px", display: "block" }}>
+              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "#38342d", marginBottom: "6px", display: "block" }}>
                 Assinatura Digital (Desenhe com o dedo na tela ou mouse) <span className={styles.requiredAsterisk}>*</span>
               </label>
               <SignatureCanvas onSignatureChange={setSignatureImage} />

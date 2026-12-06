@@ -201,7 +201,7 @@ export function SuperAdminUsersPage() {
                         </div>
                       </td>
                       <td>
-                        <span style={{ fontWeight: 500, color: "#334155", fontSize: "13px" }}>
+                        <span style={{ fontWeight: 500, color: "#4a443d", fontSize: "13px" }}>
                           {u.clinic_name || (u.is_superuser ? "Plataforma Global" : "-")}
                         </span>
                       </td>

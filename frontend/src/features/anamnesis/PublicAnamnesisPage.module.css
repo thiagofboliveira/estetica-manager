@@ -1,6 +1,6 @@
 .wrapper {
   min-height: 100vh;
-  background: var(--bg, #f8fafc);
+  background: var(--bg, #faf8f5);
   padding: 24px 16px 80px;
   font-family: var(--sans, system-ui, -apple-system, sans-serif);
   display: flex;
@@ -16,7 +16,7 @@
 }
 
 .headerCard {
-  background: linear-gradient(135deg, var(--accent, #0d9488) 0%, var(--accent) 100%);
+  background: linear-gradient(135deg, var(--accent, #4a6b57) 0%, var(--accent) 100%);
   color: #ffffff;
   padding: 28px 24px;
   border-radius: 20px;
@@ -56,7 +56,7 @@
 
 .formCard {
   background: var(--bg-card, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: 20px;
   padding: 24px 20px;
   box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
@@ -68,10 +68,10 @@
 .sectionHeading {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
   margin: 0 0 4px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--border, #f1f5f9);
+  border-bottom: 1px solid var(--border, #f3efe9);
 }
 
 .questionBlock {
@@ -79,27 +79,27 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  background: #f8fafc;
-  border: 1px solid var(--border, #e2e8f0);
+  background: #faf8f5;
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: 12px;
 }
 
 .questionTitle {
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
   margin: 0;
   line-height: 1.35;
 }
 
 .questionHelp {
   font-size: 0.8rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   margin: 0;
 }
 
 .requiredAsterisk {
-  color: #ef4444;
+  color: #b4473c;
   margin-left: 2px;
 }
 
@@ -114,9 +114,9 @@
 .pillBtn {
   padding: 12px;
   border-radius: 10px;
-  border: 2px solid var(--border, #cbd5e1);
+  border: 2px solid var(--border, #d6cec2);
   background: #ffffff;
-  color: var(--text, #334155);
+  color: var(--text, #4a443d);
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
@@ -127,19 +127,19 @@
 }
 
 .pillBtn:hover {
-  border-color: var(--accent, #0d9488);
+  border-color: var(--accent, #4a6b57);
 }
 
 .pillBtnActiveYes {
-  background: #f0fdf4;
-  border-color: #22c55e;
-  color: #15803d;
+  background: #eef3ef;
+  border-color: #4a6b57;
+  color: #3b5846;
 }
 
 .pillBtnActiveNo {
-  background: #f8fafc;
-  border-color: #64748b;
-  color: #0f172a;
+  background: #faf8f5;
+  border-color: #766d62;
+  color: #2a2622;
 }
 
 .input,
@@ -148,9 +148,9 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid var(--border, #cbd5e1);
+  border: 1px solid var(--border, #d6cec2);
   background: #ffffff;
-  color: var(--text, #0f172a);
+  color: var(--text, #2a2622);
   font-size: 0.95rem;
   font-family: inherit;
   box-sizing: border-box;
@@ -160,12 +160,12 @@
 .textarea:focus,
 .select:focus {
   outline: none;
-  border-color: var(--accent, #0d9488);
+  border-color: var(--accent, #4a6b57);
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
 .agreementBlock {
-  background: #f1f5f9;
+  background: #f3efe9;
   border-radius: 12px;
   padding: 14px;
   display: flex;
@@ -178,7 +178,7 @@
   align-items: flex-start;
   gap: 10px;
   font-size: 0.85rem;
-  color: #334155;
+  color: #4a443d;
   cursor: pointer;
   line-height: 1.4;
 }
@@ -187,7 +187,7 @@
   width: 100%;
   padding: 16px;
   border-radius: 12px;
-  background: var(--accent, #0d9488);
+  background: var(--accent, #4a6b57);
   color: #ffffff;
   font-size: 1.05rem;
   font-weight: 700;
@@ -209,7 +209,7 @@
 
 .successCard {
   background: #ffffff;
-  border: 1px solid #bbf7d0;
+  border: 1px solid #cfdcd3;
   border-radius: 20px;
   padding: 40px 24px;
   text-align: center;
@@ -224,8 +224,8 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: #dcfce7;
-  color: #16a34a;
+  background: #eef3ef;
+  color: #4a6b57;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -234,7 +234,7 @@
 .successTitle {
   font-size: 1.4rem;
   font-weight: 800;
-  color: #166534;
+  color: #2c4335;
   margin: 0;
 }
 
@@ -248,15 +248,15 @@
 .errorBanner {
   background: #fef2f2;
   border: 1px solid #fecaca;
-  color: #b91c1c;
+  color: #8f3128;
   padding: 12px 16px;
   border-radius: 10px;
   font-size: 0.9rem;
 }
 
 .tcleCard {
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  background: #faf8f5;
+  border: 1px solid #d6cec2;
   border-radius: 12px;
   padding: 16px;
   display: flex;
@@ -267,7 +267,7 @@
 .tcleTitle {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #2a2622;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -276,12 +276,12 @@
 
 .tcleTextBox {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e7e1d8;
   border-radius: 8px;
   padding: 12px 14px;
   font-size: 0.8125rem;
   line-height: 1.55;
-  color: #334155;
+  color: #4a443d;
   max-height: 200px;
   overflow-y: auto;
   white-space: pre-line;

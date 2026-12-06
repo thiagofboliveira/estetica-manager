@@ -145,7 +145,7 @@ export function PatientLoyaltyTab({
               {loyalty.vip_badge} Categoria {loyalty.vip_tier}
             </span>
             {loyalty.referred_by_name && (
-              <span style={{ fontSize: "0.82rem", color: "#64748b" }}>
+              <span style={{ fontSize: "0.82rem", color: "#766d62" }}>
                 Indicada por: <strong>{loyalty.referred_by_name}</strong>
               </span>
             )}
@@ -236,7 +236,7 @@ export function PatientLoyaltyTab({
 
 
           {emailSuccessMsg && (
-            <div style={{ fontSize: "0.85rem", color: "#16a34a", fontWeight: 600, width: "100%", textAlign: "right" }}>
+            <div style={{ fontSize: "0.85rem", color: "#4a6b57", fontWeight: 600, width: "100%", textAlign: "right" }}>
               {emailSuccessMsg}
             </div>
           )}
@@ -249,7 +249,7 @@ export function PatientLoyaltyTab({
           <div className={styles.referralHeader}>
             <div>
               <h3 className={styles.referralTitle}>🎁 Motor de Indicação: "Traga uma Amiga"</h3>
-              <p style={{ margin: "4px 0 0", fontSize: "0.88rem", color: "#64748b" }}>
+              <p style={{ margin: "4px 0 0", fontSize: "0.88rem", color: "#766d62" }}>
                 Cada amiga que utilizar o código desta paciente ganha benefício na 1ª sessão, e a
                 paciente recebe <strong>+{referral.reward_points_per_friend} pontos</strong>!
               </p>
@@ -274,7 +274,7 @@ export function PatientLoyaltyTab({
               <p className={styles.statLabel}>Amigas Indicadas</p>
             </div>
             <div className={styles.statCard}>
-              <p className={styles.statVal} style={{ color: "#16a34a" }}>
+              <p className={styles.statVal} style={{ color: "#4a6b57" }}>
                 {referral.friends_converted_count}
               </p>
               <p className={styles.statLabel}>Sessões Realizadas</p>
@@ -314,7 +314,7 @@ export function PatientLoyaltyTab({
         <h3 className={styles.historyTitle}>📜 Extrato de Pontos de Fidelidade</h3>
 
         {loyalty.transactions.length === 0 ? (
-          <p style={{ color: "#64748b", fontSize: "0.9rem", margin: 0 }}>
+          <p style={{ color: "#766d62", fontSize: "0.9rem", margin: 0 }}>
             Nenhuma movimentação registrada ainda. Pontos serão acumulados automaticamente na
             conclusão de vendas ou por indicação de amigas.
           </p>
@@ -348,16 +348,16 @@ export function PatientLoyaltyTab({
                           borderRadius: "10px",
                           background:
                             tx.transaction_type === "EARNED"
-                              ? "#dcfce7"
+                              ? "#eef3ef"
                               : tx.transaction_type === "BONUS"
                               ? "#e0f2fe"
                               : "#fee2e2",
                           color:
                             tx.transaction_type === "EARNED"
-                              ? "#15803d"
+                              ? "#3b5846"
                               : tx.transaction_type === "BONUS"
                               ? "#0369a1"
-                              : "#b91c1c",
+                              : "#8f3128",
                         }}
                       >
                         {tx.transaction_type === "EARNED"
@@ -416,7 +416,7 @@ export function PatientLoyaltyTab({
                   required
                 />
                 {adjustType === "REDEEMED" && (
-                  <span style={{ fontSize: "0.8rem", color: "#64748b" }}>
+                  <span style={{ fontSize: "0.8rem", color: "#766d62" }}>
                     Saldo disponível para resgate: <strong>{loyalty.loyalty_points} pts</strong>
                   </span>
                 )}

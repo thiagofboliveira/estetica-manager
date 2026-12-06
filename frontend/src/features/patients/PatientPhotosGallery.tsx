@@ -335,7 +335,7 @@ export function PatientPhotosGallery({
             {/* Lado do Antes */}
             <div className={styles.comparatorSide}>
               <div className={styles.sideHeader}>
-                <strong style={{ color: "#2563eb" }}>🔵 PONTO DE PARTIDA (ANTES)</strong>
+                <strong style={{ color: "#3b5846" }}>🔵 PONTO DE PARTIDA (ANTES)</strong>
                 <select
                   className={styles.filterSelect}
                   value={selectedBefore?.id || ""}

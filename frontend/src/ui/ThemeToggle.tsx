@@ -33,9 +33,9 @@ export function ThemeToggle({ className, showLabel = false }: Props) {
       }}
     >
       {isDark ? (
-        <IconSun width="16" height="16" style={{ color: "#f59e0b" }} />
+        <IconSun width="16" height="16" style={{ color: "#b7791f" }} />
       ) : (
-        <IconMoon width="16" height="16" style={{ color: "#64748b" }} />
+        <IconMoon width="16" height="16" style={{ color: "#766d62" }} />
       )}
       {showLabel && (
         <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-h)" }}>

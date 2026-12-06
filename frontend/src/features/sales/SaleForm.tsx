@@ -117,22 +117,22 @@ export function SaleForm() {
 
   if (confirmedSale) {
     return (
-      <div className="sale-confirm" role="status" style={{ padding: "24px", backgroundColor: "#f8fafc", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
+      <div className="sale-confirm" role="status" style={{ padding: "24px", backgroundColor: "#faf8f5", borderRadius: "12px", border: "1px solid #e7e1d8" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-          <h2 style={{ margin: 0, color: "#0f172a" }}>Venda registrada com sucesso!</h2>
-          <span className="badge badge--success" style={{ backgroundColor: "#dcfce7", color: "#166534", padding: "6px 12px", borderRadius: "20px", fontWeight: "600" }}>
+          <h2 style={{ margin: 0, color: "#2a2622" }}>Venda registrada com sucesso!</h2>
+          <span className="badge badge--success" style={{ backgroundColor: "#eef3ef", color: "#2c4335", padding: "6px 12px", borderRadius: "20px", fontWeight: "600" }}>
             🟢 Lucro Realizado
           </span>
         </div>
         {selectedPatient && (
-          <p style={{ fontSize: "15px", color: "#334155", marginBottom: "8px" }}>
+          <p style={{ fontSize: "15px", color: "#4a443d", marginBottom: "8px" }}>
             <strong>Paciente:</strong> {selectedPatient.name}
           </p>
         )}
-        <p style={{ fontSize: "15px", color: "#334155", marginBottom: "8px" }}>
+        <p style={{ fontSize: "15px", color: "#4a443d", marginBottom: "8px" }}>
           <strong>Valor Total:</strong> {formatBRL(money(confirmedSale.gross_amount))}
         </p>
-        <p style={{ fontSize: "16px", color: "#15803d", marginBottom: "20px" }}>
+        <p style={{ fontSize: "16px", color: "#3b5846", marginBottom: "20px" }}>
           <strong>Lucro Líquido:</strong> {formatBRL(money(confirmedSale.net_profit))}
         </p>
 
@@ -194,7 +194,7 @@ export function SaleForm() {
           }}
         />
         {errors.patientId && (
-          <span role="alert" className="form__error" style={{ color: "#dc2626", fontWeight: "600", fontSize: "13px", marginTop: "4px", display: "block" }}>
+          <span role="alert" className="form__error" style={{ color: "#b4473c", fontWeight: "600", fontSize: "13px", marginTop: "4px", display: "block" }}>
             {errors.patientId.message}
           </span>
         )}
@@ -223,7 +223,7 @@ export function SaleForm() {
                   ))}
                 </select>
                 {selectedProcedure && (
-                  <p className="sale-form__procedure-price" style={{ marginTop: "6px", fontWeight: "600", color: "#166534" }}>
+                  <p className="sale-form__procedure-price" style={{ marginTop: "6px", fontWeight: "600", color: "#2c4335" }}>
                     Valor: {formatBRL(money(selectedProcedure.price))}
                   </p>
                 )}
@@ -232,7 +232,7 @@ export function SaleForm() {
           }}
         </AsyncBoundary>
         {errors.procedureId && (
-          <span role="alert" className="form__error" style={{ color: "#dc2626", fontWeight: "600", fontSize: "13px", marginTop: "4px", display: "block" }}>
+          <span role="alert" className="form__error" style={{ color: "#b4473c", fontWeight: "600", fontSize: "13px", marginTop: "4px", display: "block" }}>
             {errors.procedureId.message}
           </span>
         )}

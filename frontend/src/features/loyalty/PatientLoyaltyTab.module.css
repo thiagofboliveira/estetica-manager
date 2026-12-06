@@ -19,17 +19,17 @@
 
 .vipBannerBronze {
   border-color: #fcd34d;
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  background: linear-gradient(135deg, #fbf6e9 0%, #f6ecd5 100%);
 }
 
 .vipBannerSilver {
-  border-color: #cbd5e1;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-color: #d6cec2;
+  background: linear-gradient(135deg, #faf8f5 0%, #f3efe9 100%);
 }
 
 .vipBannerGold {
-  border-color: #f59e0b;
-  background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+  border-color: #b7791f;
+  background: linear-gradient(135deg, #fbf6e9 0%, #ecdcae 100%);
 }
 
 .vipBannerDiamond {
@@ -62,15 +62,15 @@
 }
 
 .badgeBronze {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: #f6ecd5;
+  color: #8a5a14;
+  border: 1px solid #ecdcae;
 }
 
 .badgeSilver {
-  background: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
+  background: #f3efe9;
+  color: #4a443d;
+  border: 1px solid #d6cec2;
 }
 
 .badgeGold {
@@ -88,20 +88,20 @@
 .pointsDisplay {
   font-size: 2.2rem;
   font-weight: 800;
-  color: #1e293b;
+  color: #38342d;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
 .pointsSub {
   font-size: 0.95rem;
-  color: #64748b;
+  color: #766d62;
   margin: 0;
 }
 
 .pointsEquiv {
   font-weight: 700;
-  color: #059669;
+  color: #4a6b57;
 }
 
 .vipActions {
@@ -111,7 +111,7 @@
 }
 
 .whatsappButton {
-  background: #10b981;
+  background: #4a6b57;
   color: #ffffff;
   border: none;
   font-weight: 600;
@@ -128,11 +128,11 @@
 }
 
 .whatsappButton:hover {
-  background: #059669;
+  background: #4a6b57;
 }
 
 .emailButton {
-  background: #6366f1;
+  background: #4a6b57;
   color: #ffffff;
   border: none;
   font-weight: 600;
@@ -149,7 +149,7 @@
 }
 
 .emailButton:hover:not(:disabled) {
-  background: #4f46e5;
+  background: #3b5846;
 }
 
 .emailButton:disabled {
@@ -159,8 +159,8 @@
 
 .vipLinkButton {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #1e293b;
+  border: 1px solid #d6cec2;
+  color: #38342d;
   font-weight: 600;
   padding: 8px 14px;
   border-radius: 10px;
@@ -175,14 +175,14 @@
 }
 
 .vipLinkButton:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
+  background: #f3efe9;
+  border-color: #a39a8e;
 }
 
 .adjustButton {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #334155;
+  border: 1px solid #d6cec2;
+  color: #4a443d;
   font-weight: 600;
   padding: 8px 14px;
   border-radius: 10px;
@@ -191,14 +191,14 @@
 }
 
 .adjustButton:hover {
-  background: #f8fafc;
+  background: #faf8f5;
 }
 
 
 /* Card Traga uma Amiga */
 .referralSection {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e7e1d8;
   border-radius: 16px;
   padding: 24px;
   display: flex;
@@ -217,7 +217,7 @@
 .referralTitle {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #2a2622;
   margin: 0;
 }
 
@@ -225,8 +225,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
+  background: #faf8f5;
+  border: 1px dashed #d6cec2;
   border-radius: 10px;
   padding: 8px 14px;
 }
@@ -240,18 +240,18 @@
 }
 
 .copyCodeBtn {
-  background: #f1f5f9;
+  background: #f3efe9;
   border: none;
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  color: #475569;
+  color: #5c554b;
 }
 
 .copyCodeBtn:hover {
-  background: #e2e8f0;
+  background: #e7e1d8;
 }
 
 .referralStatsGrid {
@@ -262,7 +262,7 @@
 }
 
 .statCard {
-  background: #f8fafc;
+  background: #faf8f5;
   border-radius: 12px;
   padding: 14px;
   border: 1px solid #edf2f7;
@@ -271,13 +271,13 @@
 .statVal {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #2a2622;
   margin: 0;
 }
 
 .statLabel {
   font-size: 0.8rem;
-  color: #64748b;
+  color: #766d62;
   margin-top: 4px;
 }
 
@@ -293,19 +293,19 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 14px;
-  background: #f8fafc;
+  background: #faf8f5;
   border-radius: 10px;
   font-size: 0.9rem;
 }
 
 .friendName {
   font-weight: 600;
-  color: #1e293b;
+  color: #38342d;
 }
 
 .badgeConverted {
-  background: #dcfce7;
-  color: #15803d;
+  background: #eef3ef;
+  color: #3b5846;
   font-size: 0.78rem;
   font-weight: 700;
   padding: 3px 8px;
@@ -313,8 +313,8 @@
 }
 
 .badgePending {
-  background: #fef3c7;
-  color: #b45309;
+  background: #f6ecd5;
+  color: #8a5a14;
   font-size: 0.78rem;
   font-weight: 600;
   padding: 3px 8px;
@@ -324,7 +324,7 @@
 /* Extrato de Transações */
 .historySection {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e7e1d8;
   border-radius: 16px;
   padding: 24px;
 }
@@ -332,7 +332,7 @@
 .historyTitle {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #2a2622;
   margin: 0 0 16px 0;
 }
 
@@ -345,8 +345,8 @@
 .historyTable th {
   text-align: left;
   padding: 10px 12px;
-  border-bottom: 2px solid #e2e8f0;
-  color: #64748b;
+  border-bottom: 2px solid #e7e1d8;
+  color: #766d62;
   font-weight: 600;
   font-size: 0.82rem;
   text-transform: uppercase;
@@ -355,17 +355,17 @@
 
 .historyTable td {
   padding: 12px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #334155;
+  border-bottom: 1px solid #f3efe9;
+  color: #4a443d;
 }
 
 .pointsEarned {
-  color: #16a34a;
+  color: #4a6b57;
   font-weight: 700;
 }
 
 .pointsRedeemed {
-  color: #dc2626;
+  color: #b4473c;
   font-weight: 700;
 }
 
@@ -397,7 +397,7 @@
 .modalTitle {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #2a2622;
   margin: 0;
 }
 
@@ -410,14 +410,14 @@
 .formGroup label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #475569;
+  color: #5c554b;
 }
 
 .formGroup input,
 .formGroup select {
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #d6cec2;
   font-size: 0.95rem;
 }
 

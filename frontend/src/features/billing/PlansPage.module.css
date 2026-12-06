@@ -14,9 +14,9 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.35rem 0.9rem;
-  background: rgba(217, 119, 6, 0.12);
-  border: 1px solid rgba(217, 119, 6, 0.3);
-  color: #b45309;
+  background: rgba(183, 121, 31, 0.12);
+  border: 1px solid rgba(183, 121, 31, 0.3);
+  color: #8a5a14;
   border-radius: 9999px;
   font-size: 0.85rem;
   font-weight: 700;
@@ -33,14 +33,14 @@
 .title {
   font-size: 2.25rem;
   font-weight: 800;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   line-height: 1.2;
   margin: 0 0 0.75rem;
 }
 
 .subtitle {
   font-size: 1.1rem;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #766d62);
   max-width: 600px;
   margin: 0 auto 1.5rem;
   line-height: 1.5;
@@ -51,18 +51,18 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.6rem 1.25rem;
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: rgba(74, 107, 87, 0.08);
+  border: 1px solid rgba(74, 107, 87, 0.25);
   border-radius: 12px;
-  color: #065f46;
+  color: #2c4335;
   font-size: 0.95rem;
   font-weight: 600;
 }
 
 :global([data-theme="dark"]) .trialBannerBox {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: #34d399;
+  background: rgba(74, 107, 87, 0.15);
+  border-color: rgba(74, 107, 87, 0.35);
+  color: #8fb59c;
 }
 
 .cardsGrid {
@@ -80,7 +80,7 @@
   padding: 1.75rem;
   border-radius: 16px;
   background: var(--bg-surface, #ffffff);
-  border: 2px solid var(--border-color, #e2e8f0);
+  border: 2px solid var(--border-color, #e7e1d8);
   cursor: pointer;
   transition: all 0.2s ease-in-out;
 }
@@ -93,17 +93,17 @@
 
 .cardSelected {
   border-color: var(--primary, #0284c7);
-  background: var(--bg-surface-elevated, #f8fafc);
+  background: var(--bg-surface-elevated, #faf8f5);
   box-shadow: 0 12px 30px -8px rgba(2, 132, 199, 0.15);
 }
 
 :global([data-theme="dark"]) .cardSelected {
-  background: #1e293b;
+  background: #38342d;
   border-color: #38bdf8;
 }
 
 .featuredCard {
-  border-color: #f59e0b;
+  border-color: #b7791f;
 }
 
 .cardBadge {
@@ -112,7 +112,7 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 0.25rem 0.85rem;
-  background: #f59e0b;
+  background: #b7791f;
   color: #ffffff;
   border-radius: 9999px;
   font-size: 0.75rem;
@@ -133,13 +133,13 @@
 .cycleName {
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   margin: 0 0 0.25rem;
 }
 
 .cycleDescription {
   font-size: 0.85rem;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #766d62);
   margin: 0;
 }
 
@@ -156,31 +156,31 @@
 .currency {
   font-size: 1.25rem;
   font-weight: 600;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #766d62);
 }
 
 .priceAmount {
   font-size: 2.75rem;
   font-weight: 800;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   line-height: 1;
 }
 
 .priceInterval {
   font-size: 0.95rem;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #766d62);
 }
 
 .originalPrice {
   text-decoration: line-through;
   font-size: 1.25rem;
-  color: #94a3b8;
+  color: #a39a8e;
   margin-right: 0.5rem;
 }
 
 .billingDetail {
   font-size: 0.825rem;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #766d62);
   margin-top: 0.35rem;
 }
 
@@ -188,22 +188,22 @@
   display: inline-block;
   padding: 0.2rem 0.6rem;
   margin-top: 0.5rem;
-  background: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  background: rgba(74, 107, 87, 0.12);
+  color: #4a6b57;
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 :global([data-theme="dark"]) .savingsPill {
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
+  background: rgba(74, 107, 87, 0.2);
+  color: #8fb59c;
 }
 
 .radioIndicator {
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid var(--border-color, #e2e8f0);
+  border-top: 1px solid var(--border-color, #e7e1d8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -215,7 +215,7 @@
 
 .checkoutSection {
   background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
+  border: 1px solid var(--border-color, #e7e1d8);
   border-radius: 16px;
   padding: 2rem;
   max-width: 680px;
@@ -226,7 +226,7 @@
 .sectionHeading {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   margin: 0 0 1.25rem;
 }
 
@@ -245,9 +245,9 @@
   gap: 0.4rem;
   padding: 0.9rem;
   border-radius: 10px;
-  border: 1.5px solid var(--border-color, #e2e8f0);
-  background: var(--bg-surface-elevated, #f8fafc);
-  color: var(--text-primary, #0f172a);
+  border: 1.5px solid var(--border-color, #e7e1d8);
+  background: var(--bg-surface-elevated, #faf8f5);
+  color: var(--text-primary, #2a2622);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -280,15 +280,15 @@
 .label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text-secondary, #475569);
+  color: var(--text-secondary, #5c554b);
 }
 
 .input {
   padding: 0.65rem 0.85rem;
   border-radius: 8px;
-  border: 1px solid var(--border-color, #cbd5e1);
+  border: 1px solid var(--border-color, #d6cec2);
   background: var(--bg-surface, #ffffff);
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   font-size: 0.9rem;
 }
 
@@ -300,16 +300,16 @@
 .summaryBox {
   padding: 1.25rem;
   border-radius: 12px;
-  background: var(--bg-surface-elevated, #f8fafc);
+  background: var(--bg-surface-elevated, #faf8f5);
   margin-bottom: 1.5rem;
-  border: 1px dashed var(--border-color, #cbd5e1);
+  border: 1px dashed var(--border-color, #d6cec2);
 }
 
 .summaryRow {
   display: flex;
   justify-content: space-between;
   font-size: 0.9rem;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #766d62);
   margin-bottom: 0.5rem;
 }
 
@@ -318,9 +318,9 @@
   justify-content: space-between;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   padding-top: 0.5rem;
-  border-top: 1px solid var(--border-color, #e2e8f0);
+  border-top: 1px solid var(--border-color, #e7e1d8);
 }
 
 .submitBtn {
@@ -356,7 +356,7 @@
   justify-content: center;
   gap: 0.4rem;
   font-size: 0.775rem;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, #a39a8e);
   margin-top: 1rem;
 }
 
@@ -364,7 +364,7 @@
   text-align: center;
   padding: 3rem 2rem;
   background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
+  border: 1px solid var(--border-color, #e7e1d8);
   border-radius: 16px;
   max-width: 580px;
   margin: 0 auto;
@@ -373,8 +373,8 @@
 .successIcon {
   width: 56px;
   height: 56px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
+  background: rgba(74, 107, 87, 0.12);
+  color: #4a6b57;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -385,13 +385,13 @@
 .successTitle {
   font-size: 1.75rem;
   font-weight: 800;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   margin: 0 0 0.5rem;
 }
 
 .successDesc {
   font-size: 0.95rem;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #766d62);
   line-height: 1.5;
   margin-bottom: 1.5rem;
 }
@@ -412,14 +412,14 @@
 .featuresGrid {
   margin-top: 3.5rem;
   padding-top: 2.5rem;
-  border-top: 1px solid var(--border-color, #e2e8f0);
+  border-top: 1px solid var(--border-color, #e7e1d8);
 }
 
 .featuresTitle {
   text-align: center;
   font-size: 1.35rem;
   font-weight: 700;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   margin-bottom: 1.5rem;
 }
 
@@ -437,11 +437,11 @@
   align-items: flex-start;
   gap: 0.6rem;
   font-size: 0.9rem;
-  color: var(--text-primary, #334155);
+  color: var(--text-primary, #4a443d);
 }
 
 .checkIcon {
-  color: #10b981;
+  color: #4a6b57;
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -473,14 +473,14 @@
   border-radius: 12px;
   margin-bottom: 1.25rem;
   font-size: 0.875rem;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   line-height: 1.45;
 }
 
 :global([data-theme="dark"]) .loginPromptBox {
   background: rgba(2, 132, 199, 0.15);
   border-color: rgba(56, 189, 248, 0.3);
-  color: #f1f5f9;
+  color: #f3efe9;
 }
 
 .loginPromptIcon {
@@ -490,8 +490,8 @@
 }
 
 .pixBox {
-  background: var(--bg-surface-elevated, #f8fafc);
-  border: 1px solid var(--border-color, #e2e8f0);
+  background: var(--bg-surface-elevated, #faf8f5);
+  border: 1px solid var(--border-color, #e7e1d8);
   border-radius: 12px;
   padding: 1.25rem;
   margin: 1.5rem 0;
@@ -501,7 +501,7 @@
 .pixLabel {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   margin-bottom: 0.5rem;
 }
 
@@ -510,10 +510,10 @@
   font-family: monospace;
   font-size: 0.8rem;
   background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #cbd5e1);
+  border: 1px solid var(--border-color, #d6cec2);
   padding: 0.75rem;
   border-radius: 8px;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2a2622);
   user-select: all;
 }
 

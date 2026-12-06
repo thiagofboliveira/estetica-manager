@@ -122,7 +122,7 @@
 .alertAdvice {
   display: block;
   font-size: 0.82rem;
-  color: #b91c1c;
+  color: #8f3128;
   margin-top: 6px;
   font-weight: 600;
 }
@@ -163,15 +163,15 @@
 }
 
 .profitAmountPositive {
-  color: #059669;
+  color: #4a6b57;
 }
 
 :global([data-theme="dark"]) .profitAmountPositive {
-  color: #10b981;
+  color: #4a6b57;
 }
 
 .profitAmountNegative {
-  color: #dc2626;
+  color: #b4473c;
 }
 
 .marginBadge {
@@ -182,14 +182,14 @@
 }
 
 .marginBadgePositive {
-  background: #ecfdf5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
+  background: #eef3ef;
+  color: #2c4335;
+  border: 1px solid #cfdcd3;
 }
 
 :global([data-theme="dark"]) .marginBadgePositive {
   background: rgba(6, 95, 70, 0.3);
-  color: #34d399;
+  color: #8fb59c;
 }
 
 .marginBadgeNegative {
@@ -235,7 +235,7 @@
 }
 
 .textRed {
-  color: #dc2626;
+  color: #b4473c;
 }
 
 :global([data-theme="dark"]) .textRed {

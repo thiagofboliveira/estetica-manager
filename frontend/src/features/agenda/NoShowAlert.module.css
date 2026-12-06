@@ -149,7 +149,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #15803d;
+  background: #3b5846;
   color: #ffffff;
   padding: 5px 12px;
   border-radius: 6px;
@@ -160,7 +160,7 @@
 }
 
 .btnWhatsapp:hover {
-  background: #166534;
+  background: #2c4335;
 }
 
 .btnWhatsapp[aria-disabled="true"] {
@@ -176,7 +176,7 @@
 }
 
 .btnSendAll {
-  background: #15803d !important;
+  background: #3b5846 !important;
   color: #ffffff !important;
   border: none !important;
   padding: 8px 16px !important;
@@ -189,6 +189,6 @@
 }
 
 .btnSendAll:hover:not(:disabled) {
-  background: #166534 !important;
+  background: #2c4335 !important;
   transform: translateY(-1px) !important;
 }

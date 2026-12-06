@@ -165,13 +165,13 @@ export function SuperAdminClinicsPage() {
         </button>
       </header>
 
-      {error && <div style={{ color: "#ef4444", marginBottom: "16px" }}>{error}</div>}
+      {error && <div style={{ color: "#b4473c", marginBottom: "16px" }}>{error}</div>}
 
       <div className={styles.tableCard}>
         {isLoading ? (
-          <div style={{ padding: "24px", textAlign: "center", color: "#64748b" }}>Carregando clínicas...</div>
+          <div style={{ padding: "24px", textAlign: "center", color: "#766d62" }}>Carregando clínicas...</div>
         ) : clinics.length === 0 ? (
-          <div style={{ padding: "24px", textAlign: "center", color: "#64748b" }}>Nenhuma clínica cadastrada.</div>
+          <div style={{ padding: "24px", textAlign: "center", color: "#766d62" }}>Nenhuma clínica cadastrada.</div>
         ) : (
           <>
             {/* Tabela para Desktop */}

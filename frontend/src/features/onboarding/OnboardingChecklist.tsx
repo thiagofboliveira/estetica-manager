@@ -277,7 +277,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
                       type="button"
                       onClick={handleOpenGoalModal}
                       className={styles.stepActionBtn}
-                      style={{ background: "#f0fdf4", border: "1px solid #86efac", color: "#166534" }}
+                      style={{ background: "#eef3ef", border: "1px solid #86efac", color: "#2c4335" }}
                     >
                       <span>Definir</span>
                       <IconArrowRight width="13" height="13" />
@@ -289,7 +289,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
                     </Link>
                   )
                 ) : (
-                  <span style={{ fontSize: "11.5px", fontWeight: 700, color: "#16a34a" }}>
+                  <span style={{ fontSize: "11.5px", fontWeight: 700, color: "#4a6b57" }}>
                     Pronto ✓
                   </span>
                 )}
@@ -356,7 +356,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
             </div>
 
             <div>
-              <span style={{ fontSize: "12px", fontWeight: 600, color: "#475569", display: "block", marginBottom: "6px" }}>
+              <span style={{ fontSize: "12px", fontWeight: 600, color: "#5c554b", display: "block", marginBottom: "6px" }}>
                 Valores sugeridos:
               </span>
               <div className={styles.chipRow}>

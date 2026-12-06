@@ -215,7 +215,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
 
               <div className={styles.kpiCard}>
                 <span className={styles.kpiLabel}>Realizados / Concluídos</span>
-                <strong className={styles.kpiValue} style={{ color: "#10b981" }}>
+                <strong className={styles.kpiValue} style={{ color: "#4a6b57" }}>
                   {stats.completed}
                 </strong>
                 <span className={styles.kpiNote}>
@@ -225,7 +225,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
 
               <div className={`${styles.kpiCard} ${stats.noShow > 0 ? styles.kpiCardAlert : ""}`}>
                 <span className={styles.kpiLabel}>Faltas (No-Show)</span>
-                <strong className={styles.kpiValue} style={{ color: stats.noShow > 0 ? "#ef4444" : undefined }}>
+                <strong className={styles.kpiValue} style={{ color: stats.noShow > 0 ? "#b4473c" : undefined }}>
                   {stats.noShow}
                 </strong>
                 <span className={styles.kpiNote}>
@@ -270,7 +270,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
                       className={styles.rateBarFill}
                       style={{
                         width: `${stats.attendanceRate ?? 0}%`,
-                        background: "#10b981",
+                        background: "#4a6b57",
                       }}
                     />
                   </div>
@@ -279,7 +279,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
                 <div className={styles.rateBarRow}>
                   <div className={styles.rateBarLabelRow}>
                     <span>Taxa de Faltas (No-Show)</span>
-                    <strong style={{ color: stats.noShow > 0 ? "#ef4444" : undefined }}>
+                    <strong style={{ color: stats.noShow > 0 ? "#b4473c" : undefined }}>
                       {stats.noShowRate !== null ? `${stats.noShowRate}%` : "0%"}
                     </strong>
                   </div>
@@ -288,7 +288,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
                       className={styles.rateBarFill}
                       style={{
                         width: `${stats.noShowRate ?? 0}%`,
-                        background: "#ef4444",
+                        background: "#b4473c",
                       }}
                     />
                   </div>
@@ -297,7 +297,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
                 <div className={styles.rateBarRow}>
                   <div className={styles.rateBarLabelRow}>
                     <span>Taxa de Cancelamentos</span>
-                    <strong style={{ color: stats.cancelled > 0 ? "#f59e0b" : undefined }}>
+                    <strong style={{ color: stats.cancelled > 0 ? "#b7791f" : undefined }}>
                       {stats.cancelRate !== null ? `${stats.cancelRate}%` : "0%"}
                     </strong>
                   </div>
@@ -306,7 +306,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
                       className={styles.rateBarFill}
                       style={{
                         width: `${stats.cancelRate ?? 0}%`,
-                        background: "#f59e0b",
+                        background: "#b7791f",
                       }}
                     />
                   </div>

@@ -144,7 +144,7 @@
 }
 
 .badgeBefore {
-  background: #3b82f6;
+  background: #4a6b57;
   color: #ffffff;
 }
 
@@ -154,7 +154,7 @@
 }
 
 .badgeGeneral {
-  background: #64748b;
+  background: #766d62;
   color: #ffffff;
 }
 
@@ -163,7 +163,7 @@
   bottom: 8px;
   right: 8px;
   background: rgba(15, 23, 42, 0.75);
-  color: #f8fafc;
+  color: #faf8f5;
   padding: 3px 8px;
   border-radius: 12px;
   font-size: 0.7rem;
@@ -456,7 +456,7 @@
 }
 
 .lightboxMeta {
-  color: #f8fafc;
+  color: #faf8f5;
   margin-top: 1rem;
   text-align: center;
   max-width: 600px;

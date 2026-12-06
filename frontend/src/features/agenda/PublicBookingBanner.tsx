@@ -126,7 +126,7 @@ export function PublicBookingBanner() {
                       height: "48px",
                       borderRadius: "50%",
                       objectFit: "cover",
-                      border: "2px solid #d97706",
+                      border: "2px solid #b7791f",
                       flexShrink: 0,
                     }}
                   />
@@ -136,8 +136,8 @@ export function PublicBookingBanner() {
                       width: "48px",
                       height: "48px",
                       borderRadius: "50%",
-                      background: "linear-gradient(135deg, #fef3c7, #fde68a)",
-                      color: "#92400e",
+                      background: "linear-gradient(135deg, #f6ecd5, #ecdcae)",
+                      color: "#8a5a14",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",

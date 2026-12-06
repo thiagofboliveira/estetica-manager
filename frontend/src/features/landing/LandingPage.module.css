@@ -746,9 +746,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #059669;
+  background: rgba(74, 107, 87, 0.1);
+  border: 1px solid rgba(74, 107, 87, 0.3);
+  color: #4a6b57;
   font-size: 14px;
   font-weight: 700;
   padding: 8px 18px;
@@ -757,8 +757,8 @@
 }
 
 :global([data-theme="dark"]) .pricingTrialPill {
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
+  background: rgba(74, 107, 87, 0.2);
+  color: #8fb59c;
   border-color: rgba(52, 211, 153, 0.35);
 }
 
@@ -796,7 +796,7 @@
 }
 
 .annualCard {
-  border: 2px solid #f59e0b;
+  border: 2px solid #b7791f;
 }
 
 .cardTopBadge {
@@ -816,7 +816,7 @@
 }
 
 .annualBadge {
-  background: #f59e0b;
+  background: #b7791f;
 }
 
 .cardTitle {
@@ -869,16 +869,16 @@
   display: inline-block;
   font-size: 11px;
   font-weight: 700;
-  color: #059669;
-  background: rgba(16, 185, 129, 0.12);
+  color: #4a6b57;
+  background: rgba(74, 107, 87, 0.12);
   padding: 2px 8px;
   border-radius: 4px;
   margin-top: 6px;
 }
 
 :global([data-theme="dark"]) .savingsTag {
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
+  background: rgba(74, 107, 87, 0.2);
+  color: #8fb59c;
 }
 
 .pricingFeaturesMini {
@@ -901,7 +901,7 @@
 }
 
 .pricingFeaturesMini li span:first-child {
-  color: #10b981;
+  color: #4a6b57;
   font-weight: 700;
 }
 

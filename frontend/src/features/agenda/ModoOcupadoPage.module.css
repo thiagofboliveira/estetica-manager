@@ -64,7 +64,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--success, #22c55e);
+  background: var(--success, #4a6b57);
   color: #fff;
   border: none;
   border-radius: 10px;

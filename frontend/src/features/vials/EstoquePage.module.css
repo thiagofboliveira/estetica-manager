@@ -25,13 +25,13 @@
 .title {
   font-size: 24px;
   font-weight: 700;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
   margin: 0;
 }
 
 .subtitle {
   font-size: 14px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   margin: 0;
 }
 
@@ -39,7 +39,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--accent, #6366f1);
+  background: var(--accent, #4a6b57);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-md, 8px);
@@ -48,7 +48,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 1px 3px rgba(74, 107, 87, 0.2);
 }
 
 .primaryBtn:hover {
@@ -64,7 +64,7 @@
 
 .metricCard {
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: var(--radius-lg, 12px);
   padding: 16px;
   display: flex;
@@ -75,33 +75,33 @@
 
 .metricCardAlert {
   background: rgba(254, 243, 199, 0.4);
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: rgba(183, 121, 31, 0.3);
 }
 
 .metricLabel {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   font-weight: 600;
 }
 
 .metricValue {
   font-size: 22px;
   font-weight: 700;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
 }
 
 .metricNote {
   font-size: 12px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
 }
 
 /* Tabs */
 .tabGroup {
   display: flex;
   gap: 8px;
-  border-bottom: 1px solid var(--border, #e2e8f0);
+  border-bottom: 1px solid var(--border, #e7e1d8);
   padding-bottom: 8px;
 }
 
@@ -111,15 +111,15 @@
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tabBtnActive {
-  background: var(--surface-hover, rgba(99, 102, 241, 0.1));
-  color: var(--accent, #6366f1);
+  background: var(--surface-hover, rgba(74, 107, 87, 0.1));
+  color: var(--accent, #4a6b57);
 }
 
 /* Vials Grid */
@@ -131,7 +131,7 @@
 
 .vialCard {
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: var(--radius-lg, 12px);
   padding: 20px;
   display: flex;
@@ -161,7 +161,7 @@
 .vialName {
   font-size: 16px;
   font-weight: 700;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
   margin: 0;
   word-break: break-word;
   overflow-wrap: break-word;
@@ -170,7 +170,7 @@
 
 .vialMeta {
   font-size: 12.5px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   margin-top: 2px;
   word-break: break-word;
   overflow-wrap: break-word;
@@ -189,17 +189,17 @@
 
 .badgeNormal {
   background: rgba(34, 197, 94, 0.12);
-  color: #15803d;
+  color: #3b5846;
 }
 
 .badgeWarning {
-  background: rgba(245, 158, 11, 0.15);
-  color: #b45309;
+  background: rgba(183, 121, 31, 0.15);
+  color: #8a5a14;
 }
 
 .badgeDanger {
-  background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  background: rgba(180, 71, 60, 0.15);
+  color: #b4473c;
 }
 
 /* Progress */
@@ -212,14 +212,14 @@
 .progressTrack {
   width: 100%;
   height: 10px;
-  background: var(--border, #e2e8f0);
+  background: var(--border, #e7e1d8);
   border-radius: 5px;
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
-  background: var(--accent, #6366f1);
+  background: var(--accent, #4a6b57);
   border-radius: 5px;
   transition: width 0.3s ease;
 }
@@ -228,24 +228,24 @@
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
 }
 
 .progressCurrent {
   font-weight: 700;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
 }
 
 .riskBanner {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px dashed rgba(245, 158, 11, 0.4);
+  background: rgba(183, 121, 31, 0.08);
+  border: 1px dashed rgba(183, 121, 31, 0.4);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 12.5px;
-  color: #b45309;
+  color: #8a5a14;
 }
 
 .vialActions {
@@ -260,23 +260,23 @@
   align-items: center;
   gap: 6px;
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: 8px;
   padding: 6px 12px;
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text, #0f172a);
+  color: var(--text, #2a2622);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .actionBtn:hover {
-  background: var(--surface-hover, #f8fafc);
-  border-color: #cbd5e1;
+  background: var(--surface-hover, #faf8f5);
+  border-color: #d6cec2;
 }
 
 .actionBtnPrimary {
-  background: var(--accent, #6366f1);
+  background: var(--accent, #4a6b57);
   color: #ffffff;
   border-color: transparent;
 }
@@ -287,7 +287,7 @@
 
 .emptyState {
   background: var(--surface, #ffffff);
-  border: 1px dashed var(--border, #cbd5e1);
+  border: 1px dashed var(--border, #d6cec2);
   border-radius: 12px;
   padding: 48px 24px;
   text-align: center;
@@ -300,13 +300,13 @@
 .emptyTitle {
   font-size: 16px;
   font-weight: 700;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
   margin: 0;
 }
 
 .emptyDesc {
   font-size: 13.5px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   max-width: 440px;
   margin: 0;
 }
@@ -330,27 +330,27 @@
 
 .searchInput {
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: var(--radius-md, 8px);
   padding: 8px 14px;
   font-size: 13.5px;
-  color: var(--text, #0f172a);
+  color: var(--text, #2a2622);
   outline: none;
   min-width: 240px;
   transition: border-color 0.2s;
 }
 
 .searchInput:focus {
-  border-color: var(--accent, #6366f1);
+  border-color: var(--accent, #4a6b57);
 }
 
 .selectInput {
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: var(--radius-md, 8px);
   padding: 8px 12px;
   font-size: 13px;
-  color: var(--text, #0f172a);
+  color: var(--text, #2a2622);
   outline: none;
   cursor: pointer;
 }
@@ -360,7 +360,7 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
   cursor: pointer;
   user-select: none;
 }
@@ -382,8 +382,8 @@
 }
 
 .catInjectable {
-  background: rgba(59, 130, 246, 0.12);
-  color: #1d4ed8;
+  background: rgba(74, 107, 87, 0.12);
+  color: #2c4335;
 }
 
 .catThread {
@@ -398,12 +398,12 @@
 
 .catConsumable {
   background: rgba(100, 116, 139, 0.12);
-  color: #475569;
+  color: #5c554b;
 }
 
 .catOther {
   background: rgba(148, 163, 184, 0.12);
-  color: #64748b;
+  color: #766d62;
 }
 
 /* Stock Card */
@@ -416,13 +416,13 @@
 .stockNumber {
   font-size: 24px;
   font-weight: 700;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2a2622);
 }
 
 .stockUnit {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #766d62);
 }
 
 .stockLowAlert {
@@ -431,8 +431,8 @@
   gap: 4px;
   font-size: 11.5px;
   font-weight: 700;
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.15);
+  color: #8a5a14;
+  background: rgba(183, 121, 31, 0.15);
   padding: 2px 8px;
   border-radius: 12px;
 }
@@ -440,7 +440,7 @@
 /* Table */
 .tableContainer {
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, #e7e1d8);
   border-radius: var(--radius-lg, 12px);
   overflow-x: auto;
 }
@@ -453,11 +453,11 @@
 }
 
 .dataTable th {
-  background: var(--surface-hover, #f8fafc);
-  color: var(--text-muted, #64748b);
+  background: var(--surface-hover, #faf8f5);
+  color: var(--text-muted, #766d62);
   font-weight: 600;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border, #e2e8f0);
+  border-bottom: 1px solid var(--border, #e7e1d8);
   text-transform: uppercase;
   font-size: 11px;
   letter-spacing: 0.5px;
@@ -465,8 +465,8 @@
 
 .dataTable td {
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border, #e2e8f0);
-  color: var(--text, #0f172a);
+  border-bottom: 1px solid var(--border, #e7e1d8);
+  color: var(--text, #2a2622);
 }
 
 .dataTable tr:last-child td {

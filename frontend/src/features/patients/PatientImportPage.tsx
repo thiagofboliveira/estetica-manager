@@ -172,8 +172,8 @@ export function PatientImportPage() {
                 marginTop: "16px",
                 padding: "16px",
                 borderRadius: "8px",
-                border: "1px solid var(--border-color, #e2e8f0)",
-                backgroundColor: "var(--bg-card-subtle, #f8fafc)",
+                border: "1px solid var(--border-color, #e7e1d8)",
+                backgroundColor: "var(--bg-card-subtle, #faf8f5)",
                 textAlign: "left"
               }}>
                 <label style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 600, cursor: "pointer" }}>
@@ -184,7 +184,7 @@ export function PatientImportPage() {
                   />
                   <span>🎯 Gerar oportunidades de retorno imediatas no "Quem chamar hoje?"</span>
                 </label>
-                <p style={{ margin: "6px 0 12px 24px", fontSize: "0.875rem", color: "var(--text-muted, #64748b)" }}>
+                <p style={{ margin: "6px 0 12px 24px", fontSize: "0.875rem", color: "var(--text-muted, #766d62)" }}>
                   Cria a fila de contato para chamar essas pacientes de volta logo no 1º dia de uso.
                 </p>
                 {generateOpportunities && (
@@ -198,7 +198,7 @@ export function PatientImportPage() {
                       style={{
                         padding: "8px 12px",
                         borderRadius: "6px",
-                        border: "1px solid var(--border-color, #cbd5e1)",
+                        border: "1px solid var(--border-color, #d6cec2)",
                         width: "100%",
                         maxWidth: "360px",
                         backgroundColor: "var(--bg-input, #ffffff)"
@@ -250,21 +250,21 @@ export function PatientImportPage() {
             
             <div className={styles.resultStats}>
               <div className={styles.statItem}>
-                <span className={styles.statValue} style={{ color: "#059669" }}>{result.created_count}</span>
+                <span className={styles.statValue} style={{ color: "#4a6b57" }}>{result.created_count}</span>
                 <span className={styles.statLabel}>Cadastrados</span>
               </div>
               <div className={styles.statItem}>
-                <span className={styles.statValue} style={{ color: "#d97706" }}>{result.skipped_count}</span>
+                <span className={styles.statValue} style={{ color: "#b7791f" }}>{result.skipped_count}</span>
                 <span className={styles.statLabel}>Já existiam</span>
               </div>
               {result.opportunities_created_count != null && result.opportunities_created_count > 0 && (
                 <div className={styles.statItem}>
-                  <span className={styles.statValue} style={{ color: "#2563eb" }}>{result.opportunities_created_count}</span>
+                  <span className={styles.statValue} style={{ color: "#3b5846" }}>{result.opportunities_created_count}</span>
                   <span className={styles.statLabel}>Para chamar hoje</span>
                 </div>
               )}
               <div className={styles.statItem}>
-                <span className={styles.statValue} style={{ color: "#dc2626" }}>{result.errors.length}</span>
+                <span className={styles.statValue} style={{ color: "#b4473c" }}>{result.errors.length}</span>
                 <span className={styles.statLabel}>Inconsistências</span>
               </div>
             </div>
@@ -284,7 +284,7 @@ export function PatientImportPage() {
               {result.opportunities_created_count != null && result.opportunities_created_count > 0 && (
                 <button
                   className={styles.btnConfirm}
-                  style={{ backgroundColor: "#2563eb" }}
+                  style={{ backgroundColor: "#3b5846" }}
                   onClick={() => navigate("/retencao")}
                 >
                   <span>Ver "Quem Chamar Hoje"</span>
