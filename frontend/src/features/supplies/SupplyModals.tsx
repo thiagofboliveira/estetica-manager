@@ -52,7 +52,7 @@ export function CreateSupplyModal({ onClose }: { onClose: () => void }) {
         unit_measure: unitMeasure.trim().toUpperCase() || "UN",
         current_stock: currentStock ? Number(currentStock) : 0,
         min_stock_alert: minStockAlert ? Number(minStockAlert) : undefined,
-        cost_price: costPrice ? Number(costPrice) : undefined,
+        cost_price: costPrice ? costPrice.trim().replace(",", ".") : undefined,
         notes: notes.trim() || undefined,
       });
       onClose();

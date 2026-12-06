@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { EmptyState } from "@/ui/EmptyState";
 import { formatBRL } from "@/lib/money/format";
-import { money } from "@/lib/money/money";
+import { add, cmp, money, ZERO } from "@/lib/money/money";
 import { formatLocalDate } from "@/lib/format/date";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-management/ClinicScopeSelector";
@@ -73,10 +73,10 @@ export function DashboardPage() {
 
   // Cálculos de oportunidades quentes
   const retentionStats = useMemo(() => {
-    let totalPotential = 0;
+    let totalPotential = ZERO;
     let dueCount = 0;
     for (const card of retentionCards) {
-      totalPotential += Number(card.total_potential_value || 0);
+      totalPotential = add(totalPotential, money(card.total_potential_value || "0.00"));
       const timing = card.primary_opportunity?.timing;
       if (timing === "DUE" || timing === "OVERDUE") {
         dueCount++;
@@ -96,7 +96,7 @@ export function DashboardPage() {
       .sort((a, b) => {
         if (a.primary_opportunity?.timing === "OVERDUE" && b.primary_opportunity?.timing !== "OVERDUE") return -1;
         if (b.primary_opportunity?.timing === "OVERDUE" && a.primary_opportunity?.timing !== "OVERDUE") return 1;
-        return Number(b.total_potential_value || 0) - Number(a.total_potential_value || 0);
+        return cmp(money(b.total_potential_value || "0.00"), money(a.total_potential_value || "0.00"));
       });
   }, [retentionCards]);
 
@@ -452,7 +452,7 @@ export function DashboardPage() {
               Clientes na janela ideal para retoque ou novas sessões esta semana.
             </p>
             <div className={styles.opportunityHighlight}>
-              {formatBRL(money(retentionStats.totalPotential.toFixed(2)))}
+              {formatBRL(retentionStats.totalPotential)}
             </div>
             <span style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
               {retentionStats.dueCount} {retentionStats.dueCount === 1 ? "cliente pronta" : "clientes prontas"} para contato hoje

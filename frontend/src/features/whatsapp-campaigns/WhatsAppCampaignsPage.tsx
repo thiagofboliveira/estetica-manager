@@ -25,7 +25,7 @@ import {
   IconCheck,
 } from "@/ui/icons";
 import { formatBRL } from "@/lib/money/format";
-import { money } from "@/lib/money/money";
+import { add, money, ZERO } from "@/lib/money/money";
 import { MESSAGES, fillTemplate } from "@/lib/constants/messages";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./WhatsAppCampaignsPage.module.css";
@@ -153,8 +153,8 @@ export function WhatsAppCampaignsPage() {
   // Cálculos de KPIs
   const totalPotentialReturns = useMemo(() => {
     return retentionCards.reduce(
-      (sum, c) => sum + Number(c.total_potential_value || 0),
-      0
+      (sum, c) => add(sum, money(c.total_potential_value || "0.00")),
+      ZERO
     );
   }, [retentionCards]);
 
@@ -235,7 +235,7 @@ export function WhatsAppCampaignsPage() {
             {retentionCards.length}
           </span>
           <span className={styles.metricNote}>
-            {formatBRL(money(totalPotentialReturns.toFixed(2)))} em receita prevista
+            {formatBRL(totalPotentialReturns)} em receita prevista
           </span>
         </div>
 

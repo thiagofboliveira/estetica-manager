@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { formatBRL } from "@/lib/money/format";
-import { money } from "@/lib/money/money";
+import { add, money, ZERO } from "@/lib/money/money";
 import { useRetentionCards, useReengagement } from "@/features/retention/hooks";
 import type { DashboardParams } from "@/features/dashboard/api";
 import { ROICard } from "@/features/dashboard/ROICard";
@@ -33,13 +33,13 @@ export function RetentionReportTab({ params }: Props) {
   const cards = cardsQuery.data ?? [];
 
   const metrics = useMemo(() => {
-    let totalPotential = 0;
+    let totalPotential = ZERO;
     let overdueCount = 0;
     let dueCount = 0;
     let upcomingCount = 0;
 
     for (const card of cards) {
-      totalPotential += Number(card.total_potential_value || 0);
+      totalPotential = add(totalPotential, money(card.total_potential_value || "0.00"));
       const timing = card.primary_opportunity?.timing;
       if (timing === "OVERDUE") overdueCount++;
       else if (timing === "DUE") dueCount++;
@@ -97,7 +97,7 @@ export function RetentionReportTab({ params }: Props) {
               <div className={styles.kpiCard}>
                 <span className={styles.kpiLabel}>Valor Potencial na Mesa</span>
                 <strong className={styles.kpiValue} style={{ color: "var(--accent)" }}>
-                  {formatBRL(money(metrics.totalPotential.toFixed(2)))}
+                  {formatBRL(metrics.totalPotential)}
                 </strong>
                 <span className={styles.kpiNote}>
                   Em {metrics.totalCards} {metrics.totalCards === 1 ? "paciente com retorno previsto" : "pacientes com retorno previsto"}

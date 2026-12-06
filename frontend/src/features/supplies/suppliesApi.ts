@@ -43,7 +43,7 @@ export interface SupplyCreatePayload {
   unit_measure?: string;
   current_stock?: number;
   min_stock_alert?: number;
-  cost_price?: number;
+  cost_price?: string;
   notes?: string;
 }
 
@@ -54,7 +54,7 @@ export interface SupplyUpdatePayload {
   unit_measure?: string;
   current_stock?: number;
   min_stock_alert?: number;
-  cost_price?: number;
+  cost_price?: string;
   notes?: string;
   is_active?: boolean;
 }
