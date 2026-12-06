@@ -1,0 +1,113 @@
+"""Checkout: assinatura única, cupom reservado/devolvido, cancelamento da anterior."""
+
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+from uuid import uuid4
+
+import pytest
+
+from app.domain.billing.pricing import BillingCycle
+from app.models.subscription import SubscriptionStatus
+from app.schemas.billing import CheckoutIn, CouponValidateOut
+from app.services.billing_service import BillingService
+
+
+def _sub(status=SubscriptionStatus.TRIALING, asaas_subscription_id=None):
+    return SimpleNamespace(
+        id=uuid4(),
+        status=status,
+        trial_ends_at=datetime.now(UTC) + timedelta(days=5),
+        asaas_subscription_id=asaas_subscription_id,
+        pix_qrcode_payload=None,
+        invoice_url=None,
+    )
+
+
+def _service(sub, coupon=None, reserve_ok=True, asaas_error: Exception | None = None):
+    sub_repo, coupon_repo, clinic_repo, asaas = (MagicMock() for _ in range(4))
+    sub_repo.get_by_clinic_id.return_value = sub
+    clinic_repo.get_by_id.return_value = SimpleNamespace(
+        name="Clínica", document="123", phone="11999999999"
+    )
+    coupon_repo.get_by_code.return_value = coupon
+    coupon_repo.increment_redemption.return_value = reserve_ok
+    asaas.create_or_get_customer.return_value = "cus_1"
+    if asaas_error:
+        asaas.create_subscription.side_effect = asaas_error
+    else:
+        asaas.create_subscription.return_value = {"id": "sub_new", "invoiceUrl": "http://x"}
+    svc = BillingService(sub_repo, coupon_repo, clinic_repo, asaas)
+    return svc, coupon_repo, asaas
+
+
+def _valid_coupon(svc: BillingService, final="60.00"):
+    svc.validate_coupon = lambda code, cycle: CouponValidateOut(  # type: ignore[method-assign]
+        is_valid=True,
+        code=code,
+        original_amount="80.00",
+        discount_amount="20.00",
+        final_amount=final,
+        savings_percentage="25.00",
+    )
+
+
+def _checkout(svc, **kw):
+    return svc.checkout(
+        uuid4(), "a@b.com", "Ana", CheckoutIn(cycle=BillingCycle.MONTHLY, **kw)
+    )
+
+
+def test_assinatura_ativa_nao_permite_novo_checkout():
+    svc, _, asaas = _service(_sub(status=SubscriptionStatus.ACTIVE))
+    with pytest.raises(ValueError, match="ativa"):
+        _checkout(svc)
+    asaas.create_subscription.assert_not_called()
+
+
+def test_checkout_cancela_assinatura_anterior_antes_de_criar_a_nova():
+    svc, _, asaas = _service(_sub(asaas_subscription_id="sub_old"))
+    out = _checkout(svc)
+    asaas.cancel_subscription.assert_called_once_with("sub_old")
+    names = [c[0] for c in asaas.method_calls]
+    assert names.index("cancel_subscription") < names.index("create_subscription")
+    assert out.status
+
+
+def test_primeiro_checkout_nao_cancela_nada():
+    svc, _, asaas = _service(_sub())
+    _checkout(svc)
+    asaas.cancel_subscription.assert_not_called()
+
+
+def test_cupom_reservado_e_cobrado_com_desconto():
+    svc, coupon_repo, asaas = _service(_sub(), coupon=SimpleNamespace(id=uuid4()))
+    _valid_coupon(svc)
+    out = _checkout(svc, coupon_code="PROMO")
+    coupon_repo.increment_redemption.assert_called_once()
+    coupon_repo.release_redemption.assert_not_called()
+    assert out.amount == "60.00"
+    assert asaas.create_subscription.call_args.kwargs["value"] == Decimal("60.00")
+
+
+def test_cupom_esgotado_recusa_sem_chamar_asaas():
+    svc, coupon_repo, asaas = _service(
+        _sub(), coupon=SimpleNamespace(id=uuid4()), reserve_ok=False
+    )
+    _valid_coupon(svc)
+    with pytest.raises(ValueError, match="limite de usos"):
+        _checkout(svc, coupon_code="PROMO")
+    asaas.create_or_get_customer.assert_not_called()
+    coupon_repo.release_redemption.assert_not_called()
+
+
+def test_falha_no_asaas_devolve_o_cupom():
+    coupon = SimpleNamespace(id=uuid4())
+    svc, coupon_repo, _ = _service(
+        _sub(), coupon=coupon, asaas_error=RuntimeError("asaas fora")
+    )
+    _valid_coupon(svc)
+    with pytest.raises(RuntimeError):
+        _checkout(svc, coupon_code="PROMO")
+    coupon_repo.release_redemption.assert_called_once_with(coupon.id)
