@@ -31,6 +31,27 @@ from app.schemas.billing import (
 
 logger = logging.getLogger(__name__)
 
+PAST_DUE_GRACE_DAYS = 2
+_REVERSAL_EVENTS = (
+    "PAYMENT_REFUNDED",
+    "PAYMENT_CHARGEBACK_REQUESTED",
+    "PAYMENT_CHARGEBACK_DISPUTE",
+)
+
+
+def _payment_moment(payment_data: dict, fallback: datetime) -> datetime:
+    """Quando o pagamento ocorreu, segundo o Asaas (`paymentDate`/`confirmedDate`).
+
+    Usar a data do evento, e não "agora", torna o reenvio do mesmo webhook
+    idempotente: a mesma data produz o mesmo período."""
+    raw = payment_data.get("paymentDate") or payment_data.get("confirmedDate")
+    if raw:
+        try:
+            return datetime.fromisoformat(str(raw)[:10]).replace(tzinfo=UTC)
+        except ValueError:
+            pass
+    return fallback
+
 
 class BillingService:
     def __init__(
@@ -123,10 +144,17 @@ class BillingService:
             and sub.current_period_end is not None
             and now <= sub.current_period_end
         )
+        # Inadimplente recente: 2 dias de tolerância a partir do vencimento.
+        grace_base = sub.current_period_end or sub.trial_ends_at
+        in_grace = (
+            sub.status in (SubscriptionStatus.PAST_DUE, SubscriptionStatus.PAST_DUE.value)
+            and now <= grace_base + timedelta(days=PAST_DUE_GRACE_DAYS)
+        )
         is_subscription_active = (
             sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value)
             or is_trial_active
             or has_paid_period_left
+            or in_grace
         )
 
         status_str = sub.status.value if hasattr(sub.status, "value") else str(sub.status)
@@ -362,29 +390,52 @@ class BillingService:
         now = datetime.now(UTC)
 
         if event in ("PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"):
-            sub.status = SubscriptionStatus.ACTIVE.value
-            sub.current_period_start = now
+            paid_at = _payment_moment(payment_data, now)
             months_to_add = 1
             if sub.cycle in (BillingCycle.QUARTERLY, BillingCycle.QUARTERLY.value):
                 months_to_add = 3
             elif sub.cycle in (BillingCycle.YEARLY, BillingCycle.YEARLY.value):
                 months_to_add = 12
             # Aproximação mensal de 30 dias
-            sub.current_period_end = now + timedelta(days=30 * months_to_add)
+            sub.current_period_start = paid_at
+            sub.current_period_end = paid_at + timedelta(days=30 * months_to_add)
+            # Pagamento de quem já cancelou honra o período, mas não reativa.
+            if sub.status not in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value):
+                sub.status = SubscriptionStatus.ACTIVE.value
             if payment_data.get("invoiceUrl"):
                 sub.invoice_url = payment_data["invoiceUrl"]
-            logger.info("Assinatura %s ativada com sucesso até %s", sub.id, sub.current_period_end)
+            logger.info("Assinatura %s paga; período até %s", sub.id, sub.current_period_end)
 
         elif event == "PAYMENT_OVERDUE":
-            # Concede 2 dias de tolerância antes de travar
-            sub.status = SubscriptionStatus.PAST_DUE.value
-            logger.info("Assinatura %s marcada como PAST_DUE", sub.id)
+            # Evento atrasado/fora de ordem: se já há período pago vigente, esta
+            # cobrança vencida é antiga e não pode rebaixar quem pagou depois.
+            period_end = sub.current_period_end
+            if sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value) and (
+                period_end is not None and period_end > now
+            ):
+                logger.info("PAYMENT_OVERDUE ignorado (período pago vigente): %s", sub.id)
+            elif sub.status not in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value):
+                sub.status = SubscriptionStatus.PAST_DUE.value
+                logger.info("Assinatura %s marcada como PAST_DUE", sub.id)
 
-        elif event in ("SUBSCRIPTION_DELETED", "PAYMENT_REFUNDED"):
+        elif event == "SUBSCRIPTION_DELETED":
             sub.status = SubscriptionStatus.CANCELED.value
-            if event == "PAYMENT_REFUNDED":
-                # Dinheiro devolvido: sem período pago a honrar.
-                sub.current_period_end = now
             logger.info("Assinatura %s cancelada", sub.id)
+
+        elif event in _REVERSAL_EVENTS:
+            # Dinheiro devolvido ou contestado: sem período pago a honrar e sem
+            # novas cobranças (best-effort: o webhook não pode falhar por isso).
+            sub.status = SubscriptionStatus.CANCELED.value
+            sub.current_period_end = now
+            if sub.asaas_subscription_id:
+                try:
+                    self._asaas.cancel_subscription(sub.asaas_subscription_id)
+                except Exception:
+                    logger.exception("Falha ao cancelar assinatura %s após %s", sub.id, event)
+            logger.warning("Assinatura %s encerrada por %s", sub.id, event)
+
+        else:
+            # Inclui PAYMENT_DELETED (cobrança removida, p.ex. ao cancelarmos): sem efeito.
+            logger.info("Evento Asaas sem ação: %s", event)
 
         self._sub_repo.flush()

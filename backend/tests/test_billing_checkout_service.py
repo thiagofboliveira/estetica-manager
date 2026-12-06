@@ -20,6 +20,7 @@ def _sub(status=SubscriptionStatus.TRIALING, asaas_subscription_id=None):
         status=status,
         trial_ends_at=datetime.now(UTC) + timedelta(days=5),
         asaas_subscription_id=asaas_subscription_id,
+        current_period_end=None,
         pix_qrcode_payload=None,
         invoice_url=None,
     )
@@ -267,3 +268,98 @@ def test_estorno_encerra_o_acesso_na_hora():
     )
     assert sub.status == "CANCELED"
     assert sub.current_period_end <= datetime.now(UTC)
+
+
+# --- Webhook robusto (CR-35) ---------------------------------------------------
+
+
+def _webhook(sub, event, payload=None):
+    sub_repo, asaas = MagicMock(), MagicMock()
+    sub_repo.get_by_asaas_subscription_id.return_value = sub
+    svc = BillingService(sub_repo, MagicMock(), MagicMock(), asaas)
+    svc.handle_asaas_webhook(event, {"subscription": "sub_1", **(payload or {})})
+    return asaas
+
+
+def _ativa(period_end):
+    sub = _sub(status=SubscriptionStatus.ACTIVE, asaas_subscription_id="sub_1")
+    sub.cycle = BillingCycle.MONTHLY
+    sub.current_period_end = period_end
+    return sub
+
+
+def test_confirmacao_reenviada_e_idempotente():
+    sub = _ativa(None)
+    _webhook(sub, "PAYMENT_CONFIRMED", {"paymentDate": "2026-12-01"})
+    first = (sub.current_period_start, sub.current_period_end)
+    _webhook(sub, "PAYMENT_CONFIRMED", {"paymentDate": "2026-12-01"})
+    assert (sub.current_period_start, sub.current_period_end) == first
+    assert sub.current_period_end - sub.current_period_start == timedelta(days=30)
+
+
+def test_overdue_atrasado_nao_rebaixa_quem_ja_pagou():
+    sub = _ativa(datetime.now(UTC) + timedelta(days=20))
+    _webhook(sub, "PAYMENT_OVERDUE")
+    assert sub.status == SubscriptionStatus.ACTIVE
+
+
+def test_overdue_com_periodo_vencido_rebaixa_para_past_due():
+    sub = _ativa(datetime.now(UTC) - timedelta(days=1))
+    _webhook(sub, "PAYMENT_OVERDUE")
+    assert sub.status == "PAST_DUE"
+
+
+def test_overdue_nao_reativa_nem_rebaixa_cancelada():
+    sub = _sub(status=SubscriptionStatus.CANCELED, asaas_subscription_id="sub_1")
+    _webhook(sub, "PAYMENT_OVERDUE")
+    assert sub.status == SubscriptionStatus.CANCELED
+
+
+def test_pagamento_de_cancelada_estende_periodo_sem_reativar():
+    sub = _sub(status=SubscriptionStatus.CANCELED, asaas_subscription_id="sub_1")
+    sub.cycle = BillingCycle.MONTHLY
+    _webhook(sub, "PAYMENT_RECEIVED")
+    assert sub.status == SubscriptionStatus.CANCELED
+    assert sub.current_period_end is not None
+
+
+@pytest.mark.parametrize("event", ["PAYMENT_CHARGEBACK_REQUESTED", "PAYMENT_CHARGEBACK_DISPUTE"])
+def test_chargeback_encerra_acesso_e_cancela_cobrancas(event):
+    sub = _ativa(datetime.now(UTC) + timedelta(days=20))
+    asaas = _webhook(sub, event)
+    assert sub.status == "CANCELED"
+    assert sub.current_period_end <= datetime.now(UTC)
+    asaas.cancel_subscription.assert_called_once_with("sub_1")
+
+
+def test_falha_ao_cancelar_no_asaas_nao_derruba_o_webhook():
+    sub = _ativa(datetime.now(UTC) + timedelta(days=20))
+    sub_repo, asaas = MagicMock(), MagicMock()
+    sub_repo.get_by_asaas_subscription_id.return_value = sub
+    asaas.cancel_subscription.side_effect = RuntimeError("asaas fora")
+    BillingService(sub_repo, MagicMock(), MagicMock(), asaas).handle_asaas_webhook(
+        "PAYMENT_CHARGEBACK_REQUESTED", {"subscription": "sub_1"}
+    )
+    assert sub.status == "CANCELED"
+
+
+def test_payment_deleted_nao_tem_efeito():
+    sub = _ativa(datetime.now(UTC) + timedelta(days=20))
+    _webhook(sub, "PAYMENT_DELETED")
+    assert sub.status == SubscriptionStatus.ACTIVE
+
+
+def test_past_due_tem_tolerancia_de_2_dias():
+    def status_com_vencimento(dias_atras):
+        sub = _sub(status=SubscriptionStatus.PAST_DUE)
+        sub.trial_ends_at = datetime.now(UTC) - timedelta(days=60)
+        sub.cycle, sub.plan_id, sub.amount = BillingCycle.MONTHLY, "pro", Decimal("80.00")
+        sub.trial_started_at = sub.trial_ends_at - timedelta(days=14)
+        sub.current_period_start = None
+        sub.current_period_end = datetime.now(UTC) - timedelta(days=dias_atras)
+        repo = MagicMock()
+        repo.get_by_clinic_id.return_value = sub
+        return BillingService(repo, MagicMock(), MagicMock(), MagicMock()).get_status(uuid4())
+
+    assert status_com_vencimento(1).is_subscription_active is True
+    assert status_com_vencimento(3).is_subscription_active is False
