@@ -10,7 +10,7 @@ import s from "./DashboardSkeleton.module.css";
  */
 export function DashboardSkeleton() {
   return (
-    <div className={s.page} aria-busy="true" aria-label="Carregando painel de controle">
+    <div className={s.page} role="status" aria-busy="true" aria-label="Carregando painel de controle">
       {/* Header */}
       <header className={s.header}>
         <div>

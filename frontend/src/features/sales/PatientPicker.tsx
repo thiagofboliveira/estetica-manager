@@ -26,9 +26,9 @@ export function PatientPicker({
     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
       <AsyncBoundary
         query={query}
-        skeleton={<p style={{ fontSize: "13px", color: "#766d62" }}>Carregando pacientes…</p>}
+        skeleton={<p style={{ fontSize: "13px", color: "#6a6157" }}>Carregando pacientes…</p>}
         empty={
-          <div style={{ padding: "8px 0", fontSize: "13px", color: "#766d62" }}>
+          <div style={{ padding: "8px 0", fontSize: "13px", color: "#6a6157" }}>
             Nenhuma paciente cadastrada.{" "}
             <Link to="/pacientes/novo" style={{ color: "var(--accent)", fontWeight: "600" }}>
               + Cadastrar nova paciente
@@ -39,7 +39,7 @@ export function PatientPicker({
         {(patients) => {
           if (!patients || patients.length === 0) {
             return (
-              <div style={{ padding: "8px 0", fontSize: "13px", color: "#766d62" }}>
+              <div style={{ padding: "8px 0", fontSize: "13px", color: "#6a6157" }}>
                 Nenhuma paciente encontrada.{" "}
                 <Link to="/pacientes/novo" style={{ color: "var(--accent)", fontWeight: "600" }}>
                   + Cadastrar nova paciente
@@ -51,6 +51,7 @@ export function PatientPicker({
           return (
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <select
+                aria-label="Paciente"
                 value={selected?.id || ""}
                 onChange={(e) => {
                   const pid = e.target.value;

@@ -286,6 +286,7 @@ export function PackageSaleForm() {
               {fields.map((field, index) => (
                 <div key={field.id} className="sale-form__line">
                   <select
+                    aria-label={`Procedimento ${index + 1}`}
                     value={lines[index]?.procedureId ?? ""}
                     onChange={(e) => {
                       const proc = procedures.find((p) => p.id === e.target.value);

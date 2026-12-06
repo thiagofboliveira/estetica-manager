@@ -314,7 +314,7 @@ export function PatientDetailPage() {
                       <h3 style={{ fontSize: "15px", fontWeight: 700, marginBottom: "8px", color: "#2a2622" }}>
                         Privacidade & Direitos do Titular (LGPD)
                       </h3>
-                      <p style={{ fontSize: "13px", color: "#766d62", marginBottom: "16px" }}>
+                      <p style={{ fontSize: "13px", color: "#6a6157", marginBottom: "16px" }}>
                         Ações para atender aos direitos de revogação de consentimento, portabilidade e eliminação de dados.
                       </p>
 
@@ -335,7 +335,7 @@ export function PatientDetailPage() {
                             onClick={handleOptOut}
                             disabled={optOut.isPending}
                             className="button button--secondary tap-target"
-                            style={{ fontSize: "13px", color: "#b7791f" }}
+                            style={{ fontSize: "13px", color: "#8a5a14" }}
                           >
                             🚫 Registrar Opt-Out
                           </button>
@@ -496,7 +496,7 @@ export function PatientDetailPage() {
                                   <span
                                     style={{
                                       background: "#f3efe9",
-                                      color: "#766d62",
+                                      color: "#6a6157",
                                       border: "1px solid #e7e1d8",
                                       padding: "3px 8px",
                                       borderRadius: "6px",

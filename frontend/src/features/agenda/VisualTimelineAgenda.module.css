@@ -479,7 +479,7 @@
   border-radius: 6px !important;
   min-height: auto !important;
   box-shadow: none !important;
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .freeSlot:hover .freeSlotBtn {

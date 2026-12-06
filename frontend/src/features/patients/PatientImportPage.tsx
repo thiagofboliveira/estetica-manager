@@ -254,7 +254,7 @@ export function PatientImportPage() {
                 <span className={styles.statLabel}>Cadastrados</span>
               </div>
               <div className={styles.statItem}>
-                <span className={styles.statValue} style={{ color: "#b7791f" }}>{result.skipped_count}</span>
+                <span className={styles.statValue} style={{ color: "#8a5a14" }}>{result.skipped_count}</span>
                 <span className={styles.statLabel}>Já existiam</span>
               </div>
               {result.opportunities_created_count != null && result.opportunities_created_count > 0 && (

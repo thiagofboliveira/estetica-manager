@@ -373,7 +373,7 @@ export function FinancialSettingsForm({ initial }: Props) {
                   borderRadius: "6px",
                   border: "1px dashed #d6cec2",
                   background: "transparent",
-                  color: "#766d62",
+                  color: "#6a6157",
                   cursor: "pointer",
                 }}
                 onClick={() => setValue("monthly_revenue_goal", "", { shouldDirty: true })}

@@ -50,6 +50,7 @@ export function ROICard({ params }: Props) {
               Receita de pacientes contatadas {label}
               <span
                 className={styles.infoIcon}
+                role="img"
                 title={ATTRIBUTION_EXPLANATION}
                 aria-label={ATTRIBUTION_EXPLANATION}
               >

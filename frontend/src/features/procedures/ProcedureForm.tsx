@@ -183,7 +183,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
 
       <div className="form__field" style={{ marginTop: "8px", marginBottom: "8px" }}>
         <span style={{ fontWeight: 600, fontSize: "0.95rem" }}>🖼️ Foto do Procedimento (Vitrine & Agendamento)</span>
-        <p style={{ margin: "2px 0 8px", fontSize: "0.82rem", color: "#766d62" }}>
+        <p style={{ margin: "2px 0 8px", fontSize: "0.82rem", color: "#6a6157" }}>
           Foto exibida para os clientes na agenda pública e catálogo.
         </p>
 
@@ -242,7 +242,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
             )}
 
             <div style={{ marginTop: "8px" }}>
-              <span style={{ fontSize: "0.78rem", color: "#766d62", display: "block", marginBottom: "4px" }}>
+              <span style={{ fontSize: "0.78rem", color: "#6a6157", display: "block", marginBottom: "4px" }}>
                 Ou selecione uma foto da nossa biblioteca clínica:
               </span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
@@ -314,7 +314,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
             />
           )}
         />
-        <span style={{ fontSize: "0.76rem", color: "#766d62" }}>
+        <span style={{ fontSize: "0.76rem", color: "#6a6157" }}>
           Insumos e materiais consumidos na sessão. Você pode ajustar a qualquer momento.
         </span>
       </label>
@@ -353,7 +353,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
             >
               🧪 Ficha Técnica do Procedimento (Baixa Automática)
             </h3>
-            <p style={{ margin: "3px 0 0", fontSize: "0.82rem", color: "#766d62" }}>
+            <p style={{ margin: "3px 0 0", fontSize: "0.82rem", color: "#6a6157" }}>
               Insumos e doses que este procedimento consome. O sistema dará baixa no estoque automaticamente a cada sessão realizada ou venda.
             </p>
           </div>
@@ -451,7 +451,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 border: "1px dashed #d6cec2",
                 textAlign: "center",
                 fontSize: "0.82rem",
-                color: "#766d62",
+                color: "#6a6157",
               }}
             >
               Nenhum insumo vinculado ainda. Selecione um insumo acima para automatizar o controle de estoque e custo real.
@@ -499,7 +499,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
 
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                        <span style={{ fontSize: "0.78rem", color: "#766d62" }}>Qtd:</span>
+                        <span style={{ fontSize: "0.78rem", color: "#6a6157" }}>Qtd:</span>
                         <input
                           type="number"
                           step="any"
@@ -520,7 +520,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                           R$ {subtotal.toFixed(2)}
                         </div>
                         {unitCost > 0 && (
-                          <div style={{ fontSize: "0.72rem", color: "#766d62" }}>
+                          <div style={{ fontSize: "0.72rem", color: "#6a6157" }}>
                             R$ {unitCost.toFixed(2)} / {unit}
                           </div>
                         )}
@@ -633,7 +633,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               min={0}
               placeholder="ex: 30"
             />
-            <span style={{ fontSize: "0.76rem", color: "#766d62" }}>
+            <span style={{ fontSize: "0.76rem", color: "#6a6157" }}>
               Intervalo para alimentar a fila inteligente "Quem chamar hoje?".
             </span>
           </label>

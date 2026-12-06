@@ -103,7 +103,7 @@
 }
 
 .featuredCard {
-  border-color: #b7791f;
+  border-color: #8a5a14;
 }
 
 .cardBadge {
@@ -174,7 +174,7 @@
 .originalPrice {
   text-decoration: line-through;
   font-size: 1.25rem;
-  color: #a39a8e;
+  color: #6a6157;
   margin-right: 0.5rem;
 }
 

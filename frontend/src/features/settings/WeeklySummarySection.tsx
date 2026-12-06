@@ -67,7 +67,7 @@ export function WeeklySummarySection() {
               Retenção Automática
             </span>
           </h2>
-          <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "#766d62" }}>
+          <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "#6a6157" }}>
             Receba toda segunda-feira o fechamento da semana: faturamento, lucro real e quantas pacientes chamar.
           </p>
         </div>
@@ -87,7 +87,7 @@ export function WeeklySummarySection() {
       </div>
 
       {loading ? (
-        <p style={{ fontSize: "0.85rem", color: "#766d62" }}>Carregando dados do resumo semanal…</p>
+        <p style={{ fontSize: "0.85rem", color: "#6a6157" }}>Carregando dados do resumo semanal…</p>
       ) : summary ? (
         <div style={{ background: "#faf8f5", border: "1px solid #e7e1d8", borderRadius: "8px", padding: "16px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", gap: "8px" }}>
@@ -116,20 +116,20 @@ export function WeeklySummarySection() {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "10px", marginBottom: "16px" }}>
             <div style={{ background: "#fff", padding: "10px", borderRadius: "6px", border: "1px solid #e7e1d8" }}>
-              <span style={{ fontSize: "0.72rem", color: "#766d62", display: "block" }}>Faturamento</span>
+              <span style={{ fontSize: "0.72rem", color: "#6a6157", display: "block" }}>Faturamento</span>
               <strong style={{ fontSize: "0.95rem", color: "#2a2622" }}>{formatBRL(summary.gross_revenue as Money)}</strong>
             </div>
             <div style={{ background: "#fff", padding: "10px", borderRadius: "6px", border: "1px solid #e7e1d8" }}>
-              <span style={{ fontSize: "0.72rem", color: "#766d62", display: "block" }}>Lucro Real</span>
+              <span style={{ fontSize: "0.72rem", color: "#6a6157", display: "block" }}>Lucro Real</span>
               <strong style={{ fontSize: "0.95rem", color: "#4a6b57" }}>{formatBRL(summary.net_profit as Money)}</strong>
             </div>
             <div style={{ background: "#fff", padding: "10px", borderRadius: "6px", border: "1px solid #e7e1d8" }}>
-              <span style={{ fontSize: "0.72rem", color: "#766d62", display: "block" }}>Atendimentos</span>
+              <span style={{ fontSize: "0.72rem", color: "#6a6157", display: "block" }}>Atendimentos</span>
               <strong style={{ fontSize: "0.95rem", color: "#2a2622" }}>{summary.sales_count}</strong>
             </div>
             <div style={{ background: "#fff", padding: "10px", borderRadius: "6px", border: "1px solid #e7e1d8" }}>
-              <span style={{ fontSize: "0.72rem", color: "#766d62", display: "block" }}>Chamar esta semana</span>
-              <strong style={{ fontSize: "0.95rem", color: "#b7791f" }}>{summary.pending_opportunities_count}</strong>
+              <span style={{ fontSize: "0.72rem", color: "#6a6157", display: "block" }}>Chamar esta semana</span>
+              <strong style={{ fontSize: "0.95rem", color: "#8a5a14" }}>{summary.pending_opportunities_count}</strong>
             </div>
           </div>
 
@@ -142,7 +142,7 @@ export function WeeklySummarySection() {
             >
               📲 {summary.whatsapp_url ? "Abrir prévia no WhatsApp" : "Copiar mensagem para WhatsApp"}
             </button>
-            <span style={{ fontSize: "0.75rem", color: "#766d62" }}>
+            <span style={{ fontSize: "0.75rem", color: "#6a6157" }}>
               🔒 Inclui link de descadastro com 1 clique no rodapé.
             </span>
           </div>

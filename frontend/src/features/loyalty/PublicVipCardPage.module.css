@@ -56,7 +56,7 @@
 
 .subtitle {
   font-size: 0.9rem;
-  color: #a39a8e;
+  color: #6a6157;
   margin: 0;
 }
 
@@ -266,7 +266,7 @@
 
 .progressFooter {
   font-size: 0.8rem;
-  color: #a39a8e;
+  color: #6a6157;
   line-height: 1.4;
 }
 
@@ -309,7 +309,7 @@
 
 .referralSub {
   font-size: 0.84rem;
-  color: #a39a8e;
+  color: #6a6157;
   margin: 2px 0 0;
   line-height: 1.4;
 }
@@ -426,7 +426,7 @@
 
 .rewardDesc {
   font-size: 0.8rem;
-  color: #a39a8e;
+  color: #6a6157;
   line-height: 1.35;
 }
 
@@ -456,7 +456,7 @@
 
 .needTag {
   font-size: 0.72rem;
-  color: #766d62;
+  color: #6a6157;
 }
 
 /* Booking CTA */
@@ -498,7 +498,7 @@
 .footer {
   text-align: center;
   font-size: 0.78rem;
-  color: #766d62;
+  color: #6a6157;
   margin-top: 8px;
   line-height: 1.5;
 }

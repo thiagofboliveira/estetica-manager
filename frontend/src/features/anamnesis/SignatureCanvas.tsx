@@ -148,7 +148,7 @@ export function SignatureCanvas({
               alignItems: "center",
               justifyContent: "center",
               pointerEvents: "none",
-              color: "#a39a8e",
+              color: "#6a6157",
               fontSize: "0.875rem",
             }}
           >
@@ -158,7 +158,7 @@ export function SignatureCanvas({
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: "0.75rem", color: "#766d62" }}>
+        <span style={{ fontSize: "0.75rem", color: "#6a6157" }}>
           {hasSignature ? "✓ Assinatura capturada" : "A assinatura é obrigatória"}
         </span>
         {hasSignature && (

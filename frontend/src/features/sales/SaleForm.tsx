@@ -212,6 +212,7 @@ export function SaleForm() {
             return (
               <>
                 <select
+                  aria-label="Procedimento"
                   value={procedureId}
                   onChange={(e) => setValue("procedureId", e.target.value, { shouldValidate: true })}
                 >

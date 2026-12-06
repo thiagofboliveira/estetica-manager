@@ -169,9 +169,9 @@ export function SuperAdminClinicsPage() {
 
       <div className={styles.tableCard}>
         {isLoading ? (
-          <div style={{ padding: "24px", textAlign: "center", color: "#766d62" }}>Carregando clínicas...</div>
+          <div style={{ padding: "24px", textAlign: "center", color: "#6a6157" }}>Carregando clínicas...</div>
         ) : clinics.length === 0 ? (
-          <div style={{ padding: "24px", textAlign: "center", color: "#766d62" }}>Nenhuma clínica cadastrada.</div>
+          <div style={{ padding: "24px", textAlign: "center", color: "#6a6157" }}>Nenhuma clínica cadastrada.</div>
         ) : (
           <>
             {/* Tabela para Desktop */}

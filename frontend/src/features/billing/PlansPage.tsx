@@ -12,6 +12,7 @@ import {
 } from "@/ui/icons";
 import {
   getPlans,
+  getSubscriptionStatus,
   createCheckout,
   type BillingCycle,
   type CouponValidation,
@@ -46,6 +47,14 @@ const CYCLE_DETAILS: Record<
 
 export function PlansPage() {
   const { user } = useAuth();
+  // Quem já usou ou superou o teste (expirada, ativa ou cancelada) não vê a promessa de 14 dias grátis.
+  const { data: billing } = useQuery({
+    queryKey: ["billing-status"],
+    queryFn: getSubscriptionStatus,
+    enabled: Boolean(user),
+    retry: false,
+  });
+  const trialExpired = Boolean(billing) && !billing?.is_trial_active;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inactive = searchParams.get("inativa") === "1";
@@ -242,10 +251,12 @@ export function PlansPage() {
         <p className={styles.subtitle}>
           Preço promocional vitalício garantido para as clínicas pioneiras. Escolha o ciclo ideal para você.
         </p>
-        <div className={styles.trialBannerBox}>
-          <IconClock width="18" height="18" />
-          <span>2 semanas (14 dias) grátis no primeiro mês sem cobrança imediata</span>
-        </div>
+        {!trialExpired && (
+          <div className={styles.trialBannerBox}>
+            <IconClock width="18" height="18" />
+            <span>2 semanas (14 dias) grátis no primeiro mês sem cobrança imediata</span>
+          </div>
+        )}
       </div>
 
       {/* Grid com os 3 Ciclos de Assinatura */}
@@ -412,10 +423,12 @@ export function PlansPage() {
               </div>
             )}
 
-            <div className={styles.summaryRow}>
-              <span>Período de Degustação</span>
-              <span style={{ color: "#4a6b57", fontWeight: 600 }}>14 dias grátis</span>
-            </div>
+            {!trialExpired && (
+              <div className={styles.summaryRow}>
+                <span>Período de Degustação</span>
+                <span style={{ color: "#4a6b57", fontWeight: 600 }}>14 dias grátis</span>
+              </div>
+            )}
 
             <div className={styles.summaryTotal}>
               <span>Total no primeiro ciclo:</span>

@@ -28,7 +28,7 @@
 }
 
 .vipBannerGold {
-  border-color: #b7791f;
+  border-color: #8a5a14;
   background: linear-gradient(135deg, #fbf6e9 0%, #ecdcae 100%);
 }
 
@@ -95,7 +95,7 @@
 
 .pointsSub {
   font-size: 0.95rem;
-  color: #766d62;
+  color: #6a6157;
   margin: 0;
 }
 
@@ -176,7 +176,7 @@
 
 .vipLinkButton:hover {
   background: #f3efe9;
-  border-color: #a39a8e;
+  border-color: #6a6157;
 }
 
 .adjustButton {
@@ -277,7 +277,7 @@
 
 .statLabel {
   font-size: 0.8rem;
-  color: #766d62;
+  color: #6a6157;
   margin-top: 4px;
 }
 
@@ -346,7 +346,7 @@
   text-align: left;
   padding: 10px 12px;
   border-bottom: 2px solid #e7e1d8;
-  color: #766d62;
+  color: #6a6157;
   font-weight: 600;
   font-size: 0.82rem;
   text-transform: uppercase;

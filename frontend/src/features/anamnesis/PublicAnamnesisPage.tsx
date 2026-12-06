@@ -37,7 +37,7 @@ export function PublicAnamnesisPage() {
     return (
       <div className={styles.wrapper}>
         <div className={styles.container}>
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#766d62" }}>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "#6a6157" }}>
             Carregando formulário de anamnese...
           </div>
         </div>
@@ -73,7 +73,7 @@ export function PublicAnamnesisPage() {
               Suas respostas foram registradas e já estão disponíveis para a profissional{" "}
               <strong>{form.professional_name}</strong> preparar o seu atendimento com total segurança.
             </p>
-            <p className={styles.successText} style={{ fontSize: "0.85rem", color: "#766d62" }}>
+            <p className={styles.successText} style={{ fontSize: "0.85rem", color: "#6a6157" }}>
               Muito obrigada por colaborar com a sua saúde e segurança!
             </p>
           </div>

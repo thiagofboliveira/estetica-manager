@@ -117,7 +117,7 @@ export function RetentionReportTab({ params }: Props) {
 
               <div className={styles.kpiCard}>
                 <span className={styles.kpiLabel}>Retornos para Esta Semana</span>
-                <strong className={styles.kpiValue} style={{ color: "#b7791f" }}>
+                <strong className={styles.kpiValue} style={{ color: "#8a5a14" }}>
                   {metrics.dueCount}
                 </strong>
                 <span className={styles.kpiNote}>

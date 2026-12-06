@@ -265,7 +265,7 @@ export function DashboardPage() {
             {unconfirmedSessions.length > 0 && (
               <span
                 className={styles.countBadge}
-                style={{ background: "rgba(183, 121, 31, 0.15)", color: "#b7791f" }}
+                style={{ background: "rgba(183, 121, 31, 0.15)", color: "#8a5a14" }}
               >
                 {unconfirmedSessions.length} pendente{unconfirmedSessions.length === 1 ? "" : "s"}
               </span>
@@ -326,7 +326,7 @@ export function DashboardPage() {
                 className={styles.cardIcon}
                 style={{
                   background: dueRetentionCards.length > 0 ? "rgba(225, 29, 72, 0.12)" : undefined,
-                  color: dueRetentionCards.length > 0 ? "#e11d48" : undefined,
+                  color: dueRetentionCards.length > 0 ? "#a3213f" : undefined,
                 }}
               >
                 <IconTarget width="18" height="18" />
@@ -340,7 +340,7 @@ export function DashboardPage() {
                   dueRetentionCards.length > 0
                     ? "rgba(225, 29, 72, 0.15)"
                     : "rgba(34, 197, 94, 0.15)",
-                color: dueRetentionCards.length > 0 ? "#e11d48" : "#4a6b57",
+                color: dueRetentionCards.length > 0 ? "#a3213f" : "#4a6b57",
               }}
             >
               {dueRetentionCards.length > 0

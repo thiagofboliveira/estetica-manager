@@ -114,7 +114,7 @@ export function AppLayout() {
               <span>Modo Ocupado</span>
             </Link>
 
-            <Link to="/vendas/nova" className={styles.btnNovaVenda}>
+            <Link to="/vendas/nova" className={styles.btnNovaVenda} aria-label="Nova venda">
               <IconPlus width="16" height="16" />
               <span>Nova Venda</span>
             </Link>
