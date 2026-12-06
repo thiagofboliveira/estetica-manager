@@ -29,23 +29,25 @@ Legenda: `[x]` DONE com teste · `[ ]` aberto · `[-]` adiado por decisão.
 | `CR-18` | I1 no front: somas com `money`, `cost_price` como string | `[x]` | — | Somas em `Number` e dinheiro enviado como float no JSON |
 | `CR-19` | Teste instável de reengajamento + 67 erros de ruff | `[x]` | — | O CI roda `ruff check .`; teste só olhava a página 1 de uma base que cresce |
 | `CR-23` | Rota pública `/procedures/templates` fora do paywall | `[x]` | CR-07 | Efeito colateral do CR-07 pego pela suíte. `tests/test_paywall_routes.py` impede recorrência |
+| `CR-22` | Códigos VIP regenerados + índice único em `upper(referral_code)` | `[x]` | CR-09 | Migration `0037` (sem DDL manual): regenera códigos do formato antigo/duplicados e cria `uq_patients_referral_code`. Banco de dev: 526 códigos fortes, 0 duplicados. `tests/test_referral_code_unique.py`. **Códigos antigos já compartilhados deixam de valer** (ok: não havia clientes) |
+| `CR-26` | Testes do checkout (cancelamento anterior, cupom reservado/devolvido) e do TTL de idempotência | `[x]` | CR-06, CR-17 | `tests/test_billing_checkout_service.py`, `tests/test_sale_idempotency_ttl.py` (mocks de repositório; a chamada real ao Asaas não é exercitada) |
 
 ## Aberto
 
 | ID | Task | Status | Depende | Nota |
 |---|---|:--:|---|---|
-| `CR-20` | Ligar `ENFORCE_SUBSCRIPTION=true` em produção | `[ ]` | CR-07 | Antes, conferir que toda clínica tem linha em `subscriptions`; senão clínicas legadas com trial vencido recebem 402 |
+| `CR-20` | Ligar `ENFORCE_SUBSCRIPTION=true` em produção | `[ ]` | CR-07 | Premissa antiga era falsa: **não há signup e a linha em `subscriptions` nasce sob demanda** (`get_or_create_subscription`, trial de 14 dias desde `clinic.created_at`; testado). Sem clientes, não há legado. Falta só definir a variável no deploy e, em dev, lembrar que a clínica semeada tem mais de 14 dias e receberá 402 |
 | `CR-21` | "Lucro realizado" derivado (sessões expiradas e custo real dos insumos) | `[ ]` | — | `net_profit`/`margin` são congelados (I3), então esses efeitos nunca chegam ao dashboard. **Não mutar o campo**: criar valor derivado. Decisão de produto |
-| `CR-22` | Regenerar códigos VIP antigos + índice único em `referral_code` | `[ ]` | CR-09 | Códigos `ANA-1234` seguem válidos e enumeráveis; buscar duplicatas antes do índice |
 | `CR-24` | Rate limit em Redis | `[ ]` | — | Hoje em memória por processo; com >1 worker o limite se multiplica |
 | `CR-25` | Banco efêmero/limpeza para a suíte | `[ ]` | — | A suíte grava no Postgres de dev sem limpar (>4 mil pacientes) |
-| `CR-26` | Testes do checkout (cancelamento anterior, liberação do cupom) e do TTL de idempotência | `[ ]` | CR-06, CR-17 | Código escrito; só a suíte existente o cobre indiretamente |
 | `CR-27` | Chamadas HTTP ao Asaas fora da transação | `[-]` | — | Seguram conexão do pool (tamanho 5) por até 20s. Mudança arquitetural |
 | `CR-28` | Ref do projeto Supabase fixo em `core/config.py` | `[-]` | — | Workaround de deploy; mexer arrisca a conexão de produção |
 | `CR-29` | `PlansPage.tsx` ainda usa `Number` para exibir valores | `[-]` | — | Só exibição, sem soma; baixo risco |
 
 ## Cuidados para quem continuar
 
+- **Schema só por migration (Alembic).** O deploy já roda `alembic upgrade head` (Dockerfile) e o CI também; nunca rode DDL à mão. Migrations rodam como owner (`DATABASE_URL_MIGRATIONS`), que ignora RLS.
+- Não há clientes ainda: `CR-24` (Redis) e `CR-25` (banco efêmero) perdem urgência; até haver escala, rodar **1 worker** (rate limit é em memória).
 - O ruff reordenou imports em arquivos fora do escopo; ao commitar, usar `git add -p`.
 - Mocks de `SessionRepository` precisam definir `_professional_id`, e o de `ProfessionalRepository`, `get_by_id().timezone` (ver `tests/test_session_service.py`).
 - A mensagem 409 do agendamento público mantém o prefixo "Desculpe, este horário acabou de ser ocupado" — testes dependem do texto.

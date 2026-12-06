@@ -48,6 +48,10 @@ cd frontend && npm run dev                              # :5173
 
 ⚠️ **`backend/.env` precisa apontar para a porta 5434** — o compose deste branch usa 5434, e um `.env` herdado de outro branch pode apontar 5435.
 
+## Schema
+
+Mudança de schema é **sempre uma migration Alembic** (`backend/alembic/versions/`) — nunca DDL manual. O deploy aplica `alembic upgrade head` sozinho.
+
 ## Verificação — "DONE exige evidência"
 
 
