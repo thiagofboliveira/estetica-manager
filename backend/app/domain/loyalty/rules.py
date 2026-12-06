@@ -1,8 +1,8 @@
-from decimal import Decimal
-from enum import StrEnum
 import math
 import secrets
 import string
+from decimal import Decimal
+from enum import StrEnum
 
 
 class VipTier(StrEnum):
@@ -67,13 +67,20 @@ def determine_vip_tier(cumulative_points: int) -> VipTier:
     return VipTier.BRONZE
 
 
+# Alfabeto sem caracteres ambíguos (0/O, 1/I/L): o código é digitado à mão
+# pela paciente indicada, mas precisa ser inviável de enumerar — ele é a
+# única credencial do Cartão VIP público (rota sem login).
+_REFERRAL_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+_REFERRAL_SUFFIX_LEN = 6
+
+
 def generate_referral_code(patient_name: str | None = None) -> str:
-    """Gera um código legível e amigável para indicação.
-    Ex: ANA-4820 ou VIP-7391"""
+    """Gera código de indicação legível e não enumerável.
+    Ex: ANA-K7M2Q9 ou VIP-X4P8TD (~887 milhões de combinações por prefixo)."""
     prefix = "VIP"
     if patient_name and len(patient_name.strip()) >= 3:
         clean_prefix = "".join(c for c in patient_name.upper() if c in string.ascii_uppercase)
         if len(clean_prefix) >= 3:
             prefix = clean_prefix[:3]
-    digits = "".join(secrets.choice(string.digits) for _ in range(4))
-    return f"{prefix}-{digits}"
+    suffix = "".join(secrets.choice(_REFERRAL_ALPHABET) for _ in range(_REFERRAL_SUFFIX_LEN))
+    return f"{prefix}-{suffix}"

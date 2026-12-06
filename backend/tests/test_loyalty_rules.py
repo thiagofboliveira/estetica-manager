@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 from app.domain.loyalty.rules import (
     VipTier,
     calculate_earned_points,
@@ -30,8 +31,14 @@ def test_determine_vip_tier():
 def test_generate_referral_code():
     code1 = generate_referral_code("Mariana Silva")
     assert code1.startswith("MAR-")
-    assert len(code1) == 8
+    assert len(code1) == 10
 
     code2 = generate_referral_code(None)
     assert code2.startswith("VIP-")
-    assert len(code2) == 8
+    assert len(code2) == 10
+
+
+def test_referral_code_nao_usa_caracteres_ambiguos():
+    for _ in range(200):
+        suffix = generate_referral_code("Ana Souza").split("-")[1]
+        assert not set(suffix) & set("01OILl")

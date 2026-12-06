@@ -1,8 +1,10 @@
+import logging
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 
 from app.api.deps import LoyaltySvc
+from app.api.v1.public_agenda import PublicQueryRateLimit
 from app.schemas.loyalty import (
     LoyaltyAdjustRequest,
     LoyaltyOverviewOut,
@@ -15,7 +17,6 @@ from app.schemas.loyalty import (
     ReferralInfoOut,
     SendVipEmailResponse,
 )
-import logging
 from app.services.loyalty_service import InsufficientPointsError, LoyaltyService
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,7 @@ router = APIRouter(prefix="/loyalty", tags=["loyalty"])
 
 
 @router.get("/public-card/{code}", response_model=PublicVipCardOut)
-def get_public_vip_card(code: str) -> PublicVipCardOut:
+def get_public_vip_card(code: str, _rate_limit: PublicQueryRateLimit) -> PublicVipCardOut:
     """Rota pública para visualização do Cartão VIP digital da paciente (sem senha)."""
     try:
         return LoyaltyService.get_public_vip_card(code)

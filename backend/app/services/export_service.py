@@ -8,11 +8,31 @@ Formatado para padrão brasileiro:
 
 import csv
 import io
+import re
 
 from app.repositories.patient import PatientRepository
 from app.repositories.procedure import ProcedureRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.session import SessionRepository
+
+_NUMERIC = re.compile(r"^[+-]?[\d.,]+$")
+
+
+def _neutralize(cell):
+    """Neutraliza injeção de fórmula (CSV injection): texto digitado por terceiros
+    (ex.: nome vindo do agendamento público como `=HYPERLINK(...)`) seria executado
+    pelo Excel da profissional. Números (inclusive negativos) passam intactos."""
+    if isinstance(cell, str) and cell and cell[0] in "=+-@\t\r" and not _NUMERIC.match(cell):
+        return "'" + cell
+    return cell
+
+
+class _SafeWriter:
+    def __init__(self, writer) -> None:
+        self._writer = writer
+
+    def writerow(self, row) -> None:
+        self._writer.writerow([_neutralize(c) for c in row])
 
 
 class ExportService:
@@ -31,7 +51,7 @@ class ExportService:
     def export_patients_csv(self) -> str:
         output = io.StringIO()
         output.write("\ufeff")  # UTF-8 BOM
-        writer = csv.writer(output, delimiter=";", quoting=csv.QUOTE_MINIMAL)
+        writer = _SafeWriter(csv.writer(output, delimiter=";", quoting=csv.QUOTE_MINIMAL))
 
         writer.writerow(
             [
@@ -60,7 +80,7 @@ class ExportService:
     def export_sales_csv(self) -> str:
         output = io.StringIO()
         output.write("\ufeff")
-        writer = csv.writer(output, delimiter=";", quoting=csv.QUOTE_MINIMAL)
+        writer = _SafeWriter(csv.writer(output, delimiter=";", quoting=csv.QUOTE_MINIMAL))
 
         writer.writerow(
             [
@@ -112,7 +132,7 @@ class ExportService:
     def export_sessions_csv(self) -> str:
         output = io.StringIO()
         output.write("\ufeff")
-        writer = csv.writer(output, delimiter=";", quoting=csv.QUOTE_MINIMAL)
+        writer = _SafeWriter(csv.writer(output, delimiter=";", quoting=csv.QUOTE_MINIMAL))
 
         writer.writerow(
             [

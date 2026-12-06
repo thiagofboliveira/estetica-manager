@@ -81,3 +81,15 @@ def test_export_sales_csv():
         "Ana Paula;PACKAGE;CREDIT;3;1200,00;100,00;60,00;300,00;200,00;540,00;45.0%;ACTIVE"
         in csv_content
     )
+
+
+def test_csv_neutraliza_injecao_de_formula():
+    from app.services.export_service import _neutralize
+
+    assert _neutralize('=HYPERLINK("http://x","clique")').startswith("'=")
+    assert _neutralize("@SUM(A1)").startswith("'@")
+    assert _neutralize("+cmd|' /C calc'!A0").startswith("'+")
+    # números e texto comum passam intactos
+    assert _neutralize("-150,00") == "-150,00"
+    assert _neutralize("1.500,00") == "1.500,00"
+    assert _neutralize("Maria") == "Maria"
