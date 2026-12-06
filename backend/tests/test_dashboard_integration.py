@@ -124,8 +124,25 @@ class TestHasAnyDataContrato:
     manualmente e coberto pela suíte pura de domínio, test_dashboard.py)."""
 
     def test_com_historico_e_true(
-        self, client: TestClient, auth_headers: dict[str, str]
+        self,
+        client: TestClient,
+        auth_headers: dict[str, str],
+        patient_id: str,
+        procedure_id: str,
     ) -> None:
+        # Autossuficiente: no banco efêmero não há histórico pré-existente.
+        sale = client.post(
+            "/api/v1/sales",
+            json={
+                "patient_id": patient_id,
+                "type": "SINGLE",
+                "items": [{"procedure_id": procedure_id, "quantity": 1}],
+                "payment_method": "PIX",
+                "installments": 1,
+            },
+            headers={**auth_headers, "Idempotency-Key": f"dash-{uuid.uuid4()}"},
+        )
+        assert sale.status_code in (200, 201), sale.text
         resp = client.get(
             "/api/v1/dashboard", params={"period": "this_month"}, headers=auth_headers
         )

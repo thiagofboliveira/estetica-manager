@@ -1,0 +1,100 @@
+"""Banco efêmero para a suíte (CR-25).
+
+Antes, a suíte gravava no Postgres de dev sem limpar (milhares de pacientes
+acumulados). Agora, por padrão, cada execução recria `estetica_test` no mesmo
+servidor, aplica `alembic upgrade head` e semeia só o necessário.
+
+- Roda ANTES de qualquer import de `app`, porque `settings` lê o ambiente na
+  importação.
+- `TEST_USE_DEV_DB=1` volta ao comportamento antigo (usa o banco do `.env`).
+- Nunca toca o banco de dev: o nome do banco de teste é fixo e distinto.
+"""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+BACKEND = Path(__file__).resolve().parent.parent
+TEST_DB = "estetica_test"
+
+# Dados mínimos que o /dev/login e os testes de integração assumem existir.
+_SEED = """
+INSERT INTO clinics (id, name, plan, is_active, created_at, updated_at)
+VALUES ('00000000-0000-0000-0000-0000000000c1', 'Clínica Zero (teste)', 'standard',
+        true, now(), now());
+INSERT INTO users (id, name, email, is_active, role, is_superuser, clinic_id,
+                   terms_accepted_at, terms_version, created_at, updated_at)
+VALUES ('00000000-0000-0000-0000-000000000001', 'Cliente Zero', 'cliente.zero@dev.local',
+        true, 'admin', true, '00000000-0000-0000-0000-0000000000c1',
+        now(), '2026-09-v1', now(), now());
+INSERT INTO professionals (id, user_id, name, timezone, is_active, clinic_id,
+                           slug, weekly_summary_enabled, weekly_summary_token, created_at, updated_at)
+VALUES ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001',
+        'Dra. Camila Vasconcelos', 'America/Sao_Paulo', true,
+        '00000000-0000-0000-0000-0000000000c1', 'dra-teste', false, 'tokenteste0000000000000000000001', now(), now());
+"""
+
+
+def _load_dotenv_values() -> dict[str, str]:
+    values: dict[str, str] = {}
+    env_file = BACKEND / ".env"
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, _, v = line.partition("=")
+                values[k.strip()] = v.strip().strip("'\"")
+    return values
+
+
+def _bootstrap_ephemeral_db() -> None:
+    import psycopg2
+    from sqlalchemy.engine import make_url
+
+    base = {**_load_dotenv_values(), **os.environ}
+    admin_url = make_url(base["DATABASE_URL_MIGRATIONS"].replace("+psycopg2", ""))
+    if admin_url.database == TEST_DB:  # já apontando para o efêmero (reentrada)
+        return
+    app_url = make_url(base["DATABASE_URL"])
+
+    def connect(db: str):
+        c = psycopg2.connect(
+            host=admin_url.host, port=admin_url.port, user=admin_url.username,
+            password=admin_url.password, dbname=db,
+        )
+        c.autocommit = True
+        return c
+
+    admin = connect("postgres")
+    with admin.cursor() as cur:
+        cur.execute(f'DROP DATABASE IF EXISTS "{TEST_DB}" WITH (FORCE)')
+        cur.execute(f'CREATE DATABASE "{TEST_DB}"')
+    admin.close()
+
+    test_admin_url = admin_url.set(database=TEST_DB)
+    test_app_url = app_url.set(database=TEST_DB)
+    env = {
+        **os.environ,
+        "DATABASE_URL": test_app_url.render_as_string(hide_password=False),
+        "DATABASE_URL_MIGRATIONS": test_admin_url.set(
+            drivername="postgresql+psycopg2"
+        ).render_as_string(hide_password=False),
+    }
+    migrated = subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=BACKEND, env=env, capture_output=True, text=True,
+    )
+    if migrated.returncode != 0:
+        raise RuntimeError(f"alembic upgrade falhou no banco de teste:\n{migrated.stderr}")
+
+    seed = connect(TEST_DB)
+    with seed.cursor() as cur:
+        cur.execute(_SEED)
+    seed.close()
+
+    os.environ["DATABASE_URL"] = env["DATABASE_URL"]
+    os.environ["DATABASE_URL_MIGRATIONS"] = env["DATABASE_URL_MIGRATIONS"]
+
+
+if os.environ.get("TEST_USE_DEV_DB") != "1":
+    _bootstrap_ephemeral_db()

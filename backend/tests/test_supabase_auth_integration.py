@@ -87,7 +87,36 @@ def real_access_token() -> str:
     )
     token = resp.json().get("access_token")
     assert token, f"resposta do Supabase sem access_token: {resp.json()}"
+    _link_real_user(token)
     return token
+
+
+def _link_real_user(token: str) -> None:
+    """O vínculo `users`/`professionals` com o UID do Supabase era manual no
+    banco de dev. No banco efêmero ele não existe: cria se faltar."""
+    import jwt
+    import psycopg2
+
+    sub = jwt.decode(token, options={"verify_signature": False})["sub"]
+    url = settings.DATABASE_URL_MIGRATIONS.replace("+psycopg2", "")
+    with psycopg2.connect(url) as conn, conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM users WHERE id = %s", (sub,))
+        if cur.fetchone():
+            return
+        cur.execute(
+            "INSERT INTO users (id, name, email, is_active, role, is_superuser, clinic_id,"
+            " terms_accepted_at, terms_version, created_at, updated_at) VALUES"
+            " (%s, 'Supabase Teste', %s, true, 'admin', false,"
+            " '00000000-0000-0000-0000-0000000000c1', now(), '2026-09-v1', now(), now())",
+            (sub, settings.SUPABASE_TEST_EMAIL),
+        )
+        cur.execute(
+            "INSERT INTO professionals (id, user_id, name, timezone, is_active, clinic_id,"
+            " slug, weekly_summary_enabled, weekly_summary_token, created_at, updated_at)"
+            " VALUES (%s, %s, 'Supabase Teste', 'America/Sao_Paulo', true,"
+            " '00000000-0000-0000-0000-0000000000c1', %s, false, %s, now(), now())",
+            (sub, sub, f"sb-{sub[:8]}", sub.replace("-", "")),
+        )
 
 
 class TestLoginRealViaSupabase:

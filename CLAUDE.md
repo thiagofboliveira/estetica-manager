@@ -60,6 +60,8 @@ cd backend && .venv/bin/pytest -q && .venv/bin/ruff check .
 cd frontend && npx tsc -b && npm run lint
 ```
 
+O `pytest` roda num banco efêmero `estetica_test` (recriado a cada execução, `backend/tests/conftest.py`) — o banco de dev não é tocado. `TEST_USE_DEV_DB=1` usa o banco do `.env`.
+
 Nunca marque `[x]` por ter escrito o código. Teste passando, ou tela clicada contra a API real (não mock) com o dado confirmado no Postgres.
 
 ## Documentação

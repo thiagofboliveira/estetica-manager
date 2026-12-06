@@ -41,9 +41,16 @@ def test_backup_restore_scripts_exist_and_executable():
 )
 def test_verify_backup_restore_execution():
     """Executa a verificação completa de backup e restore contra o Postgres."""
+    # O script espera uma URL libpq do dono do banco (RLS filtraria o dump da
+    # role da aplicação) e não a URL SQLAlchemy ("+psycopg2") do ambiente.
+    env = dict(os.environ)
+    owner_url = env.get("DATABASE_URL_MIGRATIONS")
+    if owner_url:
+        env["DATABASE_URL"] = owner_url.replace("+psycopg2", "")
     result = subprocess.run(
         [str(VERIFY_SCRIPT)],
         cwd=str(REPO_ROOT),
+        env=env,
         capture_output=True,
         text=True,
         timeout=60,
