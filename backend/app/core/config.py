@@ -68,7 +68,7 @@ class Settings(BaseSettings):
 
     # B-04: domínios do frontend autorizados a chamar a API em produção
     # (CORS). Lista separada por vírgula, ex.:
-    # "https://app.lumina.com.br,https://lumina-web.vercel.app". Vazio
+    # "https://www.luminamanager.com,https://luminamanager.com". Vazio
     # por padrão — sem isso configurado, front e back em domínios
     # diferentes não se falam (o browser bloqueia), então esta variável
     # É parte do checklist de deploy, não opcional.

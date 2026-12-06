@@ -99,7 +99,7 @@ export function LandingPage() {
                 <span className={styles.dotGreen} />
               </div>
               <div className={styles.previewAddress}>
-                app.luminaestetica.com.br/retornos
+                luminamanager.com/retornos
               </div>
             </div>
 
