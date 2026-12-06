@@ -86,20 +86,20 @@
 }
 
 .card:hover {
-  border-color: var(--primary, #0284c7);
+  border-color: var(--primary, #4a6b57);
   transform: translateY(-2px);
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
 }
 
 .cardSelected {
-  border-color: var(--primary, #0284c7);
+  border-color: var(--primary, #4a6b57);
   background: var(--bg-surface-elevated, #faf8f5);
   box-shadow: 0 12px 30px -8px rgba(2, 132, 199, 0.15);
 }
 
 :global([data-theme="dark"]) .cardSelected {
   background: #38342d;
-  border-color: #38bdf8;
+  border-color: #8fb59c;
 }
 
 .featuredCard {
@@ -123,7 +123,7 @@
 }
 
 .cardBadgeBest {
-  background: #0284c7;
+  background: #4a6b57;
 }
 
 .cardHeader {
@@ -210,7 +210,7 @@
   gap: 0.5rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--primary, #0284c7);
+  color: var(--primary, #4a6b57);
 }
 
 .checkoutSection {
@@ -255,13 +255,13 @@
 }
 
 .methodBtn:hover {
-  border-color: var(--primary, #0284c7);
+  border-color: var(--primary, #4a6b57);
 }
 
 .methodSelected {
-  border-color: var(--primary, #0284c7);
+  border-color: var(--primary, #4a6b57);
   background: rgba(2, 132, 199, 0.08);
-  color: var(--primary, #0284c7);
+  color: var(--primary, #4a6b57);
 }
 
 .formGrid {
@@ -294,7 +294,7 @@
 
 .input:focus {
   outline: none;
-  border-color: var(--primary, #0284c7);
+  border-color: var(--primary, #4a6b57);
 }
 
 .summaryBox {
@@ -326,7 +326,7 @@
 .submitBtn {
   width: 100%;
   padding: 1rem;
-  background: #0284c7;
+  background: #4a6b57;
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -401,7 +401,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.85rem 1.75rem;
-  background: #0284c7;
+  background: #4a6b57;
   color: #ffffff;
   border-radius: 8px;
   font-weight: 700;
@@ -484,7 +484,7 @@
 }
 
 .loginPromptIcon {
-  color: #0284c7;
+  color: #4a6b57;
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -523,7 +523,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.5rem 1rem;
-  background: #0284c7;
+  background: #4a6b57;
   color: #ffffff;
   border: none;
   border-radius: 6px;

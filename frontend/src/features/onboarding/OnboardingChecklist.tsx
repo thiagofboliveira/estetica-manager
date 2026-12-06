@@ -387,7 +387,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
                 <Link
                   to="/financeiro"
                   onClick={() => setShowGoalModal(false)}
-                  style={{ fontSize: "12px", color: "var(--primary, #0284c7)", textDecoration: "none", fontWeight: 500 }}
+                  style={{ fontSize: "12px", color: "var(--primary, #4a6b57)", textDecoration: "none", fontWeight: 500 }}
                 >
                   Abrir Financeiro Completo →
                 </Link>

@@ -41,7 +41,7 @@
 
 .input:focus {
   outline: none;
-  border-color: var(--primary, #0284c7);
+  border-color: var(--primary, #4a6b57);
   box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
 }
 
@@ -59,9 +59,9 @@
 }
 
 .applyBtn:hover:not(:disabled) {
-  background: var(--primary, #0284c7);
+  background: var(--primary, #4a6b57);
   color: #ffffff;
-  border-color: var(--primary, #0284c7);
+  border-color: var(--primary, #4a6b57);
 }
 
 .applyBtn:disabled {

@@ -133,7 +133,7 @@ export function PatientDetailPage() {
                           borderRadius: "16px",
                           background:
                             patient.vip_tier === "DIAMOND"
-                              ? "#e0f2fe"
+                              ? "#eef3ef"
                               : patient.vip_tier === "GOLD"
                               ? "#fef9c3"
                               : patient.vip_tier === "SILVER"

@@ -791,7 +791,7 @@
 }
 
 .featuredCard {
-  border: 2px solid #0284c7;
+  border: 2px solid #4a6b57;
   box-shadow: 0 10px 30px -8px rgba(2, 132, 199, 0.2);
 }
 
@@ -804,7 +804,7 @@
   top: -12px;
   left: 50%;
   transform: translateX(-50%);
-  background: #0284c7;
+  background: #4a6b57;
   color: #ffffff;
   font-size: 11px;
   font-weight: 800;
@@ -926,7 +926,7 @@
 }
 
 .featuredBtn {
-  background: #0284c7;
+  background: #4a6b57;
 }
 
 .featuredBtn:hover {

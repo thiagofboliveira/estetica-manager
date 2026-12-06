@@ -1045,7 +1045,7 @@ function DispatchCampaignModal({
                           borderRadius: "10px",
                           background:
                             p.vip_tier === "DIAMOND"
-                              ? "#e0f2fe"
+                              ? "#eef3ef"
                               : p.vip_tier === "GOLD"
                               ? "#fef9c3"
                               : p.vip_tier === "SILVER"

@@ -39,7 +39,7 @@ export function PublicVipCardPage() {
     return (
       <div className={styles.wrapper}>
         <div className={styles.centerBox}>
-          <h2 style={{ color: "#f87171", fontSize: "1.4rem" }}>Link Inválido</h2>
+          <h2 style={{ color: "#d98a9b", fontSize: "1.4rem" }}>Link Inválido</h2>
           <p style={{ color: "#a39a8e", maxWidth: "380px" }}>
             Nenhum código de Cartão VIP foi informado. Verifique o link e tente novamente.
           </p>
@@ -63,7 +63,7 @@ export function PublicVipCardPage() {
     return (
       <div className={styles.wrapper}>
         <div className={styles.centerBox}>
-          <h2 style={{ color: "#f87171", fontSize: "1.4rem" }}>Cartão VIP não encontrado</h2>
+          <h2 style={{ color: "#d98a9b", fontSize: "1.4rem" }}>Cartão VIP não encontrado</h2>
           <p style={{ color: "#a39a8e", maxWidth: "380px" }}>
             Não encontramos nenhum cartão vinculado ao código <strong>{cleanCode}</strong>.
             Verifique o link enviado pela clínica ou solicite um novo acesso.
@@ -156,11 +156,11 @@ export function PublicVipCardPage() {
           <div className={styles.progressHeader}>
             <span style={{ fontWeight: 600 }}>Nível {card.vip_tier}</span>
             {card.next_tier ? (
-              <span style={{ color: "#38bdf8", fontWeight: 700 }}>
+              <span style={{ color: "#8fb59c", fontWeight: 700 }}>
                 Próximo: {card.next_tier}
               </span>
             ) : (
-              <span style={{ color: "#38bdf8", fontWeight: 700 }}>Nível Máximo ✨</span>
+              <span style={{ color: "#8fb59c", fontWeight: 700 }}>Nível Máximo ✨</span>
             )}
           </div>
 

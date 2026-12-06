@@ -33,8 +33,8 @@
 }
 
 .vipBannerDiamond {
-  border-color: #7dd3fc;
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-color: #cfdcd3;
+  background: linear-gradient(135deg, #eef3ef 0%, #eef3ef 100%);
 }
 
 .vipInfo {
@@ -80,9 +80,9 @@
 }
 
 .badgeDiamond {
-  background: #e0f2fe;
+  background: #eef3ef;
   color: #0369a1;
-  border: 1px solid #7dd3fc;
+  border: 1px solid #cfdcd3;
 }
 
 .pointsDisplay {
@@ -235,7 +235,7 @@
   font-family: monospace;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0284c7;
+  color: #4a6b57;
   letter-spacing: 0.05em;
 }
 

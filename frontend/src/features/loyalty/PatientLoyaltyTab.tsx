@@ -280,7 +280,7 @@ export function PatientLoyaltyTab({
               <p className={styles.statLabel}>Sessões Realizadas</p>
             </div>
             <div className={styles.statCard}>
-              <p className={styles.statVal} style={{ color: "#0284c7" }}>
+              <p className={styles.statVal} style={{ color: "#4a6b57" }}>
                 +{referral.total_points_earned_from_referrals} pts
               </p>
               <p className={styles.statLabel}>Pontos Ganhos por Indicação</p>
@@ -350,7 +350,7 @@ export function PatientLoyaltyTab({
                             tx.transaction_type === "EARNED"
                               ? "#eef3ef"
                               : tx.transaction_type === "BONUS"
-                              ? "#e0f2fe"
+                              ? "#eef3ef"
                               : "#fee2e2",
                           color:
                             tx.transaction_type === "EARNED"
