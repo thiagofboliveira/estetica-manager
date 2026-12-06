@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "@/ui/ToastContext";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { formatBRL, formatRate } from "@/lib/money/format";
 import { money, rate } from "@/lib/money/money";
@@ -23,7 +24,7 @@ export function FinancialReportTab({ params }: Props) {
       setExporting(true);
       await downloadCsv("sales", "relatorio-vendas.csv");
     } catch {
-      alert("Não foi possível gerar a exportação de vendas no momento.");
+      toast.error("Não foi possível gerar a exportação de vendas no momento.");
     } finally {
       setExporting(false);
     }

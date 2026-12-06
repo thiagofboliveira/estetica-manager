@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { confirmDialog } from "@/ui/ConfirmDialog";
+import { toast } from "@/ui/ToastContext";
 import { useNavigate } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { formatLocalDate } from "@/lib/format/date";
@@ -62,7 +64,7 @@ export function AgendaView() {
 
   async function handleUpdateSessionStatus(session: AgendaItem, status: SessionStatus) {
     const statusLabel = status === "COMPLETED" ? "Concluída" : "Falta (No-show)";
-    if (!window.confirm(`Deseja marcar esta sessão como ${statusLabel}?`)) {
+    if (!await confirmDialog(`Deseja marcar esta sessão como ${statusLabel}?`)) {
       return;
     }
     try {
@@ -71,7 +73,7 @@ export function AgendaView() {
         payload: { status },
       });
     } catch {
-      alert("Não foi possível atualizar o status da sessão.");
+      toast.error("Não foi possível atualizar o status da sessão.");
     }
   }
 

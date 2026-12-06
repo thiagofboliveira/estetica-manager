@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { toast } from "@/ui/ToastContext";
 import { useNavigate } from "react-router-dom";
 import { usePatientImport } from "./hooks";
 import type { BatchImportResult, BatchImportPayload } from "./api";
@@ -70,7 +71,7 @@ export function PatientImportPage() {
       setResult(res);
       setStep(4);
     } catch (err) {
-      alert("Erro ao importar pacientes. Verifique o console.");
+      toast.error("Erro ao importar pacientes. Verifique o console.");
       console.error(err);
       setStep(2);
     }

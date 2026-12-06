@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { confirmDialog } from "@/ui/ConfirmDialog";
+import { toast } from "@/ui/ToastContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -118,13 +120,13 @@ export function PaymentFeeRulesManager() {
   });
 
   async function handleDelete(rule: PaymentFeeRule) {
-    if (!window.confirm(`Deseja excluir a regra de ${rule.installments_min}x a ${rule.installments_max}x?`)) {
+    if (!await confirmDialog(`Deseja excluir a regra de ${rule.installments_min}x a ${rule.installments_max}x?`)) {
       return;
     }
     try {
       await deleteRule.mutateAsync(rule.id);
     } catch (e) {
-      alert(e instanceof ApiError ? e.message : "Erro ao excluir regra.");
+      toast.error(e instanceof ApiError ? e.message : "Erro ao excluir regra.");
     }
   }
 

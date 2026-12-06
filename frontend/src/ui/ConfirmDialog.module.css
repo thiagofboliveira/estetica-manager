@@ -1,0 +1,8 @@
+.backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+.dialog { background: var(--surface, #fff); color: var(--text, #0f172a); border-radius: 14px; max-width: 420px; width: 100%; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.title { margin: 0 0 8px; font-size: 1.05rem; }
+.message { margin: 0 0 18px; line-height: 1.45; }
+.actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.btn { min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #cbd5e1; background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
+.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+.primary { background: #0f766e; border-color: #0f766e; color: #fff; }

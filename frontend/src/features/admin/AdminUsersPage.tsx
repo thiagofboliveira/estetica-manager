@@ -126,7 +126,7 @@ export function AdminUsersPage() {
 
   async function handleToggleStatus(targetUser: UserItem) {
     if (targetUser.id === currentUser?.id) {
-      alert("Você não pode desativar seu próprio usuário.");
+      toast.error("Você não pode desativar seu próprio usuário.");
       return;
     }
 
@@ -138,9 +138,9 @@ export function AdminUsersPage() {
       await fetchUsers();
     } catch (err: unknown) {
       if (err instanceof Error) {
-        alert(err.message);
+        toast.error(err.message);
       } else {
-        alert("Erro ao alterar status do usuário.");
+        toast.error("Erro ao alterar status do usuário.");
       }
     }
   }

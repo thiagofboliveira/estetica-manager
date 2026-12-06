@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "@/ui/ConfirmDialog";
+import { toast } from "@/ui/ToastContext";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import {
   publicBookingApi,
@@ -99,7 +101,7 @@ export function BookingManagementPage() {
 
   const handleCancelBooking = async () => {
     if (!id || !token) return;
-    if (!window.confirm("Deseja realmente cancelar este agendamento? O horário será liberado na agenda.")) return;
+    if (!await confirmDialog("Deseja realmente cancelar este agendamento? O horário será liberado na agenda.")) return;
 
     setCancelling(true);
     try {
@@ -107,7 +109,7 @@ export function BookingManagementPage() {
       setBooking(updated);
     } catch (err: unknown) {
       const error = err as Error;
-      alert(error.message || "Erro ao cancelar agendamento.");
+      toast.error(error.message || "Erro ao cancelar agendamento.");
     } finally {
       setCancelling(false);
     }

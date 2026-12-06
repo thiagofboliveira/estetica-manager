@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { toast } from "@/ui/ToastContext";
 import {
   Bar,
   BarChart,
@@ -46,7 +47,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
       setExporting(true);
       await downloadCsv("sessions", "relatorio-agendamentos.csv");
     } catch {
-      alert("Não foi possível gerar a exportação de agendamentos no momento.");
+      toast.error("Não foi possível gerar a exportação de agendamentos no momento.");
     } finally {
       setExporting(false);
     }

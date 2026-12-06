@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { confirmDialog } from "@/ui/ConfirmDialog";
+import { toast } from "@/ui/ToastContext";
 import {
   useCreateLoyaltyReward,
   useDeleteLoyaltyReward,
@@ -65,18 +67,18 @@ export function LoyaltyRewardsManager() {
         data: { is_active: !reward.is_active },
       });
     } catch (err: any) {
-      alert(err?.message || "Erro ao alterar status da recompensa.");
+      toast.error(err?.message || "Erro ao alterar status da recompensa.");
     }
   }
 
   async function handleDelete(reward: LoyaltyReward) {
-    if (!window.confirm(`Deseja realmente excluir a recompensa "${reward.title}"?`)) {
+    if (!await confirmDialog(`Deseja realmente excluir a recompensa "${reward.title}"?`)) {
       return;
     }
     try {
       await deleteMutation.mutateAsync(reward.id);
     } catch (err: any) {
-      alert(err?.message || "Erro ao excluir recompensa.");
+      toast.error(err?.message || "Erro ao excluir recompensa.");
     }
   }
 

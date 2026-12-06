@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { confirmDialog } from "@/ui/ConfirmDialog";
+import { toast } from "@/ui/ToastContext";
 import {
   useAnamnesisTemplate,
   useUpdateTemplate,
@@ -51,7 +53,7 @@ export function AnamnesisPage() {
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);
     } catch {
-      alert("Não foi possível gerar o link no momento.");
+      toast.error("Não foi possível gerar o link no momento.");
     }
   }
 
@@ -74,7 +76,7 @@ export function AnamnesisPage() {
   }
 
   async function handleDeleteQuestion(id: string) {
-    if (confirm("Tem certeza que deseja remover esta pergunta da ficha de anamnese?")) {
+    if (await confirmDialog("Tem certeza que deseja remover esta pergunta da ficha de anamnese?")) {
       await deleteQuestionMut.mutateAsync(id);
     }
   }

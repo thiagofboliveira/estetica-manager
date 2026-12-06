@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from "react";
+import { confirmDialog } from "@/ui/ConfirmDialog";
 import { useBirthdays } from "./useBirthdays";
 import type { PatientBirthday, CampaignTemplate } from "./campaignsApi";
 import {
@@ -195,7 +196,7 @@ export function WhatsAppCampaignsPage() {
 
   const handleDeleteTemplate = async (tpl: CampaignTemplate) => {
     if (tpl.is_system) return;
-    if (confirm(`Tem certeza que deseja excluir o modelo "${tpl.title}"?`)) {
+    if (await confirmDialog(`Tem certeza que deseja excluir o modelo "${tpl.title}"?`)) {
       try {
         await deleteTemplateMutation.mutateAsync(tpl.id);
         toast.success("Modelo excluído com sucesso.");

@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { toast } from "@/ui/ToastContext";
 import { Link } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { formatBRL } from "@/lib/money/format";
@@ -24,7 +25,7 @@ export function RetentionReportTab({ params }: Props) {
       setExporting(true);
       await downloadCsv("patients", "relatorio-pacientes.csv");
     } catch {
-      alert("Não foi possível gerar a exportação de pacientes no momento.");
+      toast.error("Não foi possível gerar a exportação de pacientes no momento.");
     } finally {
       setExporting(false);
     }

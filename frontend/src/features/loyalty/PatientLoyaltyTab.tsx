@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "@/ui/ToastContext";
 import { Link } from "react-router-dom";
 import {
   useAdjustLoyaltyPoints,
@@ -91,7 +92,7 @@ export function PatientLoyaltyTab({
       setEmailSuccessMsg(`✓ Cartão VIP enviado com sucesso para ${res.recipient_email}!`);
       setTimeout(() => setEmailSuccessMsg(null), 5000);
     } catch (err: any) {
-      alert(err?.response?.data?.detail || err?.message || "Erro ao enviar e-mail com Cartão VIP.");
+      toast.error(err?.response?.data?.detail || err?.message || "Erro ao enviar e-mail com Cartão VIP.");
     }
   }
 
@@ -111,7 +112,7 @@ export function PatientLoyaltyTab({
     e.preventDefault();
     const pts = parseInt(pointsInput, 10);
     if (isNaN(pts) || pts <= 0) {
-      alert("Informe uma quantidade válida de pontos.");
+      toast.error("Informe uma quantidade válida de pontos.");
       return;
     }
 
@@ -130,7 +131,7 @@ export function PatientLoyaltyTab({
       setPointsInput("50");
       setReasonInput("");
     } catch (err: any) {
-      alert(err?.message || "Erro ao atualizar pontos.");
+      toast.error(err?.message || "Erro ao atualizar pontos.");
     }
   }
 

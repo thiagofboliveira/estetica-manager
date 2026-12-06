@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmDialog } from "@/ui/ConfirmDialog";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -118,7 +119,7 @@ export function FixedExpensesList() {
   });
 
   async function handleArchive(item: FixedExpense) {
-    if (!window.confirm(`Deseja encerrar a despesa fixa "${item.label}"? Ela deixará de contar a partir de hoje.`)) {
+    if (!await confirmDialog(`Deseja encerrar a despesa fixa "${item.label}"? Ela deixará de contar a partir de hoje.`)) {
       return;
     }
     setArchiveError(null);

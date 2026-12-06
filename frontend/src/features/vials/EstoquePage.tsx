@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { confirmDialog } from "@/ui/ConfirmDialog";
 import { Link } from "react-router-dom";
 import {
   useSupplies,
@@ -502,7 +503,7 @@ function ActiveVialCardItem({
   }
 
   const handleFinish = async () => {
-    if (confirm(`Deseja finalizar o frasco "${vial.medication_name}"?`)) {
+    if (await confirmDialog(`Deseja finalizar o frasco "${vial.medication_name}"?`)) {
       await finishMutation.mutateAsync(vial.id);
     }
   };
