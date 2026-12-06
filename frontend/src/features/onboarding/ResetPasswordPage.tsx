@@ -53,20 +53,27 @@ export function ResetPasswordPage() {
           return;
         }
 
-        // 2. Se houver PKCE code na query string, troca pelo token de sessão
-        const code = searchParams.get("code");
-        if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) {
-            if (isMounted) {
-              setErrorMessage(
-                exchangeError.message ||
-                  "Não foi possível validar o código de recuperação. Solicite um novo link."
-              );
-              setStatus("error");
-            }
-            return;
+        // 2. Link PKCE (?code=): o próprio cliente troca o código pela sessão ao
+        //    inicializar (detectSessionInUrl) e apaga o code verifier. NÃO chamar
+        //    exchangeCodeForSession aqui: seria a segunda troca do mesmo código e
+        //    falharia sempre com "PKCE code verifier not found".
+        if (searchParams.get("code")) {
+          const { error: initError } = await supabase.auth.initialize();
+          const { data: { session: recovered } } = await supabase.auth.getSession();
+          if (!isMounted) return;
+          if (recovered) {
+            setStatus("ready");
+          } else {
+            // Sem sessão: link já usado/expirado, ou aberto em outro navegador
+            // (o verifier fica no navegador em que o link foi pedido).
+            setErrorMessage(
+              initError?.name === "AuthPKCECodeVerifierMissingError"
+                ? "Abra o link no mesmo navegador em que você pediu a redefinição de senha, ou solicite um novo link por aqui."
+                : "Este link de recuperação expirou ou já foi usado. Por favor, solicite um novo link na tela de login."
+            );
+            setStatus("error");
           }
+          return;
         }
 
         // 3. Verifica se já temos sessão ativa (oriunda do hash ou de exchange)
