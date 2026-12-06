@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import or_
+from sqlalchemy import or_, select
 
 from app.models.supply import Supply, SupplyCategory, SupplyMovement
 from app.repositories.base import TenantRepository
@@ -41,7 +41,8 @@ class SupplyRepository(TenantRepository[Supply]):
         limit: int = 100,
     ) -> list[SupplyMovement]:
         stmt = (
-            self._scoped_for(SupplyMovement)
+            select(SupplyMovement)
+            .where(SupplyMovement.professional_id == self._professional_id)
             .order_by(SupplyMovement.created_at.desc())
             .limit(limit)
         )
