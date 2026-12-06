@@ -23,6 +23,5 @@ Detalhes (variáveis de ambiente, conta de teste, verificação): [CLAUDE.md](CL
 | `frontend/` | SPA React (`src/`); scripts auxiliares em `frontend/scripts/` |
 | `docs/` | Documentação por estado (`finished/`, `in_progress/`, `pending/`), produto, guias — ver [docs/README.md](docs/README.md) |
 | `scripts/backup/` | Backup e restore do Postgres (com verificação) |
-| `scripts/windows/` | Atalhos PowerShell do ambiente Windows (caminhos fixos; legado) |
 | [ENGENHARIA.md](ENGENHARIA.md) | As sete invariantes do sistema |
 | [CLAUDE.md](CLAUDE.md) | Guia de trabalho (convenções, verificação, commits) |
