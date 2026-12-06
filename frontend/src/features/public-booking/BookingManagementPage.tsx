@@ -260,6 +260,7 @@ export function BookingManagementPage() {
 
                 <input
                   type="date"
+                  aria-label="Nova data do agendamento"
                   style={{
                     padding: "12px 14px",
                     borderRadius: "10px",

@@ -52,7 +52,7 @@ Nada foi enviado ao remoto: ~21 commits locais desde `7702207^`. **Revisar com `
 | `UX-03` | `React.lazy` por rota | `[~]` | — | 0 usos hoje; o `index.js` tinha 1,4 MB no `dist` de setembro (recharts + páginas de 600–1.100 linhas no carregamento inicial). Medir de novo com `npm run build` antes e depois **Feito (tsc/lint/vitest ok, tela não clicada):** `React.lazy` em 34 páginas; `index.js` 1,4 MB → 402 kB. |
 | `UX-04` | Tokens de design (cores/espaçamento) no lugar de hex e `style={{}}` | `[ ]` | — | `#64748b` ×34, `#dc2626` ×17; `ProcedureForm` 52 `style={{}}`, `PatientDetailPage` 40. Valores hardcoded não acompanham o tema escuro. Só vale ao tocar a tela |
 | `UX-05` | Quebrar arquivos gigantes | `[ ]` | — | `WhatsAppCampaignsPage` 1.135 linhas (a tela que mais gera retenção), `VisualTimelineAgenda` 693, `PublicBookingPage` 688, `ProcedureForm` 660 |
-| `UX-06` | Acessibilidade das telas públicas (foco em modais, contraste) | `[ ]` | — | Agenda pública e Cartão VIP são usados por pacientes, não pela profissional |
+| `UX-06` | Acessibilidade das telas públicas (foco em modais, contraste) | `[~]` | — | Agenda pública e Cartão VIP são usados por pacientes, não pela profissional **Feito parcial (só tsc):** labels ligados aos inputs, cartão de procedimento acessível por teclado, `:focus-visible` global. Falta contraste e teste com leitor de tela. |
 | `UX-07` | Capturas das telas principais contra a API real | `[ ]` | — | Valida o que `UX-01`..`06` afirmam; hoje é só leitura de código |
 
 ## Cuidados para quem continuar

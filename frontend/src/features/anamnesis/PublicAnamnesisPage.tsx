@@ -163,10 +163,12 @@ export function PublicAnamnesisPage() {
             <h3 className={styles.sectionHeading}>Identificação</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "10px" }}>
               <div>
-                <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+                <label htmlFor="an-name" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
                   Seu Nome Completo <span className={styles.requiredAsterisk}>*</span>
                 </label>
                 <input
+                  id="an-name"
+                  autoComplete="name"
                   type="text"
                   className={styles.input}
                   placeholder="Ex: Maria dos Santos"
@@ -177,10 +179,12 @@ export function PublicAnamnesisPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+                <label htmlFor="an-phone" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
                   Seu WhatsApp / Telefone
                 </label>
                 <input
+                  id="an-phone"
+                  autoComplete="tel"
                   type="tel"
                   className={styles.input}
                   placeholder="Ex: (11) 99999-8888"
@@ -316,10 +320,11 @@ Afirmo sob minha responsabilidade que todas as informações de saúde prestadas
 
           <div className={styles.agreementBlock}>
             <div>
-              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+              <label htmlFor="an-sign" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
                 Nome Completo do Declarante (Assinatura do Titular) <span className={styles.requiredAsterisk}>*</span>
               </label>
               <input
+                id="an-sign"
                 type="text"
                 className={styles.input}
                 style={{ marginTop: "4px" }}

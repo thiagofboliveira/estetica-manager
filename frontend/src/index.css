@@ -807,3 +807,9 @@ button:disabled, .button:disabled {
   border-color: var(--warning-border);
   background: var(--warning-bg);
 }
+
+/* UX-06: foco visível para navegação por teclado (não afeta clique/toque) */
+:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}

@@ -409,7 +409,16 @@ export function PublicBookingPage() {
                           className={`${styles.procedureCard} ${
                             isSelected ? styles.procedureCardSelected : ""
                           }`}
+                          role="button"
+                          tabIndex={0}
+                          aria-pressed={isSelected}
                           onClick={() => setSelectedProcedure(proc)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSelectedProcedure(proc);
+                            }
+                          }}
                         >
                           <div className={styles.procImageWrapper}>
                             <img
@@ -613,8 +622,10 @@ export function PublicBookingPage() {
 
                 <div className={styles.formGrid}>
                   <div className={styles.formGroup}>
-                    <label className={styles.label}>Nome Completo *</label>
+                    <label className={styles.label} htmlFor="pb-name">Nome Completo *</label>
                     <input
+                      id="pb-name"
+                      autoComplete="name"
                       type="text"
                       className={styles.input}
                       placeholder="Ex: Mariana Ferreira"
@@ -625,8 +636,10 @@ export function PublicBookingPage() {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label className={styles.label}>WhatsApp / Celular *</label>
+                    <label className={styles.label} htmlFor="pb-phone">WhatsApp / Celular *</label>
                     <input
+                      id="pb-phone"
+                      autoComplete="tel"
                       type="tel"
                       className={styles.input}
                       placeholder="(11) 99999-9999"
@@ -637,8 +650,9 @@ export function PublicBookingPage() {
                   </div>
 
                   <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                    <label className={styles.label}>Alguma observação ou dúvida? (Opcional)</label>
+                    <label className={styles.label} htmlFor="pb-note">Alguma observação ou dúvida? (Opcional)</label>
                     <textarea
+                      id="pb-note"
                       className={styles.input}
                       rows={2}
                       placeholder="Conte-nos se você tem alguma alergia ou é a sua primeira vez no procedimento..."
