@@ -117,9 +117,16 @@ class BillingService:
             sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.TRIALING.value)
             and now <= sub.trial_ends_at
         )
+        # Cancelou, mas já pagou o período: o acesso vai até o fim dele.
+        has_paid_period_left = (
+            sub.status in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value)
+            and sub.current_period_end is not None
+            and now <= sub.current_period_end
+        )
         is_subscription_active = (
             sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value)
             or is_trial_active
+            or has_paid_period_left
         )
 
         status_str = sub.status.value if hasattr(sub.status, "value") else str(sub.status)
@@ -312,6 +319,27 @@ class BillingService:
             is_trial_included=is_trial_active,
         )
 
+    def cancel(self, clinic_id: UUID) -> SubscriptionStatusOut:
+        """Cancela a recorrência a pedido da cliente.
+
+        Em trial (checkout feito, ainda sem pagar) só desfaz a assinatura no
+        Asaas e mantém o trial. Com assinatura ativa, marca CANCELED e o acesso
+        segue até o fim do período já pago."""
+        sub = self.get_or_create_subscription(clinic_id)
+        if sub.status in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value):
+            return self.get_status(clinic_id)
+        if not sub.asaas_subscription_id:
+            raise ValueError("Não há assinatura para cancelar.")
+
+        self._asaas.cancel_subscription(sub.asaas_subscription_id)
+        was_active = sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value)
+        if was_active:
+            sub.status = SubscriptionStatus.CANCELED.value
+        else:
+            sub.asaas_subscription_id = None
+        self._sub_repo.flush()
+        return self.get_status(clinic_id)
+
     def handle_asaas_webhook(self, event: str, payment_data: dict) -> None:
         """Processa eventos de liquidação e cancelamento recebidos do Asaas."""
         logger.info("Processando webhook Asaas: evento=%s", event)
@@ -354,6 +382,9 @@ class BillingService:
 
         elif event in ("SUBSCRIPTION_DELETED", "PAYMENT_REFUNDED"):
             sub.status = SubscriptionStatus.CANCELED.value
+            if event == "PAYMENT_REFUNDED":
+                # Dinheiro devolvido: sem período pago a honrar.
+                sub.current_period_end = now
             logger.info("Assinatura %s cancelada", sub.id)
 
         self._sub_repo.flush()

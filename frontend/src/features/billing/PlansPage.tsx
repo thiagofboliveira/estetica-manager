@@ -18,6 +18,7 @@ import {
   type CheckoutResponse,
 } from "./billingApi";
 import { CouponInput } from "./CouponInput";
+import { CancelSubscriptionCard } from "./CancelSubscriptionCard";
 import { ZERO, money } from "@/lib/money/money";
 import { formatBRL } from "@/lib/money/format";
 import styles from "./PlansPage.module.css";
@@ -222,6 +223,7 @@ export function PlansPage() {
 
   return (
     <div className={styles.container}>
+      {user && <CancelSubscriptionCard />}
       {/* Header com destaque de inauguração */}
       <div className={styles.header}>
         <div className={styles.promoBadge}>

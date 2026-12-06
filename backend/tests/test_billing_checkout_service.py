@@ -199,3 +199,71 @@ def test_webhook_de_assinatura_deletada_chega_ao_servico(monkeypatch: pytest.Mon
     )
     assert resp.status_code == 200
     assert seen["payment"] == {"subscription": "sub_9", "customer": "cus_9"}
+
+
+# --- Cancelamento pela cliente (CR-34) -----------------------------------------
+
+
+def _svc_cancel(sub):
+    sub_repo, clinic_repo, asaas = MagicMock(), MagicMock(), MagicMock()
+    sub_repo.get_by_clinic_id.return_value = sub
+    sub.plan_id, sub.cycle, sub.amount = "pro", BillingCycle.MONTHLY, Decimal("80.00")
+    sub.trial_started_at = datetime.now(UTC) - timedelta(days=20)
+    sub.current_period_start = None
+    sub.current_period_end = None
+    return BillingService(sub_repo, MagicMock(), clinic_repo, asaas), asaas
+
+
+def test_cancelar_ativa_mantem_acesso_ate_o_fim_do_periodo_pago():
+    sub = _sub(status=SubscriptionStatus.ACTIVE, asaas_subscription_id="sub_1")
+    sub.trial_ends_at = datetime.now(UTC) - timedelta(days=10)
+    svc, asaas = _svc_cancel(sub)
+    sub.current_period_end = datetime.now(UTC) + timedelta(days=12)
+    out = svc.cancel(uuid4())
+    asaas.cancel_subscription.assert_called_once_with("sub_1")
+    assert out.status == "CANCELED"
+    assert out.is_subscription_active is True
+
+
+def test_cancelada_sem_periodo_restante_perde_acesso():
+    sub = _sub(status=SubscriptionStatus.ACTIVE, asaas_subscription_id="sub_1")
+    sub.trial_ends_at = datetime.now(UTC) - timedelta(days=10)
+    svc, _ = _svc_cancel(sub)
+    sub.current_period_end = datetime.now(UTC) - timedelta(days=1)
+    assert svc.cancel(uuid4()).is_subscription_active is False
+
+
+def test_cancelar_em_trial_desfaz_so_a_cobranca_e_mantem_o_trial():
+    sub = _sub(status=SubscriptionStatus.TRIALING, asaas_subscription_id="sub_1")
+    svc, asaas = _svc_cancel(sub)
+    out = svc.cancel(uuid4())
+    asaas.cancel_subscription.assert_called_once_with("sub_1")
+    assert sub.asaas_subscription_id is None
+    assert out.status == "TRIALING"
+    assert out.is_subscription_active is True
+
+
+def test_cancelar_sem_assinatura_e_recusado():
+    svc, asaas = _svc_cancel(_sub(status=SubscriptionStatus.TRIALING))
+    with pytest.raises(ValueError):
+        svc.cancel(uuid4())
+    asaas.cancel_subscription.assert_not_called()
+
+
+def test_cancelar_duas_vezes_nao_chama_o_asaas_de_novo():
+    sub = _sub(status=SubscriptionStatus.CANCELED, asaas_subscription_id="sub_1")
+    svc, asaas = _svc_cancel(sub)
+    svc.cancel(uuid4())
+    asaas.cancel_subscription.assert_not_called()
+
+
+def test_estorno_encerra_o_acesso_na_hora():
+    sub = _sub(status=SubscriptionStatus.ACTIVE, asaas_subscription_id="sub_1")
+    sub_repo = MagicMock()
+    sub_repo.get_by_asaas_subscription_id.return_value = sub
+    sub.current_period_end = datetime.now(UTC) + timedelta(days=20)
+    BillingService(sub_repo, MagicMock(), MagicMock(), MagicMock()).handle_asaas_webhook(
+        "PAYMENT_REFUNDED", {"subscription": "sub_1"}
+    )
+    assert sub.status == "CANCELED"
+    assert sub.current_period_end <= datetime.now(UTC)

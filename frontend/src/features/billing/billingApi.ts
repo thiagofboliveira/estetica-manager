@@ -87,3 +87,7 @@ export async function validateCoupon(code: string, cycle: BillingCycle): Promise
 export async function createCheckout(payload: CheckoutPayload): Promise<CheckoutResponse> {
   return api.post<CheckoutResponse>("/billing/checkout", payload);
 }
+
+export async function cancelSubscription(): Promise<SubscriptionStatus> {
+  return api.post<SubscriptionStatus>("/billing/cancel", {});
+}

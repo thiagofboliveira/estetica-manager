@@ -85,6 +85,29 @@ def checkout(
         ) from err
 
 
+@router.post("/cancel", response_model=SubscriptionStatusOut)
+def cancel_subscription(
+    current_user: CurrentUser,
+    svc: BillingSvc,
+) -> SubscriptionStatusOut:
+    """Cancela a recorrência. O acesso segue até o fim do período já pago."""
+    if not current_user.clinic_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Usuário não vinculado a uma clínica",
+        )
+    try:
+        return svc.cancel(current_user.clinic_id)
+    except ValueError as err:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(err)) from err
+    except Exception as err:
+        logger.exception("Erro ao cancelar assinatura")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Não foi possível cancelar agora. Tente novamente em instantes.",
+        ) from err
+
+
 @router.post("/webhooks/asaas")
 async def asaas_webhook(
     request: Request,

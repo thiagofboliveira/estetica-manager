@@ -33,6 +33,7 @@ Legenda: `[x]` DONE com teste · `[ ]` aberto · `[-]` adiado por decisão.
 | `CR-26` | Testes do checkout (cancelamento anterior, cupom reservado/devolvido) e do TTL de idempotência | `[x]` | CR-06, CR-17 | `tests/test_billing_checkout_service.py`, `tests/test_sale_idempotency_ttl.py` (mocks de repositório; a chamada real ao Asaas não é exercitada) |
 | `CR-30` | Asaas sem chave em produção falha fechado (antes devolvia assinatura "mock" com sucesso) | `[x]` | CR-06 | A cliente acharia que contratou sem ser cobrada. Mock só com `ENV=development` |
 | `CR-31` | Webhook: `SUBSCRIPTION_*` lê o objeto `subscription`; evento de assinatura conhecida não cai no fallback por cliente | `[x]` | CR-02 | Cancelamento feito no painel do Asaas nunca era refletido, e o evento da assinatura antiga (que nós cancelamos na troca de ciclo) podia cancelar a nova |
+| `CR-34` | Cancelamento pela própria cliente (`POST /billing/cancel` + card em `/assinatura`) | `[x]` | CR-32 | Cancela no Asaas; com assinatura ativa vira CANCELED e o acesso segue até `current_period_end`; em trial só desfaz a cobrança. Estorno encerra o acesso na hora. Testes com mocks; **falta validar o `DELETE /subscriptions` no sandbox (CR-32)** e clicar a tela |
 
 ## Aberto
 
@@ -44,7 +45,6 @@ Legenda: `[x]` DONE com teste · `[ ]` aberto · `[-]` adiado por decisão.
 | `CR-25` | Banco efêmero/limpeza para a suíte | `[ ]` | — | A suíte grava no Postgres de dev sem limpar (>4 mil pacientes). **Achado:** os testes de integração dependem de usuário/profissional já existentes no banco (`/dev/login` usa `users[0]`; nenhuma migration semeia o `0000…0001`). Um banco efêmero exige antes uma fixture de seed (clínica, usuário, profissional, `financial_settings`) em `tests/conftest.py` (hoje inexistente) e apontar `DATABASE_URL*` por variável de ambiente antes de importar o app |
 | `CR-32` | Go-live de pagamentos: smoke test no sandbox do Asaas (checkout PIX/cartão, webhook real, troca de ciclo) | `[ ]` | CR-30 | Nunca rodamos contra o Asaas de verdade; só mocks. Validar também se `cpfCnpj` é exigido (hoje o campo é opcional no front) |
 | `CR-33` | Configurar produção: `ASAAS_API_KEY`, `ASAAS_API_URL=https://api.asaas.com/v3` (o padrão é sandbox), `ASAAS_WEBHOOK_SECRET`, `ENV=production`, cadastrar o webhook no painel | `[ ]` | CR-32 | Sem isso o checkout recusa (503) ou cobra no ambiente errado |
-| `CR-34` | Cancelamento de assinatura pela própria cliente | `[ ]` | CR-32 | Não há endpoint nem tela; cobrança recorrente sem saída é risco de chargeback e de CDC |
 | `CR-35` | Webhook: ignorar evento fora de ordem e tratar `PAYMENT_CHARGEBACK_*`/`PAYMENT_DELETED` | `[ ]` | CR-32 | Um `PAYMENT_OVERDUE` atrasado rebaixa uma assinatura já ACTIVE; chargeback não é tratado; não há tolerância de 2 dias apesar do comentário |
 | `CR-27` | Chamadas HTTP ao Asaas fora da transação | `[-]` | — | Seguram conexão do pool (tamanho 5) por até 20s. Mudança arquitetural |
 | `CR-28` | Ref do projeto Supabase fixo em `core/config.py` | `[-]` | — | Workaround de deploy; mexer arrisca a conexão de produção |
