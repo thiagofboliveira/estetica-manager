@@ -49,7 +49,11 @@ Documentos **atemporais** (não têm estado de execução) ficam na raiz de `doc
 
 ## in_progress/
 
-*Nenhum documento em andamento no momento.* Todos os itens auditados foram entregues com 100% dos gates verdes. Próximo passo: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_LIVE.md).
+| Arquivo | Conteúdo | Escopo |
+|---|---|---|
+| [`BACKLOG_CODE_REVIEW_2026-12-06.md`](in_progress/BACKLOG_CODE_REVIEW_2026-12-06.md) | Code review completo: 20 correções entregues (segurança, financeiro, billing) e 9 itens abertos/adiados | Ligar paywall, lucro realizado derivado, isolamento da suíte |
+
+Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_LIVE.md).
 
 > Antes disso, `BACKLOG_SPRINT2_backend.md` moveu para `finished/` em 2026-09-04 após as 3 ações corretivas (AC-01, AC-02, AC-07) serem corrigidas e testadas.
 

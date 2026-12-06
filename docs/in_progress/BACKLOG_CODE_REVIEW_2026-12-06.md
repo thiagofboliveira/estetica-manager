@@ -1,0 +1,52 @@
+# Backlog — Code Review 2026-12-06
+
+Auditoria completa do código (backend + frontend) e correções aplicadas na mesma sessão.
+**Evidência no estado atual:** `pytest -q` 400 passed · `ruff check .` limpo · `npx tsc -b` ok · `vitest` 28 passed.
+
+Legenda: `[x]` DONE com teste · `[ ]` aberto · `[-]` adiado por decisão.
+
+## Entregue
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `CR-01` | Admin não pode se promover/promover outro a `superadmin` | `[x]` | — | Era escalada de privilégio reproduzida: admin de clínica passava a ver as clínicas de todos os clientes. `tests/test_user_role_escalation.py` |
+| `CR-02` | Webhook Asaas falha fechado sem `ASAAS_WEBHOOK_SECRET` | `[x]` | — | Sem segredo qualquer um forjava `PAYMENT_CONFIRMED`. 503 fora de `ENV=development`; `hmac.compare_digest` |
+| `CR-03` | `fixed_fee` entra no cálculo da venda e do simulador | `[x]` | — | Era ignorada: lucro inflado em toda venda com taxa fixa. `tests/test_sale_calculator.py` |
+| `CR-04` | Custo por sessão no recálculo de `cost_realized` | `[x]` | — | Dividia o custo unitário pelo nº de sessões (pacote 4×R$50 virava R$67,50 em vez de R$180) |
+| `CR-05` | Cancelar/estornar desfaz pontos, estoque e oportunidades fechadas | `[x]` | — | Permitia "farmar" pontos e bônus de indicação vendendo e cancelando. `SaleService._reverse_side_effects` |
+| `CR-06` | Checkout: assinatura única, cupom atômico, erro sem vazamento | `[x]` | — | Duplo clique gerava 2 cobranças; cupom era queimado mesmo com falha no Asaas |
+| `CR-07` | Paywall server-side (`require_active_subscription`) | `[x]` | — | Só existia banner no front. **Atrás de `ENFORCE_SUBSCRIPTION` (default `False`)** — ver `CR-20` |
+| `CR-08` | `FORWARDED_ALLOW_IPS` no Dockerfile | `[x]` | — | Atrás do proxy, o rate limit por IP valia para a plataforma inteira (a confirmar nos logs de produção) |
+| `CR-09` | Código do Cartão VIP forte + rate limit na rota pública | `[x]` | — | `ANA-1234` era enumerável e expunha nome completo + clínica (LGPD) |
+| `CR-10` | Agendamento/remarcação públicos validam a grade de slots | `[x]` | — | Aceitava 03h ou 10h01 sobre uma sessão das 10h. Remarcação ignora o próprio agendamento (`exclude_item_id`) |
+| `CR-11` | Anamnese enviada não pode ser sobrescrita | `[x]` | — | Registro com valor jurídico (TCLE) |
+| `CR-12` | `NO_SHOW` cria oportunidade de retorno | `[x]` | — | Exigido pela I6 e não implementado |
+| `CR-13` | `due_date` e "hoje" público no fuso da profissional | `[x]` | — | Violava I4 (UTC / fuso do servidor) |
+| `CR-14` | Mensagem de margem negativa e pro-rata com `split_override` | `[x]` | — | `-0.3%` em vez de `-25%`; taxa pro-rata usava o split global |
+| `CR-15` | Limites de tamanho nas entradas públicas e `quantity`/`installments` | `[x]` | — | `quantity=100000` criava 100 mil sessões |
+| `CR-16` | CSV neutraliza injeção de fórmula | `[x]` | — | Nome vindo do link público como `=HYPERLINK(...)` executava no Excel da profissional |
+| `CR-17` | Idempotência: TTL expirado, duplo clique simultâneo, 200 vs 201 | `[x]` | — | Chave expirada batia no índice único e dava 500 |
+| `CR-18` | I1 no front: somas com `money`, `cost_price` como string | `[x]` | — | Somas em `Number` e dinheiro enviado como float no JSON |
+| `CR-19` | Teste instável de reengajamento + 67 erros de ruff | `[x]` | — | O CI roda `ruff check .`; teste só olhava a página 1 de uma base que cresce |
+| `CR-23` | Rota pública `/procedures/templates` fora do paywall | `[x]` | CR-07 | Efeito colateral do CR-07 pego pela suíte. `tests/test_paywall_routes.py` impede recorrência |
+
+## Aberto
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `CR-20` | Ligar `ENFORCE_SUBSCRIPTION=true` em produção | `[ ]` | CR-07 | Antes, conferir que toda clínica tem linha em `subscriptions`; senão clínicas legadas com trial vencido recebem 402 |
+| `CR-21` | "Lucro realizado" derivado (sessões expiradas e custo real dos insumos) | `[ ]` | — | `net_profit`/`margin` são congelados (I3), então esses efeitos nunca chegam ao dashboard. **Não mutar o campo**: criar valor derivado. Decisão de produto |
+| `CR-22` | Regenerar códigos VIP antigos + índice único em `referral_code` | `[ ]` | CR-09 | Códigos `ANA-1234` seguem válidos e enumeráveis; buscar duplicatas antes do índice |
+| `CR-24` | Rate limit em Redis | `[ ]` | — | Hoje em memória por processo; com >1 worker o limite se multiplica |
+| `CR-25` | Banco efêmero/limpeza para a suíte | `[ ]` | — | A suíte grava no Postgres de dev sem limpar (>4 mil pacientes) |
+| `CR-26` | Testes do checkout (cancelamento anterior, liberação do cupom) e do TTL de idempotência | `[ ]` | CR-06, CR-17 | Código escrito; só a suíte existente o cobre indiretamente |
+| `CR-27` | Chamadas HTTP ao Asaas fora da transação | `[-]` | — | Seguram conexão do pool (tamanho 5) por até 20s. Mudança arquitetural |
+| `CR-28` | Ref do projeto Supabase fixo em `core/config.py` | `[-]` | — | Workaround de deploy; mexer arrisca a conexão de produção |
+| `CR-29` | `PlansPage.tsx` ainda usa `Number` para exibir valores | `[-]` | — | Só exibição, sem soma; baixo risco |
+
+## Cuidados para quem continuar
+
+- O ruff reordenou imports em arquivos fora do escopo; ao commitar, usar `git add -p`.
+- Mocks de `SessionRepository` precisam definir `_professional_id`, e o de `ProfessionalRepository`, `get_by_id().timezone` (ver `tests/test_session_service.py`).
+- A mensagem 409 do agendamento público mantém o prefixo "Desculpe, este horário acabou de ser ocupado" — testes dependem do texto.
+- Script de reprodução de `CR-01`: `/tmp/claude-1000/s/266346590891/scratchpad/repro_escalation.py` (cria e remove os próprios dados).
