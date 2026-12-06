@@ -1,4 +1,4 @@
-import { Component } from "react";
+import { Component, Suspense } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 
@@ -50,6 +50,10 @@ export class GlobalErrorBoundary extends Component<Props, State> {
       );
     }
 
-    return this.props.children ?? <Outlet />;
+    return (
+      <Suspense fallback={<p role="status" style={{ padding: 24 }}>Carregando…</p>}>
+        {this.props.children ?? <Outlet />}
+      </Suspense>
+    );
   }
 }

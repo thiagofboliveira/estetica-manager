@@ -1,48 +1,52 @@
+import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppLayout } from "@/app/layout/AppLayout";
 import { GlobalErrorBoundary } from "@/app/layout/GlobalErrorBoundary";
 import { RequireAuth } from "@/app/layout/RequireAuth";
 import { LandingPage } from "@/features/landing/LandingPage";
-import { HowWeCalculatePage } from "@/features/landing/HowWeCalculatePage";
 import { LoginPage } from "@/features/onboarding/LoginPage";
-import { ResetPasswordPage } from "@/features/onboarding/ResetPasswordPage";
 import { AuthRecoveryListener } from "@/app/layout/AuthRecoveryListener";
-import { PatientsPage } from "@/features/patients/PatientsPage";
-import { NewPatientPage } from "@/features/patients/NewPatientPage";
-import { PatientImportPage } from "@/features/patients/PatientImportPage";
-import { PatientDetailPage } from "@/features/patients/PatientDetailPage";
-import { ProceduresPage } from "@/features/procedures/ProceduresPage";
-import { NewProcedurePage } from "@/features/procedures/NewProcedurePage";
-import { ProcedureDetailPage } from "@/features/procedures/ProcedureDetailPage";
-import { NewSalePage } from "@/features/sales/NewSalePage";
-import { NewPackageSalePage } from "@/features/sales/NewPackageSalePage";
-import { DashboardPage } from "@/features/dashboard/DashboardPage";
-import { RetentionPage } from "@/features/retention/RetentionPage";
-import { AgendaPage } from "@/features/agenda/AgendaPage";
-import { ModoOcupadoPage } from "@/features/agenda/ModoOcupadoPage";
-import { FinancialSettingsPage } from "@/features/settings/FinancialSettingsPage";
-import { FixedExpensesPage } from "@/features/fixed-expenses/FixedExpensesPage";
-import { PriceSimulatorPage } from "@/features/simulator/PriceSimulatorPage";
-import { ReportsPage } from "@/features/reports/ReportsPage";
-import { EstoquePage } from "@/features/vials/EstoquePage";
-import { WhatsAppCampaignsPage } from "@/features/whatsapp-campaigns/WhatsAppCampaignsPage";
-import { SetupWizardPage } from "@/features/admin/SetupWizardPage";
 
 import { AdminLayout } from "@/features/admin/AdminLayout";
-import { AdminUsersPage } from "@/features/admin/AdminUsersPage";
 import { SuperAdminLayout } from "@/features/admin/SuperAdminLayout";
-import { SuperAdminClinicsPage } from "@/features/admin/SuperAdminClinicsPage";
-import { SuperAdminUsersPage } from "@/features/admin/SuperAdminUsersPage";
 
-import { TermsOfServicePage } from "@/features/legal/TermsOfServicePage";
-import { PrivacyPolicyPage } from "@/features/legal/PrivacyPolicyPage";
-import { PublicBookingPage } from "@/features/public-booking/PublicBookingPage";
-import { BookingManagementPage } from "@/features/public-booking/BookingManagementPage";
-import { AnamnesisPage } from "@/features/anamnesis/AnamnesisPage";
-import { PublicAnamnesisPage } from "@/features/anamnesis/PublicAnamnesisPage";
-import { PlansPage } from "@/features/billing/PlansPage";
-import { PublicVipCardPage } from "@/features/loyalty/PublicVipCardPage";
-import { LoyaltyCatalogPage } from "@/features/loyalty/LoyaltyCatalogPage";
+
+
+// UX-03: páginas carregadas sob demanda (Suspense em GlobalErrorBoundary).
+const HowWeCalculatePage = lazy(() => import("@/features/landing/HowWeCalculatePage").then((m) => ({ default: m.HowWeCalculatePage })));
+const ResetPasswordPage = lazy(() => import("@/features/onboarding/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })));
+const PatientsPage = lazy(() => import("@/features/patients/PatientsPage").then((m) => ({ default: m.PatientsPage })));
+const NewPatientPage = lazy(() => import("@/features/patients/NewPatientPage").then((m) => ({ default: m.NewPatientPage })));
+const PatientImportPage = lazy(() => import("@/features/patients/PatientImportPage").then((m) => ({ default: m.PatientImportPage })));
+const PatientDetailPage = lazy(() => import("@/features/patients/PatientDetailPage").then((m) => ({ default: m.PatientDetailPage })));
+const ProceduresPage = lazy(() => import("@/features/procedures/ProceduresPage").then((m) => ({ default: m.ProceduresPage })));
+const NewProcedurePage = lazy(() => import("@/features/procedures/NewProcedurePage").then((m) => ({ default: m.NewProcedurePage })));
+const ProcedureDetailPage = lazy(() => import("@/features/procedures/ProcedureDetailPage").then((m) => ({ default: m.ProcedureDetailPage })));
+const NewSalePage = lazy(() => import("@/features/sales/NewSalePage").then((m) => ({ default: m.NewSalePage })));
+const NewPackageSalePage = lazy(() => import("@/features/sales/NewPackageSalePage").then((m) => ({ default: m.NewPackageSalePage })));
+const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+const RetentionPage = lazy(() => import("@/features/retention/RetentionPage").then((m) => ({ default: m.RetentionPage })));
+const AgendaPage = lazy(() => import("@/features/agenda/AgendaPage").then((m) => ({ default: m.AgendaPage })));
+const ModoOcupadoPage = lazy(() => import("@/features/agenda/ModoOcupadoPage").then((m) => ({ default: m.ModoOcupadoPage })));
+const FinancialSettingsPage = lazy(() => import("@/features/settings/FinancialSettingsPage").then((m) => ({ default: m.FinancialSettingsPage })));
+const FixedExpensesPage = lazy(() => import("@/features/fixed-expenses/FixedExpensesPage").then((m) => ({ default: m.FixedExpensesPage })));
+const PriceSimulatorPage = lazy(() => import("@/features/simulator/PriceSimulatorPage").then((m) => ({ default: m.PriceSimulatorPage })));
+const ReportsPage = lazy(() => import("@/features/reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
+const EstoquePage = lazy(() => import("@/features/vials/EstoquePage").then((m) => ({ default: m.EstoquePage })));
+const WhatsAppCampaignsPage = lazy(() => import("@/features/whatsapp-campaigns/WhatsAppCampaignsPage").then((m) => ({ default: m.WhatsAppCampaignsPage })));
+const SetupWizardPage = lazy(() => import("@/features/admin/SetupWizardPage").then((m) => ({ default: m.SetupWizardPage })));
+const AdminUsersPage = lazy(() => import("@/features/admin/AdminUsersPage").then((m) => ({ default: m.AdminUsersPage })));
+const SuperAdminClinicsPage = lazy(() => import("@/features/admin/SuperAdminClinicsPage").then((m) => ({ default: m.SuperAdminClinicsPage })));
+const SuperAdminUsersPage = lazy(() => import("@/features/admin/SuperAdminUsersPage").then((m) => ({ default: m.SuperAdminUsersPage })));
+const TermsOfServicePage = lazy(() => import("@/features/legal/TermsOfServicePage").then((m) => ({ default: m.TermsOfServicePage })));
+const PrivacyPolicyPage = lazy(() => import("@/features/legal/PrivacyPolicyPage").then((m) => ({ default: m.PrivacyPolicyPage })));
+const PublicBookingPage = lazy(() => import("@/features/public-booking/PublicBookingPage").then((m) => ({ default: m.PublicBookingPage })));
+const BookingManagementPage = lazy(() => import("@/features/public-booking/BookingManagementPage").then((m) => ({ default: m.BookingManagementPage })));
+const AnamnesisPage = lazy(() => import("@/features/anamnesis/AnamnesisPage").then((m) => ({ default: m.AnamnesisPage })));
+const PublicAnamnesisPage = lazy(() => import("@/features/anamnesis/PublicAnamnesisPage").then((m) => ({ default: m.PublicAnamnesisPage })));
+const PlansPage = lazy(() => import("@/features/billing/PlansPage").then((m) => ({ default: m.PlansPage })));
+const PublicVipCardPage = lazy(() => import("@/features/loyalty/PublicVipCardPage").then((m) => ({ default: m.PublicVipCardPage })));
+const LoyaltyCatalogPage = lazy(() => import("@/features/loyalty/LoyaltyCatalogPage").then((m) => ({ default: m.LoyaltyCatalogPage })));
 
 export const router = createBrowserRouter([
 
