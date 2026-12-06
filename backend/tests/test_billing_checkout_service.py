@@ -111,3 +111,27 @@ def test_falha_no_asaas_devolve_o_cupom():
     with pytest.raises(RuntimeError):
         _checkout(svc, coupon_code="PROMO")
     coupon_repo.release_redemption.assert_called_once_with(coupon.id)
+
+
+# --- Trial preguiçoso: base do paywall (CR-20) --------------------------------
+
+
+def _svc_sem_assinatura(clinic_created_at):
+    sub_repo, coupon_repo, clinic_repo = MagicMock(), MagicMock(), MagicMock()
+    sub_repo.get_by_clinic_id.return_value = None
+    sub_repo.add.side_effect = lambda s: s
+    clinic_repo.get_by_id.return_value = SimpleNamespace(created_at=clinic_created_at)
+    return BillingService(sub_repo, coupon_repo, clinic_repo, MagicMock()), sub_repo
+
+
+def test_clinica_nova_sem_linha_ganha_trial_de_14_dias():
+    svc, sub_repo = _svc_sem_assinatura(datetime.now(UTC) - timedelta(days=1))
+    out = svc.get_status(uuid4())
+    sub_repo.add.assert_called_once()
+    assert out.is_subscription_active is True
+
+
+def test_clinica_com_mais_de_14_dias_sem_pagar_nasce_expirada():
+    svc, _ = _svc_sem_assinatura(datetime.now(UTC) - timedelta(days=30))
+    out = svc.get_status(uuid4())
+    assert out.is_subscription_active is False
