@@ -69,6 +69,7 @@ class UnconfirmedSessionOut(OutputSchema):
     whatsapp_link: str | None
     consent_whatsapp: bool
     confirmed_at: datetime | None = None
+    confirmed_via: str | None = None  # PV-01: PROFESSIONAL | PATIENT
 
 
 class FreeSlotsOut(OutputSchema):

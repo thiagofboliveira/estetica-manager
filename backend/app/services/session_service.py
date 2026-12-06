@@ -3,6 +3,8 @@ from decimal import Decimal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from app.core import signed_links
+from app.core.config import settings
 from app.core.money import money
 from app.core.tz import today_in_timezone
 from app.domain.bookings.enums import BookingStatus
@@ -30,6 +32,14 @@ from app.schemas.session import (
     SessionUpdate,
     UnconfirmedSessionOut,
 )
+
+
+def _confirm_url(kind: str, professional_id: UUID, entity_id: UUID) -> str | None:
+    """Link para a paciente confirmar sozinha (PV-01); None sem segredo configurado."""
+    token = signed_links.sign(kind, professional_id, entity_id)
+    if token is None:
+        return None
+    return f"{settings.FRONTEND_URL.rstrip('/')}/confirmar/{token}"
 
 
 class SessionNotFoundError(Exception):
@@ -457,6 +467,7 @@ class SessionService:
                 f"Apenas sessões agendadas podem ser confirmadas (status atual: {session.status.value})."
             )
         session.confirmed_at = datetime.now(UTC)
+        session.confirmed_via = "PROFESSIONAL"
         self._sessions.flush()
         return session
 
@@ -499,7 +510,9 @@ class SessionService:
             sched_local = s.scheduled_at.astimezone(tz) if s.scheduled_at else start_dt
             time_str = sched_local.strftime("%H:%M")
 
-            msg = build_confirmation_message(pat_name, proc_name, time_str)
+            msg = build_confirmation_message(
+                pat_name, proc_name, time_str, _confirm_url("S", professional.id, s.id)
+            )
             link = (
                 build_whatsapp_link(pat_phone, msg) if consent and pat_phone else None
             )
@@ -516,6 +529,7 @@ class SessionService:
                     whatsapp_link=link,
                     consent_whatsapp=consent,
                     confirmed_at=s.confirmed_at,
+                    confirmed_via=s.confirmed_via,
                 )
             )
 
@@ -529,7 +543,9 @@ class SessionService:
             pat_phone = b.patient.phone if b.patient else None
             consent = b.patient.consent_whatsapp if b.patient else False
 
-            msg = build_confirmation_message(pat_name, "Atendimento", time_str)
+            msg = build_confirmation_message(
+                pat_name, "Atendimento", time_str, _confirm_url("B", professional.id, b.id)
+            )
             link = (
                 build_whatsapp_link(pat_phone, msg) if consent and pat_phone else None
             )
@@ -546,6 +562,7 @@ class SessionService:
                     whatsapp_link=link,
                     consent_whatsapp=consent,
                     confirmed_at=b.confirmed_at,
+                    confirmed_via=b.confirmed_via,
                 )
             )
 

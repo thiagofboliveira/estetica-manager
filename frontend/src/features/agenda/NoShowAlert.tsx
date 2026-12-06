@@ -68,7 +68,7 @@ export function NoShowAlert() {
                 {isConfirmed ? (
                   <div className={styles.confirmedBadge}>
                     <IconCheck width="13" height="13" />
-                    <span>Confirmada às {new Date(session.confirmed_at!).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span>{session.confirmed_via === 'PATIENT' ? 'Paciente confirmou' : 'Confirmada'} às {new Date(session.confirmed_at!).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
                   </div>
                 ) : (
                   <>

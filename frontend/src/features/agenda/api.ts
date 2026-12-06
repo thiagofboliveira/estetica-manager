@@ -87,6 +87,8 @@ export type UnconfirmedSession = {
   whatsapp_link: string;
   consent_whatsapp: boolean;
   confirmed_at: string | null;
+  /** PV-01: quem confirmou — a própria paciente pelo link, ou a profissional. */
+  confirmed_via?: "PROFESSIONAL" | "PATIENT" | null;
 };
 
 export const sessionsApi = {

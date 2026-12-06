@@ -72,6 +72,8 @@ class Booking(TenantModel):
     confirmed_at: Mapped[datetime | None] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )
+    # PV-01: "PROFESSIONAL" (clique na agenda) ou "PATIENT" (link do lembrete).
+    confirmed_via: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
     patient = relationship("Patient", lazy="joined")
     procedure = relationship("Procedure", lazy="joined")

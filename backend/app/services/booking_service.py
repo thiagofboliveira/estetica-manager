@@ -226,5 +226,6 @@ class BookingService:
         if booking.confirmed_at is not None:
             return booking  # idempotente
         booking.confirmed_at = datetime.now(UTC)
+        booking.confirmed_via = "PROFESSIONAL"
         self._bookings.flush()
         return booking

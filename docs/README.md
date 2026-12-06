@@ -58,6 +58,7 @@ Documentos **atemporais** (não têm estado de execução) ficam fora das pastas
 
 | Arquivo | Conteúdo | Escopo / estado |
 |---|---|---|
+| [`BACKLOG_PROVA_DE_VALOR.md`](in_progress/BACKLOG_PROVA_DE_VALOR.md) | Próximos passos de produto: provar valor com a cliente zero antes de investir em mais coisa | `PV-01` ✅ (paciente confirma presença), `PV-02` (segredo no Render), `PV-06` (preço) |
 | [`BACKLOG_CODE_REVIEW_2026-12-06.md`](in_progress/BACKLOG_CODE_REVIEW_2026-12-06.md) | Code review completo: 28 itens entregues (segurança, financeiro, billing, testes) e 7 abertos/adiados | Ligar paywall, lucro realizado derivado, isolamento da suíte |
 | [`HANDOFF_2026-12-06_pos_review.md`](in_progress/HANDOFF_2026-12-06_pos_review.md) | Estado atual, o que falta para cobrar de verdade (Asaas, paywall), decisões de produto e backlog de UX | `CR-32`/`CR-33` (sandbox e produção do Asaas), `UX-01` a `UX-07` |
 | [`BACKLOG_REVISAO_2026-11-23.md`](in_progress/BACKLOG_REVISAO_2026-11-23.md) | Revisão de código: segurança da cobrança e da anamnese pública, CI, testes e UX | 14 de 20 ✅, 4 em andamento (REV-04, 09, 12, 20), 2 dependem de você (REV-14, REV-18) |

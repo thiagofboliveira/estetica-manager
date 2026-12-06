@@ -12,13 +12,18 @@ def build_confirmation_message(
     patient_name: str,
     procedure_name: str,
     scheduled_time: str,
+    confirm_url: str | None = None,
 ) -> str:
-    """Monta a mensagem de confirmação de agendamento D-1."""
+    """Monta a mensagem de confirmação de agendamento D-1.
+
+    Com `confirm_url` (PV-01), a paciente confirma num toque pelo link e a
+    agenda registra sozinha; sem ele, segue o texto antigo de resposta manual.
+    """
     first_name = patient_name.strip().split()[0] if patient_name else ""
-    return (
-        f"Oi {first_name}! 😊 Lembrete da sua sessão de {procedure_name} amanhã às {scheduled_time}. "
-        f"Posso confirmar? 💜"
-    )
+    lead = f"Oi {first_name}! 😊 Lembrete da sua sessão de {procedure_name} amanhã às {scheduled_time}."
+    if confirm_url:
+        return f"{lead} Confirme sua presença por aqui: {confirm_url} 💜"
+    return f"{lead} Posso confirmar? 💜"
 
 
 def build_free_slots_message(slots: list[time]) -> str:

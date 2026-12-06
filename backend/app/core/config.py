@@ -105,6 +105,9 @@ class Settings(BaseSettings):
     # o Supabase, só assinado com HS256 usando este segredo local.
     # Sem default (S-01b): segredo com fallback é segredo público.
     DEV_AUTH_SECRET: str | None = None
+    # PV-01: assina links públicos (ex.: paciente confirmar presença). Sem ele,
+    # em produção o lembrete sai sem link e a rota pública responde 503.
+    LINK_SIGNING_SECRET: str | None = None
 
     # Opcionais, só para tests/test_supabase_auth_integration.py (B-03):
     # credenciais de um usuário REAL do Supabase Auth deste projeto, para

@@ -46,6 +46,7 @@ const AnamnesisPage = lazy(() => import("@/features/anamnesis/AnamnesisPage").th
 const PublicAnamnesisPage = lazy(() => import("@/features/anamnesis/PublicAnamnesisPage").then((m) => ({ default: m.PublicAnamnesisPage })));
 const PlansPage = lazy(() => import("@/features/billing/PlansPage").then((m) => ({ default: m.PlansPage })));
 const PublicVipCardPage = lazy(() => import("@/features/loyalty/PublicVipCardPage").then((m) => ({ default: m.PublicVipCardPage })));
+const ConfirmPresencePage = lazy(() => import("@/features/confirmation/ConfirmPresencePage").then((m) => ({ default: m.ConfirmPresencePage })));
 const LoyaltyCatalogPage = lazy(() => import("@/features/loyalty/LoyaltyCatalogPage").then((m) => ({ default: m.LoyaltyCatalogPage })));
 
 export const router = createBrowserRouter([
@@ -72,6 +73,7 @@ export const router = createBrowserRouter([
           { path: "/agendamento/:id", element: <BookingManagementPage /> },
           { path: "/anamnese/:token", element: <PublicAnamnesisPage /> },
           { path: "/clube-vip/:code", element: <PublicVipCardPage /> },
+          { path: "/confirmar/:token", element: <ConfirmPresencePage /> },
           {
             element: <RequireAuth />,
 
