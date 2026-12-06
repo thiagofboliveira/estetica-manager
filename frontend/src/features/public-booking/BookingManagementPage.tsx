@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
 import { toast } from "@/ui/ToastContext";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import {
@@ -10,6 +9,7 @@ import { anamnesisApi } from "@/features/anamnesis/api";
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import styles from "./BookingManagementPage.module.css";
+import { confirmDialog } from "@/ui/confirmDialog";
 
 export function BookingManagementPage() {
   const { id } = useParams<{ id: string }>();

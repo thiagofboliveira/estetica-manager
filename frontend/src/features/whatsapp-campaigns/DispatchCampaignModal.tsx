@@ -4,6 +4,7 @@ import { usePatients } from "@/features/patients/hooks";
 import type { Patient } from "@/features/patients/api";
 import { IconWhatsApp, IconX } from "@/ui/icons";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
+import { escapeToClose, focusModal } from "@/ui/modalA11y";
 import styles from "./WhatsAppCampaignsPage.module.css";
 
 export function DispatchCampaignModal({
@@ -49,8 +50,8 @@ export function DispatchCampaignModal({
   const whatsappUrl = toWhatsAppUrl(selectedPatient?.phone, personalizedMessage);
 
   return (
-    <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.modalOverlay} onClick={onClose} ref={focusModal} tabIndex={-1} onKeyDown={escapeToClose(onClose)}>
+      <div className={styles.modalContent} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalHeader}>
           <div>
             <h2 className={styles.modalTitle}>Disparar Campanha para Paciente</h2>

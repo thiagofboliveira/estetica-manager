@@ -1,5 +1,4 @@
 import { useState, useMemo } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
 import { Link } from "react-router-dom";
 import {
   useSupplies,
@@ -28,6 +27,7 @@ import {
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import styles from "./EstoquePage.module.css";
+import { confirmDialog } from "@/ui/confirmDialog";
 
 export function EstoquePage() {
   const [activeTab, setActiveTab] = useState<"inventory" | "vials" | "movements">("inventory");

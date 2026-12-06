@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,6 +16,7 @@ import {
   useFixedExpenses,
   useUpdateFixedExpense,
 } from "./hooks";
+import { confirmDialog } from "@/ui/confirmDialog";
 
 const schema = z.object({
   label: z.string().min(1, "Descrição é obrigatória"),

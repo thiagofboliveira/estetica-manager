@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
 import { toast } from "@/ui/ToastContext";
 import { useNavigate, useParams } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
@@ -12,6 +11,7 @@ import { PatientPhotosGallery } from "./PatientPhotosGallery";
 import { usePatientPhotos } from "./usePatientPhotos";
 import { PatientLoyaltyTab } from "@/features/loyalty/PatientLoyaltyTab";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
+import { confirmDialog } from "@/ui/confirmDialog";
 
 type Tab = "data" | "history" | "anamnesis" | "photos" | "loyalty";
 

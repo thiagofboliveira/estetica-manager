@@ -13,6 +13,7 @@ import styles from "./PatientLoyaltyTab.module.css";
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
+import { escapeToClose, focusModal } from "@/ui/modalA11y";
 
 interface PatientLoyaltyTabProps {
   patientId: string;
@@ -389,8 +390,8 @@ export function PatientLoyaltyTab({
 
       {/* Modal de Ajuste / Resgate */}
       {isModalOpen && (
-        <div className={styles.modalOverlay} onClick={() => setIsModalOpen(false)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalOverlay} onClick={() => setIsModalOpen(false)} ref={focusModal} tabIndex={-1} onKeyDown={escapeToClose(() => setIsModalOpen(false))}>
+          <div className={styles.modalContent} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h3 className={styles.modalTitle}>⚖️ Resgate ou Crédito de Pontos</h3>
 
             <form onSubmit={handleAdjustSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>

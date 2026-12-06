@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
 import { toast } from "@/ui/ToastContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +12,7 @@ import {
   usePaymentFeeRules,
   useUpdatePaymentFeeRule,
 } from "./hooks";
+import { confirmDialog } from "@/ui/confirmDialog";
 
 const ruleSchema = z
   .object({

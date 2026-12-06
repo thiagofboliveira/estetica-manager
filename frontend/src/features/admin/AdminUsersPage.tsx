@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { api } from "@/lib/http/client";
 import { toast } from "@/ui/ToastContext";
 import styles from "./AdminUsersPage.module.css";
+import { escapeToClose, focusModal } from "@/ui/modalA11y";
 
 export interface UserItem {
   id: string;
@@ -221,8 +222,8 @@ export function AdminUsersPage() {
 
       {/* Modal de Criação / Edição */}
       {isModalOpen && (
-        <div className={styles.modalOverlay} onClick={closeModal}>
-          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalOverlay} onClick={closeModal} ref={focusModal} tabIndex={-1} onKeyDown={escapeToClose(closeModal)}>
+          <div className={styles.modalCard} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
                 {editingUser ? "Editar Usuário" : "Novo Usuário"}

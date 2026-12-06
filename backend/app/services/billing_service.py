@@ -53,6 +53,17 @@ def _payment_moment(payment_data: dict, fallback: datetime) -> datetime:
     return fallback
 
 
+def _enum_str(value: object) -> str | None:
+    """Enum ou string vinda do banco → valor comparável."""
+    if value is None:
+        return None
+    return str(getattr(value, "value", value))
+
+
+class CheckoutConflictError(Exception):
+    """Já existe uma assinatura em andamento incompatível com o pedido."""
+
+
 class BillingService:
     def __init__(
         self,
@@ -254,6 +265,31 @@ class BillingService:
         if sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value):
             raise ValueError("A clínica já possui uma assinatura ativa.")
 
+        # Idempotência: um segundo clique/retry com o MESMO pedido (ciclo e forma
+        # de pagamento, sem cupom) devolve a assinatura pendente em vez de criar
+        # outra no Asaas. Pedido diferente segue adiante: a pendente anterior é
+        # cancelada antes da nova (ver _checkout_with_asaas).
+        if (
+            sub.asaas_subscription_id
+            and sub.status not in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value)
+            and _enum_str(sub.cycle) == _enum_str(payload.cycle)
+            and _enum_str(sub.payment_method) == _enum_str(payload.billing_type)
+            and not payload.coupon_code
+        ):
+            status_str = (
+                sub.status.value if hasattr(sub.status, "value") else str(sub.status)
+            )
+            return CheckoutOut(
+                subscription_id=str(sub.id),
+                status=status_str,
+                amount=str(sub.amount),
+                cycle=payload.cycle,
+                invoice_url=sub.invoice_url,
+                pix_qrcode_payload=sub.pix_qrcode_payload,
+                first_due_date=sub.trial_ends_at.date().isoformat(),
+                is_trial_included=datetime.now(UTC) < sub.trial_ends_at,
+            )
+
         pricing = get_cycle_pricing(payload.cycle)
         final_amount = pricing.total_amount
         coupon_id = None
@@ -390,6 +426,14 @@ class BillingService:
         now = datetime.now(UTC)
 
         if event in ("PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"):
+            payment_id = payment_data.get("id")
+            if payment_id and sub.last_payment_id == str(payment_id):
+                # Reentrega do mesmo pagamento (CONFIRMED e RECEIVED chegam
+                # para a mesma cobrança): não estende o período de novo.
+                logger.info("Webhook duplicado ignorado: pagamento %s", payment_id)
+                return
+            if payment_id:
+                sub.last_payment_id = str(payment_id)
             paid_at = _payment_moment(payment_data, now)
             months_to_add = 1
             if sub.cycle in (BillingCycle.QUARTERLY, BillingCycle.QUARTERLY.value):

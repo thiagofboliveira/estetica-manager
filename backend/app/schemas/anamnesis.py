@@ -99,11 +99,15 @@ class AnamnesisTemplateOut(OutputSchema):
 class PublicAnamnesisSubmitInput(InputSchema):
     patient_name: str = Field(..., min_length=2, max_length=255)
     patient_phone: str | None = Field(None, max_length=30)
-    answers: dict[str, str | bool | list[str] | None] = Field(default_factory=dict)
+    answers: dict[str, str | bool | list[str] | None] = Field(
+        default_factory=dict, max_length=200
+    )
     signature_name: str | None = Field(None, max_length=255)
+    # ~300 KB de PNG em base64 sobra para uma assinatura desenhada; sem teto,
+    # esta rota pública permitia gravar payloads arbitrários no banco.
     signature_image: str | None = Field(
         None,
-        max_length=300_000,
+        max_length=400_000,
         description="Assinatura desenhada no canvas em base64",
     )
     tcle_accepted: bool = Field(default=False, description="Ciência e aceite das orientações pós-procedimento")
@@ -114,6 +118,11 @@ class PublicAnamnesisSubmitInput(InputSchema):
         # Endpoint público: sem teto, um payload gigante vai direto para o JSONB.
         if len(v) > 200 or len(json.dumps(v, ensure_ascii=False)) > 100_000:
             raise ValueError("Respostas excedem o tamanho permitido")
+        for value in v.values():
+            items = value if isinstance(value, list) else [value]
+            for item in items:
+                if isinstance(item, str) and len(item) > 5000:
+                    raise ValueError("Resposta muito longa (máximo 5000 caracteres).")
         return v
 
 

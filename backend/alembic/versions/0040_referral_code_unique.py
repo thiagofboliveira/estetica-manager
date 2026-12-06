@@ -8,8 +8,8 @@ A migration roda como owner (DATABASE_URL_MIGRATIONS), que ignora RLS, então
 enxerga todos os tenants. Pacientes que já receberam um código do formato
 antigo passam a ter um novo.
 
-Revision ID: 0037
-Revises: 0036
+Revision ID: 0040
+Revises: 0039
 Create Date: 2026-12-06
 """
 
@@ -21,8 +21,8 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision: str = "0037"
-down_revision: str | None = "0036"
+revision: str = "0040"
+down_revision: str | None = "0039"
 branch_labels: Sequence[str] | None = None
 depends_on: Sequence[str] | None = None
 
@@ -67,13 +67,17 @@ def upgrade() -> None:
         )
 
     # As consultas comparam upper(referral_code); o índice precisa casar.
-    op.drop_index("ix_patients_referral_code", table_name="patients")
+    # IF [NOT] EXISTS: bancos de dev que rodaram esta migration quando ela
+    # ainda era a 0037 (antes da junção com a 0037 de assinatura) já têm o índice.
+    op.execute("DROP INDEX IF EXISTS ix_patients_referral_code")
     op.execute(
-        "CREATE UNIQUE INDEX uq_patients_referral_code "
+        "CREATE UNIQUE INDEX IF NOT EXISTS uq_patients_referral_code "
         "ON patients (upper(referral_code)) WHERE referral_code IS NOT NULL"
     )
 
 
 def downgrade() -> None:
     op.execute("DROP INDEX IF EXISTS uq_patients_referral_code")
-    op.create_index("ix_patients_referral_code", "patients", ["referral_code"])
+    op.execute(
+        "CREATE INDEX IF NOT EXISTS ix_patients_referral_code ON patients (referral_code)"
+    )

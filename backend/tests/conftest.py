@@ -98,3 +98,70 @@ def _bootstrap_ephemeral_db() -> None:
 
 if os.environ.get("TEST_USE_DEV_DB") != "1":
     _bootstrap_ephemeral_db()
+
+
+# --- Base hermética (REV-08) ------------------------------------------------
+# O seed acima já cria a clínica, o usuário e o professional fixos. Esta
+# fixture cobre o modo TEST_USE_DEV_DB=1 (banco de dev que pode não tê-los):
+# é idempotente e não faz nada se o usuário-base já existir.
+
+import uuid  # noqa: E402
+from datetime import UTC, datetime  # noqa: E402
+
+import pytest  # noqa: E402
+
+from app.core.config import settings  # noqa: E402
+
+BASELINE_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
+BASELINE_CLINIC_ID = uuid.UUID("00000000-0000-0000-0000-0000000000c1")
+_OLD = datetime(2000, 1, 1, tzinfo=UTC)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def baseline_dev_tenant() -> None:
+    if settings.ENV != "development" or not settings.DEV_AUTH_SECRET:
+        return
+
+    from sqlalchemy.exc import OperationalError
+
+    from app.db.session import unsafe_session_without_tenant
+    from app.models.clinic import Clinic
+    from app.models.professional import Professional
+    from app.models.user import User
+
+    try:
+        with unsafe_session_without_tenant("seed baseline dev tenant") as session:
+            if session.get(User, BASELINE_ID) is not None:
+                return
+            session.add(
+                Clinic(id=BASELINE_CLINIC_ID, name="Clínica Base de Testes", created_at=_OLD)
+            )
+            session.flush()
+            session.add(
+                User(
+                    id=BASELINE_ID,
+                    clinic_id=BASELINE_CLINIC_ID,
+                    name="Admin Base de Testes",
+                    email="base-testes@example.com",
+                    role="superadmin",
+                    is_superuser=True,
+                    is_active=True,
+                    created_at=_OLD,
+                )
+            )
+            session.flush()
+            session.add(
+                Professional(
+                    id=BASELINE_ID,
+                    user_id=BASELINE_ID,
+                    clinic_id=BASELINE_CLINIC_ID,
+                    name="Admin Base de Testes",
+                    slug="base-testes-0001",
+                    timezone="America/Sao_Paulo",
+                    is_active=True,
+                )
+            )
+            session.commit()
+    except OperationalError:
+        # Sem banco: os testes de integração se auto-ignoram/falham por si.
+        return

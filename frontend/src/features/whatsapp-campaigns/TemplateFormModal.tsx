@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import type { CampaignTemplate } from "./campaignsApi";
 import { toast } from "@/ui/ToastContext";
 import { IconX, IconCheck } from "@/ui/icons";
+import { escapeToClose, focusModal } from "@/ui/modalA11y";
 import styles from "./WhatsAppCampaignsPage.module.css";
 
 export function TemplateFormModal({
@@ -63,8 +64,8 @@ export function TemplateFormModal({
   };
 
   return (
-    <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.modalOverlay} onClick={onClose} ref={focusModal} tabIndex={-1} onKeyDown={escapeToClose(onClose)}>
+      <div className={styles.modalContent} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>
             {template?.id ? "Editar Modelo de Campanha" : "Criar Novo Modelo de Campanha"}

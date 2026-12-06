@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
+import { confirmDialog } from "@/ui/confirmDialog";
 import { useBirthdays } from "./useBirthdays";
 import type { CampaignTemplate } from "./campaignsApi";
 import { useCampaignTemplates, useCreateCampaignTemplate, useUpdateCampaignTemplate, useDeleteCampaignTemplate } from "./useCampaignTemplates";

@@ -4,7 +4,6 @@ import { queryClient } from "@/lib/query/client";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { ThemeProvider } from "@/lib/theme/ThemeContext";
 import { ToastProvider } from "@/ui/ToastContext";
-import { ConfirmProvider } from "@/ui/ConfirmDialog";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -12,7 +11,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <AuthProvider>
         <QueryClientProvider client={queryClient}>
           <ToastProvider>
-            <ConfirmProvider>{children}</ConfirmProvider>
+            {children}
           </ToastProvider>
         </QueryClientProvider>
       </AuthProvider>

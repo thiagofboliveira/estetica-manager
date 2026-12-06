@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
 import { toast } from "@/ui/ToastContext";
 import { useNavigate } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
@@ -10,6 +9,7 @@ import type { AgendaItem, SessionStatus } from "./api";
 import { useAgenda, useScheduleSession } from "./hooks";
 import { VisualTimelineAgenda } from "./VisualTimelineAgenda";
 import { NewBookingModal } from "./NewBookingModal";
+import { confirmDialog } from "@/ui/confirmDialog";
 
 type ViewMode = "today" | "week" | "month" | "custom";
 

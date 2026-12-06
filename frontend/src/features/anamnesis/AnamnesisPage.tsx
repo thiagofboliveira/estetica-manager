@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
 import { toast } from "@/ui/ToastContext";
 import {
   useAnamnesisTemplate,
@@ -25,6 +24,8 @@ import {
   IconX,
 } from "@/ui/icons";
 import styles from "./AnamnesisPage.module.css";
+import { confirmDialog } from "@/ui/confirmDialog";
+import { escapeToClose, focusModal } from "@/ui/modalA11y";
 
 export function AnamnesisPage() {
   const [activeTab, setActiveTab] = useState<"questions" | "submissions">("questions");
@@ -347,8 +348,8 @@ export function AnamnesisPage() {
 
       {/* Modal de Visualização de Respostas da Paciente */}
       {selectedSubmission && (
-        <div className={styles.modalOverlay} onClick={() => setSelectedSubmission(null)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalOverlay} onClick={() => setSelectedSubmission(null)} ref={focusModal} tabIndex={-1} onKeyDown={escapeToClose(() => setSelectedSubmission(null))}>
+          <div className={styles.modalContent} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <header className={styles.modalHeader}>
               <div>
                 <h3>Respostas de {selectedSubmission.patient_name}</h3>

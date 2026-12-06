@@ -1,4 +1,4 @@
-"""Migration 0037: referral_code é único (case-insensitive) no Postgres real."""
+"""Migration 0040: referral_code é único (case-insensitive) no Postgres real."""
 
 import uuid
 

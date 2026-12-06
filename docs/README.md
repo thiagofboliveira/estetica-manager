@@ -56,12 +56,15 @@ Documentos **atemporais** (não têm estado de execução) ficam fora das pastas
 
 ## in_progress/
 
-| Arquivo | Conteúdo | Escopo |
+| Arquivo | Conteúdo | Escopo / estado |
 |---|---|---|
 | [`BACKLOG_CODE_REVIEW_2026-12-06.md`](in_progress/BACKLOG_CODE_REVIEW_2026-12-06.md) | Code review completo: 28 itens entregues (segurança, financeiro, billing, testes) e 7 abertos/adiados | Ligar paywall, lucro realizado derivado, isolamento da suíte |
 | [`HANDOFF_2026-12-06_pos_review.md`](in_progress/HANDOFF_2026-12-06_pos_review.md) | Estado atual, o que falta para cobrar de verdade (Asaas, paywall), decisões de produto e backlog de UX | `CR-32`/`CR-33` (sandbox e produção do Asaas), `UX-01` a `UX-07` |
+| [`BACKLOG_REVISAO_2026-11-23.md`](in_progress/BACKLOG_REVISAO_2026-11-23.md) | Revisão de código: segurança da cobrança e da anamnese pública, CI, testes e UX | 14 de 20 ✅, 4 em andamento (REV-04, 09, 12, 20), 2 dependem de você (REV-14, REV-18) |
 
-Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_LIVE.md).
+> As duas revisões foram feitas em paralelo, em branches diferentes, e unificadas na junção de 2026-12-06 (`sync/origin-main`). Itens podem se sobrepor: audite no código antes de confiar no status.
+
+Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_LIVE.md); os itens P0 das revisões devem fechar antes de cobrar o primeiro cliente.
 
 > Antes disso, `BACKLOG_SPRINT2_backend.md` moveu para `finished/` em 2026-09-04 após as 3 ações corretivas (AC-01, AC-02, AC-07) serem corrigidas e testadas.
 
@@ -73,6 +76,7 @@ Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_L
 |---|---|---|
 | [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_LIVE.md) | Go-live: 5 bloqueadores do primeiro login + 3 de segurança + pesquisa de concorrência e preço. Fases 0-2 ✅ concluídas | Do MVP pronto ao primeiro uso real |
 | [`BACKLOG_VERSAO_COMPLETA.md`](pending/BACKLOG_VERSAO_COMPLETA.md) | Backlog da versão completa — 74 tasks em 8 épicos (V1 a V8) | Do go-live até SaaS em escala |
+| [`BACKLOG_IA.md`](pending/BACKLOG_IA.md) | IA dentro do produto: rascunho de mensagem de retorno, resumo semanal narrado, alerta de prejuízo (AI-01 a AI-05) | A IA só lê números da API e escreve texto; nunca calcula dinheiro |
 | [`BACKLOG_FILTROS_E_LAYOUT.md`](pending/BACKLOG_FILTROS_E_LAYOUT.md) | Filtros, sidebar, carrosséis, reengajamento (E1-E6) | ✅ Entregue — só `F6-05` aberto (decisão de escopo) |
 
 **As 4 lacunas do `BACKLOG_VERSAO_COMPLETA.md`** — reauditadas em 2026-09-04:

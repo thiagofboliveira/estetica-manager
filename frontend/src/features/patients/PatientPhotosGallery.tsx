@@ -1,5 +1,4 @@
 import { useState, useMemo, useRef } from "react";
-import { confirmDialog } from "@/ui/ConfirmDialog";
 import { toast } from "@/ui/ToastContext";
 import styles from "./PatientPhotosGallery.module.css";
 import {
@@ -10,6 +9,8 @@ import {
 import { useProcedures } from "@/features/procedures/hooks";
 import { compressImage } from "./imageUtils";
 import type { PatientPhoto, PhotoType } from "./photosApi";
+import { confirmDialog } from "@/ui/confirmDialog";
+import { escapeToClose, focusModal } from "@/ui/modalA11y";
 
 interface PatientPhotosGalleryProps {
   patientId: string;
@@ -417,7 +418,7 @@ export function PatientPhotosGallery({
 
       {/* Modal de Upload / Captura de Foto */}
       {isUploadOpen && (
-        <div className={styles.modalBackdrop} onClick={() => setIsUploadOpen(false)}>
+        <div className={styles.modalBackdrop} onClick={() => setIsUploadOpen(false)} ref={focusModal} tabIndex={-1} onKeyDown={escapeToClose(() => setIsUploadOpen(false))}>
           <div
             className={styles.modalContent}
             onClick={(e) => e.stopPropagation()}

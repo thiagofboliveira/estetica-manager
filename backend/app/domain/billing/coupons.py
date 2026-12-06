@@ -11,7 +11,7 @@ from enum import Enum
 from app.domain.billing.pricing import BillingCycle
 
 
-class DiscountType(str, Enum):  # noqa: UP042 — str(x) semantics are relied upon by billing
+class DiscountType(str, Enum):  # noqa: UP042 — str(x) deve continuar 'Classe.X'; StrEnum mudaria isso
     PERCENTAGE = "PERCENTAGE"
     FIXED = "FIXED"
 

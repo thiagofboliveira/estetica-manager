@@ -5,7 +5,9 @@ import { Logger } from "@/lib/telemetry/logger";
 import { MESSAGES, fillTemplate } from "@/lib/constants/messages";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import type { PatientRetentionCard } from "./api";
+import { retentionApi } from "./api";
 import { useUpdateRetentionOpportunity } from "./hooks";
+import { useDraftComposer } from "./useDraftComposer";
 import { IconAlertTriangle, IconCalendar, IconWhatsApp, IconSparkles } from "@/ui/icons";
 import styles from "./RetentionCard.module.css";
 
@@ -16,6 +18,10 @@ type Props = {
 export function RetentionCard({ card }: Props) {
   const updateOpportunity = useUpdateRetentionOpportunity();
   const [feedback, setFeedback] = useState<string | null>(null);
+  const composer = useDraftComposer(
+    () => retentionApi.draftMessage(card.primary_opportunity.id),
+    { opportunityId: card.primary_opportunity.id },
+  );
 
   const primaryOpp = card.primary_opportunity;
 
@@ -25,10 +31,11 @@ export function RetentionCard({ card }: Props) {
   });
 
   const whatsappUrl = card.whatsapp_enabled
-    ? toWhatsAppUrl(card.patient_phone, defaultMessage)
+    ? toWhatsAppUrl(card.patient_phone, composer.message ?? defaultMessage)
     : null;
 
   async function handleWhatsAppClick() {
+    composer.reportSent();
     try {
       await updateOpportunity.mutateAsync({
         id: primaryOpp.id,
@@ -127,6 +134,33 @@ export function RetentionCard({ card }: Props) {
         </div>
 
         <div className={styles.actions}>
+          {card.whatsapp_enabled && (
+            <>
+              <button
+                type="button"
+                onClick={composer.generate}
+                disabled={composer.pending}
+                className="button button--secondary tap-target"
+              >
+                <IconSparkles width="16" height="16" />
+                <span>{composer.pending ? "Gerando…" : "Sugerir mensagem"}</span>
+              </button>
+              {composer.message !== null && (
+                <textarea
+                  aria-label={`Mensagem para ${card.patient_name}`}
+                  value={composer.message}
+                  onChange={(e) => composer.setMessage(e.target.value)}
+                  rows={4}
+                  style={{ width: "100%", fontSize: "16px", marginTop: "8px" }}
+                />
+              )}
+              {composer.notice && (
+                <span style={{ fontSize: "12px", display: "block", marginTop: "4px" }}>
+                  {composer.notice}
+                </span>
+              )}
+            </>
+          )}
           {whatsappUrl ? (
             <a
               href={whatsappUrl}

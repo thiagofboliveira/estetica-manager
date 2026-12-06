@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Request, status
 
-from app.api.deps import BillingSvc, CurrentUser
+from app.api.deps import BillingSvc, CouponValidateRateLimit, CurrentUser
 from app.core.config import settings
 from app.schemas.billing import (
     CheckoutIn,
@@ -16,6 +16,7 @@ from app.schemas.billing import (
     PlanOut,
     SubscriptionStatusOut,
 )
+from app.services.billing_service import CheckoutConflictError
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,7 @@ def get_subscription_status(
 def validate_coupon(
     payload: CouponValidateIn,
     svc: BillingSvc,
+    _rate_limit: CouponValidateRateLimit,
 ) -> CouponValidateOut:
     """Valida um código de cupom de desconto para o ciclo escolhido."""
     return svc.validate_coupon(payload.code, payload.cycle)
@@ -73,11 +75,13 @@ def checkout(
             user_name=current_user.name,
             payload=payload,
         )
-    except ValueError as err:
+    except (CheckoutConflictError, ValueError) as err:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail=str(err)
         ) from err
     except Exception as err:
+        # Detalhe técnico fica só no log: devolver str(err) ao cliente vaza
+        # resposta crua do gateway e mensagens internas.
         logger.exception("Erro ao processar checkout")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -116,15 +120,14 @@ async def asaas_webhook(
     """Webhook do Asaas para recebimento e liquidação automática de assinaturas."""
     secret = settings.ASAAS_WEBHOOK_SECRET
     if not secret:
-        # Falha fechada: sem segredo configurado, qualquer um poderia forjar
-        # PAYMENT_CONFIRMED. Só em desenvolvimento local o webhook é aberto.
-        if settings.ENV != "development":
-            logger.error("ASAAS_WEBHOOK_SECRET ausente — webhook recusado")
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Webhook não configurado",
-            )
-    elif not asaas_access_token or not hmac.compare_digest(
+        # Fail-closed: sem segredo configurado qualquer um poderia forjar
+        # "pagamento confirmado" e ativar assinatura de graça.
+        logger.error("ASAAS_WEBHOOK_SECRET não configurado — webhook recusado")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Webhook não configurado",
+        )
+    if not asaas_access_token or not hmac.compare_digest(
         asaas_access_token.encode(), secret.encode()
     ):
         logger.warning("Tentativa de webhook com token inválido ou ausente")
@@ -133,7 +136,16 @@ async def asaas_webhook(
             detail="Token de webhook inválido",
         )
 
-    body = await request.json()
+    try:
+        body = await request.json()
+    except ValueError as err:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Corpo inválido"
+        ) from err
+    if not isinstance(body, dict):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Corpo inválido"
+        )
     event = body.get("event")
     # Eventos PAYMENT_* trazem "payment"; SUBSCRIPTION_* trazem "subscription"
     # (um objeto, cujo próprio "id" é o id da assinatura).

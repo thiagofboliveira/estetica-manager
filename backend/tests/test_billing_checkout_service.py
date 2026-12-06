@@ -14,10 +14,18 @@ from app.schemas.billing import CheckoutIn, CouponValidateOut
 from app.services.billing_service import BillingService
 
 
-def _sub(status=SubscriptionStatus.TRIALING, asaas_subscription_id=None):
+def _sub(
+    status=SubscriptionStatus.TRIALING,
+    asaas_subscription_id=None,
+    cycle=BillingCycle.QUARTERLY,
+    payment_method="UNDEFINED",
+):
     return SimpleNamespace(
         id=uuid4(),
         status=status,
+        cycle=cycle,
+        payment_method=payment_method,
+        amount=Decimal("97.00"),
         trial_ends_at=datetime.now(UTC) + timedelta(days=5),
         asaas_subscription_id=asaas_subscription_id,
         current_period_end=None,
@@ -74,6 +82,16 @@ def test_checkout_cancela_assinatura_anterior_antes_de_criar_a_nova():
     names = [c[0] for c in asaas.method_calls]
     assert names.index("cancel_subscription") < names.index("create_subscription")
     assert out.status
+
+
+def test_mesmo_pedido_repetido_devolve_a_pendente_sem_tocar_no_asaas():
+    """Duplo clique no mesmo ciclo e forma de pagamento: nada novo no Asaas."""
+    sub = _sub(asaas_subscription_id="sub_old", cycle=BillingCycle.MONTHLY)
+    svc, _, asaas = _service(sub)
+    out = _checkout(svc)
+    asaas.cancel_subscription.assert_not_called()
+    asaas.create_subscription.assert_not_called()
+    assert out.subscription_id == str(sub.id)
 
 
 def test_primeiro_checkout_nao_cancela_nada():
