@@ -87,15 +87,16 @@
 }
 
 @media (max-width: 640px) {
-  .banner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-  }
+  .banner { flex-direction: row; align-items: center; }
+  .ctaBtn { flex-shrink: 0; }
+}
 
-  .ctaBtn {
-    width: 100%;
-    justify-content: center;
-  }
+/* UX (captura mobile 390px): o banner ocupava ~160px de 844 em toda tela.
+   No celular vira uma linha compacta: sem ícone/selo, texto curto + CTA. */
+@media (max-width: 640px) {
+  .banner { padding: 0.45rem 0.75rem; gap: 0.5rem; font-size: 0.78rem; }
+  .iconWrapper, .badge { display: none; }
+  .content { flex-wrap: nowrap; }
+  .message { line-height: 1.25; }
+  .ctaBtn { padding: 0.35rem 0.6rem; font-size: 0.75rem; min-height: 36px; }
 }
