@@ -212,3 +212,49 @@ def test_public_agenda_and_booking_flow():
             },
             headers=auth_headers,
         )
+
+
+def test_agendamento_publico_fora_da_grade_e_recusado():
+    """03h e 'slot + 1 minuto' não são horários oferecidos: 409, nunca 201."""
+    import random
+    from zoneinfo import ZoneInfo
+
+    client = TestClient(app)
+    token = client.post("/dev/login").json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    slug = "dra-test-public-agenda"
+    client.patch("/api/v1/users/me/public-profile", json={"slug": slug}, headers=headers)
+    proc = client.post(
+        "/api/v1/procedures",
+        json={
+            "name": "Grade Teste",
+            "type": "SERVICE",
+            "price": "100.00",
+            "estimated_cost": "10.00",
+            "return_interval_days": 30,
+            "session_plan": "SINGLE",
+        },
+        headers=headers,
+    ).json()
+    day = date.today() + timedelta(days=700 + random.randint(1, 500))
+    slots = client.get(
+        f"/api/v1/public/agenda/{slug}/slots", params={"date": day.isoformat()}
+    ).json()
+    sp = ZoneInfo("America/Sao_Paulo")
+
+    def attempt(local: datetime):
+        return client.post(
+            f"/api/v1/public/agenda/{slug}/bookings",
+            json={
+                "procedure_id": proc["id"],
+                "scheduled_at": local.replace(tzinfo=sp).astimezone(UTC).isoformat(),
+                "patient_name": "Teste Grade",
+                "patient_phone": "11988887777",
+            },
+        )
+
+    from datetime import time
+
+    assert attempt(datetime.combine(day, time(3, 0))).status_code == 409
+    h, m = map(int, slots[0].split(":"))
+    assert attempt(datetime.combine(day, time(h, m + 1))).status_code == 409

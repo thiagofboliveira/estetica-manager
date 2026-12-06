@@ -10,7 +10,11 @@ from app.schemas.base import InputSchema, OutputSchema
 class PatientPhotoCreate(InputSchema):
     photo_type: PhotoType = PhotoType.BEFORE
     procedure_id: UUID | None = None
-    image_url: str = Field(min_length=1, description="Data URI base64 ou URL da imagem")
+    image_url: str = Field(
+        min_length=1,
+        max_length=7_000_000,  # ~5 MB em base64
+        description="Data URI base64 ou URL da imagem",
+    )
     caption: str | None = Field(default=None, max_length=255)
     captured_at: datetime | None = None
     authorized_social_media: bool = False

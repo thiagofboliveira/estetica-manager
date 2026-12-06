@@ -1,5 +1,6 @@
 """Schemas para Anamnese Digital (AN-03)."""
 
+import json
 from datetime import datetime
 from uuid import UUID
 
@@ -100,8 +101,20 @@ class PublicAnamnesisSubmitInput(InputSchema):
     patient_phone: str | None = Field(None, max_length=30)
     answers: dict[str, str | bool | list[str] | None] = Field(default_factory=dict)
     signature_name: str | None = Field(None, max_length=255)
-    signature_image: str | None = Field(None, description="Assinatura desenhada no canvas em base64")
+    signature_image: str | None = Field(
+        None,
+        max_length=300_000,
+        description="Assinatura desenhada no canvas em base64",
+    )
     tcle_accepted: bool = Field(default=False, description="Ciência e aceite das orientações pós-procedimento")
+
+    @field_validator("answers")
+    @classmethod
+    def _limit_answers_size(cls, v: dict) -> dict:
+        # Endpoint público: sem teto, um payload gigante vai direto para o JSONB.
+        if len(v) > 200 or len(json.dumps(v, ensure_ascii=False)) > 100_000:
+            raise ValueError("Respostas excedem o tamanho permitido")
+        return v
 
 
 class AnamnesisSubmissionOut(OutputSchema):

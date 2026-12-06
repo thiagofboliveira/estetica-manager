@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.core.rate_limit import InMemoryRateLimiter
+from app.core.tz import today_in_timezone
 from app.db.session import tenant_session, unsafe_session_without_tenant
 from app.domain.events import EventName
 from app.models.booking import Booking
@@ -159,6 +160,29 @@ def _build_agenda_service(session, professional_id: UUID) -> AgendaService:
     )
 
 
+def _ensure_slot_available(
+    session,
+    prof_id: UUID,
+    when_utc: datetime,
+    tz: ZoneInfo,
+    exclude_booking_id: UUID | None = None,
+) -> None:
+    """Só aceita horários que a grade da profissional realmente oferece.
+
+    Sem isto o endpoint público aceitava qualquer instante (03h, ou 10h01 em
+    cima de uma sessão das 10h): o conflito antigo só detectava igualdade exata.
+    """
+    local = when_utc.astimezone(tz)
+    slots, _ = _build_agenda_service(session, prof_id).get_free_slots(
+        local.date(), exclude_item_id=exclude_booking_id
+    )
+    if local.time().replace(second=0, microsecond=0) not in slots:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Desculpe, este horário acabou de ser ocupado ou não está disponível. Por favor escolha outro.",
+        )
+
+
 @router.get("/agenda/{slug}", response_model=PublicProfessionalInfo)
 def get_public_agenda_profile(
     slug: str, _rate_limit: PublicQueryRateLimit
@@ -207,12 +231,14 @@ def get_public_slots(
     _rate_limit: PublicQueryRateLimit = None,
 ) -> list[str]:
     """Retorna horários disponíveis no dia para agendamento público."""
-    if target_date < date.today():
-        return []
-
     prof_id, *_ = _resolve_slug(slug)
 
     with tenant_session(prof_id) as session:
+        prof = ProfessionalRepository(session, prof_id).get_by_id(prof_id)
+        tz_name = prof.timezone if prof and prof.timezone else "America/Sao_Paulo"
+        # I4: "hoje" é o dia da profissional, não o do servidor.
+        if target_date < today_in_timezone(tz_name):
+            return []
         agenda_svc = _build_agenda_service(session, prof_id)
         slots, _ = agenda_svc.get_free_slots(target_date)
         return [s.strftime("%H:%M") for s in slots]
@@ -267,6 +293,8 @@ def create_public_booking(
         session.execute(
             select(Professional.id).where(Professional.id == prof_id).with_for_update()
         )
+
+        _ensure_slot_available(session, prof_id, scheduled_utc, tz)
 
         booking_svc = _build_booking_service(session, prof_id)
 
@@ -380,6 +408,10 @@ def reschedule_public_booking(
             tz = ZoneInfo(tz_name)
 
             new_time_utc = _normalize_to_utc(body.scheduled_at, tz) if body.scheduled_at else None
+            if new_time_utc is not None:
+                _ensure_slot_available(
+                    session, prof_id, new_time_utc, tz, exclude_booking_id=booking_id
+                )
 
             booking = booking_svc.reschedule_by_token(
                 booking_id=booking_id,

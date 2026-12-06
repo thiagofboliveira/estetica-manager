@@ -2,6 +2,8 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
+from pydantic import Field
+
 from app.domain.bookings.enums import BookingStatus
 from app.models.procedure import Modality
 from app.schemas.base import InputSchema, OutputSchema
@@ -53,9 +55,9 @@ class BookingOut(OutputSchema):
 class PublicBookingCreate(InputSchema):
     procedure_id: UUID
     scheduled_at: datetime
-    patient_name: str
-    patient_phone: str
-    note: str | None = None
+    patient_name: str = Field(min_length=2, max_length=120)
+    patient_phone: str = Field(min_length=8, max_length=30)
+    note: str | None = Field(default=None, max_length=500)
     # A-02: opt-in explícito, default False. O agendamento funciona sem
     # marcar — só o lembrete por WhatsApp fica indisponível (I6/opportunity_rules).
     patient_consent_whatsapp: bool = False

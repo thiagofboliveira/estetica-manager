@@ -164,6 +164,14 @@ def submit_public_anamnesis(
         if not template:
             template = svc.get_or_create_default_template()
 
+        # Ficha assinada tem valor jurídico (TCLE): o link público não pode
+        # sobrescrevê-la depois de enviada.
+        if sub.submitted_at is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Esta ficha de anamnese já foi enviada e não pode ser alterada.",
+            )
+
         questions = svc.question_repo.list_by_template(template.id, active_only=True)
 
         # Validação de campos obrigatórios

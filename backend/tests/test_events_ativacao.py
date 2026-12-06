@@ -216,8 +216,20 @@ class TestIdempotenciaDeEventos:
         )
         proc_id = proc_resp.json()["id"]
 
-        from datetime import UTC, datetime, timedelta
-        sched_time = (datetime.now(UTC) + timedelta(days=200, hours=uuid.uuid4().int % 20 + 1)).replace(microsecond=0)
+        # O horário precisa estar na grade da profissional (o endpoint público
+        # recusa instantes fora dela): pega um slot real de um dia futuro.
+        import random
+        from datetime import UTC, date, datetime, timedelta
+        from zoneinfo import ZoneInfo
+
+        day = date.today() + timedelta(days=300 + random.randint(1, 400))
+        slots = client.get(
+            f"/api/v1/public/agenda/{slug}/slots", params={"date": day.isoformat()}
+        ).json()
+        hh, mm = map(int, slots[0].split(":"))
+        sched_time = datetime(
+            day.year, day.month, day.day, hh, mm, tzinfo=ZoneInfo("America/Sao_Paulo")
+        ).astimezone(UTC)
 
         # Booking público (anônimo, sem auth)
         book_resp = client.post(

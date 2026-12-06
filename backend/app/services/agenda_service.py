@@ -7,6 +7,7 @@ pro WhatsApp com app.domain.messaging.templates.
 """
 
 from datetime import date
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from app.domain.agenda.free_slots import Occupied, WorkWindow, compute_free_slots
@@ -27,7 +28,9 @@ class AgendaService:
         self._financial_settings = financial_settings_service
         self._professionals = professional_repo
 
-    def get_free_slots(self, day: date) -> tuple[list, str]:
+    def get_free_slots(
+        self, day: date, exclude_item_id: UUID | None = None
+    ) -> tuple[list, str]:
         settings = self._financial_settings.get_or_create_default()
         window = WorkWindow(
             start=settings.work_start_time,
@@ -43,6 +46,8 @@ class AgendaService:
         occupied = [
             Occupied(start=item.scheduled_at.astimezone(tz).time())
             for item in agenda_items
+            # Ao remarcar, o próprio agendamento não pode bloquear o novo horário.
+            if exclude_item_id is None or item.id != exclude_item_id
         ]
 
         slots = compute_free_slots(occupied=occupied, window=window)
