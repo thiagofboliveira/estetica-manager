@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { getImpersonationState, stopImpersonation } from "@/lib/auth/impersonation";
@@ -25,6 +25,20 @@ export function AppLayout() {
   const isAdmin = user?.role === "admin";
   const isGlobalAdmin = user?.role === "superadmin";
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Com o drawer aberto a página de trás não rola: no Android, rolar a página
+  // esconde a barra de endereço e muda a altura da tela por baixo do menu.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawerOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [drawerOpen]);
 
   // Sem isso, sair pelo link do header (em vez do botão do banner) deixava
   // o estado de impersonação pendurado em sessionStorage indefinidamente —

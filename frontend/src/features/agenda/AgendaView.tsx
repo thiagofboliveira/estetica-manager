@@ -99,7 +99,7 @@ export function AgendaView() {
           <button
             type="button"
             className="tab-button tap-target"
-            aria-selected={mode === "today"}
+            aria-pressed={mode === "today"}
             onClick={() => setMode("today")}
           >
             Hoje
@@ -107,15 +107,15 @@ export function AgendaView() {
           <button
             type="button"
             className="tab-button tap-target"
-            aria-selected={mode === "week"}
+            aria-pressed={mode === "week"}
             onClick={() => setMode("week")}
           >
-            Próximos 7 dias
+            7 dias
           </button>
           <button
             type="button"
             className="tab-button tap-target"
-            aria-selected={mode === "month"}
+            aria-pressed={mode === "month"}
             onClick={() => {
               setMonthCursor(new Date());
               setMode("month");
@@ -126,7 +126,7 @@ export function AgendaView() {
           <button
             type="button"
             className="tab-button tap-target"
-            aria-selected={mode === "custom"}
+            aria-pressed={mode === "custom"}
             onClick={() => setMode("custom")}
           >
             Personalizado

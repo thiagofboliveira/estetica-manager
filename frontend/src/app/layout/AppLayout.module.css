@@ -271,7 +271,12 @@
   .sidebarRail {
     position: fixed;
     left: 0;
+    /* Preso às duas bordas, sem altura fixa: no Chrome Android a barra de
+       endereço some/volta e muda a altura da tela; com height o drawer
+       ficava deslocado (cabeçalho cortado em cima, vão embaixo). */
     top: 0;
+    bottom: 0;
+    height: auto;
     transform: translateX(-100%);
     box-shadow: none;
     transition: transform 0.2s ease;
