@@ -119,6 +119,21 @@
   text-overflow: ellipsis;
 }
 
+.sidebarFooterPlan {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  margin-top: 2px;
+  /* alvo de toque maior sem crescer o rodapé */
+  padding: 4px 0;
+  margin-bottom: -4px;
+}
+
+.sidebarFooterPlan:hover {
+  text-decoration: underline;
+}
+
 .userAvatar {
   width: 34px;
   height: 34px;

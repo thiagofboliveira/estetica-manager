@@ -26,16 +26,20 @@
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
   min-height: 44px;
 }
 
-.navItem:hover {
-  background: var(--bg-subtle);
-  color: var(--text-h);
+/* hover só com mouse: no toque o realce "gruda" no item tocado */
+@media (hover: hover) {
+  .navItem:hover {
+    background: var(--bg-subtle);
+    color: var(--text-h);
+  }
 }
 
-.navItemActive {
+.navItemActive,
+.navItemActive:hover {
   background: var(--accent-bg);
   color: var(--accent);
   font-weight: 600;
@@ -45,4 +49,81 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 12px;
+}
+
+/* Cabeçalho de grupo. Seletores com .navList na frente para vencer
+   button:hover:not(:disabled) do index.css (senão vira botão verde). */
+.navList .groupBtn,
+.navList .groupBtn:hover:not(:disabled),
+.navList .groupBtn:active:not(:disabled) {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 9px 12px;
+  min-height: 44px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .navList .groupBtn:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    color: var(--text-h);
+  }
+}
+
+.navList .groupBtn[aria-expanded="true"] {
+  color: var(--text-h);
+}
+
+/* grupo fechado que contém a página atual */
+.navList .groupBtnActive {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.groupBtn:focus-visible,
+.navItem:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.groupLabel {
+  flex: 1;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.groupList {
+  list-style: none;
+  margin: 1px 0 6px 21px;
+  padding: 0 0 0 10px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.navItemNested {
+  font-size: 14px;
+  gap: 10px;
 }

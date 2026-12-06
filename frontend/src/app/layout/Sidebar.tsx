@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { useState, type ComponentType, type SVGProps } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   IconDashboard,
   IconBarChart,
@@ -13,60 +14,176 @@ import {
   IconClipboard,
   IconDroplet,
   IconWhatsApp,
-  IconCrown,
+  IconCreditCard,
+  IconTag,
+  IconEdit,
+  IconChevronDown,
 } from "@/ui/icons";
 import styles from "./Sidebar.module.css";
 
-const NAV_ITEMS = [
-  { to: "/dashboard", label: "Dashboard", Icon: IconDashboard, end: true },
-  { to: "/agenda", label: "Agenda", Icon: IconCalendar, end: false },
-  { to: "/retornos", label: "Quem chamar hoje?", Icon: IconTarget, end: false },
-  { to: "/disparos-whatsapp", label: "Disparos WhatsApp", Icon: IconWhatsApp, end: false },
-  { to: "/relatorios", label: "Relatórios", Icon: IconBarChart, end: false },
-  { to: "/pacientes", label: "Pacientes", Icon: IconUsers, end: false },
-  { to: "/catalogo-vip", label: "Clube VIP & Fidelidade", Icon: IconGift, end: false },
-  { to: "/anamnese", label: "Anamnese", Icon: IconClipboard, end: false },
-  { to: "/procedimentos", label: "Procedimentos", Icon: IconSparkles, end: false },
-  { to: "/estoque", label: "Estoque & Insumos", Icon: IconDroplet, end: false },
-  { to: "/simulador", label: "Simulador de Preço", Icon: IconTrendingUp, end: false },
-  { to: "/financeiro", label: "Financeiro", Icon: IconWallet, end: false },
-  { to: "/despesas-fixas", label: "Despesas Fixas", Icon: IconReceipt, end: false },
-  { to: "/assinatura", label: "Planos & Assinatura", Icon: IconCrown, end: false },
+type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+type NavItem = { to: string; label: string; Icon: Icon; end?: boolean };
+type NavGroup = { id: string; label: string; Icon: Icon; items: NavItem[] };
+
+// Uso diário fica solto (cada grupo é um toque a mais com o celular numa mão).
+const PRIMARY: NavItem[] = [
+  { to: "/dashboard", label: "Início", Icon: IconDashboard, end: true },
+  { to: "/agenda", label: "Agenda", Icon: IconCalendar },
+  { to: "/retornos", label: "Quem chamar hoje?", Icon: IconTarget },
+  { to: "/pacientes", label: "Pacientes", Icon: IconUsers },
 ];
 
+const NAV_GROUPS: NavGroup[] = [
+  {
+    id: "finance",
+    label: "Gestão financeira",
+    Icon: IconWallet,
+    items: [
+      { to: "/financeiro", label: "Financeiro", Icon: IconCreditCard },
+      { to: "/despesas-fixas", label: "Despesas Fixas", Icon: IconReceipt },
+      { to: "/relatorios", label: "Relatórios", Icon: IconBarChart },
+      { to: "/simulador", label: "Simulador de Preço", Icon: IconTrendingUp },
+    ],
+  },
+  {
+    id: "marketing",
+    label: "Marketing e fidelidade",
+    Icon: IconTag,
+    items: [
+      { to: "/disparos-whatsapp", label: "Disparos WhatsApp", Icon: IconWhatsApp },
+      { to: "/catalogo-vip", label: "Clube VIP & Fidelidade", Icon: IconGift },
+    ],
+  },
+  {
+    id: "records",
+    label: "Cadastros",
+    Icon: IconClipboard,
+    items: [
+      { to: "/procedimentos", label: "Procedimentos", Icon: IconSparkles },
+      { to: "/estoque", label: "Estoque & Insumos", Icon: IconDroplet },
+      { to: "/anamnese", label: "Anamnese", Icon: IconEdit },
+    ],
+  },
+];
 
+const STORAGE_KEY = "lumina.nav.openGroups";
 
+function isUnder(pathname: string, to: string) {
+  return pathname === to || pathname.startsWith(to + "/");
+}
+
+function groupOf(pathname: string) {
+  return NAV_GROUPS.find((g) => g.items.some((i) => isUnder(pathname, i.to)))?.id;
+}
+
+function loadOpen(): string[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 type Props = {
   onNavigate?: () => void;
 };
 
 /**
- * Lista simples de itens (sem seções colapsáveis, F6-03) — com os ~7
- * itens atuais um menu plano é mais claro que agrupar; revisitar se o
- * menu crescer muito. onNavigate fecha o drawer mobile ao clicar num link.
+ * Menu em dois níveis (PV-05): quatro itens de uso diário soltos e o resto
+ * em grupos recolhíveis. O grupo da página atual abre sozinho; os grupos que
+ * ela abriu ficam lembrados no aparelho. onNavigate fecha o drawer mobile.
  */
 export function Sidebar({ onNavigate }: Props) {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState<string[]>(() => {
+    const saved = loadOpen();
+    const active = groupOf(pathname);
+    return active && !saved.includes(active) ? [...saved, active] : saved;
+  });
+
+  // Ao navegar para uma página de grupo fechado (por um link no meio da
+  // tela, por exemplo), o grupo abre — ajuste de estado durante o render,
+  // sem efeito.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    const active = groupOf(pathname);
+    if (active && !open.includes(active)) setOpen([...open, active]);
+  }
+
+  function toggle(id: string) {
+    const next = open.includes(id) ? open.filter((g) => g !== id) : [...open, id];
+    setOpen(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // modo privado: só não lembra
+    }
+  }
+
+  const link = (item: NavItem, nested = false) => (
+    <li key={item.to}>
+      <NavLink
+        to={item.to}
+        end={item.end}
+        onClick={onNavigate}
+        className={({ isActive }) =>
+          [styles.navItem, nested && styles.navItemNested, isActive && styles.navItemActive]
+            .filter(Boolean)
+            .join(" ")
+        }
+      >
+        <span className={styles.navIcon}>
+          <item.Icon width={nested ? "16" : "18"} height={nested ? "16" : "18"} />
+        </span>
+        <span>{item.label}</span>
+      </NavLink>
+    </li>
+  );
+
   return (
     <nav className={styles.sidebar} aria-label="Navegação principal">
+      <ul className={styles.navList}>{PRIMARY.map((item) => link(item))}</ul>
+
+      <div className={styles.divider} role="presentation" />
+
       <ul className={styles.navList}>
-        {NAV_ITEMS.map((item) => (
-          <li key={item.to}>
-            <NavLink
-              to={item.to}
-              end={item.end}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                isActive ? `${styles.navItem} ${styles.navItemActive}` : styles.navItem
-              }
-            >
-              <span className={styles.navIcon}>
-                <item.Icon width="18" height="18" />
-              </span>
-              <span>{item.label}</span>
-            </NavLink>
-          </li>
-        ))}
+        {NAV_GROUPS.map((group) => {
+          const isOpen = open.includes(group.id);
+          const hasActive = group.items.some((i) => isUnder(pathname, i.to));
+          const listId = `nav-group-${group.id}`;
+          return (
+            <li key={group.id}>
+              <button
+                type="button"
+                className={[styles.groupBtn, hasActive && !isOpen && styles.groupBtnActive]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-expanded={isOpen}
+                aria-controls={listId}
+                onClick={() => toggle(group.id)}
+              >
+                <span className={styles.navIcon}>
+                  <group.Icon width="18" height="18" />
+                </span>
+                <span className={styles.groupLabel}>{group.label}</span>
+                <IconChevronDown
+                  width="16"
+                  height="16"
+                  className={isOpen ? `${styles.chevron} ${styles.chevronOpen}` : styles.chevron}
+                  aria-hidden
+                />
+              </button>
+              {isOpen && (
+                <ul id={listId} className={styles.groupList}>
+                  {group.items.map((item) => link(item, true))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
