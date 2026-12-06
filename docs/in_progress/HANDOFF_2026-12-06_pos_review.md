@@ -1,0 +1,73 @@
+# Handoff — pós code review (2026-12-06)
+
+Estado do projeto ao fim da sessão do code review + correções + go-live de pagamentos + organização do repo.
+Tracker detalhado das correções: [BACKLOG_CODE_REVIEW_2026-12-06.md](BACKLOG_CODE_REVIEW_2026-12-06.md) (IDs `CR-*`). Este documento diz **onde estamos e o que fazer a seguir**.
+
+## Estado verificado (HEAD `e141323`, branch `main`, sem push)
+
+| Verificação | Resultado |
+|---|---|
+| `cd backend && .venv/bin/pytest -q` | 432 passed (banco efêmero `estetica_test`) |
+| `.venv/bin/ruff check .` | limpo |
+| `cd frontend && npx tsc -b` | ok |
+| `npx vitest run` | 28 passed |
+| `git status` | limpo |
+
+Nada foi enviado ao remoto: ~21 commits locais desde `7702207^`. **Revisar com `git log -p` antes do push.** Commits intermediários foram divididos por arquivo, não por trecho; só o `HEAD` foi verificado.
+
+## O que mudou de estrutural (leia antes de mexer)
+
+- **Schema só por migration** (`backend/alembic/versions/`, última: `0037`). O deploy roda `alembic upgrade head`. Nunca DDL à mão.
+- **A suíte roda num banco efêmero** `estetica_test` (`backend/tests/conftest.py`), recriado a cada execução. `TEST_USE_DEV_DB=1` usa o banco do `.env`. O CI **não foi executado** com isso — ver `OPS-02`.
+- **Paywall no servidor existe, mas está desligado** (`ENFORCE_SUBSCRIPTION=False`). Rotas de billing ficam fora dele de propósito (a cliente precisa conseguir pagar/cancelar).
+- **Não há signup**: a linha em `subscriptions` nasce sob demanda (`get_or_create_subscription`, trial de 14 dias desde `clinic.created_at`).
+- **Docs reorganizados**: `docs/produto/` (MVP, entrevista, requisitos), `docs/guias/`, `scripts/backup/`. A raiz tem só `CLAUDE.md`, `ENGENHARIA.md`, `README.md`, `docker-compose.dev.yml`.
+
+## Antes de cobrar de verdade (depende do dono do projeto)
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `CR-32` | Smoke test no **sandbox do Asaas** | `[ ]` | conta + chave sandbox | Nunca rodamos contra o Asaas real; todos os testes de cobrança usam mock. Validar: checkout PIX e cartão, troca de ciclo, `DELETE /subscriptions`, e **os nomes de evento/campo do webhook** (`paymentDate`, `PAYMENT_CHARGEBACK_*`, `SUBSCRIPTION_*`) que vêm da documentação. Ver também se `cpfCnpj` é exigido (campo opcional no front) |
+| `CR-33` | Variáveis de produção + webhook no painel | `[ ]` | CR-32 | `ASAAS_API_KEY`, `ASAAS_API_URL=https://api.asaas.com/v3` (**o padrão é sandbox**), `ASAAS_WEBHOOK_SECRET`, `ENV=production`. Sem chave, o checkout recusa (503) |
+| `CR-20` | Ligar `ENFORCE_SUBSCRIPTION=true` | `[ ]` | CR-33 | Em dev, a clínica semeada (>14 dias) passaria a receber 402. Só ligar junto com `UX-02` |
+| `OPS-01` | Confirmar `FORWARDED_ALLOW_IPS` em produção | `[ ]` | deploy | Atrás do proxy, o rate limit por IP pode valer para a plataforma inteira; checar nos logs que o IP real chega |
+| `OPS-02` | Rodar o CI uma vez | `[ ]` | push | O job cria o banco `estetica_test` como `postgres`; se falhar, suspeitar de criação de banco ou grants de `estetica_app` (o erro do alembic agora aparece completo) |
+| `OPS-03` | Clicar o cancelamento de assinatura contra a API real | `[ ]` | CR-32 | A tela `CancelSubscriptionCard` só passou em `tsc`/`vitest` — "tela pronta" exige tela clicada |
+| `OPS-04` | Rodar 1 worker até haver escala | `[ ]` | — | O rate limit é em memória por processo (`CR-24`) |
+
+## Decisões de produto pendentes
+
+| ID | Task | Status | Nota |
+|---|---|:--:|---|
+| `CR-21` | "Lucro realizado" derivado (sessões expiradas, custo real dos insumos) | `[ ]` | `net_profit`/`margin` são congelados (I3): **não mutar o campo**, criar valor derivado. Sugestão: esperar a primeira cliente usar o dashboard |
+| `CR-24` | Rate limit em Redis | `[ ]` | Só com mais de um worker |
+| `CR-27` / `CR-28` | Asaas fora da transação / ref do Supabase fixo em `core/config.py` | `[-]` | Adiados: mudança arquitetural / arrisca a conexão de produção |
+
+## Backlog de UX/UI (novo — auditado só pelo código, nenhuma tela foi aberta)
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `UX-01` | `ConfirmDialog` único + trocar os 38 `alert()`/`confirm()` por ele e pelo `ToastContext` | `[ ]` | — | Concentrados em `PatientPhotosGallery` (5), `PatientDetailPage` (4), `PatientLoyaltyTab`, `LoyaltyRewardsManager`, `SuperAdminClinicsPage`, `AdminUsersPage` (3 cada). Diálogos nativos quebram o visual e são ruins no celular, onde a profissional usa o app |
+| `UX-02` | Tela/tratamento do **402** ("assinatura inativa" com botão de pagar) + "Minha assinatura" no menu | `[ ]` | — | **Bloqueia o `CR-20`**: sem isso a cliente veria erro genérico em cada tela. `/planos` e `/assinatura` hoje renderizam a mesma `PlansPage` |
+| `UX-03` | `React.lazy` por rota | `[ ]` | — | 0 usos hoje; o `index.js` tinha 1,4 MB no `dist` de setembro (recharts + páginas de 600–1.100 linhas no carregamento inicial). Medir de novo com `npm run build` antes e depois |
+| `UX-04` | Tokens de design (cores/espaçamento) no lugar de hex e `style={{}}` | `[ ]` | — | `#64748b` ×34, `#dc2626` ×17; `ProcedureForm` 52 `style={{}}`, `PatientDetailPage` 40. Valores hardcoded não acompanham o tema escuro. Só vale ao tocar a tela |
+| `UX-05` | Quebrar arquivos gigantes | `[ ]` | — | `WhatsAppCampaignsPage` 1.135 linhas (a tela que mais gera retenção), `VisualTimelineAgenda` 693, `PublicBookingPage` 688, `ProcedureForm` 660 |
+| `UX-06` | Acessibilidade das telas públicas (foco em modais, contraste) | `[ ]` | — | Agenda pública e Cartão VIP são usados por pacientes, não pela profissional |
+| `UX-07` | Capturas das telas principais contra a API real | `[ ]` | — | Valida o que `UX-01`..`06` afirmam; hoje é só leitura de código |
+
+## Cuidados para quem continuar
+
+- **Mocks de teste**: `SessionRepository` precisa definir `_professional_id`; `ProfessionalRepository`, `get_by_id().timezone` (ver `tests/test_session_service.py`).
+- A mensagem 409 do agendamento público mantém o prefixo "Desculpe, este horário acabou de ser ocupado" — testes dependem do texto.
+- O ruff reordena imports em arquivos fora do escopo; ao commitar, usar `git add -p`.
+- `tests/test_supabase_auth_integration.py` bate no Supabase real; já falhou de forma intermitente por causa do serviço externo. Se falhar sozinho, rodar de novo antes de investigar.
+- `tests/test_procedure_supplies.py` ainda usa `MagicMock` (BUG-05 parcial em `finished/BUGS_2026-09-09.md`).
+- Comentários no código citam `frontend/BACKLOG.md` (não existe). Ruído antigo.
+- `docs/superpowers/` (plano/spec da "fábrica de software") não foi tocado: decidir se fica.
+
+## Ordem sugerida
+
+1. `UX-01` e `UX-03` (mecânicos, baixo risco, ganho em todas as telas).
+2. `UX-02` + `CR-32` + `CR-33` (em paralelo; juntos destravam o `CR-20`).
+3. Piloto com a cliente zero a preço simbólico, acompanhando o primeiro ciclo (`OPS-03` junto).
+4. `CR-21` só depois de a cliente usar o dashboard.
