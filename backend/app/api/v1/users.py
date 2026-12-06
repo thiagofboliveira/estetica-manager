@@ -128,6 +128,27 @@ def accept_terms(
     return UserOutput.model_validate(updated_user)
 
 
+
+def _is_platform_admin(user) -> bool:
+    return user.role == "superadmin" or user.is_superuser
+
+
+def _guard_role_assignment(admin, role: str | None, target_id=None) -> None:
+    """Só super admin concede o papel `superadmin`; ninguém altera o próprio papel."""
+    if role is None:
+        return
+    if role == "superadmin" and not _is_platform_admin(admin):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Apenas Super Admin pode conceder o papel de Super Admin",
+        )
+    if target_id is not None and target_id == admin.id and role != admin.role:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Não é permitido alterar o próprio papel",
+        )
+
+
 @router.get("", response_model=list[UserOutput])
 def list_users(admin: AdminUser, service: UserSvc) -> list[UserOutput]:
     """Lista os usuários da clínica do administrador. Exige permissão de administrador."""
@@ -142,6 +163,7 @@ def create_user(
     service: UserSvc,
 ) -> UserOutput:
     """Cria um novo usuário na clínica do administrador. Exige permissão de administrador."""
+    _guard_role_assignment(admin, body.role)
     target_clinic_id = (
         admin.clinic_id if admin.clinic_id is not None else body.clinic_id
     )
@@ -174,6 +196,7 @@ def update_user(
     service: UserSvc,
 ) -> UserOutput:
     """Atualiza dados, papel ou status de um usuário. Exige permissão de administrador."""
+    _guard_role_assignment(admin, body.role, user_id)
     try:
         target = service.get_user(user_id)
         if admin.clinic_id is not None and target.clinic_id != admin.clinic_id:
