@@ -38,6 +38,7 @@ def session_service_mocks():
     booking_repo = MagicMock(spec=BookingRepository)
     return_opportunity_repo = MagicMock(spec=ReturnOpportunityRepository)
     professional_repo = MagicMock(spec=ProfessionalRepository)
+    professional_repo.get_by_id.return_value = MagicMock(timezone="America/Sao_Paulo")
 
     svc = SessionService(
         session_repo=session_repo,
@@ -168,3 +169,41 @@ def test_session_invalid_transition_raises_error(session_service_mocks):
     dto = SessionUpdate(status=SessionStatus.SCHEDULED)
     with pytest.raises(InvalidSessionTransitionError):
         svc.update(session_id, dto)
+
+
+def test_no_show_cria_oportunidade_de_retorno(session_service_mocks):
+    """I6: NO_SHOW também gera oportunidade (paciente em risco)."""
+    mocks = session_service_mocks
+    svc = mocks["svc"]
+
+    session_id, sale_item_id, sale_id = uuid4(), uuid4(), uuid4()
+    patient_id, procedure_id = uuid4(), uuid4()
+    session = Session(
+        id=session_id,
+        professional_id=uuid4(),
+        sale_item_id=sale_item_id,
+        sequence_number=1,
+        status=SessionStatus.SCHEDULED,
+        modality=Modality.IN_PERSON,
+    )
+    mocks["session_repo"].get_by_id.return_value = session
+    mocks["sale_item_repo"].get.return_value = SaleItem(
+        id=sale_item_id,
+        sale_id=sale_id,
+        procedure_id=procedure_id,
+        quantity=1,
+        unit_price=Decimal("100.00"),
+        unit_cost_estimated=Decimal("10.00"),
+    )
+    mocks["sale_repo"].get.return_value = Sale(
+        id=sale_id, patient_id=patient_id, type=SaleType.SINGLE, status=SaleStatus.ACTIVE
+    )
+    mocks["return_opportunity_repo"].find_open_for_patient_and_procedure.return_value = None
+
+    updated, _ = svc.update(session_id, SessionUpdate(status=SessionStatus.NO_SHOW))
+
+    assert updated.status == SessionStatus.NO_SHOW
+    mocks["return_opportunity_repo"].add.assert_called_once()
+    opp = mocks["return_opportunity_repo"].add.call_args[0][0]
+    assert opp.patient_id == patient_id
+    assert opp.procedure_id == procedure_id

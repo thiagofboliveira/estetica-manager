@@ -146,14 +146,25 @@ class TestInativoPorDias:
         professional_id = _decode(token)["sub"]
         _backdate_completed_at(professional_id, session_id, days_ago=90)
 
-        resp = client.get(
-            "/api/v1/retention/reengagement",
-            params={"inactive_days": 60, "page_size": 200},
-            headers=auth_headers,
-        )
-        assert resp.status_code == 200, resp.text
-        ids = {p["patient_id"] for p in resp.json()["inactive"]}
-        assert patient_id in ids
+        # A base de dev acumula pacientes de outras execuções: percorre as
+        # páginas em vez de assumir que a paciente caiu na primeira.
+        found = False
+        page = 1
+        while True:
+            resp = client.get(
+                "/api/v1/retention/reengagement",
+                params={"inactive_days": 60, "page_size": 200, "page": page},
+                headers=auth_headers,
+            )
+            assert resp.status_code == 200, resp.text
+            body = resp.json()
+            if patient_id in {p["patient_id"] for p in body["inactive"]}:
+                found = True
+                break
+            if page * 200 >= body["inactive_total_count"]:
+                break
+            page += 1
+        assert found
 
     def test_sessao_completed_recente_nao_aparece_como_inativo(
         self, client: TestClient, auth_headers: dict[str, str]

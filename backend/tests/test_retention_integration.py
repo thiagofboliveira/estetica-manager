@@ -23,6 +23,7 @@ def test_package_does_not_trigger_return_until_last_session():
     """T-045a: Pacote não reativa prematuramente — sessões PENDING restantes
     impedem a geração de oportunidade de retorno até que a última seja concluída."""
     session_repo = MagicMock(spec=SessionRepository)
+    session_repo._professional_id = uuid4()
     sale_item_repo = MagicMock(spec=SaleItemRepository)
     sale_repo = MagicMock(spec=SaleRepository)
     procedure_repo = MagicMock(spec=ProcedureRepository)
@@ -30,6 +31,7 @@ def test_package_does_not_trigger_return_until_last_session():
     booking_repo = MagicMock(spec=BookingRepository)
     return_opportunity_repo = MagicMock(spec=ReturnOpportunityRepository)
     professional_repo = MagicMock(spec=ProfessionalRepository)
+    professional_repo.get_by_id.return_value = MagicMock(timezone="America/Sao_Paulo")
 
     svc = SessionService(
         session_repo=session_repo,

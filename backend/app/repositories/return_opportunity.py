@@ -77,6 +77,19 @@ class ReturnOpportunityRepository(TenantRepository[ReturnOpportunity]):
             opp.resolved_by_sale_id = resolved_by_sale_id
         return len(opps)
 
+    def reopen_resolved_by_sale(self, sale_id: UUID) -> int:
+        """Reabre oportunidades que a venda fechou — usado no cancelamento/estorno,
+        para a paciente voltar a aparecer em "Quem chamar hoje"."""
+        stmt = self._scoped().where(
+            ReturnOpportunity.resolved_by_sale_id == sale_id,
+            ReturnOpportunity.status == ReturnOpportunityStatus.CLOSED,
+        )
+        opps = list(self._session.scalars(stmt))
+        for opp in opps:
+            opp.status = ReturnOpportunityStatus.OPEN
+            opp.resolved_by_sale_id = None
+        return len(opps)
+
     def list_attributed(
         self, date_from: date | None = None, date_to: date | None = None
     ) -> list[tuple[ReturnOpportunity, Sale]]:

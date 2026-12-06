@@ -97,6 +97,10 @@ class SessionService:
                 # Verifica se é a última sessão do item para gerar oportunidade de retorno (TASK-025/TASK-026)
                 self._check_and_create_return_opportunity(session)
 
+            elif dto.status == SessionStatus.NO_SHOW:
+                # I6: faltar também gera oportunidade — paciente em risco.
+                self._create_no_show_opportunity(session)
+
             elif dto.status == SessionStatus.EXPIRED:
                 # Recalcula custo realizado da venda excluindo sessões expiradas (T-018a)
                 self._recalculate_sale_cost_realized(session.sale_item_id)
@@ -178,9 +182,11 @@ class SessionService:
             if interval > 0 and self._return_opportunities:
                 sale = self._sales.get(sale_item.sale_id)
                 if sale:
-                    due = calculate_due_date(
-                        (session.completed_at or datetime.now(UTC)).date(), interval
-                    )
+                    # I4: o dia civil é o da profissional, não o do UTC.
+                    prof = self._professionals.get_by_id(self._sessions._professional_id)
+                    tz = ZoneInfo(prof.timezone if prof and prof.timezone else "America/Sao_Paulo")
+                    completed_local = (session.completed_at or datetime.now(UTC)).astimezone(tz)
+                    due = calculate_due_date(completed_local.date(), interval)
                     # Verifica se já não existe oportunidade idêntica aberta
                     existing = (
                         self._return_opportunities.find_open_for_patient_and_procedure(
@@ -197,6 +203,32 @@ class SessionService:
                         )
                         self._return_opportunities.add(opp)
 
+    def _local_today(self) -> date:
+        prof = self._professionals.get_by_id(self._sessions._professional_id)
+        return today_in_timezone(prof.timezone if prof and prof.timezone else "America/Sao_Paulo")
+
+    def _create_no_show_opportunity(self, session: Session) -> None:
+        """Falta -> oportunidade de reagendar, vencendo hoje (dia da profissional)."""
+        if not self._return_opportunities:
+            return
+        sale_item = self._sale_items.get(session.sale_item_id)
+        sale = self._sales.get(sale_item.sale_id) if sale_item else None
+        if not sale_item or not sale:
+            return
+        if self._return_opportunities.find_open_for_patient_and_procedure(
+            sale.patient_id, sale_item.procedure_id
+        ):
+            return
+        self._return_opportunities.add(
+            ReturnOpportunity(
+                patient_id=sale.patient_id,
+                procedure_id=sale_item.procedure_id,
+                source_sale_item_id=sale_item.id,
+                due_date=self._local_today(),
+                status=ReturnOpportunityStatus.OPEN,
+            )
+        )
+
     def _recalculate_sale_cost_realized(self, sale_item_id: UUID) -> None:
         sale_item = self._sale_items.get(sale_item_id)
         if not sale_item:
@@ -212,7 +244,9 @@ class SessionService:
             sessions = self._sessions.list_for_sale_item(item.id)
             if not sessions:
                 continue
-            cost_per_session = money(item.unit_cost_estimated / len(sessions))
+            # Cada sessão custa unit_cost_estimated (a venda cria `quantity`
+            # sessões, cada uma com esse custo — ver SaleService.create).
+            cost_per_session = money(item.unit_cost_estimated)
             for s in sessions:
                 if s.status != SessionStatus.EXPIRED:
                     if s.cost_override is not None:
