@@ -135,3 +135,67 @@ def test_clinica_com_mais_de_14_dias_sem_pagar_nasce_expirada():
     svc, _ = _svc_sem_assinatura(datetime.now(UTC) - timedelta(days=30))
     out = svc.get_status(uuid4())
     assert out.is_subscription_active is False
+
+
+# --- Prontidão para produção ---------------------------------------------------
+
+
+def test_asaas_sem_chave_em_producao_falha_fechado(monkeypatch: pytest.MonkeyPatch):
+    from app.core.asaas import AsaasClient, AsaasError
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "ENV", "production")
+    client = AsaasClient(api_key="")
+    with pytest.raises(AsaasError):
+        client.create_or_get_customer("Ana", "a@b.com")
+    with pytest.raises(AsaasError):
+        client.create_subscription(
+            "cus_1", Decimal("80.00"), BillingCycle.MONTHLY, datetime.now(UTC).date()
+        )
+
+
+def test_asaas_sem_chave_em_desenvolvimento_usa_mock(monkeypatch: pytest.MonkeyPatch):
+    from app.core.asaas import AsaasClient
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "ENV", "development")
+    assert AsaasClient(api_key="").create_or_get_customer("Ana", "a@b.com").startswith("cus_mock_")
+
+
+def test_webhook_com_assinatura_desconhecida_nao_mexe_na_atual_via_cliente():
+    """Evento da assinatura antiga (cancelada na troca de ciclo) não pode
+    cancelar a assinatura nova só porque o cliente Asaas é o mesmo."""
+    sub_repo = MagicMock()
+    sub_repo.get_by_asaas_subscription_id.return_value = None
+    atual = _sub()
+    sub_repo.get_by_asaas_customer_id.return_value = atual
+    svc = BillingService(sub_repo, MagicMock(), MagicMock(), MagicMock())
+    svc.handle_asaas_webhook(
+        "PAYMENT_REFUNDED", {"subscription": "sub_antiga", "customer": "cus_1"}
+    )
+    assert atual.status == SubscriptionStatus.TRIALING
+    sub_repo.get_by_asaas_customer_id.assert_not_called()
+
+
+def test_webhook_de_assinatura_deletada_chega_ao_servico(monkeypatch: pytest.MonkeyPatch):
+    """SUBSCRIPTION_DELETED traz o objeto em "subscription", não em "payment"."""
+    from fastapi.testclient import TestClient
+
+    from app.core.config import settings
+    from app.main import app
+    from app.services import billing_service
+
+    seen = {}
+    monkeypatch.setattr(settings, "ASAAS_WEBHOOK_SECRET", "s3cret")
+    monkeypatch.setattr(
+        billing_service.BillingService,
+        "handle_asaas_webhook",
+        lambda self, event, payment: seen.update(event=event, payment=payment),
+    )
+    resp = TestClient(app).post(
+        "/api/v1/billing/webhooks/asaas",
+        headers={"asaas-access-token": "s3cret"},
+        json={"event": "SUBSCRIPTION_DELETED", "subscription": {"id": "sub_9", "customer": "cus_9"}},
+    )
+    assert resp.status_code == 200
+    assert seen["payment"] == {"subscription": "sub_9", "customer": "cus_9"}

@@ -33,6 +33,15 @@ class AsaasClient:
     def is_configured(self) -> bool:
         return bool(self.api_key)
 
+    def _use_mock(self) -> bool:
+        """Mock só em desenvolvimento local. Em produção sem chave, falha
+        fechado: um "sucesso" simulado faria a cliente achar que contratou."""
+        if self.is_configured:
+            return False
+        if settings.ENV != "development":
+            raise AsaasError("Cobrança indisponível: Asaas não configurado.", status_code=503)
+        return True
+
     def _headers(self) -> dict[str, str]:
         return {
             "access_token": self.api_key or "",
@@ -48,7 +57,7 @@ class AsaasClient:
         phone: str | None = None,
     ) -> str:
         """Cria ou busca cliente no Asaas pelo e-mail ou documento."""
-        if not self.is_configured:
+        if self._use_mock():
             # Modo mock simulado para desenvolvimento local sem chave do Asaas
             logger.info("Asaas mock: criando cliente local para %s (%s)", name, email)
             return f"cus_mock_{uuid4().hex[:12]}"
@@ -91,7 +100,7 @@ class AsaasClient:
         description: str = "Assinatura Lumina — Gestão & Retenção",
     ) -> dict:
         """Cria assinatura recorrente no Asaas."""
-        if not self.is_configured:
+        if self._use_mock():
             logger.info(
                 "Asaas mock: gerando assinatura local para customer %s, valor R$ %s, ciclo %s",
                 customer_id,

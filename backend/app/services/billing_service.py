@@ -321,7 +321,10 @@ class BillingService:
         sub = None
         if asaas_sub_id:
             sub = self._sub_repo.get_by_asaas_subscription_id(str(asaas_sub_id))
-        if not sub and customer_id:
+        # Só cai para o cliente quando o evento não traz assinatura. Com id
+        # conhecido mas sem correspondência (ex.: assinatura anterior que nós
+        # mesmos cancelamos na troca de ciclo), mexer na atual seria errado.
+        if not sub and not asaas_sub_id and customer_id:
             sub = self._sub_repo.get_by_asaas_customer_id(str(customer_id))
 
         if not sub:

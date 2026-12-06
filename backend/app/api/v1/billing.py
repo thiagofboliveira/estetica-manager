@@ -112,7 +112,12 @@ async def asaas_webhook(
 
     body = await request.json()
     event = body.get("event")
-    payment = body.get("payment", {})
+    # Eventos PAYMENT_* trazem "payment"; SUBSCRIPTION_* trazem "subscription"
+    # (um objeto, cujo próprio "id" é o id da assinatura).
+    payment = body.get("payment") or {}
+    if not payment and isinstance(body.get("subscription"), dict):
+        sub_obj = body["subscription"]
+        payment = {"subscription": sub_obj.get("id"), "customer": sub_obj.get("customer")}
 
     if not event:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Evento ausente")
