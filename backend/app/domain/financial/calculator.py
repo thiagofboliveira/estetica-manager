@@ -210,19 +210,21 @@ def calculate_sale(items: list[LineItem], params: SaleParams) -> SaleCalculation
 
     has_split_override = any(item.split_override is not None for item in items)
 
+    item_fee_charged: list[Decimal] | None = None
+
     if has_split_override:
-        # Rateio item a item com split customizado
-        if params.split_base is SplitBase.NET_OF_FEE:
-            fee_allocations = (
-                allocate(fee_amount, nets_of_discount)
-                if fee_amount > ZERO
-                else [ZERO] * len(items)
-            )
-        else:
-            fee_allocations = [ZERO] * len(items)
+        # Rateio da taxa por item: base do split (NET_OF_FEE) e, no
+        # SPLIT_PRO_RATA, a parte da taxa que cabe à profissional em cada item
+        # (que depende do split EFETIVO do item, não do global).
+        fee_allocations = (
+            allocate(fee_amount, nets_of_discount)
+            if fee_amount > ZERO
+            else [ZERO] * len(items)
+        )
 
         item_results = []
         item_splits = []
+        item_fee_charged = []
         for item, line_total, disc_alloc, net_disc, fee_alloc in zip(
             items,
             line_totals,
@@ -231,7 +233,11 @@ def calculate_sale(items: list[LineItem], params: SaleParams) -> SaleCalculation
             fee_allocations,
             strict=True,
         ):
-            base_split_item = money(net_disc - fee_alloc)
+            base_split_item = (
+                money(net_disc - fee_alloc)
+                if params.split_base is SplitBase.NET_OF_FEE
+                else net_disc
+            )
             item_split_rate = (
                 item.split_override
                 if item.split_override is not None
@@ -239,6 +245,9 @@ def calculate_sale(items: list[LineItem], params: SaleParams) -> SaleCalculation
             )
             item_split_amt = apply_rate(base_split_item, item_split_rate / Decimal(100))
             item_splits.append(item_split_amt)
+            item_fee_charged.append(
+                apply_rate(fee_alloc, Decimal(1) - item_split_rate / Decimal(100))
+            )
             item_results.append(
                 ItemCalculationResult(
                     unit_price=item.unit_price,
@@ -277,8 +286,11 @@ def calculate_sale(items: list[LineItem], params: SaleParams) -> SaleCalculation
     if params.fee_payer is FeePayer.CLINIC:
         fee_charged = ZERO
     elif params.fee_payer is FeePayer.SPLIT_PRO_RATA:
-        pro_rata_factor = Decimal(1) - (split_rate / Decimal(100))
-        fee_charged = money(fee_amount * pro_rata_factor)
+        if item_fee_charged is not None:
+            fee_charged = money(sum(item_fee_charged, ZERO))
+        else:
+            pro_rata_factor = Decimal(1) - (split_rate / Decimal(100))
+            fee_charged = money(fee_amount * pro_rata_factor)
     else:  # PROFESSIONAL
         fee_charged = fee_amount
 

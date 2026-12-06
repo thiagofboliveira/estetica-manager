@@ -137,9 +137,12 @@ class SaleService:
                 age = datetime.now(UTC) - existing.created_at
                 if age.total_seconds() <= IDEMPOTENCY_TTL_HOURS * 3600:
                     return existing
-                # TTL expirado: cai para o fluxo normal e cria uma venda
-                # nova com a mesma chave (sobrescreve o registro antigo
-                # de controle, não afeta a venda expirada já criada).
+                # TTL expirado: libera a chave da venda antiga (o índice único
+                # (professional_id, idempotency_key) barraria a nova com 500) e
+                # cai para o fluxo normal, criando uma venda nova.
+                existing.idempotency_key = None
+                existing.idempotency_body_hash = None
+                self._sales.flush()
 
         if self._patients.get(dto.patient_id) is None:
             raise PatientNotFoundForSaleError()
@@ -179,6 +182,7 @@ class SaleService:
                     installments_min=r.installments_min,
                     installments_max=r.installments_max,
                     fee_percentage=r.fee_percentage,
+                    fixed_fee=r.fixed_fee,
                 )
                 for r in fee_rules
             ],
@@ -360,6 +364,7 @@ class SaleService:
                     SessionStatus.CONFIRMED,
                 ):
                     s.status = SessionStatus.CANCELLED
+        self._reverse_side_effects(sale)
         self._sales.flush()
         return sale
 
@@ -380,8 +385,57 @@ class SaleService:
                     SessionStatus.CONFIRMED,
                 ):
                     s.status = SessionStatus.CANCELLED
+        self._reverse_side_effects(sale)
         self._sales.flush()
         return sale
+
+    def _reverse_side_effects(self, sale: Sale) -> None:
+        """Desfaz o que a venda causou fora dela: pontos de fidelidade (inclusive
+        o bônus de indicação), baixa de estoque de produto e oportunidades de
+        retorno que ela fechou. Roda uma única vez: cancel/refund exigem ACTIVE."""
+        # 1. Fidelidade — sem isso dá para "farmar" pontos vendendo e cancelando.
+        if self._loyalty:
+            for tx in self._loyalty.list_for_sale(sale.id):
+                owner = self._patients.get(tx.patient_id)
+                if owner is None or tx.points <= 0:
+                    continue
+                owner.loyalty_points = max(0, owner.loyalty_points - tx.points)
+                owner.vip_tier = determine_vip_tier(owner.loyalty_points)
+                self._loyalty.add_transaction(
+                    patient_id=owner.id,
+                    sale_id=sale.id,
+                    points=-tx.points,
+                    balance_after=owner.loyalty_points,
+                    transaction_type=LoyaltyTransactionType.ADJUSTMENT,
+                    description="Estorno de pontos: venda cancelada/estornada",
+                )
+
+        # 2. Estoque de produtos vendidos
+        for item in self.get_items(sale.id):
+            proc = self._procedures.get(item.procedure_id)
+            if proc is None or proc.type != ProcedureType.PRODUCT:
+                continue
+            for ps in getattr(proc, "supplies", None) or []:
+                supply = self._sales._session.get(Supply, ps.supply_id)
+                if supply is None:
+                    continue
+                qty = ps.quantity * Decimal(item.quantity)
+                supply.current_stock += qty
+                self._sales._session.add(
+                    SupplyMovement(
+                        professional_id=sale.professional_id,
+                        clinic_id=supply.clinic_id,
+                        supply_id=supply.id,
+                        movement_type=MovementType.ENTRY,
+                        quantity=qty,
+                        unit_price=supply.cost_price,
+                        notes=f"Estorno de estoque: venda de {proc.name} cancelada/estornada",
+                    )
+                )
+
+        # 3. Oportunidades de retorno que esta venda tinha fechado
+        if self._return_opportunities:
+            self._return_opportunities.reopen_resolved_by_sale(sale.id)
 
     def get_items(self, sale_id: UUID) -> list[SaleItem]:
         return self._sale_items.list_for_sale(sale_id)
@@ -432,6 +486,7 @@ class SaleService:
                     installments_min=r.installments_min,
                     installments_max=r.installments_max,
                     fee_percentage=r.fee_percentage,
+                    fixed_fee=r.fixed_fee,
                 )
                 for r in fee_rules
             ],
@@ -446,7 +501,7 @@ class SaleService:
         if is_negative:
             prejuizo = abs(result.net_profit)
             alert = (
-                f"Atenção: Margem negativa ({result.margin:.1f}%). Prejuízo de R$ {prejuizo:.2f} "
+                f"Atenção: Margem negativa ({(result.margin or Decimal('0')) * 100:.1f}%). Prejuízo de R$ {prejuizo:.2f} "
                 "por atendimento (custo de insumos e taxas superam o valor cobrado)."
             )
 

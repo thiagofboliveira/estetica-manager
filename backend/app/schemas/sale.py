@@ -1,5 +1,4 @@
 from datetime import date, datetime
-from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -14,7 +13,7 @@ from app.schemas.types import MoneyOut, RateOut
 
 class SaleItemCreate(InputSchema):
     procedure_id: UUID
-    quantity: int = Field(ge=1)
+    quantity: int = Field(ge=1, le=100)
 
 
 class SaleCreate(InputSchema):
@@ -23,7 +22,7 @@ class SaleCreate(InputSchema):
     items: list[SaleItemCreate] = Field(min_length=1)
     discount_amount: str = Field(default="0.00")
     payment_method: PaymentMethod
-    installments: int = Field(default=1, ge=1)
+    installments: int = Field(default=1, ge=1, le=24)
     notes: str | None = None
     booking_id: UUID | None = None
 
@@ -120,7 +119,7 @@ class SaleSimulationInput(InputSchema):
     price: str | None = None
     estimated_cost: str | None = None
     payment_method: PaymentMethod = PaymentMethod.PIX
-    installments: int = Field(default=1, ge=1)
+    installments: int = Field(default=1, ge=1, le=24)
     discount_amount: str = Field(default="0.00")
 
     @field_validator("procedure_id", "price", "estimated_cost", mode="before")

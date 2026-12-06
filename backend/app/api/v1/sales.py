@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Response, status
+from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import EventSvc, SaleSvc
 from app.domain.events import EventName
@@ -47,8 +48,10 @@ def create_sale(
     duplicata). Chave nova ou corpo diferente com chave repetida segue
     o caminho normal: 201 para venda genuinamente nova, 409 se a MESMA
     chave for reusada com um corpo DIFERENTE (a intenção mudou)."""
-    was_existing = bool(
-        idempotency_key and svc.find_existing_by_idempotency_key(idempotency_key)
+    existing = (
+        svc.find_existing_by_idempotency_key(idempotency_key)
+        if idempotency_key
+        else None
     )
     try:
         sale = svc.create(payload, idempotency_key)
@@ -65,11 +68,19 @@ def create_sale(
             status.HTTP_409_CONFLICT,
             "Idempotency-Key já usada com um corpo diferente",
         ) from exc
+    except IntegrityError as exc:
+        # Duplo clique simultâneo com a mesma chave: o índice único barrou a 2ª.
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Requisição duplicada em andamento. Aguarde e consulte a venda.",
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             str(exc),
         ) from exc
+    # 200 só se devolveu a venda antiga (dentro do TTL); chave expirada gera venda nova.
+    was_existing = existing is not None and sale.id == existing.id
     response.status_code = (
         status.HTTP_200_OK if was_existing else status.HTTP_201_CREATED
     )

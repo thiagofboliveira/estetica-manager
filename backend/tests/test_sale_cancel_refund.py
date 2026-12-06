@@ -125,3 +125,35 @@ def test_refund_sale_refunds_and_cancels_pending(sale_service_mocks):
     assert "Estornada: Erro no valor cobrado" in refunded.notes
     assert s1.status == SessionStatus.CANCELLED
     mocks["sale_repo"].flush.assert_called_once()
+
+
+def test_cancel_estorna_pontos_e_reabre_oportunidades(sale_service_mocks):
+    """Cancelar devolve os pontos (incl. bônus de indicação) e reabre o retorno."""
+    from types import SimpleNamespace
+
+    from app.repositories.loyalty_repository import LoyaltyRepository
+
+    mocks = sale_service_mocks
+    svc = mocks["svc"]
+    svc._loyalty = MagicMock(spec=LoyaltyRepository)
+    svc._patients = MagicMock(spec=PatientRepository)
+
+    sale_id = uuid4()
+    sale = Sale(id=sale_id, patient_id=uuid4(), type=SaleType.SINGLE, status=SaleStatus.ACTIVE)
+    buyer = SimpleNamespace(id=uuid4(), loyalty_points=40, vip_tier="BRONZE")
+    referrer = SimpleNamespace(id=uuid4(), loyalty_points=60, vip_tier="BRONZE")
+    svc._loyalty.list_for_sale.return_value = [
+        SimpleNamespace(patient_id=buyer.id, points=30),
+        SimpleNamespace(patient_id=referrer.id, points=50),
+    ]
+    svc._patients.get.side_effect = lambda pid: {buyer.id: buyer, referrer.id: referrer}[pid]
+    mocks["sale_repo"].get.return_value = sale
+    mocks["sale_item_repo"].list_for_sale.return_value = []
+    svc._procedures = MagicMock(spec=ProcedureRepository)
+
+    svc.cancel(sale_id)
+
+    assert buyer.loyalty_points == 10
+    assert referrer.loyalty_points == 10
+    assert svc._loyalty.add_transaction.call_count == 2
+    svc._return_opportunities.reopen_resolved_by_sale.assert_called_once_with(sale_id)

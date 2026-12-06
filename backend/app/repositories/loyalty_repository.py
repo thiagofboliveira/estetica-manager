@@ -19,6 +19,14 @@ class LoyaltyRepository(TenantRepository[LoyaltyTransaction]):
         )
         return list(self._session.scalars(stmt))
 
+    def list_for_sale(self, sale_id: UUID) -> list[LoyaltyTransaction]:
+        """Transações geradas por uma venda (EARNED/BONUS) — base do estorno."""
+        stmt = self._scoped().where(
+            LoyaltyTransaction.sale_id == sale_id,
+            LoyaltyTransaction.transaction_type.in_(["EARNED", "BONUS"]),
+        )
+        return list(self._session.scalars(stmt))
+
     def add_transaction(
         self,
         patient_id: UUID,

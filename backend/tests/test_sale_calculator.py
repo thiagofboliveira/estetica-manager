@@ -244,3 +244,36 @@ class TestExpectedReceiptDate:
         sold_at = date(2026, 1, 1)
         result = expected_receipt_date(PaymentMethod.CREDIT, sold_at, installments=12)
         assert (result - sold_at).days == 360
+
+
+def test_taxa_fixa_entra_no_calculo():
+    """R$1000, taxa 5% + R$2,00 fixos = R$52,00. Lucro A: 1000-300-52-300 = 348."""
+    params = SaleParams(
+        split_clinic_percentage=D("30.00"),
+        split_base=SplitBase.GROSS,
+        fee_payer=FeePayer.PROFESSIONAL,
+        payment_method=PaymentMethod.PIX,
+        installments=1,
+        discount_amount=ZERO,
+        fee_rules=[FeeRule(1, 1, D("5.00"), fixed_fee=D("2.00"))],
+    )
+    result = calculate_sale([_base_item()], params)
+    assert result.fee_amount == D("52.00")
+    assert result.net_profit == D("348.00")
+
+
+def test_pro_rata_com_override_usa_split_efetivo_do_item():
+    """Item com override de 50%: a profissional paga 50% da taxa (R$25), não 70%."""
+    item = LineItem(
+        unit_price=D("1000.00"),
+        quantity=1,
+        unit_cost_estimated=D("0.00"),
+        session_costs=[D("0.00")],
+        split_override=D("50.00"),
+    )
+    result = calculate_sale(
+        [item], _params("30.00", SplitBase.GROSS, FeePayer.SPLIT_PRO_RATA)
+    )
+    assert result.split_amount == D("500.00")
+    assert result.fee_amount_charged_to_professional == D("25.00")
+    assert result.net_profit == D("475.00")
