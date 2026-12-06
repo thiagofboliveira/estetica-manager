@@ -816,3 +816,19 @@ button:disabled, .button:disabled {
 
 /* Direção visual: títulos em serifada, peso leve; números grandes herdam. */
 h1, h2 { font-family: var(--heading); font-weight: 500; letter-spacing: -0.01em; }
+
+/* Controles nativos herdam a cor de destaque (rádios/checkbox eram azul do navegador). */
+input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color: var(--accent); }
+
+/* Grupo de opções (forma de pagamento): chips em linha, alvo ≥48px, estado marcado visível. */
+fieldset.form__field { border: 0; padding: 0; margin: 0 0 16px; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+fieldset.form__field > legend { width: 100%; padding: 0; margin-bottom: 8px; font-weight: 600; color: var(--text-h); }
+fieldset.form__field > label {
+  display: inline-flex; flex: 0 0 auto; width: auto; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px;
+  border: 1px solid var(--border-input); border-radius: 999px; background: var(--bg-card);
+  color: var(--text-h); cursor: pointer; font-size: 16px;
+}
+fieldset.form__field > label:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+
+/* Links sem classe usavam o azul padrão do navegador. */
+a:not([class]) { color: var(--accent); }
