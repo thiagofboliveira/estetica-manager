@@ -3,8 +3,8 @@
 Este documento consolida a auditoria completa de QA sobre todas as funcionalidades e correções entregues nas **Sprints 1, 2 e 3**, cobrindo arquitetura, regras de negócio, testes automatizados e integração de **Backend** e **Frontend**.
 
 Os relatórios detalhados específicos de cada camada estão disponíveis em:
-- 🔗 [`backend/bugs.md`](file:///d:/Thiago/Projetos/Estetica/backend/bugs.md)
-- 🔗 [`frontend/bugs.md`](file:///d:/Thiago/Projetos/Estetica/frontend/bugs.md)
+- 🔗 `backend/bugs.md` (arquivo removido; consolidado em [BUGS_2026-09-09.md](BUGS_2026-09-09.md))
+- 🔗 `frontend/bugs.md` (arquivo removido; consolidado em [BUGS_2026-09-09.md](BUGS_2026-09-09.md))
 
 ---
 

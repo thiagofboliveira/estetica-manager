@@ -41,7 +41,7 @@ Classificação por **estado de execução**, não por assunto. Ver [docs/README
 | `docs/in_progress/` | Tem pelo menos um `[x]` e um `[ ]` | Último `[ ]` fecha → `finished/` |
 | `docs/finished/` | **Todos** os itens `[x]`, com evidência | Nunca (histórico) |
 
-Documentos **atemporais** não entram nessas pastas: `ENGENHARIA.md`, `ENTREVISTA.md`, `requisitos.md`, o MVP spec, `LGPD_CONTRATO_OPERADOR.md`.
+Documentos **atemporais** não entram nessas pastas: `ENGENHARIA.md` (raiz), `docs/produto/` (`ENTREVISTA.md`, `requisitos.md`, `MVP_v6.md`), `docs/guias/`, `LGPD_CONTRATO_OPERADOR.md`.
 
 Mova sempre com `git mv` — preserva histórico. Ao mover, corrija os links relativos que apontavam para o caminho antigo e valide que resolvem.
 
@@ -102,7 +102,7 @@ Quando o prazo aperta, corte features. Nunca reduza a estimativa das que ficam.
 
 1. **Audite o estado real primeiro** (regra acima). Este projeto tem mais implementado do que os docs dizem — propor o que já existe queima confiança.
 2. **Nomeie o concorrente.** "Concorrentes estabelecidos" sem nome não é análise. O concorrente real aqui é o **caderno + WhatsApp + Excel**, não o Trinks — a arma contra inércia é *time-to-value*, não quantidade de feature.
-3. **Ligue à entrevista.** `ENTREVISTA.md` tem dados reais: no-show ~20%, custo R$1.300/mês, lucro R$800/mês, ~10 atendimentos/mês, impulsionamento subiu de R$11 → R$50 e parou de converter. Feature que responde a um desses fatos tem lastro; o resto é hipótese.
+3. **Ligue à entrevista.** `docs/produto/ENTREVISTA.md` tem dados reais: no-show ~20%, custo R$1.300/mês, lucro R$800/mês, ~10 atendimentos/mês, impulsionamento subiu de R$11 → R$50 e parou de converter. Feature que responde a um desses fatos tem lastro; o resto é hipótese.
 4. **Porta de decisão antes de investimento grande.** Não construa cobrança antes de provar que alguém paga. Escreva a porta de saída de forma literal, com o que acontece no "não".
 
 ## Red Flags — pare e audite

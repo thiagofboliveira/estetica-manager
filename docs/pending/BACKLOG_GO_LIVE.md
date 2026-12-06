@@ -254,7 +254,7 @@ duas correções desta auditoria:
 
 ## 6. Onde está o dinheiro — e o que o produto não vê
 
-Cruzamento da economia real da cliente zero ([`ENTREVISTA.md`](../../ENTREVISTA.md) Bloco 5)
+Cruzamento da economia real da cliente zero ([`ENTREVISTA.md`](../produto/ENTREVISTA.md) Bloco 5)
 com o que o código mede hoje.
 
 **Base:** bruto ~R$ 2.100/mês · custo R$ 1.300 · **lucro R$ 800** · ~10 atendimentos ·

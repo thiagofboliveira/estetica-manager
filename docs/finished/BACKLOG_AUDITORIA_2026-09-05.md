@@ -143,7 +143,7 @@ eixo em que somos únicos). O que segue são correções à luz do estado real, 
 
 ### 4.1 A agenda pública já foi construída — capitalize, não reverta
 
-O erro foi de **processo**, não de estratégia. Olhando a [`ENTREVISTA.md`](../../ENTREVISTA.md):
+O erro foi de **processo**, não de estratégia. Olhando a [`ENTREVISTA.md`](../produto/ENTREVISTA.md):
 
 | Dado real da cliente zero | Consequência |
 |---|---|

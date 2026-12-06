@@ -182,6 +182,6 @@ Uma task só é `[x]` quando:
 ## Ordem de leitura para quem chega
 
 1. Este arquivo (invariantes)
-2. [MVP v6](MVP%20—%20Micro-SaaS%20para%20Gestão%20Financeira%20e%20Retenção%20em%20Estética%20\(v6\).md) §11 (modelo) e §12 (motor de lucro)
+2. [MVP v6](docs/produto/MVP_v6.md) §11 (modelo) e §12 (motor de lucro)
 3. Guia do seu projeto: [backend](backend/ENGENHARIA.md) ou [frontend](frontend/ENGENHARIA.md)
-4. [BACKLOG.md](BACKLOG.md)
+4. [BACKLOG.md](docs/finished/BACKLOG.md)

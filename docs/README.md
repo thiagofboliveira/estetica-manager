@@ -14,8 +14,15 @@ Organização por **estado de execução**, não por assunto. A pergunta que est
 | [`in_progress/`](in_progress/) | Começado, com itens abertos | Sai daqui quando o último `[ ]` fechar |
 | [`pending/`](pending/) | Não começado | Backlog de futuro |
 
-Documentos **atemporais** (não têm estado de execução) ficam na raiz de `docs/` ou do repo:
-`ENGENHARIA.md` (invariantes), [`FREE_TIER_SERVICES.md`](FREE_TIER_SERVICES.md) (infraestrutura e cotas gratuitas), `LGPD_CONTRATO_OPERADOR.md`, `ENTREVISTA.md`, `requisitos.md`, o MVP spec.
+Documentos **atemporais** (não têm estado de execução) ficam fora das pastas de estado:
+
+| Onde | O quê |
+|---|---|
+| [`ENGENHARIA.md`](../ENGENHARIA.md) (raiz) | As sete invariantes e o porquê de cada uma |
+| [`produto/`](produto/) | [`MVP_v6.md`](produto/MVP_v6.md) (escopo original), [`ENTREVISTA.md`](produto/ENTREVISTA.md) (dados da cliente zero), [`requisitos.md`](produto/requisitos.md) (anotações cruas) |
+| [`guias/`](guias/) | Manual da usuária e apresentação da plataforma |
+| [`FREE_TIER_SERVICES.md`](FREE_TIER_SERVICES.md) | Infraestrutura e cotas gratuitas |
+| [`LGPD_CONTRATO_OPERADOR.md`](LGPD_CONTRATO_OPERADOR.md) | Contrato de operador (LGPD) |
 
 ---
 
@@ -81,7 +88,7 @@ Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_L
 > é a `V8-04`, listada como fora de escopo no MVP spec e no último épico do
 > `BACKLOG_VERSAO_COMPLETA.md`. Ela quebrou o gate `ruff` (8 erros, ✅ corrigidos) e coleta nome e telefone
 > da paciente sem consentimento registrado. Tudo em
-> [`BACKLOG_AUDITORIA_2026-09-05.md`](in_progress/BACKLOG_AUDITORIA_2026-09-05.md).
+> [`BACKLOG_AUDITORIA_2026-09-05.md`](finished/BACKLOG_AUDITORIA_2026-09-05.md).
 
 > 🔴 **A auditoria de 2026-09-04 encontrou 5 bloqueadores que nenhum documento registrava** —
 > entre eles, a senha do setup ser coletada pela tela e descartada pelo backend

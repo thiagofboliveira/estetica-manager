@@ -69,10 +69,10 @@ Nunca marque `[x]` por ter escrito o código. Teste passando, ou tela clicada co
 | Onde | O quê |
 |---|---|
 | [docs/README.md](docs/README.md) | Índice por estado: `finished/`, `in_progress/`, `pending/` |
-| [BACKLOG.md](BACKLOG.md) | Índice de coordenação das features entregues |
+| [docs/finished/BACKLOG.md](docs/finished/BACKLOG.md) | Índice de coordenação das features entregues |
 | [docs/pending/BACKLOG_VERSAO_COMPLETA.md](docs/pending/BACKLOG_VERSAO_COMPLETA.md) | Backlog da versão completa (74 tasks, V1-V8) |
-| [ENTREVISTA.md](ENTREVISTA.md) | Dados reais da cliente zero — use para embasar decisão de produto |
-| [MVP spec](MVP%20—%20Micro-SaaS%20para%20Gestão%20Financeira%20e%20Retenção%20em%20Estética%20\(v6\).md) | Escopo original e visão de produto |
+| [ENTREVISTA.md](docs/produto/ENTREVISTA.md) | Dados reais da cliente zero — use para embasar decisão de produto |
+| [MVP spec](docs/produto/MVP_v6.md) | Escopo original e visão de produto |
 
 > ⚠️ **A documentação já divergiu do código antes.** Três `bugs.md` listavam 5 bugs como abertos — todos corrigidos. Um backlog dizia "100% concluído" com 3 itens abertos. **Audite no código antes de confiar em qualquer status.**
 
