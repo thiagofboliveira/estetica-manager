@@ -1,5 +1,5 @@
 .card {
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.4) 0%, rgba(243, 232, 255, 0.4) 50%, rgba(224, 231, 255, 0.4) 100%);
+  background: var(--bg-card);
   border: 1px solid rgba(217, 119, 6, 0.2);
   border-radius: var(--radius-lg, 12px);
   padding: 20px;
@@ -275,13 +275,13 @@
 
 .progressBarFill {
   height: 100%;
-  background: linear-gradient(90deg, #6366f1 0%, #3b82f6 50%, #10b981 100%);
+  background: var(--accent);
   border-radius: 8px;
   transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .progressBarFillComplete {
-  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  background: var(--accent);
 }
 
 .goalMarkersRow {
@@ -347,7 +347,7 @@
 
 /* Gamificação: Ponto de Equilíbrio Batido */
 .breakevenCelebration {
-  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  background: var(--accent-bg);
   border: 1px solid #86efac;
   border-radius: 12px;
   padding: 14px 16px;

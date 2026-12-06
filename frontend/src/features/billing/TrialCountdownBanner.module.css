@@ -4,7 +4,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.65rem 1.25rem;
-  background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%);
+  background: #2a2622;
   color: #f8fafc;
   font-size: 0.875rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -13,7 +13,7 @@
 }
 
 .bannerWarning {
-  background: linear-gradient(90deg, #7f1d1d 0%, #450a0a 100%);
+  background: #2a2622;
   border-bottom-color: rgba(239, 68, 68, 0.2);
 }
 
@@ -62,8 +62,8 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.4rem 0.9rem;
-  background: #fbbf24;
-  color: #0f172a;
+  background: #b9d3c1;
+  color: #1f2a23;
   border-radius: 6px;
   font-weight: 600;
   font-size: 0.8rem;
@@ -78,12 +78,12 @@
 }
 
 .ctaWarning {
-  background: #ef4444;
-  color: #ffffff;
+  background: #b9d3c1;
+  color: #1f2a23;
 }
 
 .ctaWarning:hover {
-  background: #dc2626;
+  background: #a8c9b4;
 }
 
 @media (max-width: 640px) {

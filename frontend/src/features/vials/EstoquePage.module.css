@@ -393,7 +393,7 @@
 
 .catAnesthetic {
   background: rgba(20, 184, 166, 0.12);
-  color: #0f766e;
+  color: var(--accent);
 }
 
 .catConsumable {

@@ -4,6 +4,8 @@ import { RouterProvider } from 'react-router-dom'
 import { Providers } from '@/app/providers'
 import { router } from '@/app/router'
 import { initSentry } from '@/lib/telemetry/sentry'
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/dm-sans';
 import './index.css'
 
 // G-08: Inicializa telemetria do Sentry se configurado no ambiente

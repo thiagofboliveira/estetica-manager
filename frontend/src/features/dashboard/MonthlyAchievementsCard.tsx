@@ -197,7 +197,7 @@ ${
           </div>
           <div className={styles.breakevenTextGroup}>
             <h4 className={styles.breakevenTitle}>
-              🎉 Ponto de Equilíbrio Conquistado{breakevenDateFormatted ? ` no dia ${breakevenDateFormatted}` : ""}!
+              Ponto de Equilíbrio Conquistado{breakevenDateFormatted ? ` no dia ${breakevenDateFormatted}` : ""}!
             </h4>
             <p className={styles.breakevenSubtitle}>
               Todas as contas e custos fixos já foram 100% cobertos neste mês. A partir de agora, cada novo atendimento é lucro limpo no seu bolso.
@@ -213,7 +213,7 @@ ${
             <h4 className={styles.goalTitle}>🎯 Meta de Faturamento Mensal</h4>
             {hasGoal && (
               <span className={`${styles.goalBadge} ${isGoalBeaten ? styles.goalBadgeBeaten : ""}`}>
-                {isGoalBeaten ? "🏆 Meta Batida!" : `${goalPercent}% Atingido`}
+                {isGoalBeaten ? "Meta batida" : `${goalPercent}% Atingido`}
               </span>
             )}
           </div>
@@ -328,7 +328,7 @@ ${
           <span className={styles.metricLabel}>Custos Fixos & Breakeven</span>
           <span className={styles.metricValue} style={{ fontSize: "15px" }}>
             {isBreakevenAchieved
-              ? "100% Cobertos! 🎉"
+              ? "100% cobertos"
               : data.breakeven_remaining_amount
               ? `Faltam ${formatBRL(money(data.breakeven_remaining_amount))}`
               : "Sem despesas fixas"}

@@ -16,7 +16,7 @@
 }
 
 .headerCard {
-  background: linear-gradient(135deg, var(--accent, #0d9488) 0%, #0f766e 100%);
+  background: linear-gradient(135deg, var(--accent, #0d9488) 0%, var(--accent) 100%);
   color: #ffffff;
   padding: 28px 24px;
   border-radius: 20px;

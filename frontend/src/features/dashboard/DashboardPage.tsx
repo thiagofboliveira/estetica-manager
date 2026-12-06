@@ -121,8 +121,6 @@ export function DashboardPage() {
         />
       </header>
 
-      {/* Checklist de primeiro acesso (não bloqueante) */}
-      <OnboardingChecklist hasAnySale={Boolean(dashboardQuery.data?.has_any_data)} />
 
       {/* Barra de Ações Rápidas em 1 Clique */}
       <section className={styles.quickActions} aria-label="Ações rápidas">
@@ -147,6 +145,47 @@ export function DashboardPage() {
           <span>Quem Chamar Hoje</span>
         </Link>
       </section>
+
+      {/* UX: o número que a profissional veio ver (lucro do mês) vem primeiro. */}
+      {/* Resumo Financeiro do Mês (Visão Executiva) */}
+      <AsyncBoundary
+        query={dashboardQuery}
+        skeleton={<p>Carregando resumo do mês…</p>}
+        empty={
+          <EmptyState
+            tone="first-run"
+            title="Nenhuma venda registrada ainda"
+            body="Registre sua primeira venda para ver o faturamento e lucro do mês."
+          />
+        }
+        isEmpty={(d) => !d.has_any_data}
+      >
+        {(dashboard) => (
+          <section className={styles.section} aria-label="Resumo Financeiro do Mês">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>Resumo Financeiro deste Mês</h2>
+              <Link to="/relatorios" className={styles.sectionLink}>
+                <span>Ver relatórios detalhados</span>
+                <IconArrowRight width="14" height="14" />
+              </Link>
+            </div>
+
+            {/* Card de Conquistas Mensais ("Seu Mês no Bolso") */}
+            <MonthlyAchievementsCard
+              scope={clinicScope.scope}
+              professionalId={clinicScope.professional_id}
+            />
+
+            {renderMonthlyKpis(dashboard)}
+
+            {/* ROI do Motor de Retenção */}
+            <ROICard params={dashboardParams} />
+          </section>
+        )}
+      </AsyncBoundary>
+
+      {/* Checklist de primeiro acesso (não bloqueante) */}
+      <OnboardingChecklist hasAnySale={Boolean(dashboardQuery.data?.has_any_data)} />
 
       {/* Foco Operacional de Hoje */}
       <div className={styles.todayGrid}>
@@ -401,43 +440,6 @@ export function DashboardPage() {
 
       {/* Alerta Inteligente de Insumos Críticos & Frascos de Botox Abertos */}
       <BotoxVialCard />
-
-      {/* Resumo Financeiro do Mês (Visão Executiva) */}
-      <AsyncBoundary
-        query={dashboardQuery}
-        skeleton={<p>Carregando resumo do mês…</p>}
-        empty={
-          <EmptyState
-            tone="first-run"
-            title="Nenhuma venda registrada ainda"
-            body="Registre sua primeira venda para ver o faturamento e lucro do mês."
-          />
-        }
-        isEmpty={(d) => !d.has_any_data}
-      >
-        {(dashboard) => (
-          <section className={styles.section} aria-label="Resumo Financeiro do Mês">
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>Resumo Financeiro deste Mês</h2>
-              <Link to="/relatorios" className={styles.sectionLink}>
-                <span>Ver relatórios detalhados</span>
-                <IconArrowRight width="14" height="14" />
-              </Link>
-            </div>
-
-            {/* Card de Conquistas Mensais ("Seu Mês no Bolso") */}
-            <MonthlyAchievementsCard
-              scope={clinicScope.scope}
-              professionalId={clinicScope.professional_id}
-            />
-
-            {renderMonthlyKpis(dashboard)}
-
-            {/* ROI do Motor de Retenção */}
-            <ROICard params={dashboardParams} />
-          </section>
-        )}
-      </AsyncBoundary>
 
       {/* Oportunidades & Pacotes em Aberto */}
       <div className={styles.opportunitiesGrid}>

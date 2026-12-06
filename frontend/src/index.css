@@ -5,30 +5,30 @@
 
 :root, [data-theme="light"] {
   /* Surface & Base (Light Mode) */
-  --bg: #f8fafc;
-  --bg-card: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-muted: #e2e8f0;
+  --bg: #faf8f5;
+  --bg-card: #fffefc;
+  --bg-subtle: #f3efe9;
+  --bg-muted: #e7e1d8;
   
   /* Typography Colors */
-  --text-h: #0f172a;
-  --text: #334155;
-  --text-muted: #64748b;
-  --text-placeholder: #94a3b8;
+  --text-h: #2a2622;
+  --text: #4a443d;
+  --text-muted: #766d62;
+  --text-placeholder: #a39a8e;
   
   /* Borders */
-  --border: #e2e8f0;
-  --border-input: #cbd5e1;
-  --border-focus: #0f766e;
+  --border: #e7e1d8;
+  --border-input: #d6cec2;
+  --border-focus: #4a6b57;
   
   /* Brand Luxury Accent: Deep Medical Teal & Rose Gold */
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-active: #042f2e;
-  --accent-bg: rgba(15, 118, 110, 0.08);
-  --accent-border: rgba(15, 118, 110, 0.25);
-  --accent-rose: #be123c;
-  --accent-rose-bg: rgba(190, 18, 60, 0.08);
+  --accent: #4a6b57;
+  --accent-hover: #3b5846;
+  --accent-active: #2c4335;
+  --accent-bg: rgba(74,107,87,0.09);
+  --accent-border: rgba(74,107,87,0.28);
+  --accent-rose: #a3485a;
+  --accent-rose-bg: rgba(163,72,90,0.08);
 
   /* Status Colors */
   --success: #059669;
@@ -42,22 +42,22 @@
   --danger-border: #fecaca;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-  --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-sm: none;
+  --shadow-md: 0 1px 2px rgba(42,38,34,0.05);
+  --shadow-lg: 0 8px 24px -8px rgba(42,38,34,0.12);
+  --shadow-card: none;
 
   /* Form & Input Variables */
-  --input-bg: #ffffff;
-  --input-text: #0f172a;
-  --input-border: #cbd5e1;
-  --input-placeholder: #94a3b8;
-  --input-focus-border: #0f766e;
-  --input-focus-ring: rgba(15, 118, 110, 0.15);
+  --input-bg: #fffefc;
+  --input-text: #2a2622;
+  --input-border: #d6cec2;
+  --input-placeholder: #a39a8e;
+  --input-focus-border: #4a6b57;
+  --input-focus-ring: rgba(74,107,87,0.18);
 
   /* Typography */
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: "DM Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --heading: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --tap: 44px;
@@ -79,30 +79,30 @@
   color-scheme: dark;
 
   /* Surfaces & Base */
-  --bg: #090d16;
-  --bg-card: #111827;
-  --bg-subtle: #1f2937;
-  --bg-muted: #374151;
+  --bg: #14120f;
+  --bg-card: #1c1a16;
+  --bg-subtle: #26231e;
+  --bg-muted: #38342d;
 
   /* Typography */
-  --text-h: #f9fafb;
-  --text: #e5e7eb;
-  --text-muted: #9ca3af;
-  --text-placeholder: #6b7280;
+  --text-h: #f5f1ea;
+  --text: #ddd6ca;
+  --text-muted: #a39a8e;
+  --text-placeholder: #7a7167;
 
   /* Borders */
-  --border: #1f2937;
-  --border-input: #374151;
-  --border-focus: #14b8a6;
+  --border: #2d2a24;
+  --border-input: #403b33;
+  --border-focus: #8fb59c;
 
   /* Brand Luxury Accent: Luminous Medical Teal & Rose Gold */
-  --accent: #14b8a6;
-  --accent-hover: #2dd4bf;
-  --accent-active: #0d9488;
-  --accent-bg: rgba(20, 184, 166, 0.15);
-  --accent-border: rgba(20, 184, 166, 0.35);
-  --accent-rose: #f43f5e;
-  --accent-rose-bg: rgba(244, 63, 94, 0.15);
+  --accent: #8fb59c;
+  --accent-hover: #a8c9b4;
+  --accent-active: #6f957c;
+  --accent-bg: rgba(143,181,156,0.14);
+  --accent-border: rgba(143,181,156,0.35);
+  --accent-rose: #d98a9b;
+  --accent-rose-bg: rgba(217,138,155,0.14);
 
   /* Status Colors */
   --success: #10b981;
@@ -122,12 +122,12 @@
   --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
 
   /* Form & Input Variables */
-  --input-bg: #111827;
-  --input-text: #f9fafb;
-  --input-border: #374151;
+  --input-bg: #1c1a16;
+  --input-text: #f5f1ea;
+  --input-border: #403b33;
   --input-placeholder: #6b7280;
-  --input-focus-border: #14b8a6;
-  --input-focus-ring: rgba(20, 184, 166, 0.25);
+  --input-focus-border: #8fb59c;
+  --input-focus-ring: rgba(143,181,156,0.25);
 }
 
 *, *::before, *::after {
@@ -810,6 +810,9 @@ button:disabled, .button:disabled {
 
 /* UX-06: foco visível para navegação por teclado (não afeta clique/toque) */
 :focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Direção visual: títulos em serifada, peso leve; números grandes herdam. */
+h1, h2 { font-family: var(--heading); font-weight: 500; letter-spacing: -0.01em; }
