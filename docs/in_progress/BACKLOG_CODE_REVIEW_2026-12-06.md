@@ -42,7 +42,7 @@ Legenda: `[x]` DONE com teste · `[ ]` aberto · `[-]` adiado por decisão.
 | `CR-25` | Banco efêmero/limpeza para a suíte | `[ ]` | — | A suíte grava no Postgres de dev sem limpar (>4 mil pacientes) |
 | `CR-27` | Chamadas HTTP ao Asaas fora da transação | `[-]` | — | Seguram conexão do pool (tamanho 5) por até 20s. Mudança arquitetural |
 | `CR-28` | Ref do projeto Supabase fixo em `core/config.py` | `[-]` | — | Workaround de deploy; mexer arrisca a conexão de produção |
-| `CR-29` | `PlansPage.tsx` ainda usa `Number` para exibir valores | `[-]` | — | Só exibição, sem soma; baixo risco |
+| `CR-29` | `PlansPage.tsx` exibe valores via `money`/`formatBRL` | `[x]` | — | Era `Number` + `toFixed`; agora sem float. `tsc` e `vitest` verdes |
 
 ## Cuidados para quem continuar
 

@@ -18,6 +18,8 @@ import {
   type CheckoutResponse,
 } from "./billingApi";
 import { CouponInput } from "./CouponInput";
+import { ZERO, money } from "@/lib/money/money";
+import { formatBRL } from "@/lib/money/format";
 import styles from "./PlansPage.module.css";
 
 const CYCLE_DETAILS: Record<
@@ -83,9 +85,9 @@ export function PlansPage() {
   const currentCyclePricing = plan?.cycles.find((c) => c.cycle === selectedCycle);
 
   // Cálculo de valores com ou sem cupom
-  const baseTotal = currentCyclePricing ? Number(currentCyclePricing.total_amount) : 0;
-  const finalTotal = appliedCoupon ? Number(appliedCoupon.final_amount) : baseTotal;
-  const discountAmount = appliedCoupon ? Number(appliedCoupon.discount_amount) : 0;
+  const baseTotal = currentCyclePricing ? money(currentCyclePricing.total_amount) : ZERO;
+  const finalTotal = appliedCoupon ? money(appliedCoupon.final_amount) : baseTotal;
+  const discountAmount = appliedCoupon ? money(appliedCoupon.discount_amount) : ZERO;
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
@@ -390,13 +392,13 @@ export function PlansPage() {
           <div className={styles.summaryBox}>
             <div className={styles.summaryRow}>
               <span>Plano Lumina Pro ({CYCLE_DETAILS[selectedCycle]?.name})</span>
-              <span>R$ {baseTotal.toFixed(2)}</span>
+              <span>{formatBRL(baseTotal)}</span>
             </div>
 
             {appliedCoupon && (
               <div className={styles.summaryRow} style={{ color: "#059669" }}>
                 <span>Desconto Cupom ({appliedCoupon.code})</span>
-                <span>- R$ {discountAmount.toFixed(2)}</span>
+                <span>- {formatBRL(discountAmount)}</span>
               </div>
             )}
 
@@ -407,7 +409,7 @@ export function PlansPage() {
 
             <div className={styles.summaryTotal}>
               <span>Total no primeiro ciclo:</span>
-              <span>R$ {finalTotal.toFixed(2)}</span>
+              <span>{formatBRL(finalTotal)}</span>
             </div>
           </div>
 
