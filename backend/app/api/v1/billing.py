@@ -1,13 +1,13 @@
 """Rotas de Billing, Planos, Assinaturas e Webhooks do Asaas."""
 
+import hmac
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Header, HTTPException, Request, status
 
-from app.api.deps import BillingSvc, CurrentUser, DbSession
+from app.api.deps import BillingSvc, CurrentUser
 from app.core.config import settings
-from app.models.user import User
 from app.schemas.billing import (
     CheckoutIn,
     CheckoutOut,
@@ -73,12 +73,16 @@ def checkout(
             user_name=current_user.name,
             payload=payload,
         )
+    except ValueError as err:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(err)
+        ) from err
     except Exception as err:
         logger.exception("Erro ao processar checkout")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Não foi possível iniciar o checkout: {err}",
-        )
+            detail="Não foi possível iniciar o checkout. Tente novamente em instantes.",
+        ) from err
 
 
 @router.post("/webhooks/asaas")
@@ -87,13 +91,24 @@ async def asaas_webhook(
     asaas_access_token: Annotated[str | None, Header(alias="asaas-access-token")] = None,
 ) -> dict[str, str]:
     """Webhook do Asaas para recebimento e liquidação automática de assinaturas."""
-    if settings.ASAAS_WEBHOOK_SECRET:
-        if not asaas_access_token or asaas_access_token != settings.ASAAS_WEBHOOK_SECRET:
-            logger.warning("Tentativa de webhook com token inválido ou ausente")
+    secret = settings.ASAAS_WEBHOOK_SECRET
+    if not secret:
+        # Falha fechada: sem segredo configurado, qualquer um poderia forjar
+        # PAYMENT_CONFIRMED. Só em desenvolvimento local o webhook é aberto.
+        if settings.ENV != "development":
+            logger.error("ASAAS_WEBHOOK_SECRET ausente — webhook recusado")
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Token de webhook inválido",
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Webhook não configurado",
             )
+    elif not asaas_access_token or not hmac.compare_digest(
+        asaas_access_token.encode(), secret.encode()
+    ):
+        logger.warning("Tentativa de webhook com token inválido ou ausente")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token de webhook inválido",
+        )
 
     body = await request.json()
     event = body.get("event")

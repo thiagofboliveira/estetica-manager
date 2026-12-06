@@ -18,7 +18,10 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PORT=8000 \
-    ENV=production
+    ENV=production \
+    FORWARDED_ALLOW_IPS="*"
+# FORWARDED_ALLOW_IPS: atrás do proxy do Railway, sem isto request.client.host
+# é o IP do proxy e o rate limit por IP vira um limite global.
 
 # libpq5 (runtime da lib C usada por psycopg2) sem o -dev/gcc do build.
 # curl mantido: usado pelo healthcheck de plataforma (Railway).

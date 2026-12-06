@@ -1,8 +1,8 @@
 """Cliente HTTP de integração com a API v3 do Asaas (Gateway de Pagamento)."""
 
+import logging
 from datetime import date
 from decimal import Decimal
-import logging
 from uuid import uuid4
 
 import httpx
@@ -128,6 +128,20 @@ class AsaasClient:
                     details=resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {},
                 )
             return resp.json()
+
+    def cancel_subscription(self, subscription_id: str) -> None:
+        """Cancela uma assinatura recorrente no Asaas (evita cobrança duplicada)."""
+        if not self.is_configured:
+            return
+
+        with httpx.Client(base_url=self.base_url, headers=self._headers(), timeout=15.0) as client:
+            resp = client.delete(f"/subscriptions/{subscription_id}")
+            # 404 = já não existe lá: o objetivo (não cobrar) está cumprido.
+            if not resp.is_success and resp.status_code != 404:
+                raise AsaasError(
+                    f"Erro ao cancelar assinatura anterior no Asaas: {resp.text}",
+                    status_code=resp.status_code,
+                )
 
     def get_subscription_payments(self, subscription_id: str) -> list[dict]:
         """Obtém as cobranças de uma assinatura."""

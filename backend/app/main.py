@@ -1,11 +1,12 @@
 import time
 
 import jwt
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import text
 
+from app.api.deps import require_active_subscription
 from app.api.v1 import (
     anamnesis,
     billing,
@@ -200,29 +201,60 @@ if settings.ENV == "development":
         return {"access_token": token}
 
 
-app.include_router(patients.router, prefix="/api/v1")
-app.include_router(procedures.router, prefix="/api/v1")
+_PAID = [Depends(require_active_subscription)]
+
+app.include_router(
+    patients.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(procedures.public_router, prefix="/api/v1")
+app.include_router(
+    procedures.router, prefix="/api/v1", dependencies=_PAID
+)
 app.include_router(financial_settings.router, prefix="/api/v1")
 app.include_router(payment_fee_rules.router, prefix="/api/v1")
-app.include_router(sales.router, prefix="/api/v1")
-app.include_router(sessions.router, prefix="/api/v1")
-app.include_router(bookings.router, prefix="/api/v1")
-app.include_router(retention.router, prefix="/api/v1")
+app.include_router(
+    sales.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(
+    sessions.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(
+    bookings.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(
+    retention.router, prefix="/api/v1", dependencies=_PAID
+)
 app.include_router(fixed_expenses.router, prefix="/api/v1")
-app.include_router(dashboard.router, prefix="/api/v1")
-app.include_router(reports.router, prefix="/api/v1")
-app.include_router(export.router, prefix="/api/v1")
+app.include_router(
+    dashboard.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(
+    reports.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(
+    export.router, prefix="/api/v1", dependencies=_PAID
+)
 app.include_router(system.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(super_admin.router, prefix="/api/v1")
 app.include_router(public_agenda.router, prefix="/api/v1")
 app.include_router(weekly_summary.router, prefix="/api/v1")
-app.include_router(anamnesis.router, prefix="/api/v1")
+app.include_router(
+    anamnesis.router, prefix="/api/v1", dependencies=_PAID
+)
 app.include_router(public_anamnesis.router, prefix="/api/v1")
-app.include_router(patient_photos.router, prefix="/api/v1")
-app.include_router(vials.router, prefix="/api/v1")
-app.include_router(supplies.router, prefix="/api/v1")
+app.include_router(
+    patient_photos.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(
+    vials.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(
+    supplies.router, prefix="/api/v1", dependencies=_PAID
+)
 app.include_router(billing.router, prefix="/api/v1")
-app.include_router(campaigns.router, prefix="/api/v1")
+app.include_router(
+    campaigns.router, prefix="/api/v1", dependencies=_PAID
+)
 app.include_router(loyalty.router, prefix="/api/v1")
 

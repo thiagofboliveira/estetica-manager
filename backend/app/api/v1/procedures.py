@@ -21,6 +21,8 @@ from app.services.procedure_service import (
 )
 
 router = APIRouter(prefix="/procedures", tags=["procedures"])
+# Rotas públicas (sem JWT) ficam fora de `router`, que leva o paywall em main.py.
+public_router = APIRouter(prefix="/procedures", tags=["procedures"])
 
 
 def _to_procedure_out(proc: Procedure) -> ProcedureOut:
@@ -77,7 +79,7 @@ def create_procedure(
     return _to_procedure_out(procedure)
 
 
-@router.get("/templates", response_model=list[ProcedureTemplateOut])
+@public_router.get("/templates", response_model=list[ProcedureTemplateOut])
 def get_procedure_templates() -> list[ProcedureTemplateOut]:
     """Templates públicos de procedimentos do mercado de estética, sem
     autenticação, para uso na landing page e no onboarding pré-login

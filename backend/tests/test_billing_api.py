@@ -1,7 +1,8 @@
 """Integration tests for the Billing API endpoints (Asaas integration)."""
 
-import pytest
 from decimal import Decimal
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
@@ -142,3 +143,57 @@ class TestAsaasWebhookEndpoint:
         )
         assert resp.status_code == 200
         assert resp.json() == {"status": "received"}
+
+    def test_webhook_fecha_em_producao_sem_segredo(
+        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ):
+        """Sem ASAAS_WEBHOOK_SECRET em produção, ninguém forja PAYMENT_CONFIRMED."""
+        monkeypatch.setattr(settings, "ASAAS_WEBHOOK_SECRET", None)
+        monkeypatch.setattr(settings, "ENV", "production")
+        resp = client.post(
+            "/api/v1/billing/webhooks/asaas",
+            json={"event": "PAYMENT_CONFIRMED", "payment": {"id": "pay_1"}},
+        )
+        assert resp.status_code == 503
+
+
+class TestPaywall:
+    """Unitário da dependência: não depende do usuário de dev ser superadmin."""
+
+    @staticmethod
+    def _user(**kw):
+        from types import SimpleNamespace
+        from uuid import uuid4
+
+        base = {"clinic_id": uuid4(), "role": "admin", "is_superuser": False}
+        return SimpleNamespace(**{**base, **kw})
+
+    def test_402_quando_assinatura_inativa(self, monkeypatch: pytest.MonkeyPatch):
+        from types import SimpleNamespace
+
+        from fastapi import HTTPException
+
+        from app.api.deps import require_active_subscription
+        from app.services.billing_service import BillingService
+
+        monkeypatch.setattr(settings, "ENFORCE_SUBSCRIPTION", True)
+        monkeypatch.setattr(
+            BillingService,
+            "get_status",
+            lambda self, cid: SimpleNamespace(is_subscription_active=False),
+        )
+        with pytest.raises(HTTPException) as exc:
+            require_active_subscription(self._user(), session=None)
+        assert exc.value.status_code == 402
+
+    def test_flag_desligada_nao_bloqueia(self, monkeypatch: pytest.MonkeyPatch):
+        from app.api.deps import require_active_subscription
+
+        monkeypatch.setattr(settings, "ENFORCE_SUBSCRIPTION", False)
+        assert require_active_subscription(self._user(), session=None) is None
+
+    def test_superadmin_nunca_e_bloqueado(self, monkeypatch: pytest.MonkeyPatch):
+        from app.api.deps import require_active_subscription
+
+        monkeypatch.setattr(settings, "ENFORCE_SUBSCRIPTION", True)
+        assert require_active_subscription(self._user(role="superadmin"), None) is None

@@ -108,6 +108,12 @@ class Settings(BaseSettings):
     ASAAS_API_URL: str = "https://sandbox.asaas.com/api/v3"
     ASAAS_WEBHOOK_SECRET: str | None = None
 
+    # Paywall no backend: com True, rotas de negócio devolvem 402 quando a
+    # clínica não tem trial ativo nem assinatura ativa. Default False para
+    # ligar de forma deliberada, depois de conferir que toda clínica tem
+    # assinatura registrada (senão trial expirado bloquearia clientes legados).
+    ENFORCE_SUBSCRIPTION: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:

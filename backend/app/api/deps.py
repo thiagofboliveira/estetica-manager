@@ -6,12 +6,13 @@ Rotas públicas (/health) simplesmente não declaram DbSession.
 """
 
 from datetime import timedelta
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.rate_limit import InMemoryRateLimiter
 from app.core.security import get_current_professional_id
 from app.db.session import get_tenant_session, unsafe_session_without_tenant
@@ -35,8 +36,10 @@ from app.repositories.return_opportunity import ReturnOpportunityRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.sale_item import SaleItemRepository
 from app.repositories.session import SessionRepository
+from app.repositories.supply_repository import SupplyRepository
 from app.repositories.terms_acceptance import TermsAcceptanceRepository
 from app.repositories.user import UserRepository
+from app.repositories.vial_repository import OpenVialRepository
 from app.services.agenda_service import AgendaService
 from app.services.anamnesis_service import AnamnesisService
 from app.services.attribution_service import AttributionService
@@ -56,13 +59,16 @@ from app.services.procedure_service import ProcedureService
 from app.services.retention_service import RetentionService
 from app.services.sale_service import SaleService
 from app.services.session_service import SessionService
+from app.services.supply_service import SupplyService
 from app.services.system_service import SystemService
 from app.services.user_service import UserService
 from app.services.vial_service import VialService
 from app.services.weekly_summary_service import WeeklySummaryService
-from app.repositories.vial_repository import OpenVialRepository
-from app.services.supply_service import SupplyService
-from app.repositories.supply_repository import SupplyRepository
+
+if TYPE_CHECKING:
+    from app.services.billing_service import BillingService
+    from app.services.campaign_service import CampaignService
+    from app.services.loyalty_service import LoyaltyService
 
 CurrentProfessional = Annotated[UUID, Depends(get_current_professional_id)]
 
@@ -152,6 +158,29 @@ def require_admin(user: CurrentUser) -> User:
             detail="Acesso restrito a administradores",
         )
     return user
+
+
+def require_active_subscription(user: CurrentUser, session: DbSession) -> None:
+    """Paywall server-side (hoje só havia banner no front). 402 se a clínica
+    não tem trial nem assinatura ativos. Controlado por ENFORCE_SUBSCRIPTION."""
+    if not settings.ENFORCE_SUBSCRIPTION:
+        return
+    if user.clinic_id is None or user.role == "superadmin" or user.is_superuser:
+        return
+    from app.repositories.coupon_repository import CouponRepository
+    from app.repositories.subscription_repository import SubscriptionRepository
+    from app.services.billing_service import BillingService
+
+    status_out = BillingService(
+        subscription_repo=SubscriptionRepository(session),
+        coupon_repo=CouponRepository(session),
+        clinic_repo=ClinicRepository(session),
+    ).get_status(user.clinic_id)
+    if not status_out.is_subscription_active:
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail="Assinatura inativa. Regularize seu plano para continuar.",
+        )
 
 
 def require_superadmin(user: CurrentUser) -> User:
@@ -536,7 +565,10 @@ CampaignSvc = Annotated["CampaignService", Depends(get_campaign_service)]
 def get_loyalty_service(
     session: DbSession, professional_id: CurrentProfessional
 ) -> "LoyaltyService":
-    from app.repositories.loyalty_repository import LoyaltyRepository, LoyaltyRewardRepository
+    from app.repositories.loyalty_repository import (
+        LoyaltyRepository,
+        LoyaltyRewardRepository,
+    )
     from app.services.loyalty_service import LoyaltyService
 
     return LoyaltyService(

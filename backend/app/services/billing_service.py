@@ -1,13 +1,12 @@
 """Serviço de Aplicação para Gestão de Billing, Assinaturas e Webhooks."""
 
-from datetime import datetime, timedelta, timezone
-from decimal import Decimal
 import logging
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from app.core.asaas import AsaasClient
 from app.domain.billing.coupons import (
-    CouponEvaluation,
     CouponValidationError,
     apply_coupon,
 )
@@ -15,7 +14,6 @@ from app.domain.billing.pricing import (
     BillingCycle,
     get_all_plans,
     get_cycle_pricing,
-    get_plan,
 )
 from app.models.clinic import Clinic
 from app.models.subscription import Subscription, SubscriptionStatus
@@ -85,14 +83,14 @@ class BillingService:
         sub = self._sub_repo.get_by_clinic_id(clinic_id)
         if sub:
             # Atualiza status se o trial já passou
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             if sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.TRIALING.value) and now > sub.trial_ends_at:
                 sub.status = SubscriptionStatus.EXPIRED.value
                 self._sub_repo.flush()
             return sub
 
         clinic = self._clinic_repo.get_by_id(clinic_id)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         trial_start = clinic.created_at if clinic and clinic.created_at else now
         trial_end = trial_start + timedelta(days=14)
         status = SubscriptionStatus.TRIALING if now <= trial_end else SubscriptionStatus.EXPIRED
@@ -112,7 +110,7 @@ class BillingService:
     def get_status(self, clinic_id: UUID) -> SubscriptionStatusOut:
         """Retorna o estado da assinatura da clínica para a UI e guards."""
         sub = self.get_or_create_subscription(clinic_id)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         days_left = max(0, (sub.trial_ends_at - now).days)
         is_trial_active = (
@@ -218,6 +216,9 @@ class BillingService:
             raise LookupError("Clínica não encontrada")
 
         sub = self.get_or_create_subscription(clinic_id)
+        if sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value):
+            raise ValueError("A clínica já possui uma assinatura ativa.")
+
         pricing = get_cycle_pricing(payload.cycle)
         final_amount = pricing.total_amount
         coupon_id = None
@@ -227,13 +228,35 @@ class BillingService:
             if coupon:
                 val_res = self.validate_coupon(payload.coupon_code, payload.cycle)
                 if val_res.is_valid:
+                    # Reserva atômica: falha se esgotou entre a validação e agora.
+                    if not self._coupon_repo.increment_redemption(coupon.id):
+                        raise ValueError("Este cupom atingiu o limite de usos.")
                     final_amount = Decimal(val_res.final_amount)
                     coupon_id = coupon.id
-                    self._coupon_repo.increment_redemption(coupon.id)
 
+        try:
+            return self._checkout_with_asaas(
+                clinic, sub, user_email, user_name, payload, final_amount, coupon_id
+            )
+        except Exception:
+            # Não queima o cupom se a cobrança não saiu.
+            if coupon_id is not None:
+                self._coupon_repo.release_redemption(coupon_id)
+            raise
+
+    def _checkout_with_asaas(
+        self,
+        clinic: Clinic,
+        sub: Subscription,
+        user_email: str,
+        user_name: str,
+        payload: CheckoutIn,
+        final_amount: Decimal,
+        coupon_id: UUID | None,
+    ) -> CheckoutOut:
         # Determina a data do primeiro vencimento:
         # Se ainda está em trial, preserva os dias grátis restantes!
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         is_trial_active = now < sub.trial_ends_at
         if is_trial_active:
             first_due_date = sub.trial_ends_at.date()
@@ -251,7 +274,12 @@ class BillingService:
             phone=customer_phone,
         )
 
-        # 2. Cria a assinatura no Asaas
+        # 2. Cancela a assinatura pendente anterior (troca de ciclo / duplo clique)
+        #    antes de criar a nova — senão a cliente é cobrada em duplicidade.
+        if sub.asaas_subscription_id:
+            self._asaas.cancel_subscription(sub.asaas_subscription_id)
+
+        # 3. Cria a assinatura no Asaas
         description = f"Lumina Pro — Plano {payload.cycle.value}"
         asaas_sub = self._asaas.create_subscription(
             customer_id=asaas_customer_id,
@@ -262,7 +290,7 @@ class BillingService:
             description=description,
         )
 
-        # 3. Atualiza registro local
+        # 4. Atualiza registro local
         sub.cycle = payload.cycle
         sub.amount = final_amount
         sub.asaas_customer_id = asaas_customer_id
@@ -300,7 +328,7 @@ class BillingService:
             logger.warning("Assinatura não encontrada para webhook Asaas: sub=%s, cus=%s", asaas_sub_id, customer_id)
             return
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         if event in ("PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"):
             sub.status = SubscriptionStatus.ACTIVE.value
