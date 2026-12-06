@@ -73,6 +73,15 @@ async function request<T>(path: string, opts: Opts = {}, isRetry = false): Promi
   }
 
 
+  // UX-02: paywall (ENFORCE_SUBSCRIPTION). Leva a profissional à tela de
+  // assinatura em vez de mostrar erro genérico em cada tela. /billing fica
+  // fora do paywall no backend, então não há laço.
+  if (res.status === 402 && !isPublic && !location.pathname.startsWith("/assinatura")) {
+    sessionStorage.setItem("returnTo", location.pathname + location.search);
+    location.assign("/assinatura?inativa=1");
+    throw new ApiError(402, "SUBSCRIPTION_INACTIVE", "Assinatura inativa");
+  }
+
   if (res.status === 204) return undefined as T;
 
   const body = await res.json().catch(() => ({}));

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth/AuthContext";
 import {
@@ -47,6 +47,8 @@ const CYCLE_DETAILS: Record<
 export function PlansPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const inactive = searchParams.get("inativa") === "1";
 
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>("QUARTERLY");
   const [billingType, setBillingType] = useState<"PIX" | "CREDIT_CARD" | "BOLETO">("CREDIT_CARD");
@@ -223,6 +225,12 @@ export function PlansPage() {
 
   return (
     <div className={styles.container}>
+      {inactive && (
+        <div role="alert" style={{ padding: 16, borderRadius: 12, marginBottom: 16, border: "1px solid #dc2626", background: "rgba(220,38,38,.08)" }}>
+          <strong>Sua assinatura está inativa.</strong> Escolha um plano abaixo para voltar a usar o sistema.
+          Seus dados continuam guardados.
+        </div>
+      )}
       {user && <CancelSubscriptionCard />}
       {/* Header com destaque de inauguração */}
       <div className={styles.header}>
