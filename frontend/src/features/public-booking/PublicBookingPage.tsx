@@ -426,6 +426,10 @@ export function PublicBookingPage() {
                               alt={proc.name}
                               className={styles.procImage}
                               loading="lazy"
+                              onError={(e) => {
+                                // Foto externa removida: esconde em vez de mostrar ícone quebrado.
+                                e.currentTarget.style.visibility = "hidden";
+                              }}
                             />
                             <span className={styles.planTag}>
                               {proc.session_plan === "SINGLE" ? "Sessão Única" : "Plano de Sessões"}
