@@ -1,12 +1,17 @@
 ﻿import { cmp, money } from "@/lib/money/money";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { EmptyState } from "@/ui/EmptyState";
+import { Pagination } from "@/ui/Pagination";
+import { usePageParam } from "@/lib/hooks/usePageParam";
 import { useRetentionCards } from "./hooks";
 import { RetentionCard } from "./RetentionCard";
 import { ReengagementSection } from "./ReengagementSection";
 
+const PAGE_SIZE = 10;
+
 export function RetentionPage() {
   const query = useRetentionCards();
+  const [page, setPage] = usePageParam("");
 
   return (
     <div className="page">
@@ -38,11 +43,21 @@ export function RetentionPage() {
             .sort((a, b) => cmp(money(b.total_potential_value), money(a.total_potential_value)));
 
           return (
-            <div className="retention-list">
-              {sortedCards.map((card) => (
-                <RetentionCard key={card.patient_id} card={card} />
-              ))}
-            </div>
+            <>
+              <div className="retention-list">
+                {sortedCards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((card) => (
+                  <RetentionCard key={card.patient_id} card={card} />
+                ))}
+              </div>
+              <Pagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                totalCount={sortedCards.length}
+                onPageChange={setPage}
+                noun={["paciente", "pacientes"]}
+                ariaLabel="Páginas de retornos"
+              />
+            </>
           );
         }}
       </AsyncBoundary>

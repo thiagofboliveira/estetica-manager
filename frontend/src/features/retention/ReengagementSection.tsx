@@ -1,3 +1,4 @@
+import { Pagination } from "@/ui/Pagination";
 import { useState } from "react";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { IconInfo, IconWhatsApp } from "@/ui/icons";
@@ -94,7 +95,7 @@ function ReengagementRow({ patient }: { patient: ReengagementPatient }) {
  * são candidatos a reengajamento (captação de paciente frio), sem
  * data de vencimento calculada por fórmula.
  */
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 export function ReengagementSection() {
   const [inactiveDays, setInactiveDays] = useState(60);
@@ -146,12 +147,6 @@ export function ReengagementSection() {
         empty={<p className={styles.subtitle}>Nenhum paciente frio no momento.</p>}
       >
         {(data) => {
-          const totalPages = Math.max(
-            1,
-            Math.ceil(
-              Math.max(data.never_treated_total_count, data.inactive_total_count) / PAGE_SIZE,
-            ),
-          );
 
           return (
             <>
@@ -184,29 +179,15 @@ export function ReengagementSection() {
                 )}
               </div>
 
-              {totalPages > 1 && (
-                <nav className="pagination" aria-label="Páginas de reengajamento">
-                  <button
-                    type="button"
-                    className="tap-target"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page <= 1}
-                  >
-                    ← Anterior
-                  </button>
-                  <span className="pagination__status">
-                    Página {page} de {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    className="tap-target"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page >= totalPages}
-                  >
-                    Próxima →
-                  </button>
-                </nav>
-              )}
+              <Pagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                totalCount={Math.max(data.never_treated_total_count, data.inactive_total_count)}
+                onPageChange={setPage}
+                showTotal={false}
+                noun={["paciente", "pacientes"]}
+                ariaLabel="Páginas de reengajamento"
+              />
             </>
           );
         }}

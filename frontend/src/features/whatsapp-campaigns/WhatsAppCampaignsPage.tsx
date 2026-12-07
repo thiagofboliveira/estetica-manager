@@ -4,6 +4,8 @@ import { useBirthdays } from "./useBirthdays";
 import type { CampaignTemplate } from "./campaignsApi";
 import { useCampaignTemplates, useCreateCampaignTemplate, useUpdateCampaignTemplate, useDeleteCampaignTemplate } from "./useCampaignTemplates";
 import { useRetentionCards, useReengagement } from "@/features/retention/hooks";
+import { Pagination } from "@/ui/Pagination";
+import { usePageParam } from "@/lib/hooks/usePageParam";
 import { toast } from "@/ui/ToastContext";
 import { IconWhatsApp, IconSparkles, IconTarget, IconInfo, IconPlus, IconEdit, IconTrash, IconCopy, IconCheck } from "@/ui/icons";
 import { formatBRL } from "@/lib/money/format";
@@ -14,10 +16,16 @@ import { TemplateFormModal } from "./TemplateFormModal";
 import { DispatchCampaignModal } from "./DispatchCampaignModal";
 import { MONTH_NAMES, CAMPAIGN_CATEGORIES, CATEGORY_LABELS, FALLBACK_TEMPLATES } from "./campaignConstants";
 
+const PAGE_SIZE = 12;
+const REENGAGEMENT_PAGE_SIZE = 10;
+
 export function WhatsAppCampaignsPage() {
   const currentMonth = new Date().getMonth() + 1;
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [activeTab, setActiveTab] = useState<"birthdays" | "returns" | "reengagement" | "promos">("birthdays");
+  // Página na URL; trocar de aba ou de mês volta para a 1.
+  const [page, setPage] = usePageParam(`${activeTab}:${selectedMonth}`);
+  const pageSlice = <T,>(items: T[]) => items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Filtros de Campanhas
@@ -31,7 +39,11 @@ export function WhatsAppCampaignsPage() {
   // Queries
   const birthdaysQuery = useBirthdays(selectedMonth === 0 ? undefined : selectedMonth);
   const retentionQuery = useRetentionCards();
-  const reengagementQuery = useReengagement(60, 1, 50);
+  const reengagementQuery = useReengagement(
+    60,
+    activeTab === "reengagement" ? page : 1,
+    REENGAGEMENT_PAGE_SIZE,
+  );
   const templatesQuery = useCampaignTemplates(campaignCategory === "all" ? undefined : campaignCategory);
 
   const birthdays = birthdaysQuery.data ?? [];
@@ -211,10 +223,14 @@ export function WhatsAppCampaignsPage() {
             </div>
           ) : (
             <div className={styles.cardsGrid}>
-              {birthdays.map((item) => (
+              {pageSlice(birthdays).map((item) => (
                 <BirthdayCard key={item.patient_id} item={item} />
               ))}
             </div>
+          )}
+          {birthdays.length > 0 && (
+            <Pagination page={page} pageSize={PAGE_SIZE} totalCount={birthdays.length} onPageChange={setPage}
+              noun={["aniversariante", "aniversariantes"]} ariaLabel="Páginas de aniversariantes" />
           )}
         </section>
       )}
@@ -232,10 +248,14 @@ export function WhatsAppCampaignsPage() {
             </div>
           ) : (
             <div className={styles.cardsGrid}>
-              {retentionCards.map((card) => (
+              {pageSlice(retentionCards).map((card) => (
                 <ReturnOpportunityCard key={card.patient_id} card={card} />
               ))}
             </div>
+          )}
+          {retentionCards.length > 0 && (
+            <Pagination page={page} pageSize={PAGE_SIZE} totalCount={retentionCards.length} onPageChange={setPage}
+              noun={["paciente", "pacientes"]} ariaLabel="Páginas de retornos pendentes" />
           )}
         </section>
       )}
@@ -259,6 +279,17 @@ export function WhatsAppCampaignsPage() {
                 <InactivePatientCard key={patient.patient_id} patient={patient} isNeverTreated />
               ))}
             </div>
+          )}
+          {totalColdPatients > 0 && reengagementData && (
+            <Pagination
+              page={page}
+              pageSize={REENGAGEMENT_PAGE_SIZE}
+              totalCount={Math.max(reengagementData.inactive_total_count, reengagementData.never_treated_total_count)}
+              onPageChange={setPage}
+              showTotal={false}
+              noun={["paciente", "pacientes"]}
+              ariaLabel="Páginas de clientes inativas"
+            />
           )}
         </section>
       )}
