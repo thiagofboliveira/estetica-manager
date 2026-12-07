@@ -11,6 +11,10 @@ export function PublicBookingBanner() {
   const [bioInput, setBioInput] = useState(user?.bio || "");
   const [avatarUrlInput, setAvatarUrlInput] = useState(user?.avatar_url || "");
   const [specialtyInput, setSpecialtyInput] = useState(user?.specialty || "");
+  const [sinceInput, setSinceInput] = useState(user?.practicing_since?.toString() || "");
+  const [credentialsInput, setCredentialsInput] = useState(user?.credentials || "");
+  const [areaInput, setAreaInput] = useState(user?.service_area || "");
+  const [reviewsInput, setReviewsInput] = useState(user?.reviews_url || "");
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
@@ -44,11 +48,30 @@ export function PublicBookingBanner() {
         return;
       }
 
+      const since = sinceInput.trim();
+      const thisYear = new Date().getFullYear();
+      if (since && !(/^\d{4}$/.test(since) && +since >= 1950 && +since <= thisYear)) {
+        setModalError(`Informe o ano em que começou a atuar (entre 1950 e ${thisYear}).`);
+        setSaving(false);
+        return;
+      }
+      const reviews = reviewsInput.trim();
+      if (reviews && !reviews.startsWith("https://")) {
+        setModalError("O link das avaliações precisa começar com https://");
+        setSaving(false);
+        return;
+      }
+
       await updatePublicProfile({
         slug: cleanSlug,
         bio: bioInput.trim() || undefined,
         avatar_url: avatarUrlInput.trim() || undefined,
         specialty: specialtyInput.trim() || undefined,
+        // Portfólio: vazio apaga a seção da página pública.
+        practicing_since: since ? +since : null,
+        credentials: credentialsInput.trim(),
+        service_area: areaInput.trim(),
+        reviews_url: reviews,
       });
       setShowModal(false);
     } catch (err: unknown) {
@@ -98,6 +121,10 @@ export function PublicBookingBanner() {
               setBioInput(user.bio || "");
               setAvatarUrlInput(user.avatar_url || "");
               setSpecialtyInput(user.specialty || "");
+              setSinceInput(user.practicing_since?.toString() || "");
+              setCredentialsInput(user.credentials || "");
+              setAreaInput(user.service_area || "");
+              setReviewsInput(user.reviews_url || "");
               setShowModal(true);
             }}
           >
@@ -198,6 +225,67 @@ export function PublicBookingBanner() {
                 value={bioInput}
                 onChange={(e) => setBioInput(e.target.value)}
               />
+            </div>
+
+            <h3 className={styles.sectionLabel}>Sobre você (portfólio)</h3>
+            <p className={styles.hint}>
+              Aparece no mesmo link, acima da agenda. Responde &quot;quem é você?&quot; antes de a paciente marcar.
+              Deixe em branco o que não quiser mostrar.
+            </p>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-since">Atua desde (ano)</label>
+              <input
+                id="pf-since"
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
+                className={styles.input}
+                placeholder="Ex: 2016"
+                value={sinceInput}
+                onChange={(e) => setSinceInput(e.target.value.replace(/\D/g, ""))}
+              />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-credentials">Formação e certificados</label>
+              <textarea
+                id="pf-credentials"
+                className={styles.input}
+                rows={4}
+                maxLength={1500}
+                placeholder={"Um por linha. Ex:\nBiomedicina — UNIP\nPós em Estética Avançada"}
+                value={credentialsInput}
+                onChange={(e) => setCredentialsInput(e.target.value)}
+              />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-area">Onde atende</label>
+              <input
+                id="pf-area"
+                type="text"
+                maxLength={160}
+                className={styles.input}
+                placeholder="Ex: Moema, São Paulo"
+                value={areaInput}
+                onChange={(e) => setAreaInput(e.target.value)}
+              />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-reviews">Link das suas avaliações no Google</label>
+              <input
+                id="pf-reviews"
+                type="url"
+                className={styles.input}
+                placeholder="https://g.page/r/..."
+                value={reviewsInput}
+                onChange={(e) => setReviewsInput(e.target.value)}
+              />
+              <p className={styles.hint}>
+                No Google Meu Negócio: &quot;Pedir avaliações&quot; → copiar o link.
+              </p>
             </div>
 
             {modalError && <div className={styles.error}>{modalError}</div>}

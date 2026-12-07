@@ -25,6 +25,9 @@ from app.services.user_service import UserServiceError
 
 router = APIRouter(prefix="/users", tags=["users"])
 
+# Portfólio da página pública (0043): copiados 1:1 entre Professional e UserOutput.
+_PORTFOLIO_FIELDS = {"practicing_since", "credentials", "service_area", "reviews_url"}
+
 
 @router.get("/me", response_model=UserOutput)
 def get_current_user_profile(
@@ -57,6 +60,8 @@ def get_current_user_profile(
         out.bio = prof.bio
         out.avatar_url = prof.avatar_url
         out.specialty = prof.specialty
+    for field in _PORTFOLIO_FIELDS:
+        setattr(out, field, getattr(prof, field))
     return out
 
 
@@ -99,6 +104,12 @@ def update_public_profile(
     if body.specialty is not None:
         prof.specialty = body.specialty.strip() or None
 
+    for field in _PORTFOLIO_FIELDS & body.model_fields_set:
+        value = getattr(body, field)
+        if isinstance(value, str):
+            value = value.strip() or None
+        setattr(prof, field, value)
+
     session.flush()
 
     out = UserOutput.model_validate(user)
@@ -106,6 +117,8 @@ def update_public_profile(
     out.bio = prof.bio
     out.avatar_url = prof.avatar_url
     out.specialty = prof.specialty
+    for field in _PORTFOLIO_FIELDS:
+        setattr(out, field, getattr(prof, field))
     return out
 
 

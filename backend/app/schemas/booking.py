@@ -84,6 +84,10 @@ class PublicProfessionalInfo(OutputSchema):
     bio: str | None = None
     avatar_url: str | None = None
     specialty: str | None = None
+    practicing_since: int | None = None
+    credentials: str | None = None
+    service_area: str | None = None
+    reviews_url: str | None = None
     procedures: list[PublicProcedureOut]
 
 

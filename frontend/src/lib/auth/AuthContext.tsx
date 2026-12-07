@@ -21,6 +21,10 @@ export interface UserSession {
   bio?: string | null;
   avatar_url?: string | null;
   specialty?: string | null;
+  practicing_since?: number | null;
+  credentials?: string | null;
+  service_area?: string | null;
+  reviews_url?: string | null;
 }
 
 export type UpdatePublicProfileParams = {
@@ -28,6 +32,10 @@ export type UpdatePublicProfileParams = {
   bio?: string;
   avatar_url?: string | null;
   specialty?: string | null;
+  practicing_since?: number | null;
+  credentials?: string | null;
+  service_area?: string | null;
+  reviews_url?: string | null;
 };
 
 interface AuthContextValue {

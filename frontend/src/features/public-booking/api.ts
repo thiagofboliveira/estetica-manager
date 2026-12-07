@@ -15,6 +15,10 @@ export type PublicProfessionalInfo = {
   bio: string | null;
   avatar_url?: string | null;
   specialty?: string | null;
+  practicing_since?: number | null;
+  credentials?: string | null;
+  service_area?: string | null;
+  reviews_url?: string | null;
   procedures: PublicProcedure[];
 };
 

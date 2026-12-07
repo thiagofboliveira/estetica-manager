@@ -213,6 +213,7 @@ def get_public_agenda_profile(
     prof_id, prof_name, prof_bio, prof_slug, prof_avatar, prof_specialty = _resolve_slug(slug)
 
     with tenant_session(prof_id) as session:
+        prof = ProfessionalRepository(session, prof_id).get_by_id(prof_id)
         proc_repo = ProcedureRepository(session, prof_id)
         # Lista somente serviços ativos
         stmt = (
@@ -242,6 +243,10 @@ def get_public_agenda_profile(
             bio=prof_bio,
             avatar_url=prof_avatar,
             specialty=prof_specialty,
+            practicing_since=prof.practicing_since if prof else None,
+            credentials=prof.credentials if prof else None,
+            service_area=prof.service_area if prof else None,
+            reviews_url=prof.reviews_url if prof else None,
             procedures=proc_out,
         )
 

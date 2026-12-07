@@ -1,7 +1,7 @@
 import secrets
 from uuid import UUID, uuid4
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, SmallInteger, String, Text
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -45,6 +45,11 @@ class Professional(Base, TimestampMixin):
     bio: Mapped[str | None] = mapped_column(nullable=True)
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     specialty: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # Portfólio na página pública (0043). NULL = seção não aparece.
+    practicing_since: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    credentials: Mapped[str | None] = mapped_column(Text, nullable=True)
+    service_area: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    reviews_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     weekly_summary_enabled: Mapped[bool] = mapped_column(default=True, nullable=False)
     weekly_summary_token: Mapped[str] = mapped_column(
         String(64),

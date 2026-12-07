@@ -262,6 +262,7 @@ export function PublicBookingPage() {
                   ✓ Agenda Verificada Lumina
                 </div>
                 {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
+                <ProfilePortfolio profile={profile} />
               </div>
             </div>
 
@@ -707,6 +708,61 @@ export function PublicBookingPage() {
           </main>
         </div>
       </div>
+    </div>
+  );
+}
+
+
+/** Portfólio da profissional: só as seções que ela preencheu aparecem. */
+function ProfilePortfolio({ profile }: { profile: PublicProfessionalInfo }) {
+  const since = profile.practicing_since ?? null;
+  const years = since !== null ? new Date().getFullYear() - since : null;
+  const credentials = (profile.credentials ?? "")
+    .split("\n")
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const area = profile.service_area?.trim();
+  // O backend só aceita https; a checagem repetida aqui impede um javascript: de virar link.
+  const reviews = profile.reviews_url?.startsWith("https://") ? profile.reviews_url : null;
+
+  if (years === null && credentials.length === 0 && !area && !reviews) return null;
+
+  return (
+    <div className={styles.portfolio}>
+      {(years !== null || area) && (
+        <div className={styles.portfolioFacts}>
+          {years !== null && (
+            <span className={styles.portfolioFact}>
+              {years >= 1
+                ? `${years} ${years === 1 ? "ano" : "anos"} de experiência`
+                : `Atua desde ${since}`}
+            </span>
+          )}
+          {area && <span className={styles.portfolioFact}>📍 {area}</span>}
+        </div>
+      )}
+
+      {credentials.length > 0 && (
+        <div className={styles.portfolioBlock}>
+          <h2 className={styles.portfolioTitle}>Formação e certificados</h2>
+          <ul className={styles.credentialList}>
+            {credentials.map((c, i) => (
+              <li key={i}>{c}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {reviews && (
+        <a
+          className={styles.reviewsLink}
+          href={reviews}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+        >
+          ⭐ Ver avaliações no Google ↗
+        </a>
+      )}
     </div>
   );
 }

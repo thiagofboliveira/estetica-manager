@@ -117,6 +117,26 @@
   flex-direction: column;
   gap: 16px;
   box-shadow: var(--shadow-lg);
+  /* Com o portfólio o formulário passa da altura do celular: rola por dentro */
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sectionLabel {
+  margin: 8px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 .modalTitle {
@@ -149,7 +169,7 @@
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 16px; /* menos que isso, o iOS dá zoom no toque */
   color: var(--text-h);
   background: var(--input-bg);
 }
