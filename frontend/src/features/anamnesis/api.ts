@@ -31,6 +31,13 @@ export interface AnamnesisTemplate {
   questions: AnamnesisQuestion[];
 }
 
+export interface AnamnesisSubmissionList {
+  items: AnamnesisSubmission[];
+  total_count: number;
+  page: number;
+  page_size: number;
+}
+
 export interface AnamnesisSubmission {
   id: string;
   template_id: string;
@@ -116,7 +123,10 @@ export const anamnesisApi = {
   deleteQuestion: (id: string) => api.del<void>(`/anamnesis/questions/${id}`),
   reorderQuestions: (questions: { question_id: string; order_index: number }[]) =>
     api.post<AnamnesisQuestion[]>("/anamnesis/questions/reorder", { questions }),
-  listSubmissions: () => api.get<AnamnesisSubmission[]>("/anamnesis/submissions"),
+  listSubmissions: (page: number, pageSize: number) =>
+    api.get<AnamnesisSubmissionList>(
+      `/anamnesis/submissions?page=${page}&page_size=${pageSize}`,
+    ),
   getPatientSubmissions: (patientId: string) =>
     api.get<AnamnesisSubmission[]>(`/anamnesis/patient/${patientId}`),
   generateSubmissionToken: (params?: {

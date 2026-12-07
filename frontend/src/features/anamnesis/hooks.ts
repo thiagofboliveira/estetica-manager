@@ -74,10 +74,10 @@ export function useReorderQuestions() {
   });
 }
 
-export function useAnamnesisSubmissions() {
+export function useAnamnesisSubmissions(page: number, pageSize: number) {
   return useQuery({
-    queryKey: ANAMNESIS_KEYS.submissions,
-    queryFn: () => anamnesisApi.listSubmissions(),
+    queryKey: [...ANAMNESIS_KEYS.submissions, page, pageSize] as const,
+    queryFn: () => anamnesisApi.listSubmissions(page, pageSize),
   });
 }
 

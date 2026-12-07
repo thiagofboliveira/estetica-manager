@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import joinedload
 
 from app.models.anamnesis import (
@@ -92,6 +92,10 @@ class AnamnesisSubmissionRepository(TenantRepository[AnamnesisSubmission]):
             .order_by(AnamnesisSubmission.created_at.desc())
         )
         return list(self._session.scalars(stmt))
+
+    def count_all(self) -> int:
+        stmt = select(func.count()).select_from(self._scoped().subquery())
+        return int(self._session.scalar(stmt) or 0)
 
     def list_recent(
         self, limit: int = 50, offset: int = 0

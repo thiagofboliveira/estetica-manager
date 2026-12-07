@@ -146,6 +146,13 @@ class AnamnesisSubmissionOut(OutputSchema):
     created_at: datetime
 
 
+class AnamnesisSubmissionListOut(OutputSchema):
+    items: list[AnamnesisSubmissionOut]
+    total_count: int
+    page: int
+    page_size: int
+
+
 class PublicAnamnesisFormOut(OutputSchema):
     token: str
     clinic_name: str | None = None

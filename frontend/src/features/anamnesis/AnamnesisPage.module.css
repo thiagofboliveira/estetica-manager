@@ -553,3 +553,7 @@
   align-items: center;
   gap: 12px;
 }
+
+@media (max-width: 480px) {
+  .questionCard { flex-wrap: wrap; }
+}

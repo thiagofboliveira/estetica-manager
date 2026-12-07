@@ -283,6 +283,9 @@ class AnamnesisService:
     ) -> list[AnamnesisSubmission]:
         return self.submission_repo.list_recent(limit=limit, offset=offset)
 
+    def count_submissions(self) -> int:
+        return self.submission_repo.count_all()
+
     def get_patient_submissions(
         self, patient_id: UUID
     ) -> list[AnamnesisSubmission]:

@@ -10,6 +10,8 @@ import {
   useAnamnesisSubmissions,
   useGenerateSubmissionToken,
 } from "./hooks";
+import { usePageParam } from "@/lib/hooks/usePageParam";
+import { Pagination } from "@/ui/Pagination";
 import type { AnamnesisQuestion, AnamnesisSubmission } from "./api";
 import { QuestionModal } from "./QuestionModal";
 import {
@@ -27,15 +29,20 @@ import styles from "./AnamnesisPage.module.css";
 import { confirmDialog } from "@/ui/confirmDialog";
 import { escapeToClose, focusModal } from "@/ui/modalA11y";
 
+const SUBMISSIONS_PAGE_SIZE = 10;
+
 export function AnamnesisPage() {
   const [activeTab, setActiveTab] = useState<"questions" | "submissions">("questions");
   const [editingQuestion, setEditingQuestion] = useState<AnamnesisQuestion | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSubmission, setSelectedSubmission] = useState<AnamnesisSubmission | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [submissionsPage, setSubmissionsPage] = usePageParam("", "fichas");
 
   const { data: template, isLoading } = useAnamnesisTemplate();
-  const { data: submissions = [] } = useAnamnesisSubmissions();
+  const { data: submissionsData } = useAnamnesisSubmissions(submissionsPage, SUBMISSIONS_PAGE_SIZE);
+  const submissions = submissionsData?.items ?? [];
+  const submissionsTotal = submissionsData?.total_count ?? 0;
 
   const updateTemplateMut = useUpdateTemplate();
   const createQuestionMut = useCreateQuestion();
@@ -173,7 +180,7 @@ export function AnamnesisPage() {
           className={`${styles.tabBtn} ${activeTab === "submissions" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("submissions")}
         >
-          <span>Respostas Recebidas ({submissions.length})</span>
+          <span>Respostas Recebidas ({submissionsTotal})</span>
         </button>
       </nav>
 
@@ -335,6 +342,14 @@ export function AnamnesisPage() {
               </tbody>
             </table>
           )}
+          <Pagination
+            page={submissionsPage}
+            pageSize={SUBMISSIONS_PAGE_SIZE}
+            totalCount={submissionsTotal}
+            onPageChange={setSubmissionsPage}
+            noun={["ficha", "fichas"]}
+            ariaLabel="Páginas de fichas de anamnese"
+          />
         </div>
       )}
 

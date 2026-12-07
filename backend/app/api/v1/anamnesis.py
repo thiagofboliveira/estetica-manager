@@ -10,6 +10,7 @@ from app.schemas.anamnesis import (
     AnamnesisQuestionOut,
     AnamnesisQuestionUpdate,
     AnamnesisReorderQuestionsInput,
+    AnamnesisSubmissionListOut,
     AnamnesisSubmissionOut,
     AnamnesisTemplateOut,
     AnamnesisTemplateUpdate,
@@ -93,15 +94,20 @@ def reorder_questions(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
-@router.get("/submissions", response_model=list[AnamnesisSubmissionOut])
+@router.get("/submissions", response_model=AnamnesisSubmissionListOut)
 def list_submissions(
     svc: AnamnesisSvc,
-    limit: int = Query(default=50, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
-) -> list[AnamnesisSubmissionOut]:
-    """Lista as fichas de anamnese preenchidas recentemente."""
-    subs = svc.list_submissions(limit=limit, offset=offset)
-    return [AnamnesisSubmissionOut.model_validate(s) for s in subs]
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+) -> AnamnesisSubmissionListOut:
+    """Lista paginada das fichas de anamnese, mais recentes primeiro."""
+    subs = svc.list_submissions(limit=page_size, offset=(page - 1) * page_size)
+    return AnamnesisSubmissionListOut(
+        items=[AnamnesisSubmissionOut.model_validate(s) for s in subs],
+        total_count=svc.count_submissions(),
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.get(

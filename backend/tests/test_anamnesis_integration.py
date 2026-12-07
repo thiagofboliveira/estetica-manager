@@ -162,7 +162,7 @@ class TestPublicAnamnesisSubmission:
         # 4. Profissional visualiza nas submissões recentes
         resp_list = client.get("/api/v1/anamnesis/submissions", headers=auth_headers)
         assert resp_list.status_code == 200
-        submissions = resp_list.json()
+        submissions = resp_list.json()["items"]
         matching = [s for s in submissions if s["public_token"] == token]
         assert len(matching) == 1
         assert matching[0]["has_risk_alerts"] is True
@@ -217,3 +217,29 @@ class TestPublicAnamnesisSubmission:
         )
         assert resp_submit.status_code == 422
         assert "termo de consentimento" in resp_submit.json()["detail"].lower()
+
+
+class TestSubmissionsPagination:
+    def test_lista_paginada_traz_total_e_respeita_page_size(
+        self, client: TestClient, auth_headers: dict[str, str]
+    ) -> None:
+        for i in range(3):
+            r = client.post(
+                "/api/v1/anamnesis/submissions/token",
+                params={"patient_name": f"Paciente {i}"},
+                headers=auth_headers,
+            )
+            assert r.status_code == 200
+
+        p1 = client.get(
+            "/api/v1/anamnesis/submissions?page=1&page_size=2", headers=auth_headers
+        ).json()
+        p2 = client.get(
+            "/api/v1/anamnesis/submissions?page=2&page_size=2", headers=auth_headers
+        ).json()
+
+        assert p1["total_count"] >= 3
+        assert len(p1["items"]) == 2
+        assert p2["page"] == 2
+        ids1 = {s["id"] for s in p1["items"]}
+        assert ids1.isdisjoint({s["id"] for s in p2["items"]})

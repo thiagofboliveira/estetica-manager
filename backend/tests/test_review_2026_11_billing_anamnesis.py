@@ -134,7 +134,7 @@ class TestAnamneseImutavelAposEnvio:
         form = client.get(f"/api/v1/public/anamnesis/{token}").json()
         assert form["is_submitted"] is True
         resp_list = client.get("/api/v1/anamnesis/submissions", headers=auth_headers)
-        mine = next(s for s in resp_list.json() if s["public_token"] == token)
+        mine = next(s for s in resp_list.json()["items"] if s["public_token"] == token)
         assert mine["signature_name"] == "Maria Teste Silva"
         assert datetime.fromisoformat(mine["tcle_accepted_at"]) == datetime.fromisoformat(
             original_at
