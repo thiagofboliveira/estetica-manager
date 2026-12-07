@@ -5,8 +5,9 @@ Postgres real (venda → sessão amanhã → lembrete com link → paciente conf
 """
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from urllib.parse import unquote
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
@@ -99,7 +100,10 @@ def _session_tomorrow(client: TestClient, headers: dict[str, str], consent: bool
     session_id = sale.json()["sessions"][0]["id"]
     # Horário único por teste: dois atendimentos no mesmo horário geram um aviso
     # de conflito no cabeçalho X-Warnings, fora do que este teste verifica.
-    day = (datetime.now(UTC) + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    # "Amanhã" no fuso da profissional do seed (I4): em UTC, entre 21h e 0h de
+    # São Paulo o dia já virou e a sessão cairia depois de amanhã.
+    tz = ZoneInfo("America/Sao_Paulo")
+    day = (datetime.now(tz) + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     tomorrow = day + timedelta(hours=9, minutes=int(marker, 16) % 600)
     moved = client.patch(
         f"/api/v1/sessions/{session_id}",
