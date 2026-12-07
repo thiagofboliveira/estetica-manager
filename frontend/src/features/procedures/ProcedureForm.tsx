@@ -4,7 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ApiError } from "@/lib/http/client";
 import { CurrencyInput } from "@/ui/CurrencyInput";
-import { ZERO, type Money } from "@/lib/money/money";
+import { ZERO, applyRate, isZero, mulFractionalQty, percentOf, rate, sub, sum, tryMoney, type Money } from "@/lib/money/money";
+import { formatBRL } from "@/lib/money/format";
 import type { Modality, Procedure, ProcedureSupplyItem, ProcedureType } from "./api";
 import { toast } from "@/ui/ToastContext";
 import { SUGGESTED_PROCEDURE_PHOTOS, getProcedurePhoto } from "@/features/public-booking/procedureImages";
@@ -81,12 +82,16 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
     return () => sub.unsubscribe();
   }, [watch]);
 
+  // Dinheiro de ponta a ponta em Decimal (I1): nada de Number/toFixed.
+  const costOf = (raw: string | null | undefined): Money => tryMoney(raw) ?? ZERO;
+
   const handleAddSupply = () => {
     if (!selectedSupplyId) return;
     const supply = availableSupplies.find((s) => s.id === selectedSupplyId);
     if (!supply) return;
 
-    const qty = parseFloat(supplyQty) || 1;
+    const parsedQty = parseFloat(supplyQty);
+    const qty = Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1;
     const existingIndex = suppliesList.findIndex((item) => item.supply_id === supply.id);
 
     if (existingIndex >= 0) {
@@ -95,7 +100,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
       updated[existingIndex] = {
         ...updated[existingIndex],
         quantity: newQty,
-        subtotal_cost: supply.cost_price ? (Number(supply.cost_price) * newQty).toFixed(2) : undefined,
+        subtotal_cost: supply.cost_price ? mulFractionalQty(costOf(supply.cost_price), newQty) : undefined,
       };
       setSuppliesList(updated);
     } else {
@@ -107,7 +112,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
           supply_name: supply.name,
           unit_measure: supply.unit_measure,
           cost_price: supply.cost_price ?? null,
-          subtotal_cost: supply.cost_price ? (Number(supply.cost_price) * qty).toFixed(2) : undefined,
+          subtotal_cost: supply.cost_price ? mulFractionalQty(costOf(supply.cost_price), qty) : undefined,
         },
       ]);
     }
@@ -124,11 +129,11 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
     setSuppliesList((prev) =>
       prev.map((item) => {
         if (item.supply_id === supplyId) {
-          const cost = Number(item.cost_price || 0);
+          const cost = costOf(item.cost_price);
           return {
             ...item,
             quantity: newQty,
-            subtotal_cost: cost > 0 ? (cost * newQty).toFixed(2) : undefined,
+            subtotal_cost: !isZero(cost) ? mulFractionalQty(cost, newQty) : undefined,
           };
         }
         return item;
@@ -140,16 +145,15 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
     setSuppliesList((prev) => prev.filter((item) => item.supply_id !== supplyId));
   };
 
-  const totalSuppliesCost = suppliesList.reduce((acc, item) => {
-    const cost = Number(item.cost_price || 0);
-    const qty = Number(item.quantity || 0);
-    return acc + cost * qty;
-  }, 0);
+  const totalSuppliesCost: Money = sum(
+    suppliesList.map((item) => mulFractionalQty(costOf(item.cost_price), Number(item.quantity || 0))),
+  );
 
-  const priceVal = Number(watch("price") || 0);
-  const currentCostVal = Number(watch("estimated_cost") || 0);
-  const currentProfit = priceVal - currentCostVal;
-  const currentMarginPct = priceVal > 0 ? Math.round((currentProfit / priceVal) * 100) : 0;
+  // Margem bruta ESTIMADA (preço − custo estimado), só para exibição aqui; o lucro real vem da API.
+  const priceVal: Money = tryMoney(watch("price")) ?? ZERO;
+  const currentCostVal: Money = tryMoney(watch("estimated_cost")) ?? ZERO;
+  const currentProfit: Money = sub(priceVal, currentCostVal);
+  const currentMarginPct = percentOf(currentProfit, priceVal);
 
   const submit = handleSubmit(async (values) => {
     setServerError(null);
@@ -294,9 +298,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
             className="button--text"
             style={{ fontSize: "0.78rem", color: "#8a5a14", cursor: "pointer", background: "none", border: "none", padding: "0 2px", textDecoration: "underline" }}
             onClick={() => {
-              const p = Number(watch("price")) || 0;
-              const defaultCost = p > 0 ? (p * 0.2).toFixed(2) : "30.00";
-              setValue("estimated_cost", defaultCost as Money, { shouldDirty: true });
+              const p = tryMoney(watch("price")) ?? ZERO;
+              const defaultCost = !isZero(p) ? applyRate(p, rate("0.20")) : ("30.00" as Money);
+              setValue("estimated_cost", defaultCost, { shouldDirty: true });
               toast.show(`Custo estimado em 20% (${defaultCost}).`, "info");
             }}
           >
@@ -357,12 +361,12 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               Insumos e doses que este procedimento consome. O sistema dará baixa no estoque automaticamente a cada sessão realizada ou venda.
             </p>
           </div>
-          {suppliesList.length > 0 && totalSuppliesCost > 0 && (
+          {suppliesList.length > 0 && !isZero(totalSuppliesCost) && (
             <button
               type="button"
               onClick={() => {
-                setValue("estimated_cost", totalSuppliesCost.toFixed(2) as Money, { shouldDirty: true });
-                toast.show(`Custo estimado atualizado para R$ ${totalSuppliesCost.toFixed(2)} com base na ficha!`, "info");
+                setValue("estimated_cost", totalSuppliesCost, { shouldDirty: true });
+                toast.show(`Custo estimado atualizado para ${formatBRL(totalSuppliesCost)} com base na ficha!`, "info");
               }}
               style={{
                 background: "#f6ecd5",
@@ -375,7 +379,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 cursor: "pointer",
               }}
             >
-              ✨ Usar custo da ficha (R$ {totalSuppliesCost.toFixed(2)})
+              ✨ Usar custo da ficha ({formatBRL(totalSuppliesCost)})
             </button>
           )}
         </div>
@@ -397,7 +401,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
             <option value="">Selecione um insumo do estoque...</option>
             {availableSupplies.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} ({s.unit_measure}) {s.cost_price ? `• Custo: R$ ${Number(s.cost_price).toFixed(2)}` : ""} • Saldo: {s.current_stock}
+                {s.name} ({s.unit_measure}) {s.cost_price ? `• Custo: ${formatBRL(costOf(s.cost_price))}` : ""} • Saldo: {s.current_stock}
               </option>
             ))}
           </select>
@@ -462,8 +466,8 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 const supply = availableSupplies.find((s) => s.id === item.supply_id);
                 const name = item.supply_name || supply?.name || "Insumo";
                 const unit = item.unit_measure || supply?.unit_measure || "UN";
-                const unitCost = Number(item.cost_price || supply?.cost_price || 0);
-                const subtotal = unitCost * Number(item.quantity);
+                const unitCost = costOf(item.cost_price || supply?.cost_price);
+                const subtotal = mulFractionalQty(unitCost, Number(item.quantity));
 
                 return (
                   <div
@@ -517,11 +521,11 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
 
                       <div style={{ textAlign: "right", minWidth: "90px" }}>
                         <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#2a2622" }}>
-                          R$ {subtotal.toFixed(2)}
+                          {formatBRL(subtotal)}
                         </div>
-                        {unitCost > 0 && (
+                        {!isZero(unitCost) && (
                           <div style={{ fontSize: "0.72rem", color: "#6a6157" }}>
-                            R$ {unitCost.toFixed(2)} / {unit}
+                            {formatBRL(unitCost)} / {unit}
                           </div>
                         )}
                       </div>
@@ -564,9 +568,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               >
                 <div>
                   <span style={{ color: "#2c4335", fontWeight: 600 }}>Custo Total em Insumos: </span>
-                  <span style={{ color: "#3b5846", fontWeight: 700 }}>R$ {totalSuppliesCost.toFixed(2)}</span>
+                  <span style={{ color: "#3b5846", fontWeight: 700 }}>{formatBRL(totalSuppliesCost)}</span>
                 </div>
-                {priceVal > 0 && (
+                {!isZero(priceVal) && (
                   <div>
                     <span style={{ color: "#2c4335" }}>Margem Bruta Estimada: </span>
                     <span
@@ -575,7 +579,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                         fontWeight: 700,
                       }}
                     >
-                      {currentMarginPct}% (R$ {currentProfit.toFixed(2)} de lucro)
+                      {currentMarginPct}% ({formatBRL(currentProfit)} de lucro)
                     </span>
                   </div>
                 )}

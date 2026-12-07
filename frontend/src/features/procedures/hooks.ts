@@ -9,12 +9,22 @@ import {
 } from "./api";
 
 // Usado por formulários/pickers que precisam do catálogo inteiro para
-// montar um <select> (SaleForm, PackageSaleForm, OnboardingChecklist) —
-// não pagina, só lê a página grande o bastante para cobrir o catálogo.
+// montar um <select> (SaleForm, PackageSaleForm, OnboardingChecklist).
+// Lê todas as páginas: cortar em silêncio esconderia procedimentos do select.
 export function useProcedures() {
   return useQuery({
     queryKey: qk.procedures(),
-    queryFn: () => proceduresApi.list({ page: 1, page_size: 200 }).then((r) => r.items),
+    queryFn: async () => {
+      const PAGE_SIZE = 200;
+      const first = await proceduresApi.list({ page: 1, page_size: PAGE_SIZE });
+      const pages = Math.ceil(first.total_count / PAGE_SIZE);
+      const rest = await Promise.all(
+        Array.from({ length: Math.max(0, pages - 1) }, (_, i) =>
+          proceduresApi.list({ page: i + 2, page_size: PAGE_SIZE }),
+        ),
+      );
+      return [first, ...rest].flatMap((r) => r.items);
+    },
     ...CACHE.CATALOG,
   });
 }

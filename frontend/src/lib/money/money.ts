@@ -59,6 +59,19 @@ export const mulQty = (a: Money, qty: number): Money => {
   return out(d(a).times(qty));
 };
 
+/**
+ * Multiplicação por quantidade FRACIONÁRIA (dose de insumo: 0.5 ampola).
+ * Decimal de ponta a ponta — `cost * qty` em number reintroduz o float.
+ */
+export const mulFractionalQty = (a: Money, qty: number): Money => {
+  if (!Number.isFinite(qty) || qty < 0) throw new TypeError("qty deve ser finita e >= 0");
+  return out(d(a).times(new Decimal(qty)));
+};
+
+/** Percentual inteiro de `part` sobre `whole`, só para exibição (0 se `whole` for zero). */
+export const percentOf = (part: Money, whole: Money): number =>
+  d(whole).isZero() ? 0 : d(part).div(d(whole)).times(100).toDecimalPlaces(0).toNumber();
+
 /** Aplicação de taxa — Rate, não number, para não passar 40 no lugar de 0.40. */
 export const applyRate = (a: Money, r: Rate): Money => out(d(a).times(new Decimal(r)));
 

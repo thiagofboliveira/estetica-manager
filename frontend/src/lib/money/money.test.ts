@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { add, cmp, isZero, money, mulQty, sum, tryMoney, ZERO } from "./money";
+import { add, cmp, isZero, money, mulFractionalQty, mulQty, percentOf, sum, tryMoney, ZERO } from "./money";
 import { formatBRL } from "./format";
 import { centsToDisplay, centsToMoney, digitsToCents, moneyToCents } from "./parse";
 
@@ -120,5 +120,24 @@ describe("property: ida e volta cents <-> Money é exata", () => {
         },
       ),
     );
+  });
+});
+
+describe("mulFractionalQty / percentOf (ficha técnica)", () => {
+  it("multiplica por dose fracionária sem erro de float", () => {
+    expect(mulFractionalQty(money("0.10"), 3)).toBe("0.30"); // 0.1 * 3 em float = 0.30000000000000004
+    expect(mulFractionalQty(money("450.00"), 0.5)).toBe("225.00");
+    expect(mulFractionalQty(money("0.15"), 0.5)).toBe("0.08"); // 0.075 → ROUND_HALF_UP
+  });
+
+  it("rejeita quantidade inválida", () => {
+    expect(() => mulFractionalQty(money("10.00"), -1)).toThrow();
+    expect(() => mulFractionalQty(money("10.00"), NaN)).toThrow();
+  });
+
+  it("percentOf arredonda para inteiro e trata divisão por zero", () => {
+    expect(percentOf(money("70.00"), money("100.00"))).toBe(70);
+    expect(percentOf(money("1.00"), money("3.00"))).toBe(33);
+    expect(percentOf(money("5.00"), ZERO)).toBe(0);
   });
 });
