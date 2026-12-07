@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/http/client";
 import { ZERO, money, mulQty, sub, sum, type Money } from "@/lib/money/money";
 import { toast } from "@/ui/ToastContext";
 import { PatientPicker } from "./PatientPicker";
+import styles from "./SaleForm.module.css";
 import { useCreateSale } from "./hooks";
 import { PostSaleRebookingPrompt } from "./PostSaleRebookingPrompt";
 import type { Patient } from "@/features/patients/api";
@@ -251,11 +252,9 @@ export function PackageSaleForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="form">
-      <div className="form__field">
-        <label htmlFor="patient-select" style={{ fontWeight: 600, fontSize: "14px", color: "var(--text-h)", marginBottom: "4px", display: "block" }}>
-          Paciente *
-        </label>
+    <form onSubmit={submit} noValidate className={styles.form}>
+      <div className={styles.section}>
+        <span className={styles.label}>Paciente *</span>
         <PatientPicker
           selected={selectedPatient}
           onSelect={(p) => {
@@ -268,14 +267,14 @@ export function PackageSaleForm() {
           }}
         />
         {errors.patientId && (
-          <span role="alert" className="form__error" style={{ color: "#b4473c", fontWeight: "600", fontSize: "13px", marginTop: "4px", display: "block" }}>
+          <span role="alert" className={styles.error}>
             {errors.patientId.message}
           </span>
         )}
       </div>
 
-      <fieldset className="form__field">
-        <legend>Itens do pacote</legend>
+      <fieldset className={styles.section}>
+        <legend className={styles.label}>Itens do pacote</legend>
         <AsyncBoundary
           query={proceduresQuery}
           skeleton={<p>Carregando…</p>}
@@ -284,7 +283,7 @@ export function PackageSaleForm() {
           {(procedures) => (
             <>
               {fields.map((field, index) => (
-                <div key={field.id} className="sale-form__line">
+                <div key={field.id} className={styles.item}>
                   <select
                     aria-label={`Procedimento ${index + 1}`}
                     value={lines[index]?.procedureId ?? ""}
@@ -306,7 +305,6 @@ export function PackageSaleForm() {
                     type="number"
                     min={1}
                     aria-label="Quantidade"
-                    className="sale-form__qty"
                   />
 
                   <Controller
@@ -322,16 +320,16 @@ export function PackageSaleForm() {
                   />
 
                   {fields.length > 1 && (
-                    <button type="button" className="tap-target" onClick={() => remove(index)}>
+                    <button type="button" className="button button--secondary tap-target" onClick={() => remove(index)}>
                       Remover
                     </button>
                   )}
                   {errors.lines?.[index]?.procedureId && (
-                    <span role="alert">{errors.lines[index]?.procedureId?.message}</span>
+                    <span role="alert" className={styles.itemError}>{errors.lines[index]?.procedureId?.message}</span>
                   )}
                 </div>
               ))}
-              <button type="button" className="tap-target" onClick={() => append(emptyLine)}>
+              <button type="button" className={`button button--secondary tap-target ${styles.addItem}`} onClick={() => append(emptyLine)}>
                 + Adicionar item
               </button>
             </>
@@ -339,8 +337,8 @@ export function PackageSaleForm() {
         </AsyncBoundary>
       </fieldset>
 
-      <label className="form__field">
-        <span>Desconto</span>
+      <label className={`${styles.section} ${styles.discount}`}>
+        <span className={styles.label}>Desconto</span>
         <Controller
           control={control}
           name="discount"
@@ -377,19 +375,19 @@ export function PackageSaleForm() {
       )}
 
       {preview && (
-        <div className="sale-form__preview">
+        <div className={styles.summary}>
           <p>Total dos itens: {formatBRL(preview.itemsTotal)}</p>
-          <p>Valor da venda: {formatBRL(preview.grossAmount)}</p>
+          <p className={styles.summaryTotal}>Valor da venda: {formatBRL(preview.grossAmount)}</p>
         </div>
       )}
 
       {serverError && (
-        <p role="alert" className="form__error">
+        <p role="alert" className={styles.error}>
           {serverError}
         </p>
       )}
 
-      <button type="submit" disabled={isSubmitting || createSale.isPending} className="tap-target">
+      <button type="submit" disabled={isSubmitting || createSale.isPending} className={`button tap-target ${styles.submit}`}>
         {createSale.isPending ? "Confirmando…" : "Confirmar venda"}
       </button>
     </form>

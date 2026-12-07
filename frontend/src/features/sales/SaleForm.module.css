@@ -1,0 +1,42 @@
+/* Layout compartilhado das telas de venda (avulsa e pacote). */
+.form { display: flex; flex-direction: column; gap: 24px; max-width: 720px; }
+
+.section { display: flex; flex-direction: column; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.label { font-weight: 600; font-size: 14px; color: var(--text-h); padding: 0; }
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 140px auto;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.item select, .item input { min-height: 48px; font-size: 16px; width: 100%; box-sizing: border-box; }
+.itemError { grid-column: 1 / -1; color: #b4473c; font-size: 13px; font-weight: 600; }
+
+.addItem { align-self: flex-start; }
+
+.discount { max-width: 220px; }
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+.summary p { margin: 0; }
+.summaryTotal { font-size: 18px; font-weight: 700; }
+
+.submit { width: 100%; min-height: 52px; font-size: 16px; }
+.error { color: #b4473c; font-weight: 600; font-size: 13px; margin: 0; }
+
+@media (max-width: 600px) {
+  .item { grid-template-columns: minmax(0, 1fr) 90px; }
+  .item > :first-child { grid-column: 1 / -1; }
+}

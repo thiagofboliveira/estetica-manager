@@ -11,6 +11,7 @@ import { money } from "@/lib/money/money";
 import { ApiError } from "@/lib/http/client";
 import { toast } from "@/ui/ToastContext";
 import { PatientPicker } from "./PatientPicker";
+import styles from "./SaleForm.module.css";
 import { useCreateSale } from "./hooks";
 import { PostSaleRebookingPrompt } from "./PostSaleRebookingPrompt";
 import type { Patient } from "@/features/patients/api";
@@ -177,11 +178,9 @@ export function SaleForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="form">
-      <div className="form__field">
-        <label htmlFor="patient-select" style={{ fontWeight: 600, fontSize: "14px", color: "var(--text-h)", marginBottom: "4px", display: "block" }}>
-          Paciente *
-        </label>
+    <form onSubmit={submit} noValidate className={styles.form}>
+      <div className={styles.section}>
+        <span className={styles.label}>Paciente *</span>
         <PatientPicker
           selected={selectedPatient}
           onSelect={(p) => {
@@ -194,14 +193,14 @@ export function SaleForm() {
           }}
         />
         {errors.patientId && (
-          <span role="alert" className="form__error" style={{ color: "#b4473c", fontWeight: "600", fontSize: "13px", marginTop: "4px", display: "block" }}>
+          <span role="alert" className={styles.error}>
             {errors.patientId.message}
           </span>
         )}
       </div>
 
-      <label className="form__field">
-        <span>Procedimento *</span>
+      <div className={styles.section}>
+        <span className={styles.label}>Procedimento *</span>
         <AsyncBoundary
           query={proceduresQuery}
           skeleton={<p>Carregando…</p>}
@@ -233,11 +232,11 @@ export function SaleForm() {
           }}
         </AsyncBoundary>
         {errors.procedureId && (
-          <span role="alert" className="form__error" style={{ color: "#b4473c", fontWeight: "600", fontSize: "13px", marginTop: "4px", display: "block" }}>
+          <span role="alert" className={styles.error}>
             {errors.procedureId.message}
           </span>
         )}
-      </label>
+      </div>
 
       <fieldset className="form__field">
         <legend>Forma de pagamento</legend>
@@ -266,12 +265,12 @@ export function SaleForm() {
       )}
 
       {serverError && (
-        <p role="alert" className="form__error">
+        <p role="alert" className={styles.error}>
           {serverError}
         </p>
       )}
 
-      <button type="submit" disabled={isSubmitting || createSale.isPending} className="tap-target">
+      <button type="submit" disabled={isSubmitting || createSale.isPending} className={`button tap-target ${styles.submit}`}>
         {createSale.isPending ? "Confirmando…" : "Confirmar venda"}
       </button>
 
