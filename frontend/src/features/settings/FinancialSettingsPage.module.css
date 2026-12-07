@@ -46,6 +46,7 @@
   padding: 5px;
   border-radius: 12px;
   border: 1px solid var(--border);
+  flex-wrap: wrap;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;

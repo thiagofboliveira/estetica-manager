@@ -17,6 +17,11 @@ import {
   useUpdateFixedExpense,
 } from "./hooks";
 import { confirmDialog } from "@/ui/confirmDialog";
+import styles from "./FixedExpenses.module.css";
+import { Pagination } from "@/ui/Pagination";
+import { usePageParam } from "@/lib/hooks/usePageParam";
+
+const PAGE_SIZE = 10;
 
 const schema = z.object({
   label: z.string().min(1, "Descrição é obrigatória"),
@@ -34,6 +39,7 @@ export function FixedExpensesList() {
   const updateExpense = useUpdateFixedExpense();
   const archiveExpense = useArchiveFixedExpense();
 
+  const [page, setPage] = usePageParam("");
   const [editingExpense, setEditingExpense] = useState<FixedExpense | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -131,11 +137,11 @@ export function FixedExpensesList() {
   }
 
   return (
-    <div className="fixed-expenses">
-      <div className="fixed-expenses__header">
+    <div className={styles.root}>
+      <div className={styles.header}>
         <div>
           <h2>Despesas Fixas e Custos Operacionais</h2>
-          <p className="form__hint">
+          <p className={styles.hint}>
             Custos recorrentes que compõem o cálculo do seu <strong>Lucro Real do Mês</strong> (ex: aluguel, luz, vigilância sanitária, contador).
           </p>
         </div>
@@ -147,13 +153,13 @@ export function FixedExpensesList() {
       </div>
 
       {archiveError && (
-        <div style={{ background: "#fee2e2", color: "#8f3128", padding: "10px 14px", borderRadius: "8px", marginBottom: "16px", fontSize: "14px" }}>
+        <div className={styles.alert} role="alert">
           {archiveError}
         </div>
       )}
 
       {isAdding && (
-        <form onSubmit={submit} className="form form--nested">
+        <form onSubmit={submit} className={`form ${styles.formCard}`}>
           <h3>{editingExpense ? "Editar despesa fixa" : "Cadastrar nova despesa fixa"}</h3>
 
           <label className="form__field">
@@ -221,7 +227,7 @@ export function FixedExpensesList() {
             </p>
           )}
 
-          <div className="form__actions">
+          <div className={styles.actions}>
             <button type="submit" disabled={isSubmitting} className="tap-target">
               {isSubmitting ? "Salvando…" : "Salvar despesa"}
             </button>
@@ -244,11 +250,12 @@ export function FixedExpensesList() {
         }
       >
         {(expenses) => (
+          <>
           <ul className="list">
-            {expenses.map((item) => (
-              <li key={item.id} className="list__item">
-                <div className="list__item-main">
-                  <div className="list__item-row">
+            {expenses.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((item) => (
+              <li key={item.id} className={`list__item ${styles.item}`}>
+                <div className={styles.main}>
+                  <div className={styles.titleRow}>
                     <span className="list__item-title">{item.label}</span>
                     {item.category && <span className="list__item-badge">{item.category}</span>}
                   </div>
@@ -258,9 +265,9 @@ export function FixedExpensesList() {
                       : "Anual (rateado em 12 parcelas no fechamento)"}
                   </span>
                 </div>
-                <div className="list__item-aside">
+                <div className={styles.aside}>
                   <span className="list__item-amount">{formatBRL(money(item.amount))}</span>
-                  <div className="list__item-actions">
+                  <div className={styles.itemActions}>
                     <button type="button" className="button--text" onClick={() => startEdit(item)}>
                       Editar
                     </button>
@@ -276,6 +283,15 @@ export function FixedExpensesList() {
               </li>
             ))}
           </ul>
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalCount={expenses.length}
+            onPageChange={setPage}
+            noun={["despesa", "despesas"]}
+            ariaLabel="Páginas de despesas fixas"
+          />
+          </>
         )}
       </AsyncBoundary>
     </div>

@@ -54,7 +54,11 @@
 }
 
 .formCard {
+  min-width: 0;
   padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .hintText {

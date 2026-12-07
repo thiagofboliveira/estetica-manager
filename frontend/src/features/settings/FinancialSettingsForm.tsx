@@ -281,6 +281,7 @@ export function FinancialSettingsForm({ initial }: Props) {
               fontWeight: 700,
               color: "#2c4335",
               display: "inline-flex",
+              width: "auto",
               alignItems: "center",
               gap: "6px",
               padding: "0 8px",
