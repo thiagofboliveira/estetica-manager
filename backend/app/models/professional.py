@@ -43,7 +43,8 @@ class Professional(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
     slug: Mapped[str | None] = mapped_column(unique=True, index=True, nullable=True)
     bio: Mapped[str | None] = mapped_column(nullable=True)
-    avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # URL https ou data URL (foto enviada, ~256px). Por isso Text (0044).
+    avatar_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     specialty: Mapped[str | None] = mapped_column(String(120), nullable=True)
     # Portfólio na página pública (0043). NULL = seção não aparece.
     practicing_since: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)

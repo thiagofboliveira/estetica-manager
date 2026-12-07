@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { compressImage } from "@/features/patients/imageUtils";
+import { toast } from "@/ui/ToastContext";
 import styles from "./PublicBookingBanner.module.css";
 
 export function PublicBookingBanner() {
@@ -10,6 +12,8 @@ export function PublicBookingBanner() {
   const [slugInput, setSlugInput] = useState(user?.slug || "");
   const [bioInput, setBioInput] = useState(user?.bio || "");
   const [avatarUrlInput, setAvatarUrlInput] = useState(user?.avatar_url || "");
+  const [avatarProcessing, setAvatarProcessing] = useState(false);
+  const avatarFileRef = useRef<HTMLInputElement>(null);
   const [specialtyInput, setSpecialtyInput] = useState(user?.specialty || "");
   const [sinceInput, setSinceInput] = useState(user?.practicing_since?.toString() || "");
   const [credentialsInput, setCredentialsInput] = useState(user?.credentials || "");
@@ -22,6 +26,26 @@ export function PublicBookingBanner() {
 
   const currentSlug = user.slug || "minha-agenda";
   const publicUrl = `${window.location.origin}/agendar/${currentSlug}`;
+
+  // A foto vira um quadrado de 256px no próprio navegador (~15 KB): vai no perfil
+  // sem precisar de link nem de serviço de arquivos.
+  const handleAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // permite escolher o mesmo arquivo de novo
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.show("Escolha um arquivo de imagem (JPG, PNG ou WebP).", "error");
+      return;
+    }
+    setAvatarProcessing(true);
+    try {
+      setAvatarUrlInput(await compressImage(file, 256, 0.85, true));
+    } catch {
+      toast.show("Não consegui ler essa imagem. Tente outra foto.", "error");
+    } finally {
+      setAvatarProcessing(false);
+    }
+  };
 
   const handleCopy = () => {
     navigator.clipboard.writeText(publicUrl);
@@ -65,7 +89,8 @@ export function PublicBookingBanner() {
       await updatePublicProfile({
         slug: cleanSlug,
         bio: bioInput.trim() || undefined,
-        avatar_url: avatarUrlInput.trim() || undefined,
+        // "" apaga a foto; ausente não mexe.
+        avatar_url: avatarUrlInput.trim(),
         specialty: specialtyInput.trim() || undefined,
         // Portfólio: vazio apaga a seção da página pública.
         practicing_since: since ? +since : null,
@@ -142,7 +167,7 @@ export function PublicBookingBanner() {
             </p>
 
             <div className={styles.inputGroup}>
-              <label className={styles.label}>Foto de Perfil ou Logotipo da Clínica (URL)</label>
+              <label className={styles.label}>Foto de Perfil ou Logotipo da Clínica</label>
               <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
                 {avatarUrlInput.trim() ? (
                   <img
@@ -176,14 +201,36 @@ export function PublicBookingBanner() {
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                 )}
-                <input
-                  type="text"
-                  className={styles.input}
-                  style={{ flex: 1 }}
-                  placeholder="https://suafoto.com/perfil.jpg ou link da foto"
-                  value={avatarUrlInput}
-                  onChange={(e) => setAvatarUrlInput(e.target.value)}
-                />
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", flex: 1 }}>
+                  <input
+                    ref={avatarFileRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={handleAvatarFile}
+                  />
+                  <button
+                    type="button"
+                    className="button button--secondary tap-target"
+                    onClick={() => avatarFileRef.current?.click()}
+                    disabled={avatarProcessing}
+                  >
+                    {avatarProcessing
+                      ? "Preparando foto…"
+                      : avatarUrlInput.trim()
+                        ? "Trocar foto"
+                        : "Escolher foto do celular ou computador"}
+                  </button>
+                  {avatarUrlInput.trim() && (
+                    <button
+                      type="button"
+                      className="button button--ghost tap-target"
+                      onClick={() => setAvatarUrlInput("")}
+                    >
+                      Remover
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 

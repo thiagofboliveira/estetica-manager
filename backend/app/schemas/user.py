@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -34,12 +35,18 @@ class TermsAcceptInput(InputSchema):
     terms_version: str = Field(default=CURRENT_TERMS_VERSION, max_length=32)
 
 
+# Foto enviada pela profissional chega como data URL já reduzida no navegador
+# (~256px, algumas dezenas de KB). Teto folgado, mas finito.
+MAX_AVATAR_CHARS = 200_000
+_AVATAR_DATA_URL = re.compile(r"^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$")
+
+
 class PublicProfileUpdate(InputSchema):
     slug: str | None = Field(
         default=None, min_length=3, max_length=100, pattern=r"^[a-z0-9-]+$"
     )
     bio: str | None = Field(default=None, max_length=1000)
-    avatar_url: str | None = Field(default=None, max_length=500)
+    avatar_url: str | None = Field(default=None, max_length=MAX_AVATAR_CHARS)
     specialty: str | None = Field(default=None, max_length=120)
     # Portfólio (0043). Campo ausente = não mexe; null ou "" = apaga a seção.
     practicing_since: int | None = Field(default=None, ge=1950)
@@ -52,6 +59,25 @@ class PublicProfileUpdate(InputSchema):
     def _ano_nao_futuro(cls, v: int | None) -> int | None:
         if v is not None and v > datetime.now(UTC).year:
             raise ValueError("O ano em que começou a atuar não pode estar no futuro.")
+        return v
+
+    @field_validator("avatar_url")
+    @classmethod
+    def _avatar_url_ou_imagem(cls, v: str | None) -> str | None:
+        # Vira <img src> na página pública: link https ou imagem png/jpeg/webp em
+        # data URL. Nunca svg (script) nem javascript:.
+        if v is None or not v.strip():
+            return v
+        v = v.strip()
+        if v.startswith("data:"):
+            if not _AVATAR_DATA_URL.match(v):
+                raise ValueError("Envie uma imagem PNG, JPEG ou WebP.")
+            return v
+        if len(v) > 500:
+            raise ValueError("O link da foto é longo demais.")
+        parts = urlsplit(v)
+        if parts.scheme != "https" or not parts.netloc:
+            raise ValueError("O link da foto precisa começar com https://")
         return v
 
     @field_validator("reviews_url")
