@@ -81,5 +81,7 @@ export default defineConfig({
     environment: 'happy-dom',
     globals: false,
     pool: 'vmThreads',
+    // react-router-dom: o entry CJS faz require de um .mjs e quebra no vmThreads.
+    alias: { 'react-router-dom': path.resolve(__dirname, 'node_modules/react-router-dom/dist/index.mjs') },
   },
 })

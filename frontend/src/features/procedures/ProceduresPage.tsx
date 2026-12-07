@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { EmptyState } from "@/ui/EmptyState";
@@ -6,6 +6,8 @@ import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import type { SessionPlan } from "./api";
 import { useProceduresPage } from "./hooks";
+import { usePageParam } from "@/lib/hooks/usePageParam";
+import { Pagination } from "@/ui/Pagination";
 import { getProcedurePhoto } from "@/features/public-booking/procedureImages";
 
 const PAGE_SIZE = 20;
@@ -22,11 +24,9 @@ function nextTriState(current: TriState): TriState {
 export function ProceduresPage() {
   const [isInvasive, setIsInvasive] = useState<TriState>(undefined);
   const [sessionPlan, setSessionPlan] = useState<SessionPlan | "">("");
-  const [page, setPage] = useState(1);
 
-  // Trocar qualquer filtro com a página > 1 deixaria a tela presa numa
-  // página que pode nem existir mais no novo recorte filtrado.
-  useEffect(() => setPage(1), [isInvasive, sessionPlan]);
+  // Página na URL; trocar qualquer filtro volta para a 1.
+  const [page, setPage] = usePageParam(JSON.stringify([isInvasive, sessionPlan]));
 
   const hasActiveFilters = isInvasive !== undefined || Boolean(sessionPlan);
 
@@ -98,7 +98,6 @@ export function ProceduresPage() {
         isEmpty={(data) => data.items.length === 0}
       >
         {(result) => {
-          const totalPages = Math.max(1, Math.ceil(result.total_count / result.page_size));
 
           return (
             <>
@@ -151,30 +150,14 @@ export function ProceduresPage() {
                 })}
               </ul>
 
-              {totalPages > 1 && (
-                <nav className="pagination" aria-label="Páginas de procedimentos">
-                  <button
-                    type="button"
-                    className="tap-target"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page <= 1}
-                  >
-                    ← Anterior
-                  </button>
-                  <span className="pagination__status">
-                    Página {page} de {totalPages} · {result.total_count}{" "}
-                    {result.total_count === 1 ? "procedimento" : "procedimentos"}
-                  </span>
-                  <button
-                    type="button"
-                    className="tap-target"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page >= totalPages}
-                  >
-                    Próxima →
-                  </button>
-                </nav>
-              )}
+              <Pagination
+                page={page}
+                pageSize={result.page_size}
+                totalCount={result.total_count}
+                onPageChange={setPage}
+                noun={["procedimento", "procedimentos"]}
+                ariaLabel="Páginas de procedimentos"
+              />
             </>
           );
         }}

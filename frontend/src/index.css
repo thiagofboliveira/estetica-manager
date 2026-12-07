@@ -891,15 +891,33 @@ h1, h2 { font-family: var(--heading); font-weight: 500; letter-spacing: -0.01em;
 /* Controles nativos herdam a cor de destaque (rádios/checkbox eram azul do navegador). */
 input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color: var(--accent); }
 
-/* Grupo de opções (forma de pagamento): chips em linha, alvo ≥48px, estado marcado visível. */
-fieldset.form__field { border: 0; padding: 0; margin: 0 0 16px; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+/* Fieldset de formulário: seção empilhada. Só vira linha de chips quando o grupo
+   é de rádios (forma de pagamento, modelo de comissão) — antes toda fieldset virava
+   linha e textos/inputs/selects da tela Financeiro se espalhavam. */
+fieldset.form__field { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 fieldset.form__field > legend { width: 100%; padding: 0; margin-bottom: 8px; font-weight: 600; color: var(--text-h); }
-fieldset.form__field > label {
+fieldset.form__field:has(> label > input[type="radio"]) { flex-direction: row; flex-wrap: wrap; }
+fieldset.form__field:has(> label > input[type="radio"]) > .form__hint { flex: 0 0 100%; margin: 0; }
+fieldset.form__field > label:has(> input[type="radio"]) {
   display: inline-flex; flex: 0 0 auto; width: auto; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px;
   border: 1px solid var(--border-input); border-radius: 999px; background: var(--bg-card);
   color: var(--text-h); cursor: pointer; font-size: 16px;
 }
-fieldset.form__field > label:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+fieldset.form__field > label:has(> input[type="radio"]):has(input:checked) { border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
 
 /* Links sem classe usavam o azul padrão do navegador. */
 a:not([class]) { color: var(--accent); }
+
+/* Consentimento de WhatsApp (formulário de paciente): caixa e texto na mesma linha. */
+.whatsapp-consent-toggle {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px;
+  border: 1px solid var(--border-input); border-radius: 10px; background: var(--bg-card); cursor: pointer;
+}
+.whatsapp-consent-toggle input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 auto; margin: 0; }
+.whatsapp-consent-content { display: flex; align-items: center; gap: 8px; color: var(--text-h); font-size: 15px; }
+.whatsapp-consent-icon { display: inline-flex; color: var(--accent); }
+
+/* Nomes longos quebram em vez de empurrar a página para o lado (celular, 390px). */
+.patient-header__info { min-width: 0; }
+.patient-header__name { overflow-wrap: anywhere; min-width: 0; }
+select { min-width: 0; max-width: 100%; }

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { usePageParam } from "@/lib/hooks/usePageParam";
+import { Pagination } from "@/ui/Pagination";
 import { formatBRL, formatRate } from "@/lib/money/format";
 import { money, rate } from "@/lib/money/money";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
@@ -13,11 +14,13 @@ type Props = {
 };
 
 export function ProcedureRankingTable({ params }: Props) {
-  const [page, setPage] = useState(1);
 
-  // Trocar o filtro de período com a página > 1 deixaria a tela presa
-  // numa página que pode nem existir mais no novo recorte.
-  useEffect(() => setPage(1), [params.period, params.date_from, params.date_to]);
+  // Página na URL (?ranking=2); trocar o período volta para a 1, senão a
+  // tela ficaria presa numa página que pode nem existir no novo recorte.
+  const [page, setPage] = usePageParam(
+    JSON.stringify([params.period, params.date_from, params.date_to]),
+    "ranking",
+  );
 
   const query = useProcedureRanking({ ...params, page, page_size: PAGE_SIZE });
 
@@ -43,8 +46,6 @@ export function ProcedureRankingTable({ params }: Props) {
         isEmpty={(data) => data.rows.length === 0}
       >
         {(ranking) => {
-          const totalPages = Math.max(1, Math.ceil(ranking.total_count / ranking.page_size));
-
           return (
             <>
               <div className="table-responsive">
@@ -84,30 +85,14 @@ export function ProcedureRankingTable({ params }: Props) {
                 </table>
               </div>
 
-              {totalPages > 1 && (
-                <nav className="pagination" aria-label="Páginas do ranking">
-                  <button
-                    type="button"
-                    className="tap-target"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page <= 1}
-                  >
-                    ← Anterior
-                  </button>
-                  <span className="pagination__status">
-                    Página {page} de {totalPages} · {ranking.total_count}{" "}
-                    {ranking.total_count === 1 ? "procedimento" : "procedimentos"}
-                  </span>
-                  <button
-                    type="button"
-                    className="tap-target"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page >= totalPages}
-                  >
-                    Próxima →
-                  </button>
-                </nav>
-              )}
+              <Pagination
+                page={page}
+                pageSize={ranking.page_size}
+                totalCount={ranking.total_count}
+                onPageChange={setPage}
+                noun={["procedimento", "procedimentos"]}
+                ariaLabel="Páginas do ranking"
+              />
             </>
           );
         }}
