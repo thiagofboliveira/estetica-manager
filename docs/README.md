@@ -79,6 +79,7 @@ Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_L
 | [`BACKLOG_VERSAO_COMPLETA.md`](pending/BACKLOG_VERSAO_COMPLETA.md) | Backlog da versão completa — 74 tasks em 8 épicos (V1 a V8) | Do go-live até SaaS em escala |
 | [`BACKLOG_IA.md`](pending/BACKLOG_IA.md) | IA dentro do produto: rascunho de mensagem de retorno, resumo semanal narrado, alerta de prejuízo (AI-01 a AI-05) | A IA só lê números da API e escreve texto; nunca calcula dinheiro |
 | [`BACKLOG_FILTROS_E_LAYOUT.md`](pending/BACKLOG_FILTROS_E_LAYOUT.md) | Filtros, sidebar, carrosséis, reengajamento (E1-E6) | ✅ Entregue — só `F6-05` aberto (decisão de escopo) |
+| [`BACKLOG_PAGINACAO.md`](pending/BACKLOG_PAGINACAO.md) | Paginação compartilhada e tela de venda (PG-01..PG-12) | ✅ Entregue — PG-01..PG-12, conferido no Chrome com a API real |
 
 **As 4 lacunas do `BACKLOG_VERSAO_COMPLETA.md`** — reauditadas em 2026-09-04:
 
