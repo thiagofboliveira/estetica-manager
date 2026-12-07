@@ -36,7 +36,7 @@ class TestBillingPlansEndpoint:
 
         plan = data[0]
         assert plan["id"] == "pro"
-        assert plan["trial_days"] == 14
+        assert plan["trial_days"] == 30
         assert "Inauguração" in plan["promo_badge"]
         assert len(plan["cycles"]) == 3
 

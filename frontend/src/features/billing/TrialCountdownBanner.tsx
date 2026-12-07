@@ -18,7 +18,7 @@ export function TrialCountdownBanner() {
     return null;
   }
 
-  // Caso: Período de Teste Grátis Ativo (14 dias)
+  // Caso: Período de Teste Grátis Ativo
   if (status.is_trial_active) {
     return (
       <div className={styles.banner} role="status">

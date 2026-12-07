@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styles from "./LandingPage.module.css";
+import { TRIAL_DAYS } from "@/features/billing/trial";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import { IconSparkles } from "@/ui/icons";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -57,7 +58,7 @@ export function LandingPage() {
             Entrar
           </Link>
           <Link to="/planos" className={styles.btnPrimary}>
-            Começar 14 Dias Grátis →
+            Começar {TRIAL_DAYS} Dias Grátis →
           </Link>
         </div>
       </header>
@@ -82,7 +83,7 @@ export function LandingPage() {
 
         <div className={styles.heroCtaGroup}>
           <Link to="/planos" className={styles.heroBtnMain}>
-            Começar 14 Dias Grátis
+            Começar {TRIAL_DAYS} Dias Grátis
           </Link>
           <Link to="/dashboard" className={styles.heroBtnDemo}>
             Ver Demonstração ao Vivo ↗
@@ -250,7 +251,7 @@ export function LandingPage() {
           </p>
           <div className={styles.pricingTrialPill}>
             <span>✨</span>
-            <span>2 semanas (14 dias) grátis no primeiro mês sem cobrança imediata</span>
+            <span>{TRIAL_DAYS} dias grátis, sem cobrança imediata</span>
           </div>
         </div>
 
@@ -273,11 +274,11 @@ export function LandingPage() {
               <li><span>✓</span><span>Régua "Quem chamar hoje?"</span></li>
               <li><span>✓</span><span>Agenda pública na bio</span></li>
               <li><span>✓</span><span>Prontuário e fotos Antes/Depois</span></li>
-              <li><span>✓</span><span>14 dias grátis de degustação</span></li>
+              <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
             </ul>
 
             <Link to="/planos" className={styles.pricingBtn}>
-              Começar 14 Dias Grátis
+              Começar {TRIAL_DAYS} Dias Grátis
             </Link>
           </div>
 
@@ -301,7 +302,7 @@ export function LandingPage() {
               <li><span>✓</span><span>Preço congelado de inauguração</span></li>
               <li><span>✓</span><span>Disparos WhatsApp com 1 clique</span></li>
               <li><span>✓</span><span>Suporte prioritário</span></li>
-              <li><span>✓</span><span>14 dias grátis de degustação</span></li>
+              <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
             </ul>
 
             <Link to="/planos" className={`${styles.pricingBtn} ${styles.featuredBtn}`}>
@@ -329,7 +330,7 @@ export function LandingPage() {
               <li><span>✓</span><span>Maior desconto vitalício</span></li>
               <li><span>✓</span><span>Cálculo contábil de 5 modelos</span></li>
               <li><span>✓</span><span>Anamnese digital com assinatura</span></li>
-              <li><span>✓</span><span>14 dias grátis de degustação</span></li>
+              <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
             </ul>
 
             <Link to="/planos" className={styles.pricingBtn}>
@@ -344,12 +345,12 @@ export function LandingPage() {
         <div className={styles.ctaContent}>
           <h2>Pronto para transformar a retenção da sua clínica?</h2>
           <p>
-            Acesse o sistema agora mesmo com 14 dias de degustação gratuita
+            Acesse o sistema agora mesmo com {TRIAL_DAYS} dias de degustação gratuita
             e garanta seu preço promocional de inauguração travado.
           </p>
           <div className={styles.ctaButtons}>
             <Link to="/planos" className={styles.ctaBtnInverse}>
-              Começar 14 Dias Grátis Agora →
+              Começar {TRIAL_DAYS} Dias Grátis Agora →
             </Link>
           </div>
         </div>

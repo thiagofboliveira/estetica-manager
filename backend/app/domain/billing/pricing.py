@@ -41,7 +41,7 @@ class PlanDefinition:
 
 
 # Configuração Centralizada de Preços da Promoção de Inauguração
-TRIAL_DAYS_DEFAULT = 14
+TRIAL_DAYS_DEFAULT = 30
 
 # Valores base mensais equivalentes acordados:
 # Mensal: R$ 80,00 / mês

@@ -301,7 +301,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <IconTarget width="16" height="16" color="var(--accent)" />
               <span>
-                <strong>Dica de Alta Performance:</strong> Complete 100% do setup durante seus 14 dias de teste e aproveite as condições de inauguração da plataforma.
+                <strong>Dica de Alta Performance:</strong> Complete 100% do setup durante seu período de teste e aproveite as condições de inauguração da plataforma.
               </span>
             </div>
             <Link

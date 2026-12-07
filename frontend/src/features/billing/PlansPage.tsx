@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { TRIAL_DAYS } from "@/features/billing/trial";
 import { useAuth } from "@/lib/auth/AuthContext";
 import {
   IconSparkles,
@@ -47,7 +48,7 @@ const CYCLE_DETAILS: Record<
 
 export function PlansPage() {
   const { user } = useAuth();
-  // Quem já usou ou superou o teste (expirada, ativa ou cancelada) não vê a promessa de 14 dias grátis.
+  // Quem já usou ou superou o teste (expirada, ativa ou cancelada) não vê a promessa de dias grátis.
   const { data: billing } = useQuery({
     queryKey: ["billing-status"],
     queryFn: getSubscriptionStatus,
@@ -174,7 +175,7 @@ export function PlansPage() {
             {checkoutSuccess.is_trial_included ? (
               <>
                 <br />
-                Você tem <strong>14 dias de teste grátis</strong>. Seu primeiro vencimento está
+                Você tem <strong>{TRIAL_DAYS} dias de teste grátis</strong>. Seu primeiro vencimento está
                 agendado para <strong>{new Date(checkoutSuccess.first_due_date).toLocaleDateString("pt-BR")}</strong>.
               </>
             ) : null}
@@ -254,7 +255,7 @@ export function PlansPage() {
         {!trialExpired && (
           <div className={styles.trialBannerBox}>
             <IconClock width="18" height="18" />
-            <span>2 semanas (14 dias) grátis no primeiro mês sem cobrança imediata</span>
+            <span>{TRIAL_DAYS} dias grátis, sem cobrança imediata. Sem fidelidade: cancele quando quiser.</span>
           </div>
         )}
       </div>
@@ -426,7 +427,7 @@ export function PlansPage() {
             {!trialExpired && (
               <div className={styles.summaryRow}>
                 <span>Período de Degustação</span>
-                <span style={{ color: "#4a6b57", fontWeight: 600 }}>14 dias grátis</span>
+                <span style={{ color: "#4a6b57", fontWeight: 600 }}>{TRIAL_DAYS} dias grátis</span>
               </div>
             )}
 
@@ -441,7 +442,7 @@ export function PlansPage() {
             <div className={styles.loginPromptBox}>
               <IconLock width="20" height="20" className={styles.loginPromptIcon} />
               <div>
-                <strong>Acesso quase liberado!</strong> Para emitir seu Pix e vincular os 14 dias grátis à sua clínica, acesse ou crie sua conta.
+                <strong>Acesso quase liberado!</strong> Para emitir seu Pix e vincular os {TRIAL_DAYS} dias grátis à sua clínica, acesse ou crie sua conta.
               </div>
             </div>
           )}
@@ -471,17 +472,17 @@ export function PlansPage() {
               <span>Processando no Asaas...</span>
             ) : !user ? (
               <>
-                <span>Entrar / Criar Conta para Liberar 14 Dias Grátis</span>
+                <span>Entrar / Criar Conta para Liberar {TRIAL_DAYS} Dias Grátis</span>
                 <IconArrowRight width="18" height="18" />
               </>
             ) : (
               <>
                 <span>
                   {billingType === "PIX"
-                    ? "Gerar Pix com 14 Dias Grátis"
+                    ? `Gerar Pix com ${TRIAL_DAYS} Dias Grátis`
                     : billingType === "CREDIT_CARD"
-                    ? "Cadastrar Cartão com 14 Dias Grátis"
-                    : "Gerar Boleto com 14 Dias Grátis"}
+                    ? `Cadastrar Cartão com ${TRIAL_DAYS} Dias Grátis`
+                    : `Gerar Boleto com ${TRIAL_DAYS} Dias Grátis`}
                 </span>
                 <IconArrowRight width="18" height="18" />
               </>

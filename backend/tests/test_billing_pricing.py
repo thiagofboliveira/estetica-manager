@@ -15,7 +15,7 @@ from app.domain.billing.pricing import (
 def test_plan_lumina_pro_defaults():
     plan = get_plan("pro")
     assert plan.id == "pro"
-    assert plan.trial_days == 14
+    assert plan.trial_days == 30
     assert plan.is_launch_promo is True
     assert len(plan.features) >= 10
 

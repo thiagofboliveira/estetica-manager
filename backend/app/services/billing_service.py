@@ -11,6 +11,7 @@ from app.domain.billing.coupons import (
     apply_coupon,
 )
 from app.domain.billing.pricing import (
+    TRIAL_DAYS_DEFAULT,
     BillingCycle,
     get_all_plans,
     get_cycle_pricing,
@@ -124,7 +125,7 @@ class BillingService:
         clinic = self._clinic_repo.get_by_id(clinic_id)
         now = datetime.now(UTC)
         trial_start = clinic.created_at if clinic and clinic.created_at else now
-        trial_end = trial_start + timedelta(days=14)
+        trial_end = trial_start + timedelta(days=TRIAL_DAYS_DEFAULT)
         status = SubscriptionStatus.TRIALING if now <= trial_end else SubscriptionStatus.EXPIRED
 
         sub = Subscription(
