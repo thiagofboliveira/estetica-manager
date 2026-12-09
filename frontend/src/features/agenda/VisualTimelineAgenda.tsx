@@ -16,6 +16,8 @@ interface Props {
   onUpdateSessionStatus: (item: AgendaItem, status: SessionStatus) => void;
   onConvertBooking: (item: AgendaItem) => void;
   onBookSlot: (slotDateTimeISO: string) => void;
+  /** Na visão da clínica a agenda traz itens de outras profissionais; a API só age no tenant do JWT (I2). */
+  currentProfessionalId?: string;
 }
 
 const OPERATING_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
@@ -31,7 +33,10 @@ export function VisualTimelineAgenda({
   onUpdateSessionStatus,
   onConvertBooking,
   onBookSlot,
+  currentProfessionalId,
 }: Props) {
+  const isOwn = (item: AgendaItem) =>
+    !item.professional_id || !currentProfessionalId || item.professional_id === currentProfessionalId;
   const [viewType, setViewType] = useState<"timeline" | "list" | "month">(defaultViewType ?? "timeline");
   const confirmMutation = useConfirmSession();
 
@@ -479,7 +484,7 @@ export function VisualTimelineAgenda({
                             </div>
 
                             <div className={styles.cardActions}>
-                              {!item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
+                              {isOwn(item) && !item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
                                 <>
                                   {(() => {
                                     const rawPhone = item.patient_phone?.replace(/\D/g, "") || "";
@@ -517,7 +522,7 @@ export function VisualTimelineAgenda({
                                 </>
                               )}
 
-                              {item.type === "BOOKING" && (
+                              {isOwn(item) && item.type === "BOOKING" && (
                                 <button
                                   type="button"
                                   className={styles.btnActionSmall}
@@ -527,7 +532,7 @@ export function VisualTimelineAgenda({
                                 </button>
                               )}
 
-                              {item.type === "SESSION" && item.status === "SCHEDULED" && (
+                              {isOwn(item) && item.type === "SESSION" && item.status === "SCHEDULED" && (
                                 <>
                                   <button
                                     type="button"
@@ -615,7 +620,7 @@ export function VisualTimelineAgenda({
                   </div>
 
                   <div style={{ padding: "14px", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-                    {!item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
+                    {isOwn(item) && !item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
                       <>
                         {(() => {
                           const rawPhone = item.patient_phone?.replace(/\D/g, "") || "";
@@ -652,7 +657,7 @@ export function VisualTimelineAgenda({
                         })()}
                       </>
                     )}
-                    {item.type === "BOOKING" && (
+                    {isOwn(item) && item.type === "BOOKING" && (
                       <button
                         type="button"
                         onClick={() => onConvertBooking(item)}
@@ -662,7 +667,7 @@ export function VisualTimelineAgenda({
                       </button>
                     )}
 
-                    {item.type === "SESSION" && item.status === "SCHEDULED" && (
+                    {isOwn(item) && item.type === "SESSION" && item.status === "SCHEDULED" && (
                       <div style={{ display: "flex", gap: "6px" }}>
                         <button
                           type="button"

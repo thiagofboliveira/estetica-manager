@@ -171,6 +171,7 @@ export function AgendaView() {
             onUpdateSessionStatus={handleUpdateSessionStatus}
             onConvertBooking={handleConvertBooking}
             onBookSlot={(slotDateTimeISO) => setSlotToBook(slotDateTimeISO)}
+            currentProfessionalId={user?.id}
           />
         )}
       </AsyncBoundary>
