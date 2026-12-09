@@ -78,6 +78,17 @@ export function useUnconfirmedSessions() {
   });
 }
 
+/** Novos agendamentos aguardando confirmação. Sob qk.sessions(): invalida junto com a agenda. */
+export function usePendingBookings() {
+  return useQuery({
+    queryKey: [...qk.sessions(), "pending-bookings"],
+    queryFn: () => bookingsApi.listPending(),
+    refetchInterval: 60 * 1000,
+    refetchOnWindowFocus: true,
+    ...CACHE.MONEY,
+  });
+}
+
 export function useConfirmSession() {
   return useMutation({
     mutationFn: (item: { session_id: string; type: "SESSION" | "BOOKING" }) =>

@@ -114,7 +114,18 @@ export const sessionsApi = {
 };
 
 
+export type PendingBooking = {
+  id: string;
+  patient_name: string | null;
+  patient_name_hint: string | null;
+  procedure_name: string | null;
+  scheduled_at: string;
+  created_at: string;
+  modality: Modality;
+};
+
 export const bookingsApi = {
+  listPending: () => api.get<PendingBooking[]>("/bookings/pending"),
   create: (payload: BookingCreateInput) => api.post<void>("/bookings", payload),
   update: (id: string, payload: BookingUpdateInput) =>
     api.patch<void>(`/bookings/${id}`, payload),

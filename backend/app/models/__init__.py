@@ -31,6 +31,7 @@ from app.models.payment_fee_rule import PaymentFeeRule
 from app.models.procedure import Modality, Procedure, ProcedureType
 from app.models.procedure_supply import ProcedureSupply
 from app.models.professional import Professional
+from app.models.push_subscription import PushSubscription
 from app.models.return_opportunity import (
     ContactChannel,
     ReturnOpportunity,
@@ -92,6 +93,7 @@ __all__ = [
     "ReturnOpportunityStatus",
     "ContactChannel",
     "Booking",
+    "PushSubscription",
     "BookingStatus",
     "TermsAcceptance",
     "CampaignTemplate",

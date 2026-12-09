@@ -130,6 +130,10 @@ class BookingService:
             datetime.min.replace(tzinfo=UTC), datetime.max.replace(tzinfo=UTC)
         )
 
+    def list_pending(self) -> list[Booking]:
+        """Novos agendamentos aguardando confirmação da profissional."""
+        return self._bookings.list_pending_confirmation(datetime.now(UTC))
+
     def update(self, booking_id: UUID, dto: BookingUpdate) -> tuple[Booking, list[str]]:
         booking = self.get(booking_id)
         warnings: list[str] = []

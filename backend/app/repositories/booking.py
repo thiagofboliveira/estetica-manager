@@ -32,6 +32,19 @@ class BookingRepository(TenantRepository[Booking]):
         stmt = stmt.order_by(Booking.scheduled_at.asc())
         return list(self._session.scalars(stmt))
 
+    def list_pending_confirmation(self, now: datetime) -> list[Booking]:
+        """Agendamentos futuros ainda não confirmados, os mais recentes primeiro."""
+        stmt = (
+            self._scoped()
+            .where(
+                Booking.status == BookingStatus.SCHEDULED,
+                Booking.confirmed_at.is_(None),
+                Booking.scheduled_at >= now,
+            )
+            .order_by(Booking.created_at.desc())
+        )
+        return list(self._session.scalars(stmt))
+
     def find_conflicts(
         self, scheduled_at: datetime, exclude_booking_id: UUID | None = None
     ) -> list[Booking]:

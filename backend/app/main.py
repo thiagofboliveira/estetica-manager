@@ -25,6 +25,7 @@ from app.api.v1 import (
     public_agenda,
     public_anamnesis,
     public_confirmation,
+    push,
     reports,
     retention,
     sales,
@@ -248,6 +249,7 @@ app.include_router(
     export.router, prefix="/api/v1", dependencies=_PAID
 )
 app.include_router(system.router, prefix="/api/v1")
+app.include_router(push.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(super_admin.router, prefix="/api/v1")
 app.include_router(public_agenda.router, prefix="/api/v1")

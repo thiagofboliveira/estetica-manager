@@ -13,6 +13,7 @@ import { useAgenda, useUnconfirmedSessions, useOpenPackages } from "@/features/a
 import { useRetentionCards } from "@/features/retention/hooks";
 import { OnboardingChecklist } from "@/features/onboarding/OnboardingChecklist";
 import { DashboardSkeleton } from "./DashboardSkeleton";
+import { AgendaSummary } from "./AgendaSummary";
 import { ROICard } from "./ROICard";
 import { LossAlertsCard } from "./LossAlertsCard";
 import { BotoxVialCard } from "@/features/vials/BotoxVialCard";
@@ -147,49 +148,8 @@ export function DashboardPage() {
         </Link>
       </section>
 
-      {/* UX: o número que a profissional veio ver (lucro do mês) vem primeiro. */}
-      {/* Resumo Financeiro do Mês (Visão Executiva) */}
-      <AsyncBoundary
-        query={dashboardQuery}
-        skeleton={<p>Carregando resumo do mês…</p>}
-        empty={
-          <EmptyState
-            tone="first-run"
-            title="Nenhuma venda registrada ainda"
-            body="Registre sua primeira venda para ver o faturamento e lucro do mês."
-          />
-        }
-        isEmpty={(d) => !d.has_any_data}
-      >
-        {(dashboard) => (
-          <section className={styles.section} aria-label="Resumo Financeiro do Mês">
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>Resumo Financeiro deste Mês</h2>
-              <Link to="/relatorios" className={styles.sectionLink}>
-                <span>Ver relatórios detalhados</span>
-                <IconArrowRight width="14" height="14" />
-              </Link>
-            </div>
-
-            {/* Card de Conquistas Mensais ("Seu Mês no Bolso") */}
-            <MonthlyAchievementsCard
-              scope={clinicScope.scope}
-              professionalId={clinicScope.professional_id}
-            />
-
-            {renderMonthlyKpis(dashboard)}
-
-            {/* ROI do Motor de Retenção */}
-            <ROICard params={dashboardParams} />
-
-            {/* AI-04: só do próprio profissional (a regra do backend é por conta) */}
-            {clinicScope.scope === "me" && <LossAlertsCard />}
-          </section>
-        )}
-      </AsyncBoundary>
-
-      {/* Checklist de primeiro acesso (não bloqueante) */}
-      <OnboardingChecklist hasAnySale={Boolean(dashboardQuery.data?.has_any_data)} />
+      {/* Agenda primeiro: consultas de hoje e novos agendamentos a confirmar */}
+      <AgendaSummary todayCount={todaySessions.length} todayLoading={todayAgendaQuery.isLoading} />
 
       {/* Foco Operacional de Hoje */}
       <div className={styles.todayGrid}>
@@ -440,6 +400,51 @@ export function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* UX: o número que a profissional veio ver (lucro do mês) vem primeiro. */}
+      {/* Resumo Financeiro do Mês (Visão Executiva) */}
+      <AsyncBoundary
+        query={dashboardQuery}
+        skeleton={<p>Carregando resumo do mês…</p>}
+        empty={
+          <EmptyState
+            tone="first-run"
+            title="Nenhuma venda registrada ainda"
+            body="Registre sua primeira venda para ver o faturamento e lucro do mês."
+          />
+        }
+        isEmpty={(d) => !d.has_any_data}
+      >
+        {(dashboard) => (
+          <section className={styles.section} aria-label="Resumo Financeiro do Mês">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>Resumo Financeiro deste Mês</h2>
+              <Link to="/relatorios" className={styles.sectionLink}>
+                <span>Ver relatórios detalhados</span>
+                <IconArrowRight width="14" height="14" />
+              </Link>
+            </div>
+
+            {/* Card de Conquistas Mensais ("Seu Mês no Bolso") */}
+            <MonthlyAchievementsCard
+              scope={clinicScope.scope}
+              professionalId={clinicScope.professional_id}
+            />
+
+            {renderMonthlyKpis(dashboard)}
+
+            {/* ROI do Motor de Retenção */}
+            <ROICard params={dashboardParams} />
+
+            {/* AI-04: só do próprio profissional (a regra do backend é por conta) */}
+            {clinicScope.scope === "me" && <LossAlertsCard />}
+          </section>
+        )}
+      </AsyncBoundary>
+
+      {/* Checklist de primeiro acesso (não bloqueante) */}
+      <OnboardingChecklist hasAnySale={Boolean(dashboardQuery.data?.has_any_data)} />
+
 
 
       {/* Alerta Inteligente de Insumos Críticos & Frascos de Botox Abertos */}

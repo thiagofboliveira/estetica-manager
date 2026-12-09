@@ -40,6 +40,12 @@ def list_bookings(
     return [BookingOut.model_validate(b) for b in bookings]
 
 
+@router.get("/pending", response_model=list[BookingOut])
+def list_pending_bookings(svc: BookingSvc) -> list[BookingOut]:
+    """Agendamentos futuros ainda não confirmados (inbox da página inicial)."""
+    return [BookingOut.model_validate(b) for b in svc.list_pending()]
+
+
 @router.patch("/{booking_id}", response_model=BookingOut)
 def update_booking(
     booking_id: UUID,

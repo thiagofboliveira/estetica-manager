@@ -10,7 +10,16 @@ from typing import Annotated
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    status,
+)
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -47,6 +56,7 @@ from app.services.booking_service import (
 )
 from app.services.event_service import EventService
 from app.services.financial_settings_service import FinancialSettingsService
+from app.services.push_service import notify_new_booking
 from app.services.session_service import SessionService
 
 router = APIRouter(prefix="/public", tags=["public-agenda"])
@@ -290,6 +300,7 @@ def create_public_booking(
     slug: str,
     body: PublicBookingCreate,
     _rate_limit: PublicBookingRateLimit,
+    background: BackgroundTasks,
 ) -> PublicBookingOut:
     """Cria um agendamento público sem necessidade de senha para o paciente."""
     prof_id, prof_name, _, prof_slug, *_ = _resolve_slug(slug)
@@ -356,8 +367,14 @@ def create_public_booking(
         event_svc = EventService(event_repo)
         event_svc.track(EventName.PUBLIC_BOOKING_CREATED, payload={"booking_id": str(booking.id)})
         event_svc.track_first(EventName.FIRST_PUBLIC_BOOKING_RECEIVED, payload={"booking_id": str(booking.id)})
-
-
+        # Push roda depois da resposta (e do commit): falha dele não afeta a paciente.
+        background.add_task(
+            notify_new_booking,
+            prof_id,
+            body.patient_name.strip(),
+            proc.name,
+            booking.scheduled_at,
+        )
 
         return PublicBookingOut(
             id=booking.id,

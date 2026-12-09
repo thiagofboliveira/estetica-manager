@@ -109,6 +109,13 @@ class Settings(BaseSettings):
     # em produção o lembrete sai sem link e a rota pública responde 503.
     LINK_SIGNING_SECRET: str | None = None
 
+    # Web Push (aviso de agendamento novo com o app fechado). Par de chaves
+    # gerado por scripts/generate_vapid_keys.py. Sem as três, o push fica
+    # desligado (a rota de chave pública responde 503) e o resto do app segue.
+    VAPID_PUBLIC_KEY: str | None = None
+    VAPID_PRIVATE_KEY: str | None = None
+    VAPID_SUBJECT: str | None = None
+
     # Opcionais, só para tests/test_supabase_auth_integration.py (B-03):
     # credenciais de um usuário REAL do Supabase Auth deste projeto, para
     # provar o caminho JWKS de _decode() com um JWT genuíno, não um mock.

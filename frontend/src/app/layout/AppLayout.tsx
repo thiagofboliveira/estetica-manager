@@ -16,6 +16,7 @@ import {
   IconX,
 } from "@/ui/icons";
 import { ThemeToggle } from "@/ui/ThemeToggle";
+import { useNewBookingAlerts } from "@/features/agenda/useNewBookingAlerts";
 import { PWAInstallBanner } from "@/ui/PWAInstallBanner";
 import styles from "./AppLayout.module.css";
 
@@ -25,6 +26,7 @@ export function AppLayout() {
   const isAdmin = user?.role === "admin";
   const isGlobalAdmin = user?.role === "superadmin";
   const [drawerOpen, setDrawerOpen] = useState(false);
+  useNewBookingAlerts();
 
   // Com o drawer aberto a página de trás não rola: no Android, rolar a página
   // esconde a barra de endereço e muda a altura da tela por baixo do menu.
