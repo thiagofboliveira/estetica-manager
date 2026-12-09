@@ -23,6 +23,7 @@ from app.models.financial_settings import (
     SplitBase,
 )
 from app.models.fixed_expense import ExpensePeriodicity, FixedExpense
+from app.models.impersonation_audit import ImpersonationAudit
 from app.models.loyalty import LoyaltyTransaction, LoyaltyTransactionType
 from app.models.patient import Patient
 from app.models.patient_photo import PatientPhoto, PhotoType
@@ -51,6 +52,7 @@ from app.models.vial import OpenVial, VialStatus
 
 __all__ = [
     "AIUsage",
+    "ImpersonationAudit",
     "Base",
     "TenantModel",
     "TimestampMixin",

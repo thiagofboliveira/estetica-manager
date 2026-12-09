@@ -1,3 +1,4 @@
+import { impersonationHeaders } from "@/lib/auth/impersonation";
 import { getSessionToken, refreshSessionToken, signOutSession } from "@/lib/auth/session";
 
 const BASE = import.meta.env.VITE_API_URL;
@@ -54,6 +55,7 @@ async function request<T>(path: string, opts: Opts = {}, isRetry = false): Promi
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(isPublic ? {} : impersonationHeaders()),
       ...opts.headers,
     },
   });

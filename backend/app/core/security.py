@@ -5,17 +5,22 @@ body (ver ../../ENGENHARIA.md, invariante I2). Esta é a única origem de
 tenant na aplicação inteira.
 """
 
+import logging
 from functools import lru_cache
 from uuid import UUID
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 
 from app.core.config import settings
 
 _bearer = HTTPBearer(auto_error=True)
+
+logger = logging.getLogger(__name__)
+
+IMPERSONATE_HEADER = "X-Impersonate-User"
 
 
 @lru_cache(maxsize=1)
@@ -93,15 +98,42 @@ def _decode(token: str) -> dict:
         ) from exc
 
 
+def _authorize_impersonation(actor_id: UUID, target_id: UUID) -> None:
+    """Só um Super Admin ativo pode agir como outro usuário, e o alvo precisa existir.
+
+    Falha com 404 para alvo inexistente e 403 para quem não é Super Admin.
+    """
+    from app.db.session import unsafe_session_without_tenant
+    from app.repositories.user import UserRepository
+
+    with unsafe_session_without_tenant("impersonation: validar ator e alvo") as db:
+        repo = UserRepository(db)
+        actor = repo.get_by_id(actor_id)
+        if (
+            actor is None
+            or not actor.is_active
+            or (actor.role != "superadmin" and not actor.is_superuser)
+        ):
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, "Apenas Super Admin pode ver como outro usuário"
+            )
+        if repo.get_by_id(target_id) is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Usuário não encontrado")
+
+
 def get_current_professional_id(
     creds: HTTPAuthorizationCredentials = Depends(_bearer),
+    x_impersonate_user: str | None = Header(default=None, alias=IMPERSONATE_HEADER),
 ) -> UUID:
     """ÚNICA origem de professional_id na aplicação inteira.
 
     O `sub` do Supabase é o auth.users.id. Assumimos mapeamento 1:1
-    User <-> Professional — se o produto ganhar multi-profissional
-    (visão, Estágio 3), este é o único ponto que muda: uma consulta
-    resolvendo user_id -> professional_id.
+    User <-> Professional.
+
+    Exceção única e explícita (I2): o Super Admin pode enviar
+    `X-Impersonate-User`. O ator continua vindo do JWT validado; o header só
+    é honrado depois de provar no banco que o ator é Super Admin e que o alvo
+    existe. Um header de não-Super Admin dá 403, nunca é ignorado em silêncio.
     """
     claims = _decode(creds.credentials)
 
@@ -109,6 +141,28 @@ def get_current_professional_id(
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Role não autorizada")
 
     try:
-        return UUID(claims["sub"])
+        actor_id = UUID(claims["sub"])
     except (KeyError, ValueError) as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Claim sub inválido") from exc
+
+    if not x_impersonate_user:
+        return actor_id
+
+    try:
+        target_id = UUID(x_impersonate_user)
+    except ValueError as exc:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "X-Impersonate-User inválido"
+        ) from exc
+
+    # Ver como si mesmo (visão de gerente da própria clínica) é um no-op.
+    if target_id == actor_id:
+        return actor_id
+
+    # Token já impersonado (dev) não encadeia outra impersonação.
+    if claims.get("impersonated_by"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Impersonação não encadeia")
+
+    _authorize_impersonation(actor_id, target_id)
+    logger.info("impersonation actor=%s target=%s", actor_id, target_id)
+    return target_id

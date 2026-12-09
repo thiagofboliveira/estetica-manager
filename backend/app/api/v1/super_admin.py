@@ -1,8 +1,16 @@
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, status
+from pydantic import BaseModel
 
-from app.api.deps import GlobalSuperAdminUser, SystemClinicSvc, SystemUserSvc
+from app.api.deps import (
+    GlobalSuperAdminUser,
+    SystemClinicSvc,
+    SystemDbSession,
+    SystemUserSvc,
+)
+from app.models.impersonation_audit import ImpersonationAudit
+from app.repositories.user import UserRepository
 from app.schemas.clinic import ClinicCreateInput, ClinicOutput, ClinicUpdateInput
 from app.schemas.user import UserCreateInput, UserOutput, UserUpdateInput
 from app.services.user_service import UserServiceError
@@ -244,3 +252,29 @@ def update_global_user(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
+
+
+# ==============================================================================
+# "Ver como" — auditoria. O acesso em si é o header X-Impersonate-User
+# (app/core/security.py); este endpoint registra o início da visão.
+# ==============================================================================
+
+
+class ImpersonationStartInput(BaseModel):
+    target_user_id: UUID
+
+
+@router.post("/impersonation", status_code=status.HTTP_204_NO_CONTENT)
+def start_impersonation(
+    body: ImpersonationStartInput,
+    superadmin: GlobalSuperAdminUser,
+    session: SystemDbSession,
+) -> None:
+    """Registra que o Super Admin passou a ver como outro usuário.
+
+    Sessão de plataforma (sem tenant): o alvo costuma ser de OUTRA clínica, que
+    o RLS esconderia de uma sessão de tenant.
+    """
+    if UserRepository(session).get_by_id(body.target_user_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Usuário não encontrado")
+    session.add(ImpersonationAudit(actor_id=superadmin.id, target_id=body.target_user_id))

@@ -1,3 +1,4 @@
+import { impersonationHeaders } from "@/lib/auth/impersonation";
 import { getSessionToken } from "@/lib/auth/session";
 
 const BASE = import.meta.env.VITE_API_URL;
@@ -10,6 +11,7 @@ export async function downloadCsv(
   const res = await fetch(`${BASE}/export/${type}.csv`, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...impersonationHeaders(),
     },
   });
 
