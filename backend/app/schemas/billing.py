@@ -89,6 +89,8 @@ class SubscriptionStatusOut(OutputSchema):
     days_left_in_trial: int
     is_trial_active: bool
     is_subscription_active: bool
+    # Passe livre do Super Admin: usa sem assinatura paga e sem aviso de teste vencido.
+    is_free_pass: bool = False
     current_period_start: datetime | None = None
     current_period_end: datetime | None = None
     invoice_url: str | None = None

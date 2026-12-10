@@ -22,6 +22,7 @@ class ClinicService:
                     "email": c.email,
                     "plan": c.plan,
                     "is_active": c.is_active,
+                    "free_pass": c.free_pass,
                     "users_count": users_count,
                     "created_at": c.created_at,
                     "updated_at": c.updated_at,
@@ -42,6 +43,7 @@ class ClinicService:
         phone: str | None = None,
         email: str | None = None,
         plan: str = "standard",
+        free_pass: bool = False,
     ) -> Clinic:
         clinic = Clinic(
             id=uuid4(),
@@ -51,6 +53,7 @@ class ClinicService:
             email=email.strip().lower() if email else None,
             plan=plan.strip(),
             is_active=True,
+            free_pass=free_pass,
         )
         return self._clinic_repo.add(clinic)
 
@@ -63,6 +66,7 @@ class ClinicService:
         email: str | None = None,
         plan: str | None = None,
         is_active: bool | None = None,
+        free_pass: bool | None = None,
     ) -> Clinic:
         clinic = self.get_clinic(clinic_id)
 
@@ -78,6 +82,8 @@ class ClinicService:
             clinic.plan = plan.strip()
         if is_active is not None:
             clinic.is_active = is_active
+        if free_pass is not None:
+            clinic.free_pass = free_pass
 
         self._clinic_repo.flush()
         return clinic

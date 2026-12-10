@@ -13,6 +13,9 @@ export function TrialCountdownBanner() {
 
   if (isLoading || isError || !status) return null;
 
+  // Passe livre (Super Admin): não há teste nem cobrança a lembrar.
+  if (status.is_free_pass) return null;
+
   // Se já tem assinatura ativa paga, não precisa exibir o countdown de trial
   if (status.is_subscription_active && !status.is_trial_active) {
     return null;

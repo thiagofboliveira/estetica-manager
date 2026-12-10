@@ -64,6 +64,8 @@ export type SubscriptionStatus = {
   days_left_in_trial: number;
   is_trial_active: boolean;
   is_subscription_active: boolean;
+  /** Passe livre do Super Admin: não paga e não vê o aviso de teste. */
+  is_free_pass?: boolean;
   current_period_start?: string | null;
   current_period_end?: string | null;
   invoice_url?: string | null;

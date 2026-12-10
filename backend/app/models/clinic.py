@@ -24,3 +24,8 @@ class Clinic(Base, TimestampMixin):
     email: Mapped[str | None] = mapped_column(nullable=True)
     plan: Mapped[str] = mapped_column(default="standard", nullable=False)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
+    # Passe livre: concedido à mão pelo Super Admin (parceiras, cortesias). A clínica
+    # usa o produto sem assinatura paga e sem o aviso de teste vencido.
+    free_pass: Mapped[bool] = mapped_column(
+        default=False, server_default="false", nullable=False
+    )

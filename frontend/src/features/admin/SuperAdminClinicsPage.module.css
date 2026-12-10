@@ -411,3 +411,36 @@
     padding: 11px;
   }
 }
+
+.freePassBadge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.freePassToggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.freePassToggle input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.freePassHint {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}

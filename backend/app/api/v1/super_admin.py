@@ -48,6 +48,7 @@ def create_clinic(
         phone=body.phone,
         email=body.email,
         plan=body.plan,
+        free_pass=body.free_pass,
     )
     return ClinicOutput(
         id=clinic.id,
@@ -57,6 +58,7 @@ def create_clinic(
         email=clinic.email,
         plan=clinic.plan,
         is_active=clinic.is_active,
+        free_pass=clinic.free_pass,
         users_count=0,
         created_at=clinic.created_at,
         updated_at=clinic.updated_at,
@@ -81,6 +83,7 @@ def get_clinic_detail(
             email=clinic.email,
             plan=clinic.plan,
             is_active=clinic.is_active,
+            free_pass=clinic.free_pass,
             users_count=users_count,
             created_at=clinic.created_at,
             updated_at=clinic.updated_at,
@@ -109,6 +112,7 @@ def update_clinic(
             email=body.email,
             plan=body.plan,
             is_active=body.is_active,
+            free_pass=body.free_pass,
         )
         users_count = service._clinic_repo.count_users(clinic.id)
         return ClinicOutput(
@@ -119,6 +123,7 @@ def update_clinic(
             email=clinic.email,
             plan=clinic.plan,
             is_active=clinic.is_active,
+            free_pass=clinic.free_pass,
             users_count=users_count,
             created_at=clinic.created_at,
             updated_at=clinic.updated_at,
@@ -148,6 +153,7 @@ def deactivate_clinic(
             email=clinic.email,
             plan=clinic.plan,
             is_active=clinic.is_active,
+            free_pass=clinic.free_pass,
             users_count=users_count,
             created_at=clinic.created_at,
             updated_at=clinic.updated_at,

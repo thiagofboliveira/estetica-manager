@@ -38,7 +38,7 @@ def _service(sub, coupon=None, reserve_ok=True, asaas_error: Exception | None = 
     sub_repo, coupon_repo, clinic_repo, asaas = (MagicMock() for _ in range(4))
     sub_repo.get_by_clinic_id.return_value = sub
     clinic_repo.get_by_id.return_value = SimpleNamespace(
-        name="Clínica", document="123", phone="11999999999"
+        name="Clínica", document="123", phone="11999999999", free_pass=False
     )
     coupon_repo.get_by_code.return_value = coupon
     coupon_repo.increment_redemption.return_value = reserve_ok
@@ -139,7 +139,7 @@ def _svc_sem_assinatura(clinic_created_at):
     sub_repo, coupon_repo, clinic_repo = MagicMock(), MagicMock(), MagicMock()
     sub_repo.get_by_clinic_id.return_value = None
     sub_repo.add.side_effect = lambda s: s
-    clinic_repo.get_by_id.return_value = SimpleNamespace(created_at=clinic_created_at)
+    clinic_repo.get_by_id.return_value = SimpleNamespace(created_at=clinic_created_at, free_pass=False)
     return BillingService(sub_repo, coupon_repo, clinic_repo, MagicMock()), sub_repo
 
 
@@ -387,7 +387,7 @@ def test_clinica_nova_ganha_30_dias_de_teste():
     """PV-07: com ~10 atendimentos/mês, 14 dias não fecham um ciclo de uso."""
     svc, _, _ = _service(None)
     criada = datetime.now(UTC) - timedelta(days=1)
-    svc._clinic_repo.get_by_id.return_value = SimpleNamespace(created_at=criada)
+    svc._clinic_repo.get_by_id.return_value = SimpleNamespace(created_at=criada, free_pass=False)
     svc._sub_repo.add.side_effect = lambda s: s
     sub = svc.get_or_create_subscription(uuid4())
     assert sub.trial_ends_at - sub.trial_started_at == timedelta(days=30)

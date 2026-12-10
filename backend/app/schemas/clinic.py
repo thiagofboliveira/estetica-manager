@@ -13,6 +13,7 @@ class ClinicCreateInput(InputSchema):
     phone: str | None = Field(default=None, max_length=50)
     email: EmailStr | None = None
     plan: str = Field(default="standard", max_length=50)
+    free_pass: bool = False
 
     @field_validator("document", "phone", "email", mode="before")
     @classmethod
@@ -29,6 +30,7 @@ class ClinicUpdateInput(InputSchema):
     email: EmailStr | None = None
     plan: str | None = Field(default=None, max_length=50)
     is_active: bool | None = None
+    free_pass: bool | None = None
 
     @field_validator("name", "document", "phone", "email", "plan", mode="before")
     @classmethod
@@ -46,6 +48,7 @@ class ClinicOutput(OutputSchema):
     email: str | None
     plan: str
     is_active: bool
+    free_pass: bool = False
     users_count: int = 0
     created_at: datetime
     updated_at: datetime

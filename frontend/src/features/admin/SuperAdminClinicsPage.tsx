@@ -14,6 +14,7 @@ interface ClinicItem {
   email: string | null;
   plan: string;
   is_active: boolean;
+  free_pass: boolean;
   users_count: number;
   created_at: string;
 }
@@ -34,6 +35,7 @@ export function SuperAdminClinicsPage() {
   const [formPhone, setFormPhone] = useState("");
   const [formEmail, setFormEmail] = useState("");
   const [formPlan, setFormPlan] = useState("standard");
+  const [formFreePass, setFormFreePass] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
@@ -61,6 +63,7 @@ export function SuperAdminClinicsPage() {
     setFormPhone("");
     setFormEmail("");
     setFormPlan("standard");
+    setFormFreePass(false);
     setModalError(null);
     setIsModalOpen(true);
   }
@@ -72,6 +75,7 @@ export function SuperAdminClinicsPage() {
     setFormPhone(clinic.phone || "");
     setFormEmail(clinic.email || "");
     setFormPlan(clinic.plan || "standard");
+    setFormFreePass(clinic.free_pass);
     setModalError(null);
     setIsModalOpen(true);
   }
@@ -92,6 +96,7 @@ export function SuperAdminClinicsPage() {
       phone: formPhone.trim() || null,
       email: formEmail.trim() || null,
       plan: formPlan,
+      free_pass: formFreePass,
     };
 
     try {
@@ -198,6 +203,11 @@ export function SuperAdminClinicsPage() {
                         <span style={{ textTransform: "capitalize", fontWeight: 600, fontSize: "13px" }}>
                           {c.plan}
                         </span>
+                        {c.free_pass && (
+                          <span className={styles.freePassBadge} title="Usa sem pagar: concedido pelo Super Admin">
+                            🎟️ Passe livre
+                          </span>
+                        )}
                       </td>
                       <td>
                         <span className={c.is_active ? styles.statusActive : styles.statusInactive}>
@@ -253,6 +263,11 @@ export function SuperAdminClinicsPage() {
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>Plano:</span>
                       <span className={styles.planBadge}>{c.plan}</span>
+                      {c.free_pass && (
+                        <span className={styles.freePassBadge} title="Usa sem pagar: concedido pelo Super Admin">
+                          🎟️ Passe livre
+                        </span>
+                      )}
                     </div>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>Usuários:</span>
@@ -374,6 +389,22 @@ export function SuperAdminClinicsPage() {
                   <option value="pro">Pro</option>
                   <option value="enterprise">Enterprise</option>
                 </select>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label className={styles.freePassToggle}>
+                  <input
+                    type="checkbox"
+                    checked={formFreePass}
+                    onChange={(e) => setFormFreePass(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Passe livre</strong>
+                    <span className={styles.freePassHint}>
+                      A clínica usa sem pagar e não vê o aviso de teste vencido.
+                    </span>
+                  </span>
+                </label>
               </div>
 
               <div className={styles.modalFooter}>

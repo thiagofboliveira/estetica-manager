@@ -162,8 +162,11 @@ class BillingService:
             sub.status in (SubscriptionStatus.PAST_DUE, SubscriptionStatus.PAST_DUE.value)
             and now <= grace_base + timedelta(days=PAST_DUE_GRACE_DAYS)
         )
+        clinic = self._clinic_repo.get_by_id(clinic_id)
+        is_free_pass = clinic is not None and clinic.free_pass is True
         is_subscription_active = (
-            sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value)
+            is_free_pass
+            or sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value)
             or is_trial_active
             or has_paid_period_left
             or in_grace
@@ -182,6 +185,7 @@ class BillingService:
             days_left_in_trial=days_left,
             is_trial_active=is_trial_active,
             is_subscription_active=is_subscription_active,
+            is_free_pass=is_free_pass,
             current_period_start=sub.current_period_start,
             current_period_end=sub.current_period_end,
             invoice_url=sub.invoice_url,
