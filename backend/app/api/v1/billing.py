@@ -12,6 +12,8 @@ from app.api.deps import (
     BillingSvc,
     CouponValidateRateLimit,
     CurrentUser,
+    DbSession,
+    can_manage_billing,
 )
 from app.core.config import settings
 from app.schemas.billing import (
@@ -40,6 +42,7 @@ def list_plans() -> list[PlanOut]:
 @router.get("/status", response_model=SubscriptionStatusOut)
 def get_subscription_status(
     current_user: CurrentUser,
+    session: DbSession,
     svc: BillingSvc,
 ) -> SubscriptionStatusOut:
     """Consulta o status da assinatura e dias restantes de trial da clínica logada."""
@@ -48,7 +51,10 @@ def get_subscription_status(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Usuário não vinculado a uma clínica",
         )
-    return svc.get_status(current_user.clinic_id)
+    out = svc.get_status(current_user.clinic_id)
+    return out.model_copy(
+        update={"can_manage": can_manage_billing(current_user, session)}
+    )
 
 
 @router.post("/coupons/validate", response_model=CouponValidateOut)
@@ -107,7 +113,8 @@ def cancel_subscription(
             detail="Usuário não vinculado a uma clínica",
         )
     try:
-        return svc.cancel(current_user.clinic_id)
+        # Quem chegou aqui passou por BillingManager.
+        return svc.cancel(current_user.clinic_id).model_copy(update={"can_manage": True})
     except ValueError as err:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(err)) from err
     except Exception as err:

@@ -43,6 +43,10 @@ export function CancelSubscriptionCard() {
     <div style={boxStyle}>
       <strong>Sua assinatura está ativa</strong>
       {data.current_period_end && <span> · renova em {fmtDate(data.current_period_end)}</span>}
+      {!data.can_manage ? (
+        // CR-48: o servidor recusaria (403); não oferecer o botão.
+        <p style={{ margin: "0.75rem 0 0" }}>Só a administradora da clínica pode cancelar o plano.</p>
+      ) : (
       <div style={{ marginTop: "0.75rem" }}>
         {!confirming ? (
           <button type="button" onClick={() => setConfirming(true)}>
@@ -71,6 +75,7 @@ export function CancelSubscriptionCard() {
           </p>
         )}
       </div>
+      )}
     </div>
   );
 }

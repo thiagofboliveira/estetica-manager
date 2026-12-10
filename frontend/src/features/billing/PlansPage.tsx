@@ -49,13 +49,18 @@ const CYCLE_DETAILS: Record<
 export function PlansPage() {
   const { user } = useAuth();
   // Quem já usou ou superou o teste (expirada, ativa ou cancelada) não vê a promessa de dias grátis.
-  const { data: billing } = useQuery({
+  const { data: billing, isPending: billingPending } = useQuery({
     queryKey: ["billing-status"],
     queryFn: getSubscriptionStatus,
     enabled: Boolean(user),
     retry: false,
   });
   const trialExpired = Boolean(billing) && !billing?.is_trial_active;
+  // CR-48: não oferecer um checkout que o servidor vai recusar (409 com plano
+  // ativo, 403 sem permissão). Se o status falhar, o formulário aparece e o
+  // servidor continua barrando.
+  const alreadyActive = billing?.status === "ACTIVE";
+  const cannotManage = Boolean(billing) && !billing?.can_manage;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inactive = searchParams.get("inativa") === "1";
@@ -150,7 +155,8 @@ export function PlansPage() {
     }
   }
 
-  if (isLoading) {
+  // `enabled: false` (sem login) deixa isPending preso em true: só espera o status de quem está logado.
+  if (isLoading || (user && billingPending)) {
     return (
       <div className={styles.container}>
         <div style={{ textAlign: "center", padding: "4rem" }}>
@@ -242,11 +248,23 @@ export function PlansPage() {
     );
   }
 
+  // Plano já pago: a página vira só o status (e o cancelamento, para quem pode).
+  if (alreadyActive) {
+    return (
+      <div className={styles.container}>
+        <CancelSubscriptionCard />
+      </div>
+    );
+  }
+
   return (
     <div className={styles.container}>
       {inactive && (
         <div role="alert" style={{ padding: 16, borderRadius: 12, marginBottom: 16, border: "1px solid #b4473c", background: "rgba(180, 71, 60,.08)" }}>
-          <strong>Sua assinatura está inativa.</strong> Escolha um plano abaixo para voltar a usar o sistema.
+          <strong>Sua assinatura está inativa.</strong>{" "}
+          {cannotManage
+            ? "Peça à administradora da clínica para escolher um plano."
+            : "Escolha um plano abaixo para voltar a usar o sistema."}{" "}
           Seus dados continuam guardados.
         </div>
       )}
@@ -345,6 +363,16 @@ export function PlansPage() {
 
       {/* Caixa de Checkout & Forma de Pagamento */}
       <div className={styles.checkoutSection}>
+        {cannotManage ? (
+          <div role="status">
+            <h2 className={styles.sectionHeading}>Quem contrata o plano</h2>
+            <p style={{ margin: 0 }}>
+              Só a administradora da clínica pode contratar ou trocar o plano. A assinatura vale para
+              todas as profissionais da clínica.
+            </p>
+          </div>
+        ) : (
+        <>
         <h2 className={styles.sectionHeading}>Finalizar Assinatura</h2>
 
         <form onSubmit={handleCheckout}>
@@ -506,6 +534,8 @@ export function PlansPage() {
             <span>Processamento seguro via Asaas Pagamentos • Cancele quando quiser</span>
           </div>
         </form>
+        </>
+        )}
       </div>
 
       {/* Lista de Recursos Incluídos */}

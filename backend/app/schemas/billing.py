@@ -92,3 +92,6 @@ class SubscriptionStatusOut(OutputSchema):
     current_period_start: datetime | None = None
     current_period_end: datetime | None = None
     invoice_url: str | None = None
+    # Quem consulta pode contratar/trocar/cancelar o plano da clínica (CR-48).
+    # A tela usa só para esconder a ação; quem decide é `require_billing_manager`.
+    can_manage: bool = False

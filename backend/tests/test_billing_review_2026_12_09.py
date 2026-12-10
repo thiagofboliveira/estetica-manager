@@ -313,6 +313,28 @@ def test_autonoma_com_papel_user_continua_podendo_gerir_o_plano():
 
 
 @needs_db
+def test_status_diz_quem_pode_gerir_o_plano():
+    """CR-48: a tela esconde o checkout de quem receberia 403. O `can_manage`
+    do status tem de bater com a regra de `require_billing_manager`."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    client = TestClient(app)
+    _, (admin, colega) = _provision_clinic(["admin", "user"])
+    _, (autonoma,) = _provision_clinic(["user"])
+
+    def can_manage(email: str) -> bool:
+        resp = client.get("/api/v1/billing/status", headers=_token(client, email))
+        assert resp.status_code == 200
+        return resp.json()["can_manage"]
+
+    assert can_manage(admin[1]) is True
+    assert can_manage(colega[1]) is False
+    assert can_manage(autonoma[1]) is True
+
+
+@needs_db
 def test_trava_de_linha_real_e_releitura_do_valor_confirmado():
     from app.db.session import unsafe_session_without_tenant
     from app.repositories.subscription_repository import SubscriptionRepository

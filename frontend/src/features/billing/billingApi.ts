@@ -67,6 +67,8 @@ export type SubscriptionStatus = {
   current_period_start?: string | null;
   current_period_end?: string | null;
   invoice_url?: string | null;
+  /** Pode contratar/trocar/cancelar o plano da clínica. Só esconde a ação; o servidor decide (403). */
+  can_manage: boolean;
 };
 
 export async function getPlans(): Promise<Plan[]> {
