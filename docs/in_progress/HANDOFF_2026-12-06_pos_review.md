@@ -32,7 +32,7 @@ Nada foi enviado ao remoto: ~21 commits locais desde `7702207^`. **Revisar com `
 | `CR-20` | Ligar `ENFORCE_SUBSCRIPTION=true` | `[ ]` | CR-33 | Em dev, a clínica semeada (>14 dias) passaria a receber 402. Só ligar junto com `UX-02` |
 | `OPS-01` | Confirmar `FORWARDED_ALLOW_IPS` em produção | `[ ]` | deploy | Atrás do proxy, o rate limit por IP pode valer para a plataforma inteira; checar nos logs que o IP real chega |
 | `OPS-02` | Rodar o CI uma vez | `[ ]` | push | O job cria o banco `estetica_test` como `postgres`; se falhar, suspeitar de criação de banco ou grants de `estetica_app` (o erro do alembic agora aparece completo) |
-| `OPS-03` | Clicar o cancelamento de assinatura contra a API real | `[~]` | CR-32 | A tela `CancelSubscriptionCard` só passou em `tsc`/`vitest` — "tela pronta" exige tela clicada **Parcial:** clicado no navegador com a API real e Asaas **simulado** (dev): checkout → webhook → ACTIVE → "Cancelar assinatura" → `POST /billing/cancel` 200 → CANCELED no Postgres. Falta repetir no sandbox do Asaas (`CR-32`). **09/12:** `POST /billing/cancel` validado contra o sandbox real (assinatura `deleted` no Asaas); ainda falta clicar o card na tela. |
+| `OPS-03` | Clicar o cancelamento de assinatura contra a API real | `[x]` | CR-32 | **09/12:** card clicado em Chromium a 390px contra a API real: a administradora cancela ("Assinatura cancelada. Você continua com acesso até…") e o Postgres fica `CANCELED`; a profissional comum recebe o motivo do 403. O `DELETE /subscriptions` foi validado no sandbox real do Asaas pela API (CR-32) |
 | `OPS-04` | Rodar 1 worker até haver escala | `[ ]` | — | O rate limit é em memória por processo (`CR-24`) |
 
 ## Decisões de produto pendentes
