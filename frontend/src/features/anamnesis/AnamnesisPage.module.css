@@ -351,6 +351,20 @@
   color: var(--text-h, #111827);
 }
 
+.modalPdfBtn {
+  min-height: 40px;
+  padding: 6px 14px;
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--accent, #3b5846);
+  background: transparent;
+  color: var(--accent, #3b5846);
+  cursor: pointer;
+}
+
 .modalCloseBtn {
   background: transparent;
   border: none;

@@ -14,6 +14,8 @@ import { usePageParam } from "@/lib/hooks/usePageParam";
 import { Pagination } from "@/ui/Pagination";
 import type { AnamnesisQuestion, AnamnesisSubmission } from "./api";
 import { QuestionModal } from "./QuestionModal";
+import { printAnamnesisPdf } from "./exportPdf";
+import { useAuth } from "@/lib/auth/AuthContext";
 import {
   IconPlus,
   IconCopy,
@@ -32,6 +34,7 @@ import { escapeToClose, focusModal } from "@/ui/modalA11y";
 const SUBMISSIONS_PAGE_SIZE = 10;
 
 export function AnamnesisPage() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"questions" | "submissions">("questions");
   const [editingQuestion, setEditingQuestion] = useState<AnamnesisQuestion | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -375,6 +378,16 @@ export function AnamnesisPage() {
                     : "—"}
                 </p>
               </div>
+              <button
+                type="button"
+                className={styles.modalPdfBtn}
+                onClick={() =>
+                  printAnamnesisPdf(selectedSubmission, questions, user?.clinic_name ?? null)
+                }
+                title="Abre a impressão — escolha 'Salvar como PDF'"
+              >
+                Baixar PDF
+              </button>
               <button
                 type="button"
                 className={styles.modalCloseBtn}
