@@ -80,6 +80,7 @@ Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_L
 | [`BACKLOG_IA.md`](pending/BACKLOG_IA.md) | IA dentro do produto: rascunho de mensagem de retorno, resumo semanal narrado, alerta de prejuízo (AI-01 a AI-05) | A IA só lê números da API e escreve texto; nunca calcula dinheiro |
 | [`BACKLOG_FILTROS_E_LAYOUT.md`](pending/BACKLOG_FILTROS_E_LAYOUT.md) | Filtros, sidebar, carrosséis, reengajamento (E1-E6) | ✅ Entregue — só `F6-05` aberto (decisão de escopo) |
 | [`BACKLOG_PAGINACAO.md`](pending/BACKLOG_PAGINACAO.md) | Paginação compartilhada e tela de venda (PG-01..PG-12) | ✅ Entregue — PG-01..PG-12, conferido no Chrome com a API real |
+| [`BACKLOG_ANALISE_UX_2026-12-10.md`](pending/BACKLOG_ANALISE_UX_2026-12-10.md) | Análise de UX externa: 19 bugs (`RB`), agenda (`RA`), venda e caixa (`RV`), WhatsApp automático (`RW`), ficha (`RC`), relacionamento (`RR`), navegação (`RN`), página pública (`RP`), diferenciais (`RD`), SaaS (`RS`) | Auditado no código em 2026-12-10; 3 fases com portões |
 
 **As 4 lacunas do `BACKLOG_VERSAO_COMPLETA.md`** — reauditadas em 2026-09-04:
 

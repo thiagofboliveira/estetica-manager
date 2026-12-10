@@ -1,0 +1,173 @@
+# Backlog — Análise de UX, melhorias e diferenciais (2026-12-10)
+
+**Origem:** relatório "Lumina Manager: análise de UX, melhorias e diferenciais" (Claude Doc, 2026-12-10), feito navegando `luminamanager.com` como **super admin na visão da Clínica Fabiana**, sem testar o celular.
+
+**Auditoria antes de escrever (2026-12-10):** cada bug do relatório foi conferido no código. O relatório foi escrito de fora; parte do que ele aponta já existe, e parte é efeito da visão de super admin, não da tela que a profissional usa. A coluna **Nota** diz qual é qual.
+
+> ⚠️ **Efeito da visão de super admin.** A API age sempre no tenant do JWT (I2). Com o super admin olhando a clínica de outra pessoa, os horários livres são calculados para o tenant do login, e as ações dos cards de outra profissional ficam escondidas de propósito (`isOwn`, commit `9bcc611`). Por isso `RB-01`, `RB-03` e parte de `RB-02` **precisam ser reproduzidos com a login da própria profissional** antes de virar correção.
+
+Status: `[ ]` TODO · `[~]` WIP · `[x]` DONE · `[!]` BLOCKED · `[-]` adiado · `[?]` reproduzir antes de corrigir
+
+---
+
+## Ordem de execução e portões
+
+A ordem vem do relatório e faz sentido: lembrete automático em cima de agenda que oferece horário ocupado só multiplica o erro.
+
+| Fase | Épicos | Portão para avançar |
+|---|---|---|
+| **1 — Base (30 dias)** | `RB` P0/P1, `RA`, `RV` (venda ligada ao atendimento) | A Clínica Fabiana usa **só o Lumina** (sem caderno nem outro app) por 2 semanas seguidas |
+| **2 — Automação** | `RW` (lembrete e sinal), `RV` (caixa), `RC` | 5 clínicas pagando **e** taxa de faltas medida em queda depois dos lembretes |
+| **3 — Diferenciais** | `RD`, `RR`, `RP`, `RS` | — |
+
+Lastro na entrevista (`docs/produto/ENTREVISTA.md`): no-show ~20% e ~10 atendimentos/mês. Por isso lembrete automático (`RW`) é o item de maior retorno depois da base. Ele ataca diretamente a perda que a cliente zero mediu.
+
+---
+
+## Já entregue (o relatório não sabia)
+
+| Item do relatório | Estado | Evidência |
+|---|---|---|
+| Cancelar atendimento pelo card | `[x]` | `a6ae50e`. `tests/test_cancel_appointment.py` cobre: a sessão volta ao saldo do pacote, a reserva sai da agenda |
+| Notificação de "nova reserva pelo link" (PWA) | `[x]` | `3a550dd`. Web Push com o app fechado; `tests/test_push.py`. **Falta conferir num aparelho real** |
+| Ações Confirmar, Concluir e Falta no card | `[x]` | Existem em `VisualTimelineAgenda.tsx`. Ficam escondidas só em item de outra profissional (`9bcc611`) |
+| Registrar quem usou "Entrar como" e quando | `[x]` | `52382e7`, tabela `impersonation_audit`, `tests/test_impersonation.py`. **"O que alterou" não é registrado** → `RS-02` |
+| Exportar anamnese em PDF | `[x]` | `76a2077`. Falta conferir no navegador |
+| Validar faixas de parcelas sobrepostas | `[x]` | `payment_fee_rule_service._validate_no_overlap` já barra sobreposição **dentro da mesma forma de pagamento**. Ver `RB-09` |
+| Código de indicação da paciente | `[~]` | `patients.referral_code` e `referred_by_id` existem. Falta o link próprio e o crédito automático ao comparecer (`RR-05`) |
+
+---
+
+## RB — Bugs do relatório (19)
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RB-01` | P0. Cards da agenda "sem ação nenhuma" | `[?]` | — | As ações **existem**. O revisor olhou como super admin itens de outra profissional, e lá as ações são escondidas de propósito. Reproduzir com a login da Fabiana. Se confirmar, a tela precisa explicar por que não há ação ("agenda de outra profissional"), em vez de mostrar o card mudo |
+| `RB-02` | P0. Modo Ocupado oferece horários que já passaram | `[ ]` | — | **Confirmado no código:** `AgendaService.get_free_slots` nunca descarta os horários de hoje anteriores a agora. Às 18h31 oferecia o dia inteiro. A parte "ofereceu as 10h ocupadas" provavelmente é a visão de super admin (ver aviso no topo) |
+| `RB-03` | P0. Página pública oferece horário que a agenda mostra ocupado | `[?]` | RB-02 | O cálculo junta sessões e reservas do tenant (`get_agenda`), então o encaixe duplo não aparece no código. O próprio relatório pede para conferir a profissional. Reproduzir com o link da Fabiana; se confirmar, é P0 de verdade |
+| `RB-04` | P0. Alerta clínico mostra a pergunta, não a resposta | `[ ]` | — | **Confirmado:** `anamnesis_service` grava `risk_alerts.append(q.title)`. A ficha mostra "Possui alguma alergia...?" em vez de "Alergia: látex". **Induz a erro clínico** |
+| `RB-05` | P0. Anamnese na ficha lista "no / yes / no" sem as perguntas, em inglês | `[ ]` | — | Mesmo problema de `RB-04`, na exibição: a resposta crua `yes`/`no` vaza para a UI. Mostrar pergunta e resposta, em português |
+| `RB-06` | P1. O mesmo agendamento aparece como "Confirmado" e "Reserva provisória" | `[ ]` | — | Uma reserva confirmada mostra os dois selos; na lista, só "provisória". Para a profissional, os dois parecem contraditórios. Definir um selo só por estado |
+| `RB-07` | P1. Atendimento que passou continua "Agendado" | `[ ]` | — | O sistema não pede o desfecho (concluiu, faltou). Sessão sem desfecho não gera retorno (I6) nem baixa de estoque, então a fila de retorno fica cega. Avaliar o `NoShowAlert` atual antes de criar algo novo |
+| `RB-08` | P1. Relatório "Próximos 30 dias" mostra 01/12 a 31/12 e esconde reservas | `[ ]` | — | O rótulo não bate com o intervalo. `AppointmentsReportTab` ainda trata o status `PROVISIONAL`, que o backend não usa mais (o certo é `SCHEDULED`); o front de agenda foi corrigido em `a6ae50e`, o de relatórios não |
+| `RB-09` | P1. Cinco faixas "1x (à vista)" com taxas diferentes | `[?]` | — | A sobreposição **é validada** por forma de pagamento. Cinco linhas "1x" são provavelmente Pix, débito, crédito, dinheiro e transferência. O problema real é de rótulo: a tela não mostra a forma de pagamento de cada faixa. Conferir com o dado da Fabiana |
+| `RB-10` | P1. Banner "degustação encerrada" numa clínica Enterprise ativa | `[ ]` | — | `TrialCountdownBanner` lê `billing-status` do usuário logado. Investigar se, sob "Entrar como", ele mostra o status do super admin em vez do status da clínica vista. Também corrigir "30 dias grátis" para quem já teve teste e o "Clínica Principal" fixo no menu |
+| `RB-11` | P1. "Sugerir mensagem" com IA cai sempre no texto padrão | `[ ]` | — | `AI_PROVIDER` é opcional e, sem ele, o sistema usa o texto fixo de propósito. Provavelmente falta configurar em produção (operação, não código). A tela deveria dizer "sugestão automática desligada" em vez de parecer erro |
+| `RB-12` | P1. A página de planos promete recursos que não existem | `[ ]` | RW-01 | Promete "assinatura eletrônica na tela" e "confirmação anti-no-show". A anamnese tem assinatura e TCLE (`signature_image`, `tcle_accepted`); a confirmação automática não existe. Ajustar a promessa ao que existe hoje: prometer o que não existe é o pior tipo de número errado |
+| `RB-13` | P2. "Inativas há 60 dias" inclui quem nunca fez procedimento; mensagem usa o nome completo | `[ ]` | — | São públicos diferentes, com mensagens diferentes (`RR-04`). Primeiro nome na mensagem: "Oi, Juliana!" |
+| `RB-14` | P2. Selo "Maturidade 100% • Alta performance" com R$ 0 no mês | `[ ]` | — | `OnboardingChecklist`. Um selo falso tira a credibilidade dos números verdadeiros da tela (corolário do princípio de produto) |
+| `RB-15` | P2. "7 dias" mostra 8 dias | `[ ]` | — | **Confirmado:** `AgendaView` faz `hoje + 7` com os dois extremos incluídos. Uma linha |
+| `RB-16` | P2. Formatação: "Quinta-Feira, 10 De Dezembro", "R$ 200.00", "0.0000%", "Economize 18.75%", datas ISO, "+ + Abrir Frasco", "#207/09/2026" | `[ ]` | — | Barato e visível. Dinheiro sempre por `formatBRL` e percentual por `formatRate` (I1); nunca `toFixed` |
+| `RB-17` | P2. Rota inexistente volta ao Início sem aviso; equipe mostra a mesma pessoa duas vezes | `[ ]` | — | `router.tsx` tem `path: "*"` → `Navigate /dashboard`. Criar uma página "não encontrada". O nome duplicado no seletor precisa do perfil ao lado (admin ou profissional) |
+| `RB-18` | P2. Início faz ~20 chamadas; telas ficam 2-3 s em "Carregando…" | `[ ]` | — | Um endpoint agregado para o Início e cache curto. Se a API estiver no plano gratuito do Render, a primeira chamada fria pesa mais que o código |
+| `RB-19` | P2. Ficha: letra "T" solta acima do nome e abas cortadas ("Clube V…") | `[ ]` | — | Avatar sem estilo. Em tela estreita, trocar as abas por um seletor |
+
+---
+
+## RA — Agenda e agendamento
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RA-01` | **Duração no procedimento** | `[ ]` | — | **Capacidade, não configuração.** Hoje só existe `slot_duration_minutes` global em `financial_settings`. Sem duração por procedimento, a agenda inteligente, o Modo Ocupado e os encaixes da página pública não funcionam. É o pré-requisito de metade deste épico; decidir antes de codar o resto |
+| `RA-02` | Novo agendamento com cliente do cadastro e procedimento do catálogo | `[ ]` | RA-01 | Hoje `NewBookingModal` só tem um campo de texto livre (`patient_name_hint`). Busca de cliente com cadastro rápido (nome e WhatsApp) no mesmo campo; o procedimento preenche duração, valor e profissional |
+| `RA-03` | Painel do agendamento ao tocar no card | `[ ]` | RA-02 | Mostra cliente, procedimento, valor e **alertas da anamnese** (depende de `RB-04`), com Confirmar, Concluir e cobrar, Faltou, Remarcar, Cancelar e WhatsApp num lugar só |
+| `RA-04` | Horário de funcionamento por dia, almoço, folgas, feriados e bloqueios avulsos | `[ ]` | — | **Capacidade (tabela nova).** Hoje existe só um início e um fim globais (`work_start_time`/`work_end_time`). A página pública oferece domingo |
+| `RA-05` | Grade de 15 ou 30 minutos, respeitando a duração | `[ ]` | RA-01 | A grade fixa de 1 hora trata limpeza de pele e drenagem como se ocupassem o mesmo tempo |
+| `RA-06` | Remarcar (escolher novo horário) a partir do card | `[ ]` | RA-03 | Hoje só a paciente remarca, pelo link dela. Depois disso: arrastar para remarcar, com aviso à cliente (fase 3) |
+| `RA-07` | Repetir agendamento (pacote de N sessões semanais) em um passo | `[ ]` | RA-02 | O pacote já cria as sessões, mas elas são agendadas uma a uma |
+| `RA-08` | Visão semanal em colunas e uma coluna por profissional na visão da clínica | `[-]` | RA-05 | Adiado para a fase 3: a cliente-alvo é autônoma |
+| `RA-09` | Esconder "Remoto/Videochamada" por padrão e tirar "(Provisório)" do botão principal | `[ ]` | — | Quase nenhum procedimento estético é remoto; "provisório" no título faz o agendamento parecer de mentira |
+| `RA-10` | Modo Ocupado: no máximo 3 opções na mensagem e um link para a cliente escolher | `[ ]` | RB-02, RA-01 | Uma lista de 20 horários passa a impressão de agenda vazia. Escolher o procedimento antes, para calcular encaixes corretos |
+
+## RV — Venda, caixa e financeiro
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RV-01` | **"Concluir e cobrar"** a partir do atendimento | `[ ]` | RA-03 | O ciclo agendar → atender → cobrar está quebrado; o relatório aponta isso como a falha principal. A venda já nasce com cliente, procedimento, profissional e valor. Dinheiro vive na `Sale`, nunca na `Session` (I5) |
+| `RV-02` | Pagamento dividido (parte Pix, parte cartão) | `[ ]` | — | **Capacidade:** hoje a venda tem uma forma de pagamento só. Desconto e parcelas **já existem** |
+| `RV-03` | Data retroativa na venda | `[ ]` | — | Lançar a venda de ontem esquecida. Cuidado com o snapshot (I3) e com o fuso (I4) |
+| `RV-04` | Recibo pelo WhatsApp e sugestão da data de retorno ao fechar a venda | `[ ]` | RV-01 | `PostSaleRebookingPrompt` já sugere o retorno; falta o recibo |
+| `RV-05` | Caixa do dia: entradas por forma de pagamento, saídas, a receber e fechamento | `[ ]` | RV-01 | **Capacidade.** Renomear "Financeiro" para "Configurações financeiras"; o Caixa é tela nova |
+| `RV-06` | Despesas fixas com total e vencimento; aceitar despesa variável | `[ ]` | — | — |
+| `RV-07` | Simulador com imposto (MEI ou Simples), comissão e custo da hora | `[ ]` | — | Sem isso, "precisão contábil" promete mais do que entrega (I7) |
+| `RV-08` | Relatórios: um gráfico mês a mês e uma tabela por procedimento, no lugar de 8 cards repetidos | `[ ]` | — | — |
+| `RV-09` | NFS-e como módulo opcional | `[-]` | — | Trinks e Gendo cobram à parte. Adiado: integração fiscal por município é investimento grande; só depois do portão da fase 2 |
+
+## RW — Confirmação e WhatsApp automático
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RW-00` | **Decisão: API oficial da Meta ou integração não oficial** | `[ ]` | — | Decisão de negócio, antes da técnica. A oficial cobra por mensagem de modelo e exige a conta comercial (BM); a não oficial é gratuita, mas pode bloquear o número da cliente. Recomendação do relatório: oficial, com custo embutido no plano e limite mensal. **Porta:** se o custo por mensagem não couber no plano de R$ 50, o lembrete fica restrito ao plano mais caro |
+| `RW-01` | Lembrete automático na véspera e 2 h antes, com Confirmar e Remarcar | `[ ]` | RW-00, RB-02 | **O recurso que mais reduz falta** (no-show de ~20% na entrevista). Hoje todo envio é clique a clique. Não existe agendador de tarefas (só `jobs/retention_health.py`); é preciso definir onde o job roda |
+| `RW-02` | A resposta da cliente muda o status na agenda sozinha | `[ ]` | RW-01 | A confirmação pelo link já existe (PV-01); falta pela resposta no WhatsApp |
+| `RW-03` | Sinal via Pix no agendamento público | `[ ]` | — | O Asaas já está integrado para assinaturas. Gendo, Belasis e InfinitePay cobram sinal. Medir a taxa de falta antes e depois |
+| `RW-04` | Lista de espera avisada quando alguém cancela | `[ ]` | RW-01 | Não existe hoje |
+| `RW-05` | Medir a taxa de faltas antes e depois dos lembretes | `[ ]` | RW-01 | **É o portão da fase 2.** Sem a medição, não há como saber se o lembrete funcionou |
+
+## RC — Ficha da cliente e prontuário
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RC-01` | Linha do tempo na ficha: atendimentos, vendas, pacotes, fotos, anamneses e mensagens | `[ ]` | — | O relatório diz que falta histórico |
+| `RC-02` | Alerta clínico no topo da ficha **e no card da agenda** | `[ ]` | RB-04 | A profissional vê o alerta antes de atender, não depois de abrir a ficha |
+| `RC-03` | Aviso de cliente duplicada (mesmo telefone) e opção de mesclar | `[ ]` | — | Não existe hoje. Mesclar mexe em vendas e retornos: tratar como capacidade |
+| `RC-04` | Telefone formatado (+55 87 98813-0231) | `[ ]` | — | — |
+| `RC-05` | Anamnese por procedimento (hoje uma ficha só para tudo) | `[ ]` | — | Ver se cabe em `BACKLOG_ANAMNESE_E_GESTAO_CLINICA.md` antes de duplicar |
+| `RC-06` | Foto de antes com a anterior em transparência, para repetir o ângulo | `[-]` | — | Fase 3 |
+| `RC-07` | Evolução ditada por voz, transcrita na ficha | `[-]` | — | Fase 3; ver `BACKLOG_IA.md` |
+
+## RR — Relacionamento e marketing
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RR-01` | Unificar "Quem chamar hoje?" e as abas de Disparos em uma tela de Relacionamento com filas | `[ ]` | — | As duas telas se sobrepõem. Filas: retorno, aniversário, inativas, pacotes parados |
+| `RR-02` | "Enviar para a próxima" no envio 1 a 1 | `[ ]` | — | Disparar em sequência sem voltar à lista. Economiza tempo, sem custo de API |
+| `RR-03` | Modelos de campanha por área (facial, corporal, depilação, harmonização) | `[ ]` | RD-04 | Hoje "Botox Day" aparece para quem não faz injetável |
+| `RR-04` | Separar "nunca fez procedimento" (lead) de "inativa" (ex-cliente) | `[ ]` | — | É a correção de `RB-13` no modelo. A mensagem certa é diferente para cada uma |
+| `RR-05` | Link próprio de indicação, com pontos creditados quando a amiga comparece | `[ ]` | — | `referral_code` e `referred_by_id` já existem; falta o link e o gatilho |
+| `RR-06` | Cuidados pós-procedimento ao concluir, pergunta de satisfação em 2 dias, pedido de avaliação no Google para quem respondeu bem | `[ ]` | RW-01 | Depende do envio automático. Campo de cuidados por procedimento não existe |
+| `RR-07` | Cruzar horários vagos com clientes na janela de retorno ("4 vagas na quinta, 6 clientes para chamar") | `[ ]` | RA-04, RR-01 | É a fila de retorno, que já existe, virando vaga preenchida. Base do diferencial `RD-01` |
+
+## RN — Navegação, Início e acabamento
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RN-01` | Menu em 5 itens (Hoje, Agenda, Clientes, Caixa, Relacionamento) e item Configurações | `[ ]` | RV-05 | Hoje "Financeiro" abre configurações e o Clube VIP está em dois lugares |
+| `RN-02` | Clube VIP num lugar só | `[ ]` | — | Existe em `/catalogo-vip` e numa aba de `/financeiro` |
+| `RN-03` | Início sem números repetidos: atendimentos com ação, uma linha de KPIs, "3 coisas para fazer agora" | `[ ]` | RB-18 | Faturamento, lucro e ponto de equilíbrio aparecem duas vezes. Parte da reorganização foi feita em 2026-12-09 (agenda no topo, atalhos de cadastro) |
+| `RN-04` | Meta sugerida pelo histórico (média de 3 meses + 10%) | `[ ]` | — | No lugar de botões fixos de R$ 5 mil a R$ 50 mil |
+| `RN-05` | "Pacientes" ou "clientes": uma opção nas configurações | `[ ]` | — | Configuração, não capacidade |
+| `RN-06` | Botão "Painel SaaS" só para super admin; "Avisos" com cara de interruptor | `[ ]` | — | — |
+| `RN-07` | Banner de fim de teste como faixa fina | `[ ]` | RB-10 | Hoje ocupa ~100 px em todas as telas |
+| `RN-08` | Barra inferior no celular (Hoje, Agenda, +, Clientes, Caixa) | `[ ]` | RN-01 | Ela usa o sistema em pé, entre atendimentos. O relatório não testou o celular |
+| `RN-09` | Tela "Meu dia" às 7h: atendimentos, quem não confirmou, alertas e materiais da ficha técnica | `[ ]` | RC-02 | — |
+
+## RP — Página pública de agendamento
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RP-01` | Nome fantasia e logo da clínica, não "Plataforma Lumina" | `[ ]` | — | — |
+| `RP-02` | Instagram, endereço com mapa, avaliações do Google, fotos reais | `[ ]` | — | O relatório diz que o campo do Google já existe na personalização; **não encontrei no backend**. Conferir antes |
+| `RP-03` | Duração, descrição e preparo de cada procedimento | `[ ]` | RA-01 | — |
+| `RP-04` | Esconder busca e lista quando houver poucos serviços | `[ ]` | — | Hoje são dois seletores para um serviço só |
+| `RP-05` | Depois de agendar: "Adicionar à agenda", política de cancelamento | `[ ]` | — | Remarcar e cancelar pelo link **já existem** (`/bookings/{id}/reschedule` e `/cancel`) |
+
+## RD — Diferenciais
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RD-01` | Agenda que se enche sozinha: vagas × janela de retorno, mensagem com horário oferecido | `[ ]` | RR-07, RW-01 | O diferencial mais forte do relatório: junta o que só o Lumina tem (fila de retorno) com automação |
+| `RD-02` | Secretária com IA no WhatsApp (módulo pago) | `[ ]` | RW-00, RW-01 | Responde preço, endereço, preparo e horários; passa para a profissional em reação, reclamação ou dúvida clínica. **A IA nunca calcula dinheiro** (regra de `BACKLOG_IA.md`) |
+| `RD-03` | Plano de tratamento com orçamento compartilhável e aceite que cria o pacote | `[ ]` | RW-03 | Aumenta o ticket e reduz a negociação no WhatsApp |
+| `RD-04` | Sistema adaptado por profissão (esteticista, biomédica, enfermeira, fisio, médica, dentista) | `[ ]` | — | Resolve o "posicionamento dividido": catálogo, campanhas, estoque e anamnese mudam por formação. Não sugerir injetável a quem não declarou fazer (Nota Técnica Anvisa 2/2024 suspensa em 23/09/2026, em reavaliação) |
+| `RD-05` | Estoque para quem não faz injetável (cosméticos de cabine, ácidos, cera, descartáveis, revenda) | `[ ]` | RD-04 | Hoje as categorias são só de injetáveis |
+| `RD-06` | Preço sugerido por região | `[-]` | — | R$ 180 por limpeza de pele não vale igual para São Paulo e Garanhuns. Adiado: falta fonte de dado confiável; um preço errado é pior que nenhum |
+| `RD-07` | Prontuário visual: mapa do rosto e do corpo, termo assinado no celular, PDF para a cliente | `[-]` | RC-06 | Fase 3 |
+
+## RS — Painel SaaS e operação
+
+| ID | Task | Status | Depende | Nota |
+|---|---|:--:|---|---|
+| `RS-01` | Métricas do negócio: MRR, clínicas em teste e dias restantes, último acesso, agendamentos e vendas por clínica, risco de cancelamento | `[ ]` | — | O produto mede o ROI da profissional com rigor e nada sobre si mesmo (corolário 3 da skill de escopo) |
+| `RS-02` | "Entrar como": registrar também **o que** foi alterado | `[ ]` | — | Quem e quando já são registrados (`52382e7`). Falta o quê, por LGPD |
+| `RS-03` | Configurar `AI_PROVIDER` em produção | `[ ]` | — | Operação. Fecha `RB-11` se for só isso |
