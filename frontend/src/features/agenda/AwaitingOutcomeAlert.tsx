@@ -4,6 +4,7 @@ import { toast } from "@/ui/ToastContext";
 import { IconAlertTriangle, IconCheck } from "@/ui/icons";
 import { useAwaitingOutcome, useScheduleSession, useUpdateBooking } from "./hooks";
 import type { AgendaItem } from "./api";
+import { saleUrlForBooking } from "./saleLink";
 import styles from "./NoShowAlert.module.css";
 
 const when = (iso: string) =>
@@ -42,11 +43,7 @@ export function AwaitingOutcomeAlert() {
   }
 
   function convert(item: AgendaItem) {
-    const params = new URLSearchParams({ booking_id: item.id });
-    if (item.patient_id) params.set("patient_id", item.patient_id);
-    if (item.patient_name) params.set("patient_name", item.patient_name);
-    if (item.procedure_id) params.set("procedure_id", item.procedure_id);
-    navigate(`/vendas/nova?${params.toString()}`);
+    navigate(saleUrlForBooking(item));
   }
 
   return (
@@ -84,7 +81,7 @@ export function AwaitingOutcomeAlert() {
                 </button>
               ) : (
                 <button type="button" className="button tap-target" onClick={() => convert(item)}>
-                  Converter em venda
+                  Concluir e cobrar
                 </button>
               )}
               <button

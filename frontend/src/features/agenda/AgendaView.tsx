@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-management/ClinicScopeSelector";
 import type { AgendaItem, SessionStatus } from "./api";
 import { useAgenda, useScheduleSession, useUpdateBooking } from "./hooks";
+import { saleUrlForBooking } from "./saleLink";
 import { VisualTimelineAgenda } from "./VisualTimelineAgenda";
 import { NewBookingModal } from "./NewBookingModal";
 import { confirmDialog } from "@/ui/confirmDialog";
@@ -96,18 +97,7 @@ export function AgendaView() {
   }
 
   function handleConvertBooking(booking: AgendaItem) {
-    const params = new URLSearchParams();
-    params.set("booking_id", booking.id);
-    if (booking.patient_id) {
-      params.set("patient_id", booking.patient_id);
-    }
-    if (booking.patient_name) {
-      params.set("patient_name", booking.patient_name);
-    }
-    if (booking.procedure_id) {
-      params.set("procedure_id", booking.procedure_id);
-    }
-    navigate(`/vendas/nova?${params.toString()}`);
+    navigate(saleUrlForBooking(booking));
   }
 
   return (

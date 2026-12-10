@@ -3,6 +3,7 @@ import type { AgendaItem, SessionStatus } from "./api";
 import { formatLocalDate } from "@/lib/format/date";
 import { IconCalendar, IconCheck, IconPlus, IconSparkles, IconAlertTriangle, IconWhatsApp } from "@/ui/icons";
 import { useConfirmSession } from "./hooks";
+import { chargeLabel } from "./saleLink";
 import { toast } from "@/ui/ToastContext";
 import styles from "./VisualTimelineAgenda.module.css";
 
@@ -535,7 +536,7 @@ export function VisualTimelineAgenda({
                                   className={styles.btnActionSmall}
                                   onClick={() => onConvertBooking(item)}
                                 >
-                                  💳 Converter em Venda
+                                  💳 {chargeLabel(item)}
                                 </button>
                               )}
 
@@ -688,7 +689,7 @@ export function VisualTimelineAgenda({
                         onClick={() => onConvertBooking(item)}
                         className="button button--secondary tap-target"
                       >
-                        💳 Converter em Venda
+                        💳 {chargeLabel(item)}
                       </button>
                     )}
 

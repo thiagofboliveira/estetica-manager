@@ -233,11 +233,13 @@ class SaleService:
         sale = self._sales.add(sale)
 
         # Se a venda veio de um booking, converte na mesma transação (TASK-034b, v7.1 §16.6)
+        booking_slot = None
         if dto.booking_id and self._bookings:
             booking = self._bookings.get_by_id(dto.booking_id)
             if booking:
                 booking.status = BookingStatus.CONVERTED
                 booking.sale_id = sale.id
+                booking_slot = booking
 
         for item_dto, item_result in zip(dto.items, result.items, strict=True):
             proc = procedures[item_dto.procedure_id]
@@ -268,6 +270,16 @@ class SaleService:
                     status=initial_status,
                     modality=proc.default_modality,
                 )
+                if booking_slot is not None:
+                    # O atendimento já tinha dia e hora: a primeira sessão herda o horário
+                    # (e a modalidade e a confirmação) da reserva. Sem isso a sessão nascia
+                    # sem data e o atendimento sumia da agenda ao ser cobrado.
+                    session.status = SessionStatus.SCHEDULED
+                    session.scheduled_at = booking_slot.scheduled_at
+                    session.modality = booking_slot.modality
+                    session.confirmed_at = booking_slot.confirmed_at
+                    session.confirmed_via = booking_slot.confirmed_via
+                    booking_slot = None
                 self._sessions.add(session)
 
             # Se for venda de PRODUTO e tiver insumos cadastrados, dá baixa imediata do estoque

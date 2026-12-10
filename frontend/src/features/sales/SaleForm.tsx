@@ -13,6 +13,7 @@ import { toast } from "@/ui/ToastContext";
 import { PatientPicker } from "./PatientPicker";
 import styles from "./SaleForm.module.css";
 import { useCreateSale } from "./hooks";
+import { useScheduleSession } from "@/features/agenda/hooks";
 import { PostSaleRebookingPrompt } from "./PostSaleRebookingPrompt";
 import type { Patient } from "@/features/patients/api";
 import type { Sale } from "./api";
@@ -39,12 +40,15 @@ export function SaleForm() {
   const patientIdParam = searchParams.get("patient_id");
   const procedureIdParam = searchParams.get("procedure_id");
   const patientNameParam = searchParams.get("patient_name");
+  // "Concluir e cobrar": a reserva já passou, então registrar a venda também conclui o atendimento.
+  const completeAfterSale = searchParams.get("complete") === "1";
 
   const preloadedPatientQuery = usePatient(patientIdParam || "");
   const searchPatientsQuery = usePatients(!patientIdParam && patientNameParam ? patientNameParam : "");
 
   const proceduresQuery = useProcedures();
   const createSale = useCreateSale();
+  const scheduleSession = useScheduleSession();
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [confirmedSale, setConfirmedSale] = useState<Sale | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -106,7 +110,18 @@ export function SaleForm() {
           booking_id: bookingId || null,
         });
         setConfirmedSale(sale);
-        toast.success("Venda registrada com sucesso!");
+        const sessionId = sale.sessions?.[0]?.id;
+        if (completeAfterSale && sessionId) {
+          try {
+            await scheduleSession.mutateAsync({ id: sessionId, payload: { status: "COMPLETED" } });
+            toast.success("Atendimento concluído e venda registrada!");
+          } catch {
+            // A venda já existe; o atendimento fica em "sem desfecho" na agenda.
+            toast.error("Venda registrada, mas não consegui concluir o atendimento. Conclua pela agenda.");
+          }
+        } else {
+          toast.success("Venda registrada com sucesso!");
+        }
       } catch (e) {
         setServerError(e instanceof ApiError ? e.message : "Não consegui registrar a venda. Tenta de novo?");
       }
