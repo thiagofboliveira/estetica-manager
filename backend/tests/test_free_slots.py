@@ -73,3 +73,31 @@ def test_drop_past_slots_so_afeta_hoje() -> None:
     assert drop_past_slots(slots, day=date(2026, 12, 10), now_local=agora) == [time(18)]
     assert drop_past_slots(slots, day=date(2026, 12, 11), now_local=agora) == slots
     assert drop_past_slots(slots, day=date(2026, 12, 9), now_local=agora) == []
+
+
+def test_duracao_do_procedimento_so_oferece_onde_cabe() -> None:
+    window = WorkWindow(start=time(8), end=time(12), slot_minutes=30, buffer_minutes=0)
+    # Compromisso das 09:00 que dura 90 min ocupa até 10:30.
+    occupied = [Occupied(start=time(9), minutes=90)]
+
+    padrao = compute_free_slots(occupied=occupied, window=window)
+    assert time(9) not in padrao and time(10) not in padrao  # ocupado de verdade
+
+    # Para encaixar 60 min: 08:30 invade o das 09:00; 11:30 estoura o expediente.
+    sessenta = compute_free_slots(occupied=occupied, window=window, duration_minutes=60)
+    assert sessenta == [time(8), time(10, 30), time(11)]
+
+
+def test_duracao_maior_que_o_expediente_nao_oferece_nada() -> None:
+    window = WorkWindow(start=time(8), end=time(12), slot_minutes=30, buffer_minutes=0)
+    assert compute_free_slots(occupied=[], window=window, duration_minutes=300) == []
+
+
+def test_sem_duracao_o_comportamento_antigo_continua() -> None:
+    window = WorkWindow(start=time(8), end=time(10), slot_minutes=30, buffer_minutes=0)
+    assert compute_free_slots(occupied=[], window=window) == [
+        time(8),
+        time(8, 30),
+        time(9),
+        time(9, 30),
+    ]

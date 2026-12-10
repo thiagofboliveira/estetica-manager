@@ -20,6 +20,8 @@ export type Procedure = {
   price: string;
   estimated_cost: string;
   return_interval_days: number | null;
+  /** null = usa o horário padrão da agenda. */
+  duration_minutes?: number | null;
   default_modality: Modality;
   is_active: boolean;
   is_invasive: boolean;
@@ -36,6 +38,7 @@ export type ProcedureCreateInput = {
   price: string;
   estimated_cost: string;
   return_interval_days?: number | null;
+  duration_minutes?: number | null;
   default_modality?: Modality;
   is_invasive?: boolean;
   session_plan?: SessionPlan;
@@ -51,6 +54,7 @@ export type ProcedureUpdateInput = Partial<
     | "price"
     | "estimated_cost"
     | "return_interval_days"
+    | "duration_minutes"
     | "default_modality"
     | "is_invasive"
     | "session_plan"

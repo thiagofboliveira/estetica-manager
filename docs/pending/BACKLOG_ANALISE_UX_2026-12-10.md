@@ -68,16 +68,16 @@ Lastro na entrevista (`docs/produto/ENTREVISTA.md`): no-show ~20% e ~10 atendime
 
 | ID | Task | Status | Depende | Nota |
 |---|---|:--:|---|---|
-| `RA-01` | **Duração no procedimento** | `[ ]` | — | **Capacidade, não configuração.** Hoje só existe `slot_duration_minutes` global em `financial_settings`. Sem duração por procedimento, a agenda inteligente, o Modo Ocupado e os encaixes da página pública não funcionam. É o pré-requisito de metade deste épico; decidir antes de codar o resto |
-| `RA-02` | Novo agendamento com cliente do cadastro e procedimento do catálogo | `[ ]` | RA-01 | Hoje `NewBookingModal` só tem um campo de texto livre (`patient_name_hint`). Busca de cliente com cadastro rápido (nome e WhatsApp) no mesmo campo; o procedimento preenche duração, valor e profissional |
+| `RA-01` | **Duração no procedimento** | `[x]` | — | **Entregue (migration `0048`).** `procedures.duration_minutes` opcional (5 a 480; vazio = horário padrão da agenda, sem valor inventado para o que já existe). O domínio puro de horários livres agora aloca cada compromisso pela duração do seu procedimento e só oferece onde o procedimento pedido cabe inteiro; Modo Ocupado, página pública, reserva e remarcação recebem `procedure_id`. 8 testes novos (3 puros, 5 contra o Postgres, incluindo reserva recusada com 409 quando não cabe). Formulário de procedimento tem o campo. Falta clicar. **Capacidade, não configuração.** Hoje só existe `slot_duration_minutes` global em `financial_settings`. Sem duração por procedimento, a agenda inteligente, o Modo Ocupado e os encaixes da página pública não funcionam. É o pré-requisito de metade deste épico; decidir antes de codar o resto |
+| `RA-02` | Novo agendamento com cliente do cadastro e procedimento do catálogo | `[~]` | RA-01 | **Código pronto, falta clicar com a API real.** O modal agora escolhe a cliente do cadastro (`PatientPicker`) ou um contato novo com nome e WhatsApp, e o procedimento do catálogo (mostra a duração). O backend já aceitava `patient_id`, `patient_phone` e `procedure_id`. Com isso o "Converter em venda" já leva cliente e procedimento. Sem teste automatizado do modal. Hoje `NewBookingModal` só tem um campo de texto livre (`patient_name_hint`). Busca de cliente com cadastro rápido (nome e WhatsApp) no mesmo campo; o procedimento preenche duração, valor e profissional |
 | `RA-03` | Painel do agendamento ao tocar no card | `[ ]` | RA-02 | Mostra cliente, procedimento, valor e **alertas da anamnese** (depende de `RB-04`), com Confirmar, Concluir e cobrar, Faltou, Remarcar, Cancelar e WhatsApp num lugar só |
 | `RA-04` | Horário de funcionamento por dia, almoço, folgas, feriados e bloqueios avulsos | `[ ]` | — | **Capacidade (tabela nova).** Hoje existe só um início e um fim globais (`work_start_time`/`work_end_time`). A página pública oferece domingo |
 | `RA-05` | Grade de 15 ou 30 minutos, respeitando a duração | `[ ]` | RA-01 | A grade fixa de 1 hora trata limpeza de pele e drenagem como se ocupassem o mesmo tempo |
 | `RA-06` | Remarcar (escolher novo horário) a partir do card | `[ ]` | RA-03 | Hoje só a paciente remarca, pelo link dela. Depois disso: arrastar para remarcar, com aviso à cliente (fase 3) |
 | `RA-07` | Repetir agendamento (pacote de N sessões semanais) em um passo | `[ ]` | RA-02 | O pacote já cria as sessões, mas elas são agendadas uma a uma |
 | `RA-08` | Visão semanal em colunas e uma coluna por profissional na visão da clínica | `[-]` | RA-05 | Adiado para a fase 3: a cliente-alvo é autônoma |
-| `RA-09` | Esconder "Remoto/Videochamada" por padrão e tirar "(Provisório)" do botão principal | `[ ]` | — | Quase nenhum procedimento estético é remoto; "provisório" no título faz o agendamento parecer de mentira |
-| `RA-10` | Modo Ocupado: no máximo 3 opções na mensagem e um link para a cliente escolher | `[ ]` | RB-02, RA-01 | Uma lista de 20 horários passa a impressão de agenda vazia. Escolher o procedimento antes, para calcular encaixes corretos |
+| `RA-09` | Esconder "Remoto/Videochamada" por padrão e tirar "(Provisório)" do botão principal | `[~]` | — | **Feito:** botão "Novo agendamento" (sem "Provisório"), título e texto do modal sem "provisório", remoto virou uma caixa de seleção em vez de dois botões grandes. **Falta:** esconder "Remoto" por padrão conforme o perfil da clínica. Quase nenhum procedimento estético é remoto; "provisório" no título faz o agendamento parecer de mentira |
+| `RA-10` | Modo Ocupado: no máximo 3 opções na mensagem e um link para a cliente escolher | `[~]` | RB-02, RA-01 | **Parte feita:** o Modo Ocupado escolhe o procedimento antes e só mostra horários em que ele cabe. **Falta:** no máximo 3 opções na mensagem e o link para a cliente escolher. Uma lista de 20 horários passa a impressão de agenda vazia. Escolher o procedimento antes, para calcular encaixes corretos |
 
 ## RV — Venda, caixa e financeiro
 
@@ -148,7 +148,7 @@ Lastro na entrevista (`docs/produto/ENTREVISTA.md`): no-show ~20% e ~10 atendime
 |---|---|:--:|---|---|
 | `RP-01` | Nome fantasia e logo da clínica, não "Plataforma Lumina" | `[ ]` | — | — |
 | `RP-02` | Instagram, endereço com mapa, avaliações do Google, fotos reais | `[ ]` | — | O relatório diz que o campo do Google já existe na personalização; **não encontrei no backend**. Conferir antes |
-| `RP-03` | Duração, descrição e preparo de cada procedimento | `[ ]` | RA-01 | — |
+| `RP-03` | Duração, descrição e preparo de cada procedimento | `[~]` | RA-01 | **Parte feita:** a duração aparece no cartão e na lista de procedimentos da página pública. Falta descrição curta e preparo. — |
 | `RP-04` | Esconder busca e lista quando houver poucos serviços | `[ ]` | — | Hoje são dois seletores para um serviço só |
 | `RP-05` | Depois de agendar: "Adicionar à agenda", política de cancelamento | `[ ]` | — | Remarcar e cancelar pelo link **já existem** (`/bookings/{id}/reschedule` e `/cancel`) |
 

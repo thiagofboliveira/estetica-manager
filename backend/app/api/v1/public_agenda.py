@@ -198,6 +198,7 @@ def _ensure_slot_available(
     when_utc: datetime,
     tz: ZoneInfo,
     exclude_booking_id: UUID | None = None,
+    procedure_id: UUID | None = None,
 ) -> None:
     """Só aceita horários que a grade da profissional realmente oferece.
 
@@ -206,7 +207,7 @@ def _ensure_slot_available(
     """
     local = when_utc.astimezone(tz)
     slots, _ = _build_agenda_service(session, prof_id).get_free_slots(
-        local.date(), exclude_item_id=exclude_booking_id
+        local.date(), exclude_item_id=exclude_booking_id, procedure_id=procedure_id
     )
     if local.time().replace(second=0, microsecond=0) not in slots:
         raise HTTPException(
@@ -241,6 +242,7 @@ def get_public_agenda_profile(
                 name=p.name,
                 price=p.price,
                 return_interval_days=p.return_interval_days,
+                duration_minutes=p.duration_minutes,
                 session_plan=p.session_plan.value,
                 image_url=p.image_url,
             )
@@ -265,6 +267,7 @@ def get_public_agenda_profile(
 def get_public_slots(
     slug: str,
     target_date: date = Query(..., alias="date"),
+    procedure_id: UUID | None = Query(default=None),
     _rate_limit: PublicQueryRateLimit = None,
 ) -> list[str]:
     """Retorna horários disponíveis no dia para agendamento público."""
@@ -277,7 +280,7 @@ def get_public_slots(
         if target_date < today_in_timezone(tz_name):
             return []
         agenda_svc = _build_agenda_service(session, prof_id)
-        slots, _ = agenda_svc.get_free_slots(target_date)
+        slots, _ = agenda_svc.get_free_slots(target_date, procedure_id=procedure_id)
         return [s.strftime("%H:%M") for s in slots]
 
 
@@ -332,7 +335,7 @@ def create_public_booking(
             select(Professional.id).where(Professional.id == prof_id).with_for_update()
         )
 
-        _ensure_slot_available(session, prof_id, scheduled_utc, tz)
+        _ensure_slot_available(session, prof_id, scheduled_utc, tz, procedure_id=proc.id)
 
         booking_svc = _build_booking_service(session, prof_id)
 
@@ -453,8 +456,14 @@ def reschedule_public_booking(
 
             new_time_utc = _normalize_to_utc(body.scheduled_at, tz) if body.scheduled_at else None
             if new_time_utc is not None:
+                current = booking_svc._bookings.get_by_id(booking_id)
                 _ensure_slot_available(
-                    session, prof_id, new_time_utc, tz, exclude_booking_id=booking_id
+                    session,
+                    prof_id,
+                    new_time_utc,
+                    tz,
+                    exclude_booking_id=booking_id,
+                    procedure_id=body.procedure_id or (current.procedure_id if current else None),
                 )
 
             booking = booking_svc.reschedule_by_token(

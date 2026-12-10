@@ -5,6 +5,8 @@ export type PublicProcedure = {
   name: string;
   price: string;
   return_interval_days: number | null;
+  /** null = a clínica usa o horário padrão da agenda. */
+  duration_minutes?: number | null;
   session_plan: string;
   image_url?: string | null;
 };
@@ -60,8 +62,11 @@ export const publicBookingApi = {
   getAgendaInfo: (slug: string) =>
     api.get<PublicProfessionalInfo>(`/public/agenda/${encodeURIComponent(slug)}`),
 
-  getSlots: (slug: string, date: string) =>
-    api.get<string[]>(`/public/agenda/${encodeURIComponent(slug)}/slots?date=${date}`),
+  getSlots: (slug: string, date: string, procedureId?: string) => {
+    const qs = new URLSearchParams({ date });
+    if (procedureId) qs.set("procedure_id", procedureId);
+    return api.get<string[]>(`/public/agenda/${encodeURIComponent(slug)}/slots?${qs.toString()}`);
+  },
 
   createBooking: (slug: string, payload: PublicBookingCreateInput) =>
     api.post<PublicBooking>(`/public/agenda/${encodeURIComponent(slug)}/bookings`, payload),

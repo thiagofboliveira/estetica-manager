@@ -56,6 +56,8 @@ class AgendaItemOut(OutputSchema):
     confirmed_at: datetime | None = None
     professional_id: UUID | None = None
     professional_name: str | None = None
+    # None = duração padrão da agenda (o procedimento não define a sua).
+    duration_minutes: int | None = None
 
 
 class UnconfirmedSessionOut(OutputSchema):

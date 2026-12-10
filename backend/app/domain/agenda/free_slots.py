@@ -5,9 +5,10 @@ de um dia a partir da janela de trabalho configurada e dos compromissos
 já ocupados (sessions + bookings, que o caller já buscou combinados via
 SessionService.get_agenda).
 
-Nenhuma entidade do domínio guarda duração hoje (Session/Booking só têm
-horário de início) — por decisão de escopo, todo compromisso ocupa
-exatamente `slot_minutes`, a mesma duração usada para os slots livres.
+Duração: o procedimento pode declarar a sua (`Occupied.minutes`); quem não
+declara ocupa `slot_minutes`, a duração padrão da janela. Quem pede horário
+informa a duração do que quer encaixar (`duration_minutes`): um atendimento de
+90 min só é oferecido onde cabem 90 min livres.
 """
 
 from dataclasses import dataclass
@@ -25,11 +26,22 @@ class WorkWindow:
 @dataclass(frozen=True)
 class Occupied:
     start: time
+    # None = duração padrão da janela (WorkWindow.slot_minutes).
+    minutes: int | None = None
 
 
-def compute_free_slots(*, occupied: list[Occupied], window: WorkWindow) -> list[time]:
+def compute_free_slots(
+    *,
+    occupied: list[Occupied],
+    window: WorkWindow,
+    duration_minutes: int | None = None,
+) -> list[time]:
+    """Horários livres. A grade anda de `slot_minutes` em `slot_minutes`; cada
+    horário oferecido precisa caber inteiro (`duration_minutes`, padrão =
+    `slot_minutes`) sem encostar nos compromissos nem no fim do expediente."""
     anchor = date(2000, 1, 1)
     slot_delta = timedelta(minutes=window.slot_minutes)
+    need_delta = timedelta(minutes=duration_minutes or window.slot_minutes)
     buffer_delta = timedelta(minutes=window.buffer_minutes)
 
     cursor = datetime.combine(anchor, window.start)
@@ -38,14 +50,16 @@ def compute_free_slots(*, occupied: list[Occupied], window: WorkWindow) -> list[
     blocked_ranges = [
         (
             datetime.combine(anchor, o.start) - buffer_delta,
-            datetime.combine(anchor, o.start) + slot_delta + buffer_delta,
+            datetime.combine(anchor, o.start)
+            + timedelta(minutes=o.minutes or window.slot_minutes)
+            + buffer_delta,
         )
         for o in occupied
     ]
 
     slots: list[time] = []
-    while cursor + slot_delta <= end_dt:
-        slot_end = cursor + slot_delta
+    while cursor + need_delta <= end_dt:
+        slot_end = cursor + need_delta
         overlaps = any(
             cursor < blocked_end and slot_end > blocked_start
             for blocked_start, blocked_end in blocked_ranges

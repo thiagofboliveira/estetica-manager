@@ -21,7 +21,7 @@ export function AgendaPage() {
           onClick={() => setShowBookingModal(true)}
           className="button tap-target"
         >
-          + Reservar Horário (Provisório)
+          + Novo agendamento
         </button>
       </header>
 

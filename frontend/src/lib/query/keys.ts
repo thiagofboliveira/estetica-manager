@@ -22,7 +22,8 @@ export const qk = {
     to: string,
     options?: { scope?: string; professional_id?: string },
   ) => [...qk.sessions(), { from, to, ...(options ?? {}) }] as const,
-  freeSlots: (date: string) => [...qk.sessions(), "free-slots", date] as const,
+  freeSlots: (date: string, procedureId?: string) =>
+    [...qk.sessions(), "free-slots", date, procedureId ?? null] as const,
   sales: () => [...qk.financial(), "sales"] as const,
 
   // Cadastros ficam FORA de financial: venda não invalida catálogo.

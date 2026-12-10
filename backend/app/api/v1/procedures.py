@@ -51,6 +51,7 @@ def _to_procedure_out(proc: Procedure) -> ProcedureOut:
         price=proc.price,
         estimated_cost=proc.estimated_cost,
         return_interval_days=proc.return_interval_days,
+        duration_minutes=proc.duration_minutes,
         default_modality=proc.default_modality,
         split_override=proc.split_override,
         is_active=proc.is_active,

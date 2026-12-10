@@ -40,6 +40,7 @@ class ProcedureCreate(InputSchema):
     price: str = Field(description="Valor decimal, ex: '150.00'")
     estimated_cost: str = Field(description="Valor decimal, ex: '40.00'")
     return_interval_days: int | None = Field(default=None, ge=0)
+    duration_minutes: int | None = Field(default=None, ge=5, le=480)
     default_modality: Modality = Modality.IN_PERSON
     split_override: str | None = Field(
         default=None,
@@ -92,6 +93,7 @@ class ProcedureUpdate(InputSchema):
     price: str | None = None
     estimated_cost: str | None = None
     return_interval_days: int | None = Field(default=None, ge=0)
+    duration_minutes: int | None = Field(default=None, ge=5, le=480)
     default_modality: Modality | None = None
     split_override: str | None = None
     is_active: bool | None = None
@@ -142,6 +144,7 @@ class ProcedureOut(OutputSchema):
     price: MoneyOut
     estimated_cost: MoneyOut
     return_interval_days: int | None
+    duration_minutes: int | None = None
     default_modality: Modality
     split_override: MoneyOut | None = None
     is_active: bool

@@ -32,6 +32,7 @@ class ProcedureService:
             price=money(dto.price),
             estimated_cost=money(dto.estimated_cost),
             return_interval_days=dto.return_interval_days,
+            duration_minutes=dto.duration_minutes,
             default_modality=dto.default_modality,
             split_override=money(dto.split_override)
             if dto.split_override is not None

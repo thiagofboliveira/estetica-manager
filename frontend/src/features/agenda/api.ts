@@ -21,6 +21,8 @@ export type AgendaItem = {
   patient_phone: string | null;
   procedure_id?: string | null;
   procedure_name: string;
+  /** null = duração padrão da agenda. */
+  duration_minutes?: number | null;
   scheduled_at: string;
   modality: Modality;
   status: string;
@@ -57,6 +59,8 @@ export type SessionUpdateInput = {
 export type BookingCreateInput = {
   patient_id?: string | null;
   patient_name_hint?: string | null;
+  patient_phone?: string | null;
+  procedure_id?: string | null;
   scheduled_at: string;
   modality?: Modality;
   note?: string | null;
@@ -111,8 +115,11 @@ export const sessionsApi = {
     item.type === "BOOKING"
       ? api.post<void>(`/bookings/${item.session_id}/confirm`, {})
       : api.post<void>(`/sessions/${item.session_id}/confirm`, {}),
-  getFreeSlots: (date: string) =>
-    api.get<FreeSlots>(`/free-slots?${new URLSearchParams({ date }).toString()}`),
+  getFreeSlots: (date: string, procedureId?: string) => {
+    const qs = new URLSearchParams({ date });
+    if (procedureId) qs.set("procedure_id", procedureId);
+    return api.get<FreeSlots>(`/free-slots?${qs.toString()}`);
+  },
 };
 
 

@@ -60,10 +60,10 @@ export function useUpdateBooking() {
   });
 }
 
-export function useFreeSlots(date: string) {
+export function useFreeSlots(date: string, procedureId?: string) {
   return useQuery({
-    queryKey: qk.freeSlots(date),
-    queryFn: () => sessionsApi.getFreeSlots(date),
+    queryKey: qk.freeSlots(date, procedureId),
+    queryFn: () => sessionsApi.getFreeSlots(date, procedureId),
     ...CACHE.MONEY,
     enabled: Boolean(date),
   });

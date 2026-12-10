@@ -17,6 +17,13 @@ const schema = z.object({
   price: z.string().refine((v) => Number(v) > 0, "Preço deve ser maior que zero"),
   estimated_cost: z.string(),
   return_interval_days: z.string().optional(),
+  duration_minutes: z
+    .string()
+    .optional()
+    .refine(
+      (v) => !v || (/^\d+$/.test(v) && Number(v) >= 5 && Number(v) <= 480),
+      "Duração entre 5 e 480 minutos",
+    ),
   default_modality: z.enum(["IN_PERSON", "REMOTE"]),
   is_invasive: z.boolean(),
   session_plan: z.enum(["SINGLE", "MULTIPLE"]),
@@ -58,6 +65,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
       price: initial?.price ?? ZERO,
       estimated_cost: initial?.estimated_cost ?? ZERO,
       return_interval_days: initial?.return_interval_days?.toString() ?? "",
+      duration_minutes: initial?.duration_minutes?.toString() ?? "",
       default_modality: (initial?.default_modality ?? "IN_PERSON") as Modality,
       is_invasive: initial?.is_invasive ?? false,
       session_plan: initial?.session_plan ?? "SINGLE",
@@ -615,6 +623,26 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               <input type="radio" value="REMOTE" {...register("default_modality")} /> 💻 Remoto / Videochamada
             </label>
           </fieldset>
+
+          <label className="form__field">
+            <span>Duração do atendimento (minutos)</span>
+            <input
+              {...register("duration_minutes")}
+              type="number"
+              inputMode="numeric"
+              min={5}
+              max={480}
+              placeholder="ex: 60"
+            />
+            {errors.duration_minutes && (
+              <span role="alert" className="form__error">
+                {errors.duration_minutes.message}
+              </span>
+            )}
+            <span style={{ fontSize: "0.76rem", color: "#6a6157" }}>
+              A agenda reserva esse tempo. Vazio = horário padrão da agenda.
+            </span>
+          </label>
 
           <label className="form__field">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "4px" }}>

@@ -69,14 +69,14 @@ export function BookingManagementPage() {
     setLoadingSlots(true);
     setSelectedSlot(null);
     publicBookingApi
-      .getSlots(booking.professional_slug, newDate)
+      .getSlots(booking.professional_slug, newDate, booking.procedure_id ?? undefined)
       .then((slots) => {
         setAvailableSlots(slots);
         if (slots.length > 0) setSelectedSlot(slots[0]);
       })
       .catch(() => setAvailableSlots([]))
       .finally(() => setLoadingSlots(false));
-  }, [isRescheduling, booking?.professional_slug, newDate]);
+  }, [isRescheduling, booking?.professional_slug, newDate, booking?.procedure_id]);
 
   const handleConfirmReschedule = async () => {
     if (!id || !token || !newDate || !selectedSlot) return;

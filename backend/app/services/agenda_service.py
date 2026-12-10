@@ -34,7 +34,10 @@ class AgendaService:
         self._professionals = professional_repo
 
     def get_free_slots(
-        self, day: date, exclude_item_id: UUID | None = None
+        self,
+        day: date,
+        exclude_item_id: UUID | None = None,
+        procedure_id: UUID | None = None,
     ) -> tuple[list, str]:
         settings = self._financial_settings.get_or_create_default()
         window = WorkWindow(
@@ -49,15 +52,29 @@ class AgendaService:
 
         agenda_items = self._sessions.get_agenda(day, day)
         occupied = [
-            Occupied(start=item.scheduled_at.astimezone(tz).time())
+            Occupied(
+                start=item.scheduled_at.astimezone(tz).time(),
+                minutes=item.duration_minutes,
+            )
             for item in agenda_items
             # Ao remarcar, o próprio agendamento não pode bloquear o novo horário.
             if exclude_item_id is None or item.id != exclude_item_id
         ]
 
-        slots = compute_free_slots(occupied=occupied, window=window)
+        slots = compute_free_slots(
+            occupied=occupied,
+            window=window,
+            duration_minutes=self._duration_of(procedure_id),
+        )
         # Horário que já passou nunca é "livre": o Modo Ocupado e a página
         # pública ofereciam o dia inteiro mesmo às 18h.
         slots = drop_past_slots(slots, day=day, now_local=datetime.now(tz))
         message = build_free_slots_message(slots) if slots else ""
         return slots, message
+
+    def _duration_of(self, procedure_id: UUID | None) -> int | None:
+        """Duração do procedimento pedido; None cai na duração padrão da agenda."""
+        if procedure_id is None:
+            return None
+        proc = self._sessions._procedures.get(procedure_id)
+        return proc.duration_minutes if proc else None

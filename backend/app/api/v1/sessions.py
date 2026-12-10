@@ -25,10 +25,14 @@ router = APIRouter(prefix="", tags=["sessions"])
 
 
 @router.get("/free-slots", response_model=FreeSlotsOut)
-def get_free_slots(svc: AgendaSvc, day: date = Query(alias="date")) -> FreeSlotsOut:
+def get_free_slots(
+    svc: AgendaSvc,
+    day: date = Query(alias="date"),
+    procedure_id: UUID | None = Query(default=None),
+) -> FreeSlotsOut:
     """Épico A — "Modo Ocupado" (roadmap 2026-09-02): horários livres do
     dia, com mensagem pronta pra colar no WhatsApp."""
-    slots, message = svc.get_free_slots(day)
+    slots, message = svc.get_free_slots(day, procedure_id=procedure_id)
     return FreeSlotsOut(slots=slots, message=message)
 
 

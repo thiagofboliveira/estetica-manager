@@ -337,6 +337,7 @@ class SessionService:
                     total_sessions=sale_item.quantity,
                     note=sess.notes,
                     confirmed_at=sess.confirmed_at,
+                    duration_minutes=proc.duration_minutes if proc else None,
                 )
             )
 
@@ -360,6 +361,7 @@ class SessionService:
                     status=b.status.value,
                     note=b.note,
                     confirmed_at=b.confirmed_at,
+                    duration_minutes=b.procedure.duration_minutes if b.procedure else None,
                 )
             )
 

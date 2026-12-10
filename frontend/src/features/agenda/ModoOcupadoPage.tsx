@@ -5,6 +5,7 @@ import { IconWhatsApp } from "@/ui/icons";
 import { toast } from "@/ui/ToastContext";
 import { formatLocalDate } from "@/lib/format/date";
 import { useFreeSlots } from "./hooks";
+import { useProcedures } from "@/features/procedures/hooks";
 import { NewBookingModal } from "./NewBookingModal";
 import styles from "./ModoOcupadoPage.module.css";
 
@@ -25,7 +26,10 @@ export function ModoOcupadoPage() {
   const [day, setDay] = useState<DayOption>("today");
   const [bookingSlot, setBookingSlot] = useState<string | null>(null);
   const date = useMemo(() => dateFor(day), [day]);
-  const query = useFreeSlots(date);
+  const [procedureId, setProcedureId] = useState("");
+  const proceduresQuery = useProcedures();
+  const services = (proceduresQuery.data ?? []).filter((p) => p.is_active && p.type === "SERVICE");
+  const query = useFreeSlots(date, procedureId || undefined);
 
   const copyMessage = async () => {
     if (!query.data?.message) return;
@@ -62,6 +66,22 @@ export function ModoOcupadoPage() {
           Amanhã
         </button>
       </div>
+
+      <label className="form__field" style={{ maxWidth: 420 }}>
+        <span>Para qual procedimento?</span>
+        <select value={procedureId} onChange={(e) => setProcedureId(e.target.value)}>
+          <option value="">Qualquer (horário padrão da agenda)</option>
+          {services.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+              {p.duration_minutes ? ` · ${p.duration_minutes} min` : ""}
+            </option>
+          ))}
+        </select>
+        <span style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
+          Só mostra os horários em que o procedimento cabe inteiro.
+        </span>
+      </label>
 
       <AsyncBoundary
         query={query}

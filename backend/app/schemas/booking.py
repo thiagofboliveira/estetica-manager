@@ -74,6 +74,7 @@ class PublicProcedureOut(OutputSchema):
     name: str
     price: Decimal
     return_interval_days: int | None = None
+    duration_minutes: int | None = None
     session_plan: str
     image_url: str | None = None
 

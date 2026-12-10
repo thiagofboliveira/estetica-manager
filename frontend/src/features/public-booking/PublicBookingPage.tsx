@@ -7,6 +7,7 @@ import {
 } from "./api";
 import { getProcedurePhoto } from "./procedureImages";
 import { formatBRL } from "@/lib/money/format";
+import { formatDuration } from "@/lib/format/duration";
 import { money } from "@/lib/money/money";
 import styles from "./PublicBookingPage.module.css";
 
@@ -105,7 +106,7 @@ export function PublicBookingPage() {
     setLoadingSlots(true);
     setSelectedSlot(null);
     publicBookingApi
-      .getSlots(slug, selectedDate)
+      .getSlots(slug, selectedDate, selectedProcedure?.id)
       .then((data) => {
         setSlots(data);
         if (data.length > 0) setSelectedSlot(data[0]);
@@ -113,7 +114,7 @@ export function PublicBookingPage() {
       .catch(() => setSlots([]))
       .finally(() => setLoadingSlots(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, selectedDate, step]);
+  }, [slug, selectedDate, step, selectedProcedure?.id]);
 
   // Gera os próximos 6 dias para seleção rápida
   const quickDays = useMemo(() => {
@@ -391,7 +392,7 @@ export function PublicBookingPage() {
                     <option value="">-- Ou escolha na lista suspensa --</option>
                     {profile.procedures.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name} ({formatBRL(money(p.price))})
+                        {p.name} ({formatBRL(money(p.price))}{p.duration_minutes ? ` · ${formatDuration(p.duration_minutes)}` : ""})
                       </option>
                     ))}
                   </select>
@@ -439,6 +440,11 @@ export function PublicBookingPage() {
 
                           <div className={styles.procBody}>
                             <h3 className={styles.procName}>{proc.name}</h3>
+                            {proc.duration_minutes ? (
+                              <span style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
+                                ⏱ {formatDuration(proc.duration_minutes)}
+                              </span>
+                            ) : null}
                             <div className={styles.procFooter}>
                               <span className={styles.procPrice}>
                                 {formatBRL(money(proc.price))}
