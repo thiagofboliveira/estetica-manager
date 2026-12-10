@@ -4,6 +4,7 @@ import { formatLocalDate } from "@/lib/format/date";
 import { IconCalendar, IconCheck, IconPlus, IconSparkles, IconAlertTriangle, IconWhatsApp } from "@/ui/icons";
 import { useConfirmSession } from "./hooks";
 import { chargeLabel } from "./saleLink";
+import { RiskAlertChip } from "./RiskAlertChip";
 import { toast } from "@/ui/ToastContext";
 import styles from "./VisualTimelineAgenda.module.css";
 
@@ -17,6 +18,7 @@ interface Props {
   onUpdateSessionStatus: (item: AgendaItem, status: SessionStatus) => void;
   onConvertBooking: (item: AgendaItem) => void;
   onCancelItem: (item: AgendaItem) => void;
+  onRescheduleItem: (item: AgendaItem) => void;
   onBookSlot: (slotDateTimeISO: string) => void;
   /** Na visão da clínica a agenda traz itens de outras profissionais; a API só age no tenant do JWT (I2). */
   currentProfessionalId?: string;
@@ -35,6 +37,7 @@ export function VisualTimelineAgenda({
   onUpdateSessionStatus,
   onConvertBooking,
   onCancelItem,
+  onRescheduleItem,
   onBookSlot,
   currentProfessionalId,
 }: Props) {
@@ -484,6 +487,7 @@ export function VisualTimelineAgenda({
                               {item.note && (
                                 <span className={styles.sessionProgress}>Obs: {item.note}</span>
                               )}
+                              <RiskAlertChip alerts={item.risk_alerts} />
                             </div>
 
                             <div className={styles.cardActions}>
@@ -565,6 +569,16 @@ export function VisualTimelineAgenda({
                                 <button
                                   type="button"
                                   className={styles.btnActionSmall}
+                                  onClick={() => onRescheduleItem(item)}
+                                >
+                                  <span>Remarcar</span>
+                                </button>
+                              )}
+
+                              {isOwn(item) && (item.type === "BOOKING" || item.status === "SCHEDULED" || item.status === "CONFIRMED") && (
+                                <button
+                                  type="button"
+                                  className={styles.btnActionSmall}
                                   onClick={() => onCancelItem(item)}
                                 >
                                   <span>Cancelar</span>
@@ -638,6 +652,7 @@ export function VisualTimelineAgenda({
                       <span>{item.procedure_name}{item.professional_name ? ` • ${item.professional_name}` : ""}</span>
                       {item.note && <span style={{ color: "var(--text-muted)", marginLeft: "8px" }}>Obs: {item.note}</span>}
                     </div>
+                    <RiskAlertChip alerts={item.risk_alerts} />
                   </div>
 
                   <div style={{ padding: "14px", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
@@ -711,6 +726,16 @@ export function VisualTimelineAgenda({
                           Falta
                         </button>
                       </div>
+                    )}
+
+                    {isOwn(item) && (item.type === "BOOKING" || item.status === "SCHEDULED" || item.status === "CONFIRMED") && (
+                      <button
+                        type="button"
+                        onClick={() => onRescheduleItem(item)}
+                        className="button button--ghost tap-target"
+                      >
+                        Remarcar
+                      </button>
                     )}
 
                     {isOwn(item) && (item.type === "BOOKING" || item.status === "SCHEDULED" || item.status === "CONFIRMED") && (

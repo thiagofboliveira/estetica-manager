@@ -18,6 +18,7 @@ from app.domain.sales.session_state_machine import SessionStatus, validate_trans
 from app.models.return_opportunity import ReturnOpportunity
 from app.models.session import Session
 from app.models.supply import MovementType, Supply, SupplyMovement
+from app.repositories.anamnesis import AnamnesisSubmissionRepository
 from app.repositories.booking import BookingRepository
 from app.repositories.patient import PatientRepository
 from app.repositories.procedure import ProcedureRepository
@@ -57,7 +58,9 @@ class SessionService:
         booking_repo: BookingRepository,
         return_opportunity_repo: ReturnOpportunityRepository | None = None,
         professional_repo: ProfessionalRepository | None = None,
+        anamnesis_repo: AnamnesisSubmissionRepository | None = None,
     ) -> None:
+        self._anamnesis = anamnesis_repo
         self._sessions = session_repo
         self._sale_items = sale_item_repo
         self._sales = sale_repo
@@ -88,6 +91,10 @@ class SessionService:
                     f"Aviso: Já existe atendimento agendado para o horário {dto.scheduled_at.isoformat()}."
                 )
 
+            if session.scheduled_at is not None and dto.scheduled_at != session.scheduled_at:
+                # Remarcou: a paciente confirmou o horário antigo, não este.
+                session.confirmed_at = None
+                session.confirmed_via = None
             session.scheduled_at = dto.scheduled_at
             if session.status == SessionStatus.PENDING:
                 validate_transition(session.status, SessionStatus.SCHEDULED)
@@ -365,8 +372,22 @@ class SessionService:
                 )
             )
 
+        self._attach_risk_alerts(agenda)
         agenda.sort(key=lambda item: item.scheduled_at)
         return agenda
+
+    def _attach_risk_alerts(self, agenda: list[AgendaItemOut]) -> None:
+        """Preenche risk_alerts dos itens com UMA consulta para a agenda inteira."""
+        if self._anamnesis is None or not agenda:
+            return
+        patient_ids = list({i.patient_id for i in agenda if i.patient_id})
+        booking_ids = [i.id for i in agenda if i.type == "BOOKING"]
+        by_patient, by_booking = self._anamnesis.risk_alerts_for(patient_ids, booking_ids)
+        for item in agenda:
+            alerts = list(by_patient.get(item.patient_id, [])) if item.patient_id else []
+            if item.type == "BOOKING":
+                alerts += [a for a in by_booking.get(item.id, []) if a not in alerts]
+            item.risk_alerts = alerts
 
     def list_awaiting_outcome(self, days_back: int = 30) -> list[AgendaItemOut]:
         """Atendimentos que já passaram e seguem "agendados": sem desfecho (concluído,

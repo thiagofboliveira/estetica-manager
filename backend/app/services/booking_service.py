@@ -147,6 +147,10 @@ class BookingService:
                 warnings.append(
                     f"Aviso: Já existe atendimento agendado para o horário {dto.scheduled_at.isoformat()}."
                 )
+            if dto.scheduled_at != booking.scheduled_at:
+                # Remarcou: a confirmação valia para o horário antigo.
+                booking.confirmed_at = None
+                booking.confirmed_via = None
             booking.scheduled_at = dto.scheduled_at
 
         if dto.status is not None and dto.status != booking.status:

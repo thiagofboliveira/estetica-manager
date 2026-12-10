@@ -8,6 +8,7 @@ import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-ma
 import type { AgendaItem, SessionStatus } from "./api";
 import { useAgenda, useScheduleSession, useUpdateBooking } from "./hooks";
 import { saleUrlForBooking } from "./saleLink";
+import { RescheduleModal } from "./RescheduleModal";
 import { VisualTimelineAgenda } from "./VisualTimelineAgenda";
 import { NewBookingModal } from "./NewBookingModal";
 import { confirmDialog } from "@/ui/confirmDialog";
@@ -42,6 +43,7 @@ export function AgendaView() {
 
   const [mode, setMode] = useState<ViewMode>("week");
   const [slotToBook, setSlotToBook] = useState<string | null>(null);
+  const [rescheduling, setRescheduling] = useState<AgendaItem | null>(null);
   const [monthCursor, setMonthCursor] = useState(() => new Date());
 
   const todayStr = formatLocalDate(new Date());
@@ -179,11 +181,14 @@ export function AgendaView() {
             onUpdateSessionStatus={handleUpdateSessionStatus}
             onConvertBooking={handleConvertBooking}
             onCancelItem={handleCancelItem}
+            onRescheduleItem={setRescheduling}
             onBookSlot={(slotDateTimeISO) => setSlotToBook(slotDateTimeISO)}
             currentProfessionalId={user?.id}
           />
         )}
       </AsyncBoundary>
+
+      {rescheduling && <RescheduleModal item={rescheduling} onClose={() => setRescheduling(null)} />}
 
       {slotToBook && (
         <NewBookingModal

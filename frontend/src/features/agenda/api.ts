@@ -23,6 +23,8 @@ export type AgendaItem = {
   procedure_name: string;
   /** null = duração padrão da agenda. */
   duration_minutes?: number | null;
+  /** Alertas clínicos da anamnese (ex.: "Possui alergia?: Sim"). */
+  risk_alerts?: string[];
   scheduled_at: string;
   modality: Modality;
   status: string;
@@ -115,9 +117,10 @@ export const sessionsApi = {
     item.type === "BOOKING"
       ? api.post<void>(`/bookings/${item.session_id}/confirm`, {})
       : api.post<void>(`/sessions/${item.session_id}/confirm`, {}),
-  getFreeSlots: (date: string, procedureId?: string) => {
+  getFreeSlots: (date: string, procedureId?: string, excludeItemId?: string) => {
     const qs = new URLSearchParams({ date });
     if (procedureId) qs.set("procedure_id", procedureId);
+    if (excludeItemId) qs.set("exclude_item_id", excludeItemId);
     return api.get<FreeSlots>(`/free-slots?${qs.toString()}`);
   },
 };

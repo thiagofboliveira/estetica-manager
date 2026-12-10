@@ -58,6 +58,8 @@ class AgendaItemOut(OutputSchema):
     professional_name: str | None = None
     # None = duração padrão da agenda (o procedimento não define a sua).
     duration_minutes: int | None = None
+    # Alertas clínicos da anamnese (ex.: "Possui alergia?: Sim"), para ver antes de atender.
+    risk_alerts: list[str] = []
 
 
 class UnconfirmedSessionOut(OutputSchema):

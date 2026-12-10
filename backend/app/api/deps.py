@@ -366,6 +366,7 @@ def get_session_service(
         booking_repo=BookingRepository(session, professional_id),
         return_opportunity_repo=ReturnOpportunityRepository(session, professional_id),
         professional_repo=ProfessionalRepository(session, professional_id),
+        anamnesis_repo=AnamnesisSubmissionRepository(session, professional_id),
     )
 
 

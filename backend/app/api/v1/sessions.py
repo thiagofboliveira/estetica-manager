@@ -29,10 +29,16 @@ def get_free_slots(
     svc: AgendaSvc,
     day: date = Query(alias="date"),
     procedure_id: UUID | None = Query(default=None),
+    exclude_item_id: UUID | None = Query(
+        default=None,
+        description="Ao remarcar: o próprio atendimento não bloqueia o novo horário.",
+    ),
 ) -> FreeSlotsOut:
     """Épico A — "Modo Ocupado" (roadmap 2026-09-02): horários livres do
     dia, com mensagem pronta pra colar no WhatsApp."""
-    slots, message = svc.get_free_slots(day, procedure_id=procedure_id)
+    slots, message = svc.get_free_slots(
+        day, exclude_item_id=exclude_item_id, procedure_id=procedure_id
+    )
     return FreeSlotsOut(slots=slots, message=message)
 
 

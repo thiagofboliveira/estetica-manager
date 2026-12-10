@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import joinedload
 
 from app.models.anamnesis import (
@@ -92,6 +92,42 @@ class AnamnesisSubmissionRepository(TenantRepository[AnamnesisSubmission]):
             .order_by(AnamnesisSubmission.created_at.desc())
         )
         return list(self._session.scalars(stmt))
+
+    def risk_alerts_for(
+        self, patient_ids: list[UUID], booking_ids: list[UUID]
+    ) -> tuple[dict[UUID, list[str]], dict[UUID, list[str]]]:
+        """Alertas clínicos das fichas já preenchidas, por paciente e por reserva.
+
+        Uma consulta só para a agenda inteira (evita N consultas, uma por card). A
+        ficha mais recente vem primeiro; alertas repetidos entre fichas aparecem uma vez.
+        """
+        if not patient_ids and not booking_ids:
+            return {}, {}
+        conditions = []
+        if patient_ids:
+            conditions.append(AnamnesisSubmission.patient_id.in_(patient_ids))
+        if booking_ids:
+            conditions.append(AnamnesisSubmission.booking_id.in_(booking_ids))
+        stmt = (
+            self._scoped()
+            .where(
+                AnamnesisSubmission.has_risk_alerts.is_(True),
+                AnamnesisSubmission.submitted_at.is_not(None),
+                or_(*conditions),
+            )
+            .order_by(AnamnesisSubmission.submitted_at.desc())
+        )
+        by_patient: dict[UUID, list[str]] = {}
+        by_booking: dict[UUID, list[str]] = {}
+        for sub in self._session.scalars(stmt):
+            for target, key in ((by_patient, sub.patient_id), (by_booking, sub.booking_id)):
+                if key is None:
+                    continue
+                seen = target.setdefault(key, [])
+                for alert in sub.risk_alerts_summary or []:
+                    if alert not in seen:
+                        seen.append(alert)
+        return by_patient, by_booking
 
     def count_all(self) -> int:
         stmt = select(func.count()).select_from(self._scoped().subquery())
