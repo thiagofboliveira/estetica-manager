@@ -15,6 +15,7 @@ import { Pagination } from "@/ui/Pagination";
 import type { AnamnesisQuestion, AnamnesisSubmission } from "./api";
 import { QuestionModal } from "./QuestionModal";
 import { printAnamnesisPdf } from "./exportPdf";
+import { formatAnswer } from "./formatAnswer";
 import { useAuth } from "@/lib/auth/AuthContext";
 import {
   IconPlus,
@@ -435,9 +436,7 @@ export function AnamnesisPage() {
                           fontWeight: ans ? 500 : 400,
                         }}
                       >
-                        {ans !== undefined && ans !== null && ans !== ""
-                          ? String(ans)
-                          : "Não informado / Sem resposta"}
+                        {formatAnswer(ans)}
                       </div>
                     </div>
                   );

@@ -4,7 +4,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { PatientForm, type PatientFormValues } from "./PatientForm";
 import { useAnonymizePatient, useOptOutPatient, usePatient, useUpdatePatient } from "./hooks";
-import { usePatientAnamnesis, useGenerateSubmissionToken } from "@/features/anamnesis/hooks";
+import { usePatientAnamnesis, useGenerateSubmissionToken, useAnamnesisTemplate } from "@/features/anamnesis/hooks";
+import { answerRows } from "@/features/anamnesis/formatAnswer";
 import { IconAlertTriangle, IconCheck, IconCopy } from "@/ui/icons";
 import { patientsApi } from "./api";
 import { PatientPhotosGallery } from "./PatientPhotosGallery";
@@ -23,6 +24,7 @@ export function PatientDetailPage() {
   const anonymize = useAnonymizePatient(id);
   const optOut = useOptOutPatient(id);
   const anamnesisQuery = usePatientAnamnesis(id);
+  const templateQuery = useAnamnesisTemplate();
   const generateTokenMut = useGenerateSubmissionToken();
   const photosQuery = usePatientPhotos(id);
 
@@ -457,11 +459,10 @@ export function PatientDetailPage() {
                             )}
 
                             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                              {Object.entries(sub.answers || {}).map(([key, val]) => (
-                                <div key={key} style={{ fontSize: "0.88rem", padding: "6px 0", borderBottom: "1px solid var(--border-light, #f3efe9)" }}>
-                                  <span style={{ fontWeight: 500, color: "var(--text)" }}>
-                                    {val !== undefined && val !== null ? String(val) : "—"}
-                                  </span>
+                              {answerRows(sub.answers, templateQuery.data?.questions ?? []).map((row) => (
+                                <div key={row.key} style={{ fontSize: "0.88rem", padding: "6px 0", borderBottom: "1px solid var(--border-light, #f3efe9)" }}>
+                                  <div style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>{row.question}</div>
+                                  <div style={{ fontWeight: 500, color: "var(--text)" }}>{row.answer}</div>
                                 </div>
                               ))}
                             </div>

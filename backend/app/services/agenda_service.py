@@ -6,11 +6,16 @@ formato PURO de domain/agenda/free_slots.py, e monta a mensagem pronta
 pro WhatsApp com app.domain.messaging.templates.
 """
 
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from app.domain.agenda.free_slots import Occupied, WorkWindow, compute_free_slots
+from app.domain.agenda.free_slots import (
+    Occupied,
+    WorkWindow,
+    compute_free_slots,
+    drop_past_slots,
+)
 from app.domain.messaging.templates import build_free_slots_message
 from app.repositories.professional import ProfessionalRepository
 from app.services.financial_settings_service import FinancialSettingsService
@@ -51,5 +56,8 @@ class AgendaService:
         ]
 
         slots = compute_free_slots(occupied=occupied, window=window)
+        # Horário que já passou nunca é "livre": o Modo Ocupado e a página
+        # pública ofereciam o dia inteiro mesmo às 18h.
+        slots = drop_past_slots(slots, day=day, now_local=datetime.now(tz))
         message = build_free_slots_message(slots) if slots else ""
         return slots, message

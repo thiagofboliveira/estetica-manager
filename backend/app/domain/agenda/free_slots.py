@@ -55,3 +55,17 @@ def compute_free_slots(*, occupied: list[Occupied], window: WorkWindow) -> list[
         cursor += slot_delta
 
     return slots
+
+
+def drop_past_slots(slots: list[time], *, day: date, now_local: datetime) -> list[time]:
+    """Descarta horários que já passaram (só afeta o dia de hoje).
+
+    `now_local` é "agora" no fuso da profissional (I4): comparar em UTC faria
+    o horário das 22h de São Paulo parecer do dia seguinte. Quem consulta
+    dias futuros recebe a lista inteira; dias passados não têm horário livre.
+    """
+    if day < now_local.date():
+        return []
+    if day > now_local.date():
+        return slots
+    return [s for s in slots if s > now_local.time()]

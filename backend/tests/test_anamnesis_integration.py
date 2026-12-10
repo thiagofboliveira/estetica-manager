@@ -158,6 +158,8 @@ class TestPublicAnamnesisSubmission:
         assert sub_result["tcle_accepted_at"] is not None
         assert sub_result["has_risk_alerts"] is True
         assert len(sub_result["risk_alerts_summary"]) > 0
+        # O alerta diz o que a paciente respondeu, em português — não só a pergunta.
+        assert any(a.endswith(": Sim") for a in sub_result["risk_alerts_summary"])
 
         # 4. Profissional visualiza nas submissões recentes
         resp_list = client.get("/api/v1/anamnesis/submissions", headers=auth_headers)

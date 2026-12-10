@@ -60,3 +60,16 @@ def test_janela_menor_que_um_slot_nao_gera_nenhum_horario():
     slots = compute_free_slots(occupied=[], window=window)
 
     assert slots == []
+
+
+def test_drop_past_slots_so_afeta_hoje() -> None:
+    from datetime import date, datetime
+
+    from app.domain.agenda.free_slots import drop_past_slots
+
+    slots = [time(8), time(10), time(14), time(18)]
+    agora = datetime(2026, 12, 10, 14, 0)  # 14h exato: o horário das 14h já começou
+
+    assert drop_past_slots(slots, day=date(2026, 12, 10), now_local=agora) == [time(18)]
+    assert drop_past_slots(slots, day=date(2026, 12, 11), now_local=agora) == slots
+    assert drop_past_slots(slots, day=date(2026, 12, 9), now_local=agora) == []

@@ -44,8 +44,9 @@ export function AgendaView() {
   const [monthCursor, setMonthCursor] = useState(() => new Date());
 
   const todayStr = formatLocalDate(new Date());
+  // "7 dias" = hoje + 6: o intervalo inclui os dois extremos (hoje + 7 mostrava 8 dias).
   const next7Days = new Date();
-  next7Days.setDate(next7Days.getDate() + 7);
+  next7Days.setDate(next7Days.getDate() + 6);
   const next7DaysStr = formatLocalDate(next7Days);
 
   const [customFrom, setCustomFrom] = useState(todayStr);

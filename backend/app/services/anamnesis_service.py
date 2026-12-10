@@ -47,6 +47,19 @@ Declaro que recebi explicações detalhadas e claras sobre os procedimentos est�
 Afirmo sob minha responsabilidade que todas as informações de saúde prestadas neste formulário de anamnese são verdadeiras e completas, não tendo omitido alergias, uso de medicamentos, gestação ou condições clínicas preexistentes."""
 
 
+_YES = ("yes", "true", "sim", "1")
+_NO = ("no", "false", "não", "nao", "0")
+
+
+def _answer_label(ans_str: str, raw: object) -> str:
+    """Resposta em português para exibir: yes/no viram Sim/Não; texto segue como veio."""
+    if ans_str in _YES:
+        return "Sim"
+    if ans_str in _NO:
+        return "Não"
+    return str(raw).strip()
+
+
 class AnamnesisService:
     def __init__(
         self,
@@ -372,7 +385,9 @@ class AnamnesisService:
                 is_triggered = True
 
             if is_triggered:
-                risk_alerts.append(q.title)
+                # O alerta leva a RESPOSTA, não só a pergunta: "Possui alergia?: Sim"
+                # diz o que a paciente declarou; a pergunta sozinha não diz nada.
+                risk_alerts.append(f"{q.title}: {_answer_label(ans_str, ans)}")
 
         submission.has_risk_alerts = len(risk_alerts) > 0
         submission.risk_alerts_summary = risk_alerts

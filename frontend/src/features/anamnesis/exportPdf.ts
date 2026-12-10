@@ -1,4 +1,5 @@
 import type { AnamnesisQuestion, AnamnesisSubmission } from "./api";
+import { formatAnswer } from "./formatAnswer";
 
 const esc = (v: unknown) =>
   String(v ?? "")
@@ -15,9 +16,9 @@ function buildHtml(sub: AnamnesisSubmission, questions: AnamnesisQuestion[], cli
     .map((q) => {
       const ans = sub.answers?.[q.id];
       const has = ans !== undefined && ans !== null && ans !== "";
-      return `<div class="q"><div class="qt">${esc(q.title)}</div><div class="${has ? "a" : "a empty"}">${
-        has ? esc(ans) : "Não informado"
-      }</div></div>`;
+      return `<div class="q"><div class="qt">${esc(q.title)}</div><div class="${has ? "a" : "a empty"}">${esc(
+        formatAnswer(ans),
+      )}</div></div>`;
     })
     .join("");
 
