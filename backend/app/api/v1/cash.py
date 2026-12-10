@@ -1,0 +1,61 @@
+"""Caixa do dia (RV-05)."""
+
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+
+from app.api.deps import CurrentProfessional, DbSession
+from app.core.tz import today_in_timezone
+from app.domain.financial.cash_day import DaySale, summarize_day
+from app.repositories.professional import ProfessionalRepository
+from app.repositories.sale import SaleRepository
+from app.schemas.cash import CashDayOut, MethodTotalsOut
+
+router = APIRouter(prefix="/cash", tags=["cash"])
+
+
+def _repos(session: DbSession, professional_id: CurrentProfessional):
+    return SaleRepository(session, professional_id), ProfessionalRepository(session, professional_id)
+
+
+Repos = Annotated[tuple, Depends(_repos)]
+
+
+@router.get("/day", response_model=CashDayOut)
+def get_cash_day(
+    repos: Repos,
+    day: date | None = Query(default=None, alias="date"),
+) -> CashDayOut:
+    """Vendas do dia por forma de pagamento. Sem `date`, usa "hoje" no fuso da profissional (I4)."""
+    sales_repo, prof_repo = repos
+    if day is None:
+        prof = prof_repo.get_current()
+        day = today_in_timezone(prof.timezone if prof and prof.timezone else "America/Sao_Paulo")
+
+    summary = summarize_day(
+        [
+            DaySale(
+                payment_method=s.payment_method.value,
+                status=s.status.value,
+                gross_amount=s.gross_amount,
+                fee_amount=s.fee_amount_applied,
+                net_profit=s.net_profit,
+            )
+            for s in sales_repo.list_sold_on(day)
+        ]
+    )
+    return CashDayOut(
+        date=day,
+        sales_count=summary.sales_count,
+        by_method=[MethodTotalsOut(**m.__dict__) for m in summary.by_method],
+        gross_total=summary.gross_total,
+        fee_total=summary.fee_total,
+        net_total=summary.net_total,
+        received_on_the_day=summary.received_on_the_day,
+        to_receive=summary.to_receive,
+        net_profit_total=summary.net_profit_total,
+        voided_count=summary.voided_count,
+        voided_gross=summary.voided_gross,
+        has_any_sale_ever=sales_repo.has_any_sale(),
+    )

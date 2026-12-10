@@ -39,6 +39,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Gestão financeira",
     Icon: IconWallet,
     items: [
+      { to: "/caixa", label: "Caixa do dia", Icon: IconWallet },
       { to: "/financeiro", label: "Financeiro", Icon: IconCreditCard },
       { to: "/despesas-fixas", label: "Despesas Fixas", Icon: IconReceipt },
       { to: "/relatorios", label: "Relatórios", Icon: IconBarChart },

@@ -25,6 +25,10 @@ class SaleRepository(TenantRepository[Sale]):
         )
         return list(self._session.scalars(stmt))
 
+    def list_sold_on(self, day: date) -> list[Sale]:
+        """Todas as vendas do dia, em qualquer status (o caixa mostra as estornadas à parte)."""
+        return list(self._session.scalars(self._scoped().where(Sale.sold_at == day)))
+
     def has_any_sale(self) -> bool:
         """T-022a, contrato C-2: existe ALGUMA venda no histórico do
         tenant, independente do período filtrado — distingue "nunca
