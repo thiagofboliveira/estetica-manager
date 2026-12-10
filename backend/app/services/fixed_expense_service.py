@@ -22,6 +22,7 @@ class FixedExpenseService:
             amount=money(dto.amount),
             periodicity=dto.periodicity,
             active_from=dto.active_from,
+            due_day=dto.due_day,
         )
         return self._repo.add(expense)
 

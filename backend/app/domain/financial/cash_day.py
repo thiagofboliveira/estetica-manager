@@ -49,9 +49,14 @@ class CashDaySummary:
     net_profit_total: Decimal  # lucro realizado das vendas ativas (vem pronto da venda)
     voided_count: int
     voided_gross: Decimal  # canceladas/estornadas: fora de todos os totais acima
+    expenses_total: Decimal  # despesas avulsas lançadas para o dia (RV-06)
+    expenses_count: int
+    # Previsão (I7): o que entra no dia menos o que saiu. Não é saldo bancário.
+    expected_balance: Decimal
 
 
-def summarize_day(sales: list[DaySale]) -> CashDaySummary:
+def summarize_day(sales: list[DaySale], expenses: list[Decimal] | None = None) -> CashDaySummary:
+    spent = expenses or []
     active = [s for s in sales if s.status == "ACTIVE"]
     voided = [s for s in sales if s.status != "ACTIVE"]
 
@@ -73,15 +78,21 @@ def summarize_day(sales: list[DaySale]) -> CashDaySummary:
             )
         )
 
+    received = sum((m.net for m in by_method if m.on_the_day), ZERO)
+    expenses_total = sum(spent, ZERO)
+
     return CashDaySummary(
         sales_count=len(active),
         by_method=by_method,
         gross_total=sum((m.gross for m in by_method), ZERO),
         fee_total=sum((m.fee for m in by_method), ZERO),
         net_total=sum((m.net for m in by_method), ZERO),
-        received_on_the_day=sum((m.net for m in by_method if m.on_the_day), ZERO),
+        received_on_the_day=received,
         to_receive=sum((m.net for m in by_method if not m.on_the_day), ZERO),
         net_profit_total=sum((s.net_profit for s in active), ZERO),
         voided_count=len(voided),
         voided_gross=sum((s.gross_amount for s in voided), ZERO),
+        expenses_total=expenses_total,
+        expenses_count=len(spent),
+        expected_balance=received - expenses_total,
     )

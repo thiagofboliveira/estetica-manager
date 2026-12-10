@@ -10,6 +10,8 @@ export type FixedExpense = {
   periodicity: ExpensePeriodicity;
   active_from: string;
   active_to: string | null;
+  /** Dia do mês do vencimento (1-31). null = não informado. */
+  due_day?: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -20,6 +22,7 @@ export type FixedExpenseCreateInput = {
   amount: string;
   periodicity: ExpensePeriodicity;
   active_from?: string;
+  due_day?: number | null;
 };
 
 export type FixedExpenseUpdateInput = {
@@ -27,9 +30,17 @@ export type FixedExpenseUpdateInput = {
   category?: string | null;
   amount?: string | null;
   periodicity?: ExpensePeriodicity | null;
+  due_day?: number | null;
+};
+
+export type FixedExpensesSummary = {
+  active_count: number;
+  /** Mensal equivalente: a despesa anual entra dividida por 12. */
+  monthly_total: string;
 };
 
 export const fixedExpensesApi = {
+  summary: () => api.get<FixedExpensesSummary>("/fixed-expenses/summary"),
   list: (activeOnly = true) => {
     const qs = activeOnly ? "?active_only=true" : "";
     return api.get<FixedExpense[]>(`/fixed-expenses${qs}`);

@@ -26,4 +26,8 @@ class CashDayOut(OutputSchema):
     net_profit_total: MoneyOut
     voided_count: int
     voided_gross: MoneyOut
+    expenses_total: MoneyOut
+    expenses_count: int
+    # Previsão (I7): entra no dia menos as despesas do dia. Não é saldo do banco.
+    expected_balance: MoneyOut
     has_any_sale_ever: bool

@@ -22,6 +22,10 @@ export type CashDay = {
   net_profit_total: string;
   voided_count: number;
   voided_gross: string;
+  expenses_total: string;
+  expenses_count: number;
+  /** Previsão (I7): entra no dia menos as despesas do dia. Não é saldo do banco. */
+  expected_balance: string;
   has_any_sale_ever: boolean;
 };
 

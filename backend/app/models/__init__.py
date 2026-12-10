@@ -49,6 +49,7 @@ from app.models.supply import (
 )
 from app.models.terms_acceptance import TermsAcceptance
 from app.models.user import User
+from app.models.variable_expense import VariableExpense
 from app.models.vial import OpenVial, VialStatus
 from app.models.work_schedule import ScheduleBlock, WorkDay
 
@@ -96,6 +97,7 @@ __all__ = [
     "Booking",
     "PushSubscription",
     "ScheduleBlock",
+    "VariableExpense",
     "WorkDay",
     "BookingStatus",
     "TermsAcceptance",

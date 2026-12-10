@@ -36,6 +36,7 @@ from app.api.v1 import (
     supplies,
     system,
     users,
+    variable_expenses,
     vials,
     weekly_summary,
 )
@@ -254,6 +255,7 @@ app.include_router(system.router, prefix="/api/v1")
 app.include_router(push.router, prefix="/api/v1")
 app.include_router(schedule.router, prefix="/api/v1", dependencies=_PAID)
 app.include_router(cash.router, prefix="/api/v1", dependencies=_PAID)
+app.include_router(variable_expenses.router, prefix="/api/v1", dependencies=_PAID)
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(super_admin.router, prefix="/api/v1")
 app.include_router(public_agenda.router, prefix="/api/v1")

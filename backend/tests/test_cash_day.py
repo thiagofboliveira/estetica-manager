@@ -136,3 +136,18 @@ def test_dia_sem_vendas_volta_zerado_e_data_invalida_da_422() -> None:
     assert far["has_any_sale_ever"] is True or far["has_any_sale_ever"] is False
     bad = client.get("/api/v1/cash/day", params={"date": "31-12-2026"}, headers=h)
     assert bad.status_code == 422
+
+
+def test_saidas_do_dia_entram_no_saldo_previsto() -> None:
+    s = summarize_day(
+        [_sale("PIX", "200.00", "0.00"), _sale("CREDIT", "300.00", "9.60")],
+        expenses=[D("50.00"), D("30.50")],
+    )
+    assert (s.expenses_total, s.expenses_count) == (D("80.50"), 2)
+    # Saldo previsto = o que entra no dia (Pix) menos as saídas. Crédito não entra no dia.
+    assert s.expected_balance == D("200.00") - D("80.50")
+
+
+def test_dia_so_com_despesa_tem_saldo_negativo() -> None:
+    s = summarize_day([], expenses=[D("120.00")])
+    assert s.expected_balance == D("-120.00")

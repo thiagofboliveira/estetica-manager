@@ -3,9 +3,12 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.api.deps import FixedExpenseSvc
+from app.core.money import ZERO
+from app.domain.financial.dashboard import FixedExpenseForDashboard, monthly_equivalent
 from app.schemas.fixed_expense import (
     FixedExpenseCreate,
     FixedExpenseOut,
+    FixedExpensesSummaryOut,
     FixedExpenseUpdate,
 )
 from app.services.fixed_expense_service import FixedExpenseNotFoundError
@@ -27,6 +30,23 @@ def list_fixed_expenses(
 ) -> list[FixedExpenseOut]:
     expenses = svc.list_all() if include_archived else svc.list_active()
     return [FixedExpenseOut.model_validate(e) for e in expenses]
+
+
+@router.get("/summary", response_model=FixedExpensesSummaryOut)
+def fixed_expenses_summary(svc: FixedExpenseSvc) -> FixedExpensesSummaryOut:
+    """Total mensal das despesas fixas vigentes. Anual entra dividida por 12, a mesma
+    regra do ponto de equilíbrio (`monthly_equivalent`): uma conta só, em um lugar."""
+    active = svc.list_active()
+    total = sum(
+        (
+            monthly_equivalent(
+                FixedExpenseForDashboard(amount=e.amount, periodicity=e.periodicity.value)
+            )
+            for e in active
+        ),
+        ZERO,
+    )
+    return FixedExpensesSummaryOut(active_count=len(active), monthly_total=total)
 
 
 @router.get("/{expense_id}", response_model=FixedExpenseOut)

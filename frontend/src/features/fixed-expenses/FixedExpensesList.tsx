@@ -14,6 +14,7 @@ import {
   useArchiveFixedExpense,
   useCreateFixedExpense,
   useFixedExpenses,
+  useFixedExpensesSummary,
   useUpdateFixedExpense,
 } from "./hooks";
 import { confirmDialog } from "@/ui/confirmDialog";
@@ -29,12 +30,17 @@ const schema = z.object({
   amount: z.string().refine((v) => Number(v) > 0, "Valor deve ser maior que zero"),
   periodicity: z.enum(["MONTHLY", "YEARLY"]),
   active_from: z.string().min(1, "Data de início é obrigatória"),
+  due_day: z
+    .string()
+    .optional()
+    .refine((v) => !v || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 31), "Dia entre 1 e 31"),
 });
 
 type FormValues = z.infer<typeof schema>;
 
 export function FixedExpensesList() {
   const query = useFixedExpenses(true);
+  const summary = useFixedExpensesSummary();
   const createExpense = useCreateFixedExpense();
   const updateExpense = useUpdateFixedExpense();
   const archiveExpense = useArchiveFixedExpense();
@@ -61,6 +67,7 @@ export function FixedExpensesList() {
       amount: ZERO,
       periodicity: "MONTHLY",
       active_from: todayStr,
+      due_day: "",
     },
   });
 
@@ -74,6 +81,7 @@ export function FixedExpensesList() {
       amount: ZERO,
       periodicity: "MONTHLY",
       active_from: todayStr,
+      due_day: "",
     });
   }
 
@@ -87,6 +95,7 @@ export function FixedExpensesList() {
       amount: item.amount,
       periodicity: item.periodicity,
       active_from: item.active_from,
+      due_day: item.due_day?.toString() ?? "",
     });
   }
 
@@ -107,6 +116,7 @@ export function FixedExpensesList() {
             category: values.category || null,
             amount: values.amount,
             periodicity: values.periodicity as ExpensePeriodicity,
+            due_day: values.due_day ? Number(values.due_day) : null,
           },
         });
       } else {
@@ -116,6 +126,7 @@ export function FixedExpensesList() {
           amount: values.amount,
           periodicity: values.periodicity as ExpensePeriodicity,
           active_from: values.active_from,
+          due_day: values.due_day ? Number(values.due_day) : null,
         });
       }
       cancel();
@@ -151,6 +162,14 @@ export function FixedExpensesList() {
           </button>
         )}
       </div>
+
+      {summary.data && summary.data.active_count > 0 && (
+        <p className={styles.hint} aria-label="Total mensal das despesas fixas">
+          Total mensal: <strong>{formatBRL(money(summary.data.monthly_total))}</strong> em {summary.data.active_count}{" "}
+          despesa{summary.data.active_count === 1 ? "" : "s"} fixa{summary.data.active_count === 1 ? "" : "s"}
+          {" "}(as anuais entram divididas por 12).
+        </p>
+      )}
 
       {archiveError && (
         <div className={styles.alert} role="alert">
@@ -208,6 +227,16 @@ export function FixedExpensesList() {
               <input {...register("category")} placeholder="ex: Estrutura, Taxas, Serviços" />
             </label>
 
+            <label className="form__field">
+              <span>Dia do vencimento (opcional)</span>
+              <input {...register("due_day")} type="number" inputMode="numeric" min={1} max={31} placeholder="ex: 10" />
+              {errors.due_day && (
+                <span role="alert" className="form__error">
+                  {errors.due_day.message}
+                </span>
+              )}
+            </label>
+
             {!editingExpense && (
               <label className="form__field">
                 <span>Válido a partir de</span>
@@ -263,6 +292,7 @@ export function FixedExpensesList() {
                     {item.periodicity === "MONTHLY"
                       ? "Mensal"
                       : "Anual (rateado em 12 parcelas no fechamento)"}
+                    {item.due_day ? ` · vence dia ${item.due_day}` : ""}
                   </span>
                 </div>
                 <div className={styles.aside}>

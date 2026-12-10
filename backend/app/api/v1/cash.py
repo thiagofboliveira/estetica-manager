@@ -10,13 +10,18 @@ from app.core.tz import today_in_timezone
 from app.domain.financial.cash_day import DaySale, summarize_day
 from app.repositories.professional import ProfessionalRepository
 from app.repositories.sale import SaleRepository
+from app.repositories.variable_expense import VariableExpenseRepository
 from app.schemas.cash import CashDayOut, MethodTotalsOut
 
 router = APIRouter(prefix="/cash", tags=["cash"])
 
 
 def _repos(session: DbSession, professional_id: CurrentProfessional):
-    return SaleRepository(session, professional_id), ProfessionalRepository(session, professional_id)
+    return (
+        SaleRepository(session, professional_id),
+        ProfessionalRepository(session, professional_id),
+        VariableExpenseRepository(session, professional_id),
+    )
 
 
 Repos = Annotated[tuple, Depends(_repos)]
@@ -28,7 +33,7 @@ def get_cash_day(
     day: date | None = Query(default=None, alias="date"),
 ) -> CashDayOut:
     """Vendas do dia por forma de pagamento. Sem `date`, usa "hoje" no fuso da profissional (I4)."""
-    sales_repo, prof_repo = repos
+    sales_repo, prof_repo, expenses_repo = repos
     if day is None:
         prof = prof_repo.get_current()
         day = today_in_timezone(prof.timezone if prof and prof.timezone else "America/Sao_Paulo")
@@ -43,7 +48,8 @@ def get_cash_day(
                 net_profit=s.net_profit,
             )
             for s in sales_repo.list_sold_on(day)
-        ]
+        ],
+        [e.amount for e in expenses_repo.list_between(day, day)],
     )
     return CashDayOut(
         date=day,
@@ -57,5 +63,8 @@ def get_cash_day(
         net_profit_total=summary.net_profit_total,
         voided_count=summary.voided_count,
         voided_gross=summary.voided_gross,
+        expenses_total=summary.expenses_total,
+        expenses_count=summary.expenses_count,
+        expected_balance=summary.expected_balance,
         has_any_sale_ever=sales_repo.has_any_sale(),
     )

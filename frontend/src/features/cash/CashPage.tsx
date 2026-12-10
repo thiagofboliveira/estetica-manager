@@ -85,7 +85,7 @@ export function CashPage() {
             }
           />
         }
-        isEmpty={(d) => d.sales_count === 0 && d.voided_count === 0}
+        isEmpty={(d) => d.sales_count === 0 && d.voided_count === 0 && d.expenses_count === 0}
       >
         {(d) => (
           <>
@@ -111,6 +111,18 @@ export function CashPage() {
                 <span>Taxas do dia</span>
                 <strong>{brl(d.fee_total)}</strong>
                 <small>Descontadas dos valores acima</small>
+              </div>
+              <div className={styles.kpi}>
+                <span>Saídas do dia</span>
+                <strong>{brl(d.expenses_total)}</strong>
+                <small>
+                  {d.expenses_count} despesa{d.expenses_count === 1 ? "" : "s"} do dia a dia
+                </small>
+              </div>
+              <div className={styles.kpi}>
+                <span>Saldo previsto do dia</span>
+                <strong>{brl(d.expected_balance)}</strong>
+                <small>Entra no dia menos as saídas</small>
               </div>
               <div className={styles.kpi}>
                 <span>Lucro realizado</span>
@@ -159,8 +171,8 @@ export function CashPage() {
 
             <p className={styles.note}>
               <strong>Previsão, não extrato.</strong> O sistema não lê o seu banco: "entra no dia" é o que deve ter
-              entrado pela forma de pagamento. Confira os recebimentos no app do banco. Não há despesas do dia aqui:
-              só vendas.
+              entrado pela forma de pagamento. Confira os recebimentos no app do banco. As saídas são as despesas
+              que você registrou em Despesas › Do dia a dia; contas fixas mensais não entram aqui.
             </p>
           </>
         )}

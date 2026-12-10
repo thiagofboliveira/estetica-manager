@@ -21,7 +21,7 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import Date, Enum, Numeric, String
+from sqlalchemy import Date, Enum, Numeric, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import TenantModel
@@ -50,3 +50,5 @@ class FixedExpense(TenantModel):
     active_from: Mapped[date] = mapped_column(Date, nullable=False)
     # NULL = ainda vigente. "Excluir" fecha active_to=hoje, nunca hard delete.
     active_to: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Dia do mês do vencimento (1-31). None = não informado.
+    due_day: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)

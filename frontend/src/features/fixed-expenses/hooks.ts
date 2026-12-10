@@ -7,6 +7,14 @@ import {
   type FixedExpenseUpdateInput,
 } from "./api";
 
+export function useFixedExpensesSummary() {
+  return useQuery({
+    queryKey: [...qk.fixedExpenses(), "summary"],
+    queryFn: () => fixedExpensesApi.summary(),
+    ...CACHE.MONEY,
+  });
+}
+
 export function useFixedExpenses(activeOnly = true) {
   return useQuery({
     queryKey: [...qk.fixedExpenses(), { activeOnly }],
