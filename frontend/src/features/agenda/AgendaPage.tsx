@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { AgendaView } from "./AgendaView";
 import { OpenPackagesList } from "./OpenPackagesList";
 import { NewBookingModal } from "./NewBookingModal";
@@ -23,6 +24,9 @@ export function AgendaPage() {
         >
           + Novo agendamento
         </button>
+        <Link to="/agenda/horarios" className="button button--ghost tap-target">
+          Horários e folgas
+        </Link>
       </header>
 
       <PublicBookingBanner />

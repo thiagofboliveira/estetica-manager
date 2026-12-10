@@ -28,6 +28,7 @@ const NewPackageSalePage = lazy(() => import("@/features/sales/NewPackageSalePag
 const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const RetentionPage = lazy(() => import("@/features/retention/RetentionPage").then((m) => ({ default: m.RetentionPage })));
 const AgendaPage = lazy(() => import("@/features/agenda/AgendaPage").then((m) => ({ default: m.AgendaPage })));
+const SchedulePage = lazy(() => import("@/features/schedule/SchedulePage").then((m) => ({ default: m.SchedulePage })));
 const ModoOcupadoPage = lazy(() => import("@/features/agenda/ModoOcupadoPage").then((m) => ({ default: m.ModoOcupadoPage })));
 const FinancialSettingsPage = lazy(() => import("@/features/settings/FinancialSettingsPage").then((m) => ({ default: m.FinancialSettingsPage })));
 const FixedExpensesPage = lazy(() => import("@/features/fixed-expenses/FixedExpensesPage").then((m) => ({ default: m.FixedExpensesPage })));
@@ -107,6 +108,7 @@ export const router = createBrowserRouter([
               { path: "/vendas/nova-pacote", element: <NewPackageSalePage /> },
               { path: "/agenda", element: <AgendaPage /> },
               { path: "/agenda/rapido", element: <ModoOcupadoPage /> },
+              { path: "/agenda/horarios", element: <SchedulePage /> },
               { path: "/catalogo-vip", element: <LoyaltyCatalogPage /> },
               { path: "/fidelidade", element: <Navigate to="/catalogo-vip" replace /> },
               { path: "/financeiro", element: <FinancialSettingsPage /> },

@@ -50,6 +50,7 @@ from app.models.supply import (
 from app.models.terms_acceptance import TermsAcceptance
 from app.models.user import User
 from app.models.vial import OpenVial, VialStatus
+from app.models.work_schedule import ScheduleBlock, WorkDay
 
 __all__ = [
     "AIUsage",
@@ -94,6 +95,8 @@ __all__ = [
     "ContactChannel",
     "Booking",
     "PushSubscription",
+    "ScheduleBlock",
+    "WorkDay",
     "BookingStatus",
     "TermsAcceptance",
     "CampaignTemplate",

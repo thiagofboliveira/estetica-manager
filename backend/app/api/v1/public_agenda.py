@@ -39,6 +39,7 @@ from app.repositories.professional import ProfessionalRepository
 from app.repositories.return_opportunity import ReturnOpportunityRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.sale_item import SaleItemRepository
+from app.repositories.schedule import ScheduleBlockRepository, WorkDayRepository
 from app.repositories.session import SessionRepository
 from app.schemas.booking import (
     BookingCreate,
@@ -189,6 +190,8 @@ def _build_agenda_service(session, professional_id: UUID) -> AgendaService:
         session_service=session_svc,
         financial_settings_service=fin_svc,
         professional_repo=prof_repo,
+        work_day_repo=WorkDayRepository(session, professional_id),
+        block_repo=ScheduleBlockRepository(session, professional_id),
     )
 
 

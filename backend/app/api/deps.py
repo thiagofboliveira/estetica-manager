@@ -36,6 +36,7 @@ from app.repositories.professional import ProfessionalRepository
 from app.repositories.return_opportunity import ReturnOpportunityRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.sale_item import SaleItemRepository
+from app.repositories.schedule import ScheduleBlockRepository, WorkDayRepository
 from app.repositories.session import SessionRepository
 from app.repositories.supply_repository import SupplyRepository
 from app.repositories.terms_acceptance import TermsAcceptanceRepository
@@ -480,6 +481,8 @@ def get_agenda_service(
             session, professional_id
         ),
         professional_repo=ProfessionalRepository(session, professional_id),
+        work_day_repo=WorkDayRepository(session, professional_id),
+        block_repo=ScheduleBlockRepository(session, professional_id),
     )
 
 

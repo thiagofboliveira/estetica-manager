@@ -101,3 +101,28 @@ def test_sem_duracao_o_comportamento_antigo_continua() -> None:
         time(9),
         time(9, 30),
     ]
+
+
+def test_intervalo_bloqueado_remove_so_o_que_toca_nele() -> None:
+    from app.domain.agenda.free_slots import Blocked
+
+    window = WorkWindow(start=time(8), end=time(14), slot_minutes=60, buffer_minutes=0)
+    almoco = [Blocked(start=time(12), end=time(13))]
+    assert compute_free_slots(occupied=[], window=window, blocked=almoco) == [
+        time(8),
+        time(9),
+        time(10),
+        time(11),
+        time(13),
+    ]
+
+
+def test_bloqueio_nao_tem_buffer() -> None:
+    from app.domain.agenda.free_slots import Blocked
+
+    window = WorkWindow(start=time(8), end=time(11), slot_minutes=60, buffer_minutes=30)
+    # O buffer vale para compromissos, não para o bloqueio: 08:00 e 10:00 continuam livres.
+    slots = compute_free_slots(
+        occupied=[], window=window, blocked=[Blocked(start=time(9), end=time(10))]
+    )
+    assert slots == [time(8), time(10)]

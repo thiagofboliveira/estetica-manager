@@ -24,6 +24,14 @@ class WorkWindow:
 
 
 @dataclass(frozen=True)
+class Blocked:
+    """Intervalo em que não se atende (almoço, bloqueio avulso). Sem buffer: é exato."""
+
+    start: time
+    end: time
+
+
+@dataclass(frozen=True)
 class Occupied:
     start: time
     # None = duração padrão da janela (WorkWindow.slot_minutes).
@@ -35,6 +43,7 @@ def compute_free_slots(
     occupied: list[Occupied],
     window: WorkWindow,
     duration_minutes: int | None = None,
+    blocked: list[Blocked] | None = None,
 ) -> list[time]:
     """Horários livres. A grade anda de `slot_minutes` em `slot_minutes`; cada
     horário oferecido precisa caber inteiro (`duration_minutes`, padrão =
@@ -55,6 +64,11 @@ def compute_free_slots(
             + buffer_delta,
         )
         for o in occupied
+    ]
+
+    blocked_ranges += [
+        (datetime.combine(anchor, b.start), datetime.combine(anchor, b.end))
+        for b in blocked or []
     ]
 
     slots: list[time] = []
