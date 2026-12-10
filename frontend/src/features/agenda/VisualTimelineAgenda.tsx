@@ -15,6 +15,7 @@ interface Props {
   onNavigateMonth?: (delta: number) => void;
   onUpdateSessionStatus: (item: AgendaItem, status: SessionStatus) => void;
   onConvertBooking: (item: AgendaItem) => void;
+  onCancelItem: (item: AgendaItem) => void;
   onBookSlot: (slotDateTimeISO: string) => void;
   /** Na visão da clínica a agenda traz itens de outras profissionais; a API só age no tenant do JWT (I2). */
   currentProfessionalId?: string;
@@ -32,6 +33,7 @@ export function VisualTimelineAgenda({
   onNavigateMonth,
   onUpdateSessionStatus,
   onConvertBooking,
+  onCancelItem,
   onBookSlot,
   currentProfessionalId,
 }: Props) {
@@ -553,6 +555,16 @@ export function VisualTimelineAgenda({
                                 </>
                               )}
 
+                              {isOwn(item) && (item.type === "BOOKING" || item.status === "SCHEDULED" || item.status === "CONFIRMED") && (
+                                <button
+                                  type="button"
+                                  className={styles.btnActionSmall}
+                                  onClick={() => onCancelItem(item)}
+                                >
+                                  <span>Cancelar</span>
+                                </button>
+                              )}
+
                               {item.status === "COMPLETED" && (
                                 <span style={{ fontSize: "12px", color: "var(--success)", fontWeight: "600", display: "inline-flex", alignItems: "center", gap: "4px" }}>
                                   <IconCheck width="14" height="14" /> Concluído
@@ -685,6 +697,16 @@ export function VisualTimelineAgenda({
                           Falta
                         </button>
                       </div>
+                    )}
+
+                    {isOwn(item) && (item.type === "BOOKING" || item.status === "SCHEDULED" || item.status === "CONFIRMED") && (
+                      <button
+                        type="button"
+                        onClick={() => onCancelItem(item)}
+                        className="button button--ghost tap-target"
+                      >
+                        Cancelar
+                      </button>
                     )}
                   </div>
                 </li>

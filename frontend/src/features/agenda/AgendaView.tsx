@@ -6,7 +6,7 @@ import { formatLocalDate } from "@/lib/format/date";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-management/ClinicScopeSelector";
 import type { AgendaItem, SessionStatus } from "./api";
-import { useAgenda, useScheduleSession } from "./hooks";
+import { useAgenda, useScheduleSession, useUpdateBooking } from "./hooks";
 import { VisualTimelineAgenda } from "./VisualTimelineAgenda";
 import { NewBookingModal } from "./NewBookingModal";
 import { confirmDialog } from "@/ui/confirmDialog";
@@ -32,6 +32,7 @@ function getMonthGridRange(reference: Date): { from: string; to: string } {
 export function AgendaView() {
   const navigate = useNavigate();
   const scheduleSession = useScheduleSession();
+  const updateBooking = useUpdateBooking();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin" || user?.role === "superadmin" || Boolean(user?.is_superuser);
   const [clinicScope, setClinicScope] = useState<ClinicScopeValue>(() => ({
@@ -74,6 +75,22 @@ export function AgendaView() {
       });
     } catch {
       toast.error("Não foi possível atualizar o status da sessão.");
+    }
+  }
+
+  async function handleCancelItem(item: AgendaItem) {
+    if (!(await confirmDialog(`Cancelar o atendimento de ${item.patient_name}? Ele sai da agenda.`))) {
+      return;
+    }
+    try {
+      if (item.type === "BOOKING") {
+        await updateBooking.mutateAsync({ id: item.id, payload: { status: "CANCELLED" } });
+      } else {
+        await scheduleSession.mutateAsync({ id: item.id, payload: { status: "CANCELLED" } });
+      }
+      toast.success("Atendimento cancelado.");
+    } catch {
+      toast.error("Não foi possível cancelar o atendimento.");
     }
   }
 
@@ -170,6 +187,7 @@ export function AgendaView() {
             }}
             onUpdateSessionStatus={handleUpdateSessionStatus}
             onConvertBooking={handleConvertBooking}
+            onCancelItem={handleCancelItem}
             onBookSlot={(slotDateTimeISO) => setSlotToBook(slotDateTimeISO)}
             currentProfessionalId={user?.id}
           />

@@ -11,7 +11,7 @@ export type SessionStatus =
   | "CANCELLED"
   | "EXPIRED";
 
-export type BookingStatus = "PROVISIONAL" | "CONVERTED" | "CANCELLED";
+export type BookingStatus = "SCHEDULED" | "CONVERTED" | "CANCELLED" | "NO_SHOW";
 
 export type AgendaItem = {
   id: string;

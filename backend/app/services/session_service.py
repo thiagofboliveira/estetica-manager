@@ -111,6 +111,15 @@ class SessionService:
                 # I6: faltar também gera oportunidade — paciente em risco.
                 self._create_no_show_opportunity(session)
 
+            elif dto.status == SessionStatus.CANCELLED:
+                # Cancelamento pela profissional: sai da agenda e a sessão volta
+                # ao saldo do pacote para ser reagendada (CANCELLED -> PENDING).
+                validate_transition(session.status, SessionStatus.PENDING)
+                session.status = SessionStatus.PENDING
+                session.scheduled_at = None
+                session.confirmed_at = None
+                session.confirmed_via = None
+
             elif dto.status == SessionStatus.EXPIRED:
                 # Recalcula custo realizado da venda excluindo sessões expiradas (T-018a)
                 self._recalculate_sale_cost_realized(session.sale_item_id)
