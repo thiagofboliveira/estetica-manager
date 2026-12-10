@@ -367,3 +367,97 @@ def test_cliente_existente_sem_cpf_recebe_o_cpf(monkeypatch: pytest.MonkeyPatch)
     put = [c for c in calls if c[0] == "PUT"]
     assert put and put[0][1].endswith("/customers/cus_1")
     assert b'"cpfCnpj":"24971563792"' in put[0][2].replace(b" ", b"")
+
+
+@needs_db
+def test_webhook_esperando_a_trava_nao_congela_o_servidor(monkeypatch: pytest.MonkeyPatch):
+    """Achado no sandbox: o webhook (rota async) esperava a trava do checkout
+    DENTRO do event loop; o checkout não conseguia concluir e os dois ficavam
+    presos para sempre. Aqui: com a linha travada, o webhook espera e, nesse
+    meio-tempo, outra requisição precisa ser atendida."""
+    import threading
+    import time
+
+    from fastapi.testclient import TestClient
+
+    from app.db.session import unsafe_session_without_tenant
+    from app.main import app
+    from app.repositories.subscription_repository import SubscriptionRepository
+
+    monkeypatch.setattr(settings, "ASAAS_WEBHOOK_SECRET", "segredo-teste")
+    clinic_id, _ = _provision_clinic(["admin"])
+    asaas_id = f"sub_rev_{clinic_id.hex[:8]}"
+    locked = threading.Event()
+    release = threading.Event()
+
+    def hold_lock() -> None:
+        with unsafe_session_without_tenant("review: segura a trava") as s:
+            SubscriptionRepository(s).get_by_clinic_id(clinic_id, for_update=True)
+            locked.set()
+            release.wait(10)
+            s.commit()
+
+    holder = threading.Thread(target=hold_lock)
+    holder.start()
+    assert locked.wait(5)
+    with TestClient(app) as client:
+        result: dict[str, int] = {}
+
+        def call_webhook() -> None:
+            result["status"] = client.post(
+                "/api/v1/billing/webhooks/asaas",
+                headers={"asaas-access-token": "segredo-teste"},
+                json={"event": "PAYMENT_OVERDUE", "payment": {"subscription": asaas_id}},
+            ).status_code
+
+        hook = threading.Thread(target=call_webhook)
+        hook.start()
+        time.sleep(0.5)  # webhook já está esperando a trava
+        t0 = time.monotonic()
+        assert client.get("/api/v1/billing/plans").status_code == 200
+        elapsed = time.monotonic() - t0
+        release.set()
+        hook.join(10)
+        holder.join(10)
+    assert elapsed < 2, f"servidor congelado por {elapsed:.1f}s com o webhook esperando a trava"
+    assert result.get("status") == 200
+
+
+# --- Período pela data de vencimento (achado no sandbox) -----------------------
+
+
+def _active_sub(cycle=BillingCycle.MONTHLY):
+    sub = _sub(status=SubscriptionStatus.TRIALING, cycle=cycle)
+    sub.last_payment_id = None
+    sub.current_period_start = None
+    return sub
+
+
+def test_pagar_no_trial_nao_encurta_o_periodo():
+    """Sandbox: paga em 09/12 a cobrança que vence em 09/01. O período era
+    09/12 a 08/01 (tirava o resto do trial e acabava antes da próxima cobrança,
+    09/02); é 09/01 a 09/02."""
+    sub = _active_sub()
+    _webhook_svc(sub).handle_asaas_webhook(
+        "PAYMENT_CONFIRMED",
+        {"subscription": "s", "id": "p", "dueDate": "2027-01-09", "confirmedDate": "2026-12-09"},
+    )
+    assert sub.current_period_start == datetime(2027, 1, 9, tzinfo=UTC)
+    assert sub.current_period_end == datetime(2027, 2, 9, tzinfo=UTC)
+
+
+def test_anual_fecha_com_a_proxima_cobranca_do_asaas():
+    """Antes: 30 x 12 = 360 dias, cinco dias antes da cobrança seguinte."""
+    sub = _active_sub(cycle=BillingCycle.YEARLY)
+    _webhook_svc(sub).handle_asaas_webhook(
+        "PAYMENT_CONFIRMED", {"subscription": "s", "id": "p", "dueDate": "2027-01-09"}
+    )
+    assert sub.current_period_end == datetime(2028, 1, 9, tzinfo=UTC)
+
+
+def test_mes_de_calendario_no_fim_do_mes():
+    sub = _active_sub()
+    _webhook_svc(sub).handle_asaas_webhook(
+        "PAYMENT_CONFIRMED", {"subscription": "s", "id": "p", "dueDate": "2027-01-31"}
+    )
+    assert sub.current_period_end == datetime(2027, 2, 28, tzinfo=UTC)

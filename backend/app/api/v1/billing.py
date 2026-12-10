@@ -5,6 +5,7 @@ import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Request, status
+from fastapi.concurrency import run_in_threadpool
 
 from app.api.deps import (
     BillingManager,
@@ -162,6 +163,15 @@ async def asaas_webhook(
     if not event:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Evento ausente")
 
+    # Banco síncrono FORA do event loop. O webhook trava a linha da assinatura
+    # (FOR UPDATE) e o Asaas o dispara enquanto o checkout ainda segura essa
+    # trava; rodando no loop, a espera congelava o loop, o checkout não
+    # conseguia concluir e as duas requisições ficavam presas para sempre.
+    await run_in_threadpool(_process_asaas_webhook, event, payment)
+    return {"status": "received"}
+
+
+def _process_asaas_webhook(event: str, payment: dict) -> None:
     from app.db.session import unsafe_session_without_tenant
     from app.repositories.clinic import ClinicRepository
     from app.repositories.coupon_repository import CouponRepository
@@ -175,5 +185,3 @@ async def asaas_webhook(
             clinic_repo=ClinicRepository(db),
         )
         svc.handle_asaas_webhook(event, payment)
-
-    return {"status": "received"}

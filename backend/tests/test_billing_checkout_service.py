@@ -318,7 +318,8 @@ def test_confirmacao_reenviada_e_idempotente():
     first = (sub.current_period_start, sub.current_period_end)
     _webhook(sub, "PAYMENT_CONFIRMED", {"paymentDate": "2026-12-01"})
     assert (sub.current_period_start, sub.current_period_end) == first
-    assert sub.current_period_end - sub.current_period_start == timedelta(days=30)
+    # Mês de calendário, como o ciclo do Asaas (dezembro tem 31 dias).
+    assert sub.current_period_end == datetime(2027, 1, 1, tzinfo=UTC)
 
 
 def test_overdue_atrasado_nao_rebaixa_quem_ja_pagou():

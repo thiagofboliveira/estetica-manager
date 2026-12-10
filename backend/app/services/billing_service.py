@@ -1,5 +1,6 @@
 """Serviço de Aplicação para Gestão de Billing, Assinaturas e Webhooks."""
 
+import calendar
 import logging
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -40,19 +41,31 @@ _REVERSAL_EVENTS = (
 )
 
 
-def _payment_moment(payment_data: dict, fallback: datetime) -> datetime:
-    """Quando o pagamento foi confirmado, segundo o Asaas.
+def _period_start(payment_data: dict, fallback: datetime) -> datetime:
+    """Início do período que a cobrança paga, segundo o Asaas.
 
-    `confirmedDate` vem antes de `paymentDate`: no cartão, `paymentDate` é a
-    liquidação (~30 dias depois) e daria dias de acesso a mais. Usar a data do
-    evento, e não "agora", torna o reenvio do mesmo webhook idempotente."""
-    raw = payment_data.get("confirmedDate") or payment_data.get("paymentDate")
-    if raw:
-        try:
-            return datetime.fromisoformat(str(raw)[:10]).replace(tzinfo=UTC)
-        except ValueError:
-            pass
+    É o vencimento (`dueDate`), não o dia em que ela pagou: a recorrência do
+    Asaas cobra de novo no vencimento + ciclo. Pagar no trial uma cobrança que
+    vence em 09/01 cobre 09/01 a 09/02; contar da data do pagamento tirava o
+    resto do trial e encerrava o período antes da próxima cobrança. Na falta
+    do vencimento, a confirmação (no cartão, `paymentDate` é a liquidação,
+    ~30 dias depois). Data do evento, e não "agora": reenvio é idempotente."""
+    for key in ("dueDate", "confirmedDate", "paymentDate"):
+        raw = payment_data.get(key)
+        if raw:
+            try:
+                return datetime.fromisoformat(str(raw)[:10]).replace(tzinfo=UTC)
+            except ValueError:
+                continue
     return fallback
+
+
+def _add_months(moment: datetime, months: int) -> datetime:
+    """Meses de calendário (31/01 + 1 mês = 28/02), como o ciclo do Asaas."""
+    month_index = moment.month - 1 + months
+    year, month = moment.year + month_index // 12, month_index % 12 + 1
+    day = min(moment.day, calendar.monthrange(year, month)[1])
+    return moment.replace(year=year, month=month, day=day)
 
 
 def _enum_str(value: object) -> str | None:
@@ -517,16 +530,15 @@ class BillingService:
                 return
             if payment_id:
                 sub.last_payment_id = str(payment_id)
-            paid_at = _payment_moment(payment_data, now)
+            paid_at = _period_start(payment_data, now)
             months_to_add = 1
             if sub.cycle in (BillingCycle.QUARTERLY, BillingCycle.QUARTERLY.value):
                 months_to_add = 3
             elif sub.cycle in (BillingCycle.YEARLY, BillingCycle.YEARLY.value):
                 months_to_add = 12
-            # Aproximação mensal de 30 dias. O período nunca recua: o
-            # PAYMENT_RECEIVED do cartão chega ~30 dias depois, quando a
-            # cobrança seguinte já pode ter estendido o período.
-            new_end = paid_at + timedelta(days=30 * months_to_add)
+            # O período nunca recua: o PAYMENT_RECEIVED do cartão chega ~30
+            # dias depois, quando a cobrança seguinte já estendeu o período.
+            new_end = _add_months(paid_at, months_to_add)
             if sub.current_period_end is None or new_end > sub.current_period_end:
                 sub.current_period_start = paid_at
                 sub.current_period_end = new_end
