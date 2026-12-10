@@ -41,6 +41,8 @@ export function usePatient(id: string) {
   return useQuery({
     queryKey: qk.patientDetail(id),
     queryFn: () => patientsApi.get(id),
+    // Sem id, "/patients/" devolve a LISTA — e o formulário a tomava por paciente.
+    enabled: Boolean(id),
     ...CACHE.CATALOG,
   });
 }
