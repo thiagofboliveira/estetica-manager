@@ -83,3 +83,27 @@ def test_cancelar_reserva_remove_da_agenda() -> None:
     r = client.patch(f"/api/v1/bookings/{bid}", json={"status": "CANCELLED"}, headers=h)
     assert r.status_code == 200, r.text
     assert bid not in _agenda_ids(client, h, when)
+
+
+def test_atendimento_passado_sem_desfecho_aparece_e_some_ao_concluir() -> None:
+    client = TestClient(app)
+    h = _headers(client)
+    past = datetime.now(UTC) - timedelta(hours=3)
+    sid = _scheduled_session(client, h, past)
+
+    waiting = client.get("/api/v1/sessions/awaiting-outcome", headers=h)
+    assert waiting.status_code == 200, waiting.text
+    assert sid in {i["id"] for i in waiting.json()}
+
+    done = client.patch(f"/api/v1/sessions/{sid}", json={"status": "COMPLETED"}, headers=h)
+    assert done.status_code == 200, done.text
+    after = client.get("/api/v1/sessions/awaiting-outcome", headers=h).json()
+    assert sid not in {i["id"] for i in after}
+
+
+def test_atendimento_futuro_nao_aguarda_desfecho() -> None:
+    client = TestClient(app)
+    h = _headers(client)
+    sid = _scheduled_session(client, h, datetime.now(UTC) + timedelta(days=2, hours=1))
+    waiting = client.get("/api/v1/sessions/awaiting-outcome", headers=h).json()
+    assert sid not in {i["id"] for i in waiting}

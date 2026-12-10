@@ -101,6 +101,8 @@ export const sessionsApi = {
   getOpenPackages: () => api.get<OpenPackage[]>("/packages/open"),
   updateSession: (id: string, payload: SessionUpdateInput) =>
     api.patch<void>(`/sessions/${id}`, payload),
+  /** Atendimentos que já passaram e seguem "agendados" (últimos 30 dias). */
+  getAwaitingOutcome: () => api.get<AgendaItem[]>("/sessions/awaiting-outcome"),
   getUnconfirmed: () => api.get<UnconfirmedSession[]>("/sessions/unconfirmed"),
   confirmSession: (id: string) => api.post<void>(`/sessions/${id}/confirm`, {}),
   confirmBooking: (id: string) => api.post<void>(`/bookings/${id}/confirm`, {}),

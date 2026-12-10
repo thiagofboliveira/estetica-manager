@@ -68,3 +68,15 @@ export function formatBRLFallback(m: Money): string {
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `${neg ? "-" : ""}R$ ${grouped},${dec.padEnd(2, "0")}`;
 }
+
+/**
+ * Percentual vindo da API em pontos percentuais ("3.2000" = 3,2%), formatado em
+ * pt-BR sem passar por float: "1.9900" → "1,99%", "0.0000" → "0,00%", "2.1250" → "2,125%".
+ * Diferente de formatRate, que recebe fração (0.0199).
+ */
+export function formatPercentPoints(raw: string): string {
+  if (!/^-?\d+(\.\d+)?$/.test(raw)) return raw;
+  const [int, frac = ""] = raw.split(".");
+  const trimmed = frac.replace(/0+$/, "").padEnd(2, "0");
+  return `${int},${trimmed}%`;
+}

@@ -35,7 +35,12 @@
   font-size: 14px;
   color: var(--text-muted);
   margin: 0;
-  text-transform: capitalize;
+}
+
+/* "quinta-feira, 10 de dezembro de 2026": só a primeira letra maiúscula (capitalize
+   deixava "Quinta-Feira, 10 De Dezembro De 2026"). */
+.dateSubtitle::first-letter {
+  text-transform: uppercase;
 }
 
 /* Today's Operational Section (Cards lado a lado: 3 colunas no desktop) */

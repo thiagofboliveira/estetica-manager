@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
+import { NotFoundPage } from "@/ui/NotFoundPage";
 import { AppLayout } from "@/app/layout/AppLayout";
 import { GlobalErrorBoundary } from "@/app/layout/GlobalErrorBoundary";
 import { RequireAuth } from "@/app/layout/RequireAuth";
@@ -116,7 +117,7 @@ export const router = createBrowserRouter([
               { path: "/simulador", element: <PriceSimulatorPage /> },
               { path: "/relatorios", element: <ReportsPage /> },
               { path: "/assinatura", element: <PlansPage /> },
-              { path: "*", element: <Navigate to="/dashboard" replace /> },
+              { path: "*", element: <NotFoundPage /> },
 
             ],
           },

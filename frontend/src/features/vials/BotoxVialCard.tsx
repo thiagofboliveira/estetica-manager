@@ -73,7 +73,7 @@ export function BotoxVialCard() {
             onClick={() => setIsCreateOpen(true)}
           >
             <IconPlus width="14" height="14" />
-            <span>+ Abrir Frasco</span>
+            <span>Abrir Frasco</span>
           </button>
           <Link
             to="/estoque"

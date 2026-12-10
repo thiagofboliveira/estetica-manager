@@ -78,7 +78,7 @@ LUMINA_PRO_PLAN = PlanDefinition(
         "Cálculo de Lucro Real com 5 modelos contábeis",
         "Motor de Retenção Ativa ('Quem devo chamar hoje?')",
         "Disparos personalizados para WhatsApp com 1 clique",
-        "Agenda inteligente com confirmação anti-no-show",
+        "Agenda com confirmação de presença por link no WhatsApp (anti-no-show)",
         "Modo Ocupado (WhatsApp Rápido com horários vagos)",
         "Agendamento público na bio do Instagram",
         "Prontuário completo com fotos Antes & Depois (LGPD)",

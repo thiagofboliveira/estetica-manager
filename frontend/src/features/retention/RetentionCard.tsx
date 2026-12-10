@@ -2,7 +2,7 @@ import { useState } from "react";
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import { Logger } from "@/lib/telemetry/logger";
-import { MESSAGES, fillTemplate } from "@/lib/constants/messages";
+import { MESSAGES, fillTemplate, firstName } from "@/lib/constants/messages";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import type { PatientRetentionCard } from "./api";
 import { retentionApi } from "./api";
@@ -26,7 +26,7 @@ export function RetentionCard({ card }: Props) {
   const primaryOpp = card.primary_opportunity;
 
   const defaultMessage = fillTemplate(MESSAGES.RETENTION.WHATSAPP_DEFAULT, {
-    patient_name: card.patient_name,
+    patient_name: firstName(card.patient_name),
     procedure_name: primaryOpp.procedure_name,
   });
 

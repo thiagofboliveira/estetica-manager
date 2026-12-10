@@ -85,6 +85,17 @@ export function usePendingBookings() {
     queryFn: () => bookingsApi.listPending(),
     refetchInterval: 60 * 1000,
     refetchOnWindowFocus: true,
+    // Lista de pendências, não dinheiro: AppLayout (alerta) e Início (cartão) a leem ao
+    // mesmo tempo; com staleTime 0 cada montagem disparava outra chamada (RB-18).
+    staleTime: 30 * 1000,
+  });
+}
+
+/** Atendimentos passados sem desfecho. Sob qk.sessions(): invalida junto com a agenda. */
+export function useAwaitingOutcome() {
+  return useQuery({
+    queryKey: [...qk.sessions(), "awaiting-outcome"],
+    queryFn: () => sessionsApi.getAwaitingOutcome(),
     ...CACHE.MONEY,
   });
 }

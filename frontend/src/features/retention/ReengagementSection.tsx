@@ -2,7 +2,7 @@ import { Pagination } from "@/ui/Pagination";
 import { useState } from "react";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { IconInfo, IconWhatsApp } from "@/ui/icons";
-import { MESSAGES, fillTemplate } from "@/lib/constants/messages";
+import { MESSAGES, fillTemplate, firstName } from "@/lib/constants/messages";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import { useReengagement } from "./hooks";
 import { retentionApi, type ReengagementKind, type ReengagementPatient } from "./api";
@@ -22,7 +22,7 @@ function ReengagementRow({ patient }: { patient: ReengagementPatient }) {
     { patientId: patient.patient_id },
   );
   const defaultMessage = fillTemplate(MESSAGES.RETENTION.WHATSAPP_REENGAGEMENT, {
-    patient_name: patient.patient_name,
+    patient_name: firstName(patient.patient_name),
   });
   const whatsappUrl = patient.consent_whatsapp
     ? toWhatsAppUrl(patient.patient_phone, composer.message ?? defaultMessage)

@@ -13,6 +13,16 @@ import {
   useUpdatePaymentFeeRule,
 } from "./hooks";
 import { confirmDialog } from "@/ui/confirmDialog";
+import { formatBRL, formatPercentPoints } from "@/lib/money/format";
+import { isZero, money } from "@/lib/money/money";
+
+const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  CREDIT: "Crédito",
+  DEBIT: "Débito",
+  PIX: "Pix",
+  CASH: "Dinheiro",
+  TRANSFER: "Transferência",
+};
 
 const ruleSchema = z
   .object({
@@ -227,6 +237,7 @@ export function PaymentFeeRulesManager() {
             <table className="data-table">
               <thead>
                 <tr>
+                  <th>Forma</th>
                   <th>Parcelas</th>
                   <th>Taxa (%)</th>
                   <th>Taxa fixa</th>
@@ -236,16 +247,21 @@ export function PaymentFeeRulesManager() {
               <tbody>
                 {rules
                   .slice()
-                  .sort((a, b) => a.installments_min - b.installments_min)
+                  .sort(
+                    (a, b) =>
+                      a.payment_method.localeCompare(b.payment_method) ||
+                      a.installments_min - b.installments_min,
+                  )
                   .map((r) => (
                     <tr key={r.id}>
+                      <td>{PAYMENT_METHOD_LABEL[r.payment_method] ?? r.payment_method}</td>
                       <td>
                         {r.installments_min === r.installments_max
                           ? `${r.installments_min}x (à vista)`
                           : `${r.installments_min}x a ${r.installments_max}x`}
                       </td>
-                      <td>{r.fee_percentage}%</td>
-                      <td>{Number(r.fixed_fee) > 0 ? `R$ ${r.fixed_fee}` : "—"}</td>
+                      <td>{formatPercentPoints(r.fee_percentage)}</td>
+                      <td>{isZero(money(r.fixed_fee || "0.00")) ? "—" : formatBRL(money(r.fixed_fee))}</td>
                       <td className="text-right">
                         <button
                           type="button"

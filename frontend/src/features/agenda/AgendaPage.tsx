@@ -3,6 +3,7 @@ import { AgendaView } from "./AgendaView";
 import { OpenPackagesList } from "./OpenPackagesList";
 import { NewBookingModal } from "./NewBookingModal";
 import { NoShowAlert } from "./NoShowAlert";
+import { AwaitingOutcomeAlert } from "./AwaitingOutcomeAlert";
 import { PublicBookingBanner } from "./PublicBookingBanner";
 
 type Tab = "agenda" | "packages";
@@ -50,6 +51,7 @@ export function AgendaPage() {
       <div className="tab-content">
         {tab === "agenda" && (
           <>
+            <AwaitingOutcomeAlert />
             <NoShowAlert />
             <AgendaView />
           </>

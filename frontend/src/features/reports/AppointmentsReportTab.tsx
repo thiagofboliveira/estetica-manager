@@ -31,7 +31,8 @@ export function AppointmentsReportTab({ dateRange }: Props) {
     if (scope === "next_30_days") {
       const now = new Date();
       const in30Days = new Date();
-      in30Days.setDate(in30Days.getDate() + 30);
+      // 30 dias contando hoje: o intervalo inclui os dois extremos.
+      in30Days.setDate(in30Days.getDate() + 29);
       const pad = (n: number) => n.toString().padStart(2, "0");
       const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       return { from: fmt(now), to: fmt(in30Days) };
@@ -73,7 +74,6 @@ export function AppointmentsReportTab({ dateRange }: Props) {
           break;
         case "SCHEDULED":
         case "CONFIRMED":
-        case "PROVISIONAL":
           scheduled++;
           break;
         case "NO_SHOW":
@@ -506,7 +506,6 @@ function renderStatusBadge(status: string) {
     case "CONFIRMED":
       return <span className={`${styles.badge} ${styles.badgeSuccess}`}>Confirmado</span>;
     case "SCHEDULED":
-    case "PROVISIONAL":
       return <span className={`${styles.badge} ${styles.badgeAccent}`}>Agendado</span>;
     case "NO_SHOW":
       return <span className={`${styles.badge} ${styles.badgeDanger}`}>Falta (No-show)</span>;

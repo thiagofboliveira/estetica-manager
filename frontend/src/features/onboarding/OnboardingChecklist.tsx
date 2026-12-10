@@ -148,7 +148,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
   let levelName = "🌱 Nível 1: Clínica Inicial";
   let levelClass = styles.levelBadgeInicial;
   if (progressPct >= 100) {
-    levelName = "👑 Nível 3: Alta Performance";
+    levelName = "✅ Nível 3: Configuração completa";
     levelClass = styles.levelBadgePerformance;
   } else if (progressPct >= 34) {
     levelName = "⚡ Nível 2: Clínica Digital";
@@ -169,11 +169,11 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
             <div className={styles.celebrationTextGroup}>
               <div className={styles.badgeRow}>
                 <span className={`${styles.levelBadge} ${styles.levelBadgePerformance}`}>
-                  Maturidade 100% • Alta Performance
+                  Configuração 100% concluída
                 </span>
               </div>
               <h2 className={styles.celebrationTitle}>
-                Sua clínica está 100% pronta para faturar com alta previsibilidade!
+                Sua clínica está configurada. Agora é registrar as vendas!
               </h2>
               <p className={styles.celebrationSubtitle}>
                 Você completou todas as etapas essenciais de ativação: procedimentos, pacientes, taxas, metas e campanhas.
@@ -211,7 +211,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
               {completedCount} de {steps.length} etapas concluídas
             </span>
           </div>
-          <h2 className={styles.title}>Maturidade da sua Clínica ({progressPct}%)</h2>
+          <h2 className={styles.title}>Configuração da sua Clínica ({progressPct}%)</h2>
           <p className={styles.subtitle}>
             Complete as etapas de ativação para operar no nível de Alta Performance.
           </p>

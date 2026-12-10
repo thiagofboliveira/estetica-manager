@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { weeklySummaryApi, type WeeklyNarrative, type WeeklySummary } from "./api";
 import { formatBRL } from "@/lib/money/format";
+import { formatIsoDate } from "@/lib/format/date";
 import type { Money } from "@/lib/money/money";
 import { toast } from "@/ui/ToastContext";
 
@@ -105,7 +106,7 @@ export function WeeklySummarySection() {
         <div style={{ background: "#faf8f5", border: "1px solid #e7e1d8", borderRadius: "8px", padding: "16px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", gap: "8px" }}>
             <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#4a443d" }}>
-              Prévia do Resumo ({summary.period_start} a {summary.period_end})
+              Prévia do Resumo ({formatIsoDate(summary.period_start)} a {formatIsoDate(summary.period_end)})
             </span>
             <div style={{ display: "flex", gap: "6px" }}>
               <button

@@ -477,7 +477,7 @@ export function VisualTimelineAgenda({
                               )}
                               {item.type === "BOOKING" && (
                                 <span className={styles.sessionProgress} style={{ color: "var(--warning)" }}>
-                                  Reserva Provisória (Sem Venda)
+                                  Reserva · venda ainda não registrada
                                 </span>
                               )}
                               {item.note && (
@@ -486,6 +486,11 @@ export function VisualTimelineAgenda({
                             </div>
 
                             <div className={styles.cardActions}>
+                              {!isOwn(item) && (
+                                <span style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                                  Agenda de {item.professional_name ?? "outra profissional"}: só ela pode alterar este atendimento.
+                                </span>
+                              )}
                               {isOwn(item) && !item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
                                 <>
                                   {(() => {
@@ -616,7 +621,10 @@ export function VisualTimelineAgenda({
                         {item.modality === "REMOTE" ? "Remoto" : "Presencial"}
                       </span>
                       {item.type === "BOOKING" && (
-                        <span className="badge badge--warning">Reserva Provisória</span>
+                        <span className="badge badge--warning">Reserva · sem venda</span>
+                      )}
+                      {item.confirmed_at && (
+                        <span className="badge badge--success">Confirmado</span>
                       )}
                       {item.type === "SESSION" && item.sequence_number && item.total_sessions && (
                         <span className="badge badge--success">
@@ -632,6 +640,11 @@ export function VisualTimelineAgenda({
                   </div>
 
                   <div style={{ padding: "14px", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                    {!isOwn(item) && (
+                      <span style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                        Agenda de {item.professional_name ?? "outra profissional"}: só ela pode alterar este atendimento.
+                      </span>
+                    )}
                     {isOwn(item) && !item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
                       <>
                         {(() => {

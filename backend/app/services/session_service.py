@@ -366,6 +366,25 @@ class SessionService:
         agenda.sort(key=lambda item: item.scheduled_at)
         return agenda
 
+    def list_awaiting_outcome(self, days_back: int = 30) -> list[AgendaItemOut]:
+        """Atendimentos que já passaram e seguem "agendados": sem desfecho (concluído,
+        falta ou cancelado) não nasce oportunidade de retorno (I6) nem há baixa de estoque.
+
+        O "hoje" e o "agora" são os da profissional (I4).
+        """
+        prof = self._professionals.get_by_id(self._sessions._professional_id)
+        tz_name = prof.timezone if prof and prof.timezone else "America/Sao_Paulo"
+        today = today_in_timezone(tz_name)
+        now = datetime.now(UTC)
+        items = self.get_agenda(today - timedelta(days=days_back), today)
+        waiting = [
+            i
+            for i in items
+            if i.scheduled_at < now and i.status in ("SCHEDULED", "CONFIRMED")
+        ]
+        waiting.sort(key=lambda i: i.scheduled_at, reverse=True)
+        return waiting
+
     def get_aggregated_agenda(
         self,
         *,

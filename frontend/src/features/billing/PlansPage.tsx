@@ -22,7 +22,7 @@ import {
 import { CouponInput } from "./CouponInput";
 import { CancelSubscriptionCard } from "./CancelSubscriptionCard";
 import { ZERO, money } from "@/lib/money/money";
-import { formatBRL } from "@/lib/money/format";
+import { formatBRL, formatPercentPoints } from "@/lib/money/format";
 import styles from "./PlansPage.module.css";
 
 const CYCLE_DETAILS: Record<
@@ -314,7 +314,7 @@ export function PlansPage() {
 
                 {hasDiscount && (
                   <div className={styles.savingsPill}>
-                    Economize {cycleItem.savings_percentage}%
+                    Economize {formatPercentPoints(cycleItem.savings_percentage)}
                   </div>
                 )}
               </div>

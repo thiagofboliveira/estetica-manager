@@ -22,3 +22,9 @@ export function formatLocalDate(date: Date = new Date()): string {
   const day = pad(date.getDate());
   return `${year}-${month}-${day}`;
 }
+
+/** "2026-11-30" → "30/11/2026", sem passar por Date (evita virar o dia por fuso). */
+export function formatIsoDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+}

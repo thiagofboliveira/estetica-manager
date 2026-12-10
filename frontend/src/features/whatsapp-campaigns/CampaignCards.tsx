@@ -1,7 +1,7 @@
 import type { PatientBirthday } from "./campaignsApi";
 import type { PatientRetentionCard, ReengagementPatient } from "@/features/retention/api";
 import { IconWhatsApp } from "@/ui/icons";
-import { MESSAGES, fillTemplate } from "@/lib/constants/messages";
+import { MESSAGES, fillTemplate, firstName } from "@/lib/constants/messages";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./WhatsAppCampaignsPage.module.css";
 
@@ -111,7 +111,7 @@ export function InactivePatientCard({
   isNeverTreated?: boolean;
 }) {
   const message = fillTemplate(MESSAGES.RETENTION.WHATSAPP_REENGAGEMENT, {
-    patient_name: patient.patient_name,
+    patient_name: firstName(patient.patient_name),
   });
 
   const whatsappUrl = toWhatsAppUrl(patient.patient_phone, message);

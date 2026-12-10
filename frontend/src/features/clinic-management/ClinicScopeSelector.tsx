@@ -17,6 +17,19 @@ export type ClinicUserItem = {
   is_active: boolean;
 };
 
+const ROLE_LABEL: Record<string, string> = {
+  admin: "Administradora",
+  professional: "Profissional",
+  superadmin: "Super Admin",
+};
+
+/** Mesmo nome duas vezes (ex.: conta admin e conta profissional) precisa de algo que as distinga. */
+function optionLabel(u: ClinicUserItem, all: ClinicUserItem[]): string {
+  const role = ROLE_LABEL[u.role] ?? u.role;
+  const duplicated = all.filter((o) => o.name === u.name).length > 1;
+  return duplicated ? `${u.name} · ${role} (${u.email})` : `${u.name} · ${role}`;
+}
+
 export type ClinicScopeSelectorProps = {
   value: ClinicScopeValue;
   onChange: (value: ClinicScopeValue) => void;
@@ -95,7 +108,7 @@ export function ClinicScopeSelector({
               .filter((u) => u.id !== user?.id)
               .map((u) => (
                 <option key={u.id} value={u.id}>
-                  👤 {u.name}
+                  👤 {optionLabel(u, users)}
                 </option>
               ))}
           </optgroup>

@@ -10,3 +10,8 @@ export function fillTemplate(template: string, variables: Record<string, string>
     return acc.replace(new RegExp(`{{${key}}}`, "g"), value);
   }, template);
 }
+
+/** Primeiro nome para saudar na mensagem ("Oi, Juliana!"), nunca o nome completo. */
+export function firstName(fullName: string | null | undefined): string {
+  return (fullName ?? "").trim().split(/\s+/)[0] ?? "";
+}

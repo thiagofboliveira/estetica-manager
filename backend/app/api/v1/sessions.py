@@ -67,6 +67,12 @@ def get_sessions_agenda(
     )
 
 
+@router.get("/sessions/awaiting-outcome", response_model=list[AgendaItemOut])
+def list_awaiting_outcome(svc: SessionSvc) -> list[AgendaItemOut]:
+    """Atendimentos passados ainda sem desfecho (últimos 30 dias)."""
+    return svc.list_awaiting_outcome()
+
+
 @router.get("/sessions/unconfirmed", response_model=list[UnconfirmedSessionOut])
 def list_unconfirmed_sessions(svc: SessionSvc) -> list[UnconfirmedSessionOut]:
     """Lista sessões e reservas agendadas para amanhã que ainda não foram confirmadas (EPIC-S2-02, TASK-BACK-S2-06)."""

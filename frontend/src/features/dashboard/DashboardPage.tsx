@@ -19,7 +19,7 @@ import { ROICard } from "./ROICard";
 import { LossAlertsCard } from "./LossAlertsCard";
 import { BotoxVialCard } from "@/features/vials/BotoxVialCard";
 import { MonthlyAchievementsCard } from "./MonthlyAchievementsCard";
-import { MESSAGES, fillTemplate } from "@/lib/constants/messages";
+import { MESSAGES, fillTemplate, firstName } from "@/lib/constants/messages";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 
 import {
@@ -304,7 +304,7 @@ export function DashboardPage() {
                 const isOverdue = card.primary_opportunity?.timing === "OVERDUE";
                 const daysDiff = card.primary_opportunity?.days_diff ?? 0;
                 const defaultMsg = fillTemplate(MESSAGES.RETENTION.WHATSAPP_DEFAULT, {
-                  patient_name: card.patient_name,
+                  patient_name: firstName(card.patient_name),
                   procedure_name: card.primary_opportunity?.procedure_name || "procedimento",
                 });
                 const whatsappUrl = card.whatsapp_enabled

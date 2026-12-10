@@ -90,7 +90,7 @@ export function PriceSimulatorPage() {
               <option value="">Simular procedimento avulso / novo</option>
               {procedures.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} (R$ {Number(p.price).toFixed(2)})
+                  {p.name} ({formatBRL(money(p.price))})
                 </option>
               ))}
             </select>
