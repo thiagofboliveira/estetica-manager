@@ -148,8 +148,8 @@ export function DashboardPage() {
         </Link>
       </section>
 
-      {/* Agenda primeiro: consultas de hoje e novos agendamentos a confirmar */}
-      <AgendaSummary todayCount={todaySessions.length} todayLoading={todayAgendaQuery.isLoading} />
+      {/* Novos agendamentos a confirmar (só aparece quando há algo) */}
+      <AgendaSummary />
 
       {/* Foco Operacional de Hoje */}
       <div className={styles.todayGrid}>

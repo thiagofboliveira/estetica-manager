@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { toast } from "@/ui/ToastContext";
 import { showSystemNotification } from "@/lib/notifications";
-import { syncPushSubscription } from "@/lib/push";
+import { autoEnablePush, syncPushSubscription } from "@/lib/push";
 import { usePendingBookings } from "./hooks";
 
 const SEEN_KEY = "estetica:seen-pending-bookings";
@@ -25,6 +25,7 @@ export function useNewBookingAlerts() {
 
   useEffect(() => {
     void syncPushSubscription();
+    return autoEnablePush(() => window.dispatchEvent(new Event("push-status-changed")));
   }, []);
 
   useEffect(() => {

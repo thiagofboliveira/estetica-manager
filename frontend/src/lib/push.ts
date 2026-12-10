@@ -4,6 +4,9 @@ import { notifyPermission, requestNotifyPermission } from "@/lib/notifications";
 
 export type PushStatus = "unsupported" | "denied" | "off" | "on";
 
+const OPT_OUT_KEY = "estetica:push-opt-out";
+const ASKED_KEY = "estetica:push-asked";
+
 export function pushSupported(): boolean {
   return (
     "serviceWorker" in navigator && "PushManager" in window && typeof Notification !== "undefined"
@@ -37,6 +40,7 @@ async function sendToServer(sub: PushSubscription): Promise<void> {
 /** Chamar a partir de um clique (o navegador exige gesto para pedir permissão). */
 export async function enablePush(): Promise<PushStatus> {
   if (!pushSupported()) return "unsupported";
+  localStorage.removeItem(OPT_OUT_KEY);
   if ((await requestNotifyPermission()) !== "granted") return getPushStatus();
 
   const reg = await navigator.serviceWorker.ready;
@@ -53,6 +57,7 @@ export async function enablePush(): Promise<PushStatus> {
 }
 
 export async function disablePush(): Promise<PushStatus> {
+  localStorage.setItem(OPT_OUT_KEY, "1");
   const sub = await currentSubscription();
   if (sub) {
     await api.post<void>("/push/unsubscribe", { endpoint: sub.endpoint }).catch(() => undefined);
@@ -70,4 +75,31 @@ export async function syncPushSubscription(): Promise<void> {
   } catch {
     /* melhor esforço */
   }
+}
+
+/**
+ * Ativa o aviso por padrão. O navegador só deixa pedir permissão após um gesto,
+ * então o pedido sai no primeiro toque na tela (uma vez por aparelho). Quem já
+ * deu permissão é inscrita sem perguntar nada; quem desativou ou negou não é
+ * incomodada de novo. Devolve uma função que cancela o listener.
+ */
+export function autoEnablePush(onChange: (s: PushStatus) => void): () => void {
+  if (!pushSupported() || localStorage.getItem(OPT_OUT_KEY)) return () => undefined;
+  const perm = notifyPermission();
+  if (perm === "denied") return () => undefined;
+
+  const run = () => enablePush().then(onChange, () => undefined);
+
+  if (perm === "granted") {
+    void getPushStatus().then((st) => (st === "off" ? run() : onChange(st)));
+    return () => undefined;
+  }
+  if (localStorage.getItem(ASKED_KEY)) return () => undefined;
+
+  const onGesture = () => {
+    localStorage.setItem(ASKED_KEY, "1");
+    void run();
+  };
+  window.addEventListener("pointerdown", onGesture, { once: true });
+  return () => window.removeEventListener("pointerdown", onGesture);
 }
