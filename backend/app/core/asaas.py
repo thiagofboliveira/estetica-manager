@@ -114,8 +114,13 @@ class AsaasClient:
         next_due_date: date,
         billing_type: str = "UNDEFINED",
         description: str = "Assinatura Lumina — Gestão & Retenção",
+        external_reference: str | None = None,
     ) -> dict:
-        """Cria assinatura recorrente no Asaas."""
+        """Cria assinatura recorrente no Asaas.
+
+        `external_reference` (id local da assinatura) marca a recorrência como
+        nossa: é por ele que `list_active_subscriptions` acha órfãs (criadas no
+        Asaas mas nunca gravadas aqui, p.ex. por timeout) para cancelá-las."""
         if self._use_mock():
             logger.info(
                 "Asaas mock: gerando assinatura local para customer %s, valor R$ %s, ciclo %s",
@@ -143,6 +148,8 @@ class AsaasClient:
             "cycle": cycle.value,
             "description": description,
         }
+        if external_reference:
+            payload["externalReference"] = external_reference
 
         with httpx.Client(base_url=self.base_url, headers=self._headers(), timeout=20.0) as client:
             resp = client.post("/subscriptions", json=payload)
@@ -167,6 +174,25 @@ class AsaasClient:
                     f"Erro ao cancelar assinatura anterior no Asaas: {resp.text}",
                     status_code=resp.status_code,
                 )
+
+    def list_active_subscriptions(self, external_reference: str) -> list[dict]:
+        """Recorrências ATIVAS com a nossa referência (id local da assinatura).
+
+        Falha alto: quem chama decide se pode seguir sem saber das órfãs."""
+        if self._use_mock():
+            return []
+
+        with httpx.Client(base_url=self.base_url, headers=self._headers(), timeout=15.0) as client:
+            resp = client.get(
+                "/subscriptions",
+                params={"externalReference": external_reference, "status": "ACTIVE", "limit": 100},
+            )
+            if not resp.is_success:
+                raise AsaasError(
+                    f"Erro ao listar assinaturas no Asaas: {resp.text}",
+                    status_code=resp.status_code,
+                )
+            return [s for s in resp.json().get("data", []) if not s.get("deleted")]
 
     def get_subscription_payments(self, subscription_id: str) -> list[dict]:
         """Obtém as cobranças de uma assinatura."""

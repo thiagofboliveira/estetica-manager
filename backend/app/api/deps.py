@@ -216,6 +216,28 @@ def require_superadmin(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(require_admin)]
+
+
+def require_billing_manager(user: CurrentUser, session: DbSession) -> User:
+    """Quem pode contratar, trocar ou cancelar o plano da CLÍNICA.
+
+    Admin, ou a única profissional ativa dela: muita autônoma foi cadastrada
+    com papel `user` e, sem a segunda regra, ficaria sem conseguir pagar. Numa
+    clínica com colegas, uma profissional comum não pode cancelar (nem
+    substituir) a assinatura paga de todas."""
+    if user.role in ("admin", "superadmin") or user.is_superuser:
+        return user
+    if user.clinic_id:
+        members = ProfessionalRepository(session, user.id).list_by_clinic(user.clinic_id)
+        if all(p.id == user.id for p in members):
+            return user
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Só a administradora da clínica pode alterar a assinatura.",
+    )
+
+
+BillingManager = Annotated[User, Depends(require_billing_manager)]
 SuperAdminUser = Annotated[User, Depends(require_superadmin)]
 GlobalSuperAdminUser = Annotated[User, Depends(require_superadmin)]
 

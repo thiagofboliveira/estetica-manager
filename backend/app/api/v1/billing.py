@@ -6,7 +6,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Request, status
 
-from app.api.deps import BillingSvc, CouponValidateRateLimit, CurrentUser
+from app.api.deps import (
+    BillingManager,
+    BillingSvc,
+    CouponValidateRateLimit,
+    CurrentUser,
+)
 from app.core.config import settings
 from app.schemas.billing import (
     CheckoutIn,
@@ -58,7 +63,7 @@ def validate_coupon(
 @router.post("/checkout", response_model=CheckoutOut)
 def checkout(
     payload: CheckoutIn,
-    current_user: CurrentUser,
+    current_user: BillingManager,
     svc: BillingSvc,
 ) -> CheckoutOut:
     """Gera intenção de assinatura via Asaas (Pix/Cartão/Boleto) preservando o trial."""
@@ -91,7 +96,7 @@ def checkout(
 
 @router.post("/cancel", response_model=SubscriptionStatusOut)
 def cancel_subscription(
-    current_user: CurrentUser,
+    current_user: BillingManager,
     svc: BillingSvc,
 ) -> SubscriptionStatusOut:
     """Cancela a recorrência. O acesso segue até o fim do período já pago."""

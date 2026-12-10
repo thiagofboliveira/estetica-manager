@@ -223,10 +223,10 @@ class TestWebhookDedupe:
             def __init__(self, sub):
                 self.sub = sub
 
-            def get_by_asaas_subscription_id(self, _id):
+            def get_by_asaas_subscription_id(self, _id, **_kw):
                 return self.sub
 
-            def get_by_asaas_customer_id(self, _id):
+            def get_by_asaas_customer_id(self, _id, **_kw):
                 return None
 
             def flush(self):

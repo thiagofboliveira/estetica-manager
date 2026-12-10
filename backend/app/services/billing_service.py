@@ -1,7 +1,7 @@
 """Serviço de Aplicação para Gestão de Billing, Assinaturas e Webhooks."""
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -41,11 +41,12 @@ _REVERSAL_EVENTS = (
 
 
 def _payment_moment(payment_data: dict, fallback: datetime) -> datetime:
-    """Quando o pagamento ocorreu, segundo o Asaas (`paymentDate`/`confirmedDate`).
+    """Quando o pagamento foi confirmado, segundo o Asaas.
 
-    Usar a data do evento, e não "agora", torna o reenvio do mesmo webhook
-    idempotente: a mesma data produz o mesmo período."""
-    raw = payment_data.get("paymentDate") or payment_data.get("confirmedDate")
+    `confirmedDate` vem antes de `paymentDate`: no cartão, `paymentDate` é a
+    liquidação (~30 dias depois) e daria dias de acesso a mais. Usar a data do
+    evento, e não "agora", torna o reenvio do mesmo webhook idempotente."""
+    raw = payment_data.get("confirmedDate") or payment_data.get("paymentDate")
     if raw:
         try:
             return datetime.fromisoformat(str(raw)[:10]).replace(tzinfo=UTC)
@@ -250,6 +251,19 @@ class BillingService:
                 message=str(err),
             )
 
+    @staticmethod
+    def _first_due_date(sub: Subscription, now: datetime) -> date:
+        """A primeira cobrança nunca cai dentro de período já coberto.
+
+        Cobre o trial restante e o período já pago de quem cancelou e assina
+        de novo; antes, essa cliente pagava duas vezes o mesmo mês."""
+        candidates = [(now + timedelta(days=1)).date()]
+        if now < sub.trial_ends_at:
+            candidates.append(sub.trial_ends_at.date())
+        if sub.current_period_end is not None and sub.current_period_end > now:
+            candidates.append(sub.current_period_end.date())
+        return max(candidates)
+
     def checkout(
         self,
         clinic_id: UUID,
@@ -262,49 +276,63 @@ class BillingService:
         if not clinic:
             raise LookupError("Clínica não encontrada")
 
-        sub = self.get_or_create_subscription(clinic_id)
+        self.get_or_create_subscription(clinic_id)  # garante a linha
+        # Trava a linha até o commit: dois checkouts simultâneos da mesma
+        # clínica serializam aqui, e o segundo enxerga a assinatura criada pelo
+        # primeiro em vez de criar outra no Asaas (cobrança em duplicidade).
+        sub = self._sub_repo.get_by_clinic_id(clinic_id, for_update=True)
+        if sub is None:
+            raise LookupError("Assinatura não encontrada")
         if sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value):
             raise ValueError("A clínica já possui uma assinatura ativa.")
 
-        # Idempotência: um segundo clique/retry com o MESMO pedido (ciclo e forma
-        # de pagamento, sem cupom) devolve a assinatura pendente em vez de criar
-        # outra no Asaas. Pedido diferente segue adiante: a pendente anterior é
-        # cancelada antes da nova (ver _checkout_with_asaas).
+        coupon = (
+            self._coupon_repo.get_by_code(payload.coupon_code)
+            if payload.coupon_code
+            else None
+        )
+        if payload.coupon_code and coupon is None:
+            raise ValueError("Cupom não encontrado.")
+        requested_coupon_id = coupon.id if coupon else None
+
+        # Idempotência: um segundo clique/retry com o MESMO pedido (ciclo, forma
+        # de pagamento e cupom) devolve a assinatura pendente em vez de criar
+        # outra. O cupom entra na comparação ANTES da validação: o resgate já
+        # feito por este pedido pode ter sido o último disponível.
         if (
             sub.asaas_subscription_id
             and sub.status not in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value)
             and _enum_str(sub.cycle) == _enum_str(payload.cycle)
             and _enum_str(sub.payment_method) == _enum_str(payload.billing_type)
-            and not payload.coupon_code
+            and sub.coupon_id == requested_coupon_id
         ):
-            status_str = (
-                sub.status.value if hasattr(sub.status, "value") else str(sub.status)
-            )
+            now = datetime.now(UTC)
             return CheckoutOut(
                 subscription_id=str(sub.id),
-                status=status_str,
+                status=_enum_str(sub.status) or "",
                 amount=str(sub.amount),
                 cycle=payload.cycle,
                 invoice_url=sub.invoice_url,
                 pix_qrcode_payload=sub.pix_qrcode_payload,
-                first_due_date=sub.trial_ends_at.date().isoformat(),
-                is_trial_included=datetime.now(UTC) < sub.trial_ends_at,
+                first_due_date=self._first_due_date(sub, now).isoformat(),
+                is_trial_included=now < sub.trial_ends_at,
             )
 
         pricing = get_cycle_pricing(payload.cycle)
         final_amount = pricing.total_amount
         coupon_id = None
 
-        if payload.coupon_code:
-            coupon = self._coupon_repo.get_by_code(payload.coupon_code)
-            if coupon:
-                val_res = self.validate_coupon(payload.coupon_code, payload.cycle)
-                if val_res.is_valid:
-                    # Reserva atômica: falha se esgotou entre a validação e agora.
-                    if not self._coupon_repo.increment_redemption(coupon.id):
-                        raise ValueError("Este cupom atingiu o limite de usos.")
-                    final_amount = Decimal(val_res.final_amount)
-                    coupon_id = coupon.id
+        if coupon is not None:
+            val_res = self.validate_coupon(coupon.code, payload.cycle)
+            # Cupom recusado não vira preço cheio em silêncio: ela espera o
+            # desconto que digitou.
+            if not val_res.is_valid:
+                raise ValueError(val_res.message or "Cupom inválido.")
+            # Reserva atômica: falha se esgotou entre a validação e agora.
+            if not self._coupon_repo.increment_redemption(coupon.id):
+                raise ValueError("Este cupom atingiu o limite de usos.")
+            final_amount = Decimal(val_res.final_amount)
+            coupon_id = coupon.id
 
         try:
             return self._checkout_with_asaas(
@@ -316,6 +344,22 @@ class BillingService:
                 self._coupon_repo.release_redemption(coupon_id)
             raise
 
+    def _cancel_other_recurrences(
+        self, reference: str, keep: str, previous: str | None
+    ) -> None:
+        """Deixa uma recorrência só no Asaas para esta assinatura.
+
+        Órfãs (criadas lá e nunca gravadas aqui: timeout, rollback) primeiro;
+        a anterior por último, para que uma falha no meio a deixe intacta e o
+        retry continue seguro."""
+        for other in self._asaas.list_active_subscriptions(reference):
+            other_id = other.get("id")
+            if other_id and other_id not in (keep, previous):
+                logger.warning("Cancelando assinatura órfã %s (ref %s)", other_id, reference)
+                self._asaas.cancel_subscription(other_id)
+        if previous and previous != keep:
+            self._asaas.cancel_subscription(previous)
+
     def _checkout_with_asaas(
         self,
         clinic: Clinic,
@@ -326,15 +370,9 @@ class BillingService:
         final_amount: Decimal,
         coupon_id: UUID | None,
     ) -> CheckoutOut:
-        # Determina a data do primeiro vencimento:
-        # Se ainda está em trial, preserva os dias grátis restantes!
         now = datetime.now(UTC)
         is_trial_active = now < sub.trial_ends_at
-        if is_trial_active:
-            first_due_date = sub.trial_ends_at.date()
-        else:
-            # Vence amanhã se o trial já acabou
-            first_due_date = (now + timedelta(days=1)).date()
+        first_due_date = self._first_due_date(sub, now)
 
         # 1. Cria ou recupera cliente no Asaas
         customer_doc = payload.document or clinic.document
@@ -346,12 +384,11 @@ class BillingService:
             phone=customer_phone,
         )
 
-        # 2. Cancela a assinatura pendente anterior (troca de ciclo / duplo clique)
-        #    antes de criar a nova — senão a cliente é cobrada em duplicidade.
-        if sub.asaas_subscription_id:
-            self._asaas.cancel_subscription(sub.asaas_subscription_id)
-
-        # 3. Cria a assinatura no Asaas
+        # 2. Cria a nova ANTES de cancelar a anterior: se a criação falha, a
+        #    anterior segue válida (o retry idempotente não devolve uma
+        #    assinatura morta). O externalReference marca a recorrência como
+        #    desta assinatura, para acharmos órfãs depois.
+        reference = str(sub.id)
         description = f"Lumina Pro — Plano {payload.cycle.value}"
         asaas_sub = self._asaas.create_subscription(
             customer_id=asaas_customer_id,
@@ -360,22 +397,53 @@ class BillingService:
             next_due_date=first_due_date,
             billing_type=payload.billing_type,
             description=description,
+            external_reference=reference,
         )
+        new_id = asaas_sub.get("id")
+        if not new_id:
+            raise RuntimeError("Asaas não devolveu o id da assinatura")
+
+        # 3. Cancela a anterior e órfãs. Se não der para garantir uma
+        #    recorrência só, desfaz a nova e falha: cobrar em dobro é pior.
+        try:
+            self._cancel_other_recurrences(
+                reference, keep=new_id, previous=sub.asaas_subscription_id
+            )
+        except Exception:
+            try:
+                self._asaas.cancel_subscription(new_id)
+            except Exception:
+                logger.exception(
+                    "ALERTA: assinatura %s criada no Asaas e não desfeita (ref %s)",
+                    new_id,
+                    reference,
+                )
+            raise
 
         # 4. Atualiza registro local
         sub.cycle = payload.cycle
         sub.amount = final_amount
         sub.asaas_customer_id = asaas_customer_id
-        sub.asaas_subscription_id = asaas_sub.get("id")
+        sub.asaas_subscription_id = new_id
         sub.coupon_id = coupon_id
         sub.payment_method = payload.billing_type
         sub.invoice_url = asaas_sub.get("invoiceUrl")
+        # Reassinatura de quem tinha cancelado: a recorrência voltou a existir,
+        # então o status não pode seguir CANCELED, ou o cancelamento retornaria
+        # cedo e ela seria cobrada sem conseguir parar.
+        if sub.status in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value):
+            paid_left = sub.current_period_end is not None and sub.current_period_end > now
+            if paid_left:
+                sub.status = SubscriptionStatus.ACTIVE.value
+            elif is_trial_active:
+                sub.status = SubscriptionStatus.TRIALING.value
+            else:
+                sub.status = SubscriptionStatus.EXPIRED.value
         self._sub_repo.flush()
 
-        status_str = sub.status.value if hasattr(sub.status, "value") else str(sub.status)
         return CheckoutOut(
             subscription_id=str(sub.id),
-            status=status_str,
+            status=_enum_str(sub.status) or "",
             amount=str(final_amount),
             cycle=payload.cycle,
             invoice_url=sub.invoice_url,
@@ -390,7 +458,10 @@ class BillingService:
         Em trial (checkout feito, ainda sem pagar) só desfaz a assinatura no
         Asaas e mantém o trial. Com assinatura ativa, marca CANCELED e o acesso
         segue até o fim do período já pago."""
-        sub = self.get_or_create_subscription(clinic_id)
+        self.get_or_create_subscription(clinic_id)
+        sub = self._sub_repo.get_by_clinic_id(clinic_id, for_update=True)
+        if sub is None:
+            raise ValueError("Não há assinatura para cancelar.")
         if sub.status in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value):
             return self.get_status(clinic_id)
         if not sub.asaas_subscription_id:
@@ -413,12 +484,14 @@ class BillingService:
 
         sub = None
         if asaas_sub_id:
-            sub = self._sub_repo.get_by_asaas_subscription_id(str(asaas_sub_id))
+            sub = self._sub_repo.get_by_asaas_subscription_id(
+                str(asaas_sub_id), for_update=True
+            )
         # Só cai para o cliente quando o evento não traz assinatura. Com id
         # conhecido mas sem correspondência (ex.: assinatura anterior que nós
         # mesmos cancelamos na troca de ciclo), mexer na atual seria errado.
         if not sub and not asaas_sub_id and customer_id:
-            sub = self._sub_repo.get_by_asaas_customer_id(str(customer_id))
+            sub = self._sub_repo.get_by_asaas_customer_id(str(customer_id), for_update=True)
 
         if not sub:
             logger.warning("Assinatura não encontrada para webhook Asaas: sub=%s, cus=%s", asaas_sub_id, customer_id)
@@ -450,9 +523,13 @@ class BillingService:
                 months_to_add = 3
             elif sub.cycle in (BillingCycle.YEARLY, BillingCycle.YEARLY.value):
                 months_to_add = 12
-            # Aproximação mensal de 30 dias
-            sub.current_period_start = paid_at
-            sub.current_period_end = paid_at + timedelta(days=30 * months_to_add)
+            # Aproximação mensal de 30 dias. O período nunca recua: o
+            # PAYMENT_RECEIVED do cartão chega ~30 dias depois, quando a
+            # cobrança seguinte já pode ter estendido o período.
+            new_end = paid_at + timedelta(days=30 * months_to_add)
+            if sub.current_period_end is None or new_end > sub.current_period_end:
+                sub.current_period_start = paid_at
+                sub.current_period_end = new_end
             # Pagamento de quem já cancelou honra o período, mas não reativa.
             if sub.status not in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value):
                 sub.status = SubscriptionStatus.ACTIVE.value

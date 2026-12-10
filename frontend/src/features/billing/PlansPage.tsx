@@ -136,7 +136,9 @@ export function PlansPage() {
       });
       setCheckoutSuccess(res);
     } catch (err: any) {
-      if (err?.status === 401 || err?.status === 403 || err?.code === "UNAUTHENTICATED") {
+      // 403 aqui é falta de permissão (só a administradora altera o plano da
+      // clínica), não sessão expirada: mostra o motivo que o servidor deu.
+      if (err?.status === 401 || err?.code === "UNAUTHENTICATED") {
         setCheckoutError(
           "Sua sessão expirou ou não está autenticada. Acesse sua conta para concluir a assinatura."
         );

@@ -31,6 +31,7 @@ def _sub(
         current_period_end=None,
         pix_qrcode_payload=None,
         invoice_url=None,
+        coupon_id=None,
     )
 
 
@@ -75,12 +76,15 @@ def test_assinatura_ativa_nao_permite_novo_checkout():
     asaas.create_subscription.assert_not_called()
 
 
-def test_checkout_cancela_assinatura_anterior_antes_de_criar_a_nova():
+def test_checkout_cria_a_nova_e_so_depois_cancela_a_anterior():
+    """Criar antes de cancelar: se a criação falha, a anterior segue válida e
+    o retry idempotente não devolve uma assinatura já cancelada."""
     svc, _, asaas = _service(_sub(asaas_subscription_id="sub_old"))
+    asaas.list_active_subscriptions.return_value = []
     out = _checkout(svc)
     asaas.cancel_subscription.assert_called_once_with("sub_old")
     names = [c[0] for c in asaas.method_calls]
-    assert names.index("cancel_subscription") < names.index("create_subscription")
+    assert names.index("create_subscription") < names.index("cancel_subscription")
     assert out.status
 
 
@@ -101,7 +105,7 @@ def test_primeiro_checkout_nao_cancela_nada():
 
 
 def test_cupom_reservado_e_cobrado_com_desconto():
-    svc, coupon_repo, asaas = _service(_sub(), coupon=SimpleNamespace(id=uuid4()))
+    svc, coupon_repo, asaas = _service(_sub(), coupon=SimpleNamespace(id=uuid4(), code="CUPOM"))
     _valid_coupon(svc)
     out = _checkout(svc, coupon_code="PROMO")
     coupon_repo.increment_redemption.assert_called_once()
@@ -112,7 +116,7 @@ def test_cupom_reservado_e_cobrado_com_desconto():
 
 def test_cupom_esgotado_recusa_sem_chamar_asaas():
     svc, coupon_repo, asaas = _service(
-        _sub(), coupon=SimpleNamespace(id=uuid4()), reserve_ok=False
+        _sub(), coupon=SimpleNamespace(id=uuid4(), code="CUPOM"), reserve_ok=False
     )
     _valid_coupon(svc)
     with pytest.raises(ValueError, match="limite de usos"):
@@ -122,7 +126,7 @@ def test_cupom_esgotado_recusa_sem_chamar_asaas():
 
 
 def test_falha_no_asaas_devolve_o_cupom():
-    coupon = SimpleNamespace(id=uuid4())
+    coupon = SimpleNamespace(id=uuid4(), code="CUPOM")
     svc, coupon_repo, _ = _service(
         _sub(), coupon=coupon, asaas_error=RuntimeError("asaas fora")
     )

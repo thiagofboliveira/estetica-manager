@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError } from "@/lib/http/client";
 import { cancelSubscription, getSubscriptionStatus } from "./billingApi";
 
 function fmtDate(iso: string | null | undefined): string {
@@ -63,7 +64,10 @@ export function CancelSubscriptionCard() {
         )}
         {cancel.isError && (
           <p role="alert" style={{ color: "#8f3128" }}>
-            Não foi possível cancelar agora. Tente novamente em instantes.
+            {/* 403: só a administradora cancela o plano da clínica; o servidor diz isso. */}
+            {cancel.error instanceof ApiError && cancel.error.status === 403
+              ? cancel.error.message
+              : "Não foi possível cancelar agora. Tente novamente em instantes."}
           </p>
         )}
       </div>
