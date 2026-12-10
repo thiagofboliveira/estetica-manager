@@ -3,6 +3,7 @@ import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { FinancialSettingsForm } from "./FinancialSettingsForm";
 import { PaymentFeeRulesManager } from "./PaymentFeeRulesManager";
 import { WeeklySummarySection } from "./WeeklySummarySection";
+import { PixKeyCard } from "./PixKeyCard";
 import { LoyaltyRewardsManager } from "@/features/loyalty/LoyaltyRewardsManager";
 import { useFinancialSettings } from "./hooks";
 import { IconSettings, IconCreditCard, IconWhatsApp } from "@/ui/icons";
@@ -108,13 +109,16 @@ export function FinancialSettingsPage() {
       {/* Conteúdo da Aba Ativa */}
       <div className={styles.tabContent} role="tabpanel">
         {activeTab === "general" && (
-          <AsyncBoundary
-            query={financialQuery}
-            skeleton={<p>Carregando configurações financeiras…</p>}
-            empty={<p>Não foi possível carregar as configurações.</p>}
-          >
-            {(settings) => <FinancialSettingsForm initial={settings} />}
-          </AsyncBoundary>
+          <>
+            <AsyncBoundary
+              query={financialQuery}
+              skeleton={<p>Carregando configurações financeiras…</p>}
+              empty={<p>Não foi possível carregar as configurações.</p>}
+            >
+              {(settings) => <FinancialSettingsForm initial={settings} />}
+            </AsyncBoundary>
+            <PixKeyCard />
+          </>
         )}
 
         {activeTab === "credit-card" && <PaymentFeeRulesManager />}

@@ -83,3 +83,15 @@ def allocate(total: Decimal, weights: list[Decimal]) -> list[Decimal]:
 
     assert sum(result) == total, f"rateio não fechou: {sum(result)} != {total}"
     return result
+
+
+def format_brl(value: Decimal) -> str:
+    """Decimal -> "R$ 1.234,50", só com texto: nada de float nem locale (I1)."""
+    q = money(value)
+    sign = "-" if q < 0 else ""
+    integer, cents = f"{abs(q):.2f}".split(".")
+    groups: list[str] = []
+    while integer:
+        groups.insert(0, integer[-3:])
+        integer = integer[:-3]
+    return f"{sign}R$ {'.'.join(groups)},{cents}"

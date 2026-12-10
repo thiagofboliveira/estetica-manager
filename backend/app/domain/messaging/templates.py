@@ -49,3 +49,37 @@ def build_whatsapp_link(phone: str | None, message: str) -> str | None:
         clean_digits = f"55{clean_digits}"
     encoded = quote(message)
     return f"https://wa.me/{clean_digits}?text={encoded}"
+
+
+def build_receipt_message(
+    patient_name: str,
+    procedure_names: list[str],
+    amount_brl: str,
+    payment_label: str,
+) -> str:
+    """Recibo para a cliente, depois que o pagamento foi recebido."""
+    first_name = patient_name.strip().split()[0] if patient_name else ""
+    greeting = f"Oi {first_name}!" if first_name else "Olá!"
+    items = "\n".join(f"• {name}" for name in procedure_names)
+    return (
+        f"{greeting} Obrigada pela confiança! ✨\n"
+        f"Recibo do seu atendimento:\n{items}\n"
+        f"Valor: {amount_brl}\n"
+        f"Pagamento: {payment_label}"
+    )
+
+
+def build_charge_message(
+    patient_name: str,
+    procedure_names: list[str],
+    amount_brl: str,
+    pix_payload: str,
+) -> str:
+    """Cobrança por Pix: o "copia e cola" vai sozinho na última linha, fácil de copiar."""
+    first_name = patient_name.strip().split()[0] if patient_name else ""
+    greeting = f"Oi {first_name}!" if first_name else "Olá!"
+    items = ", ".join(procedure_names)
+    return (
+        f"{greeting} Segue o Pix do seu atendimento ({items}): {amount_brl}.\n"
+        f"Pix copia e cola:\n{pix_payload}"
+    )

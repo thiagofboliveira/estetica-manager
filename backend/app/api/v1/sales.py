@@ -5,9 +5,13 @@ from fastapi import APIRouter, Header, HTTPException, Response, status
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import EventSvc, SaleSvc
+from app.core.money import format_brl
 from app.domain.events import EventName
+from app.domain.messaging.templates import build_charge_message, build_receipt_message
+from app.domain.payments.pix import build_pix_payload
 from app.models.sale_item import SaleItem
 from app.models.session import Session as SessionModel
+from app.schemas.payments import ReceiptOut
 from app.schemas.sale import (
     SaleCreate,
     SaleItemOut,
@@ -115,6 +119,65 @@ def get_sale(sale_id: UUID, svc: SaleSvc) -> SaleOut:
     except SaleNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Venda não encontrada") from exc
     return _to_sale_out(svc, sale)
+
+
+_PAYMENT_LABEL = {
+    "PIX": "Pix",
+    "DEBIT": "Cartão de débito",
+    "CREDIT": "Cartão de crédito",
+    "CASH": "Dinheiro",
+    "TRANSFER": "Transferência",
+}
+
+
+@router.get("/{sale_id}/receipt", response_model=ReceiptOut)
+def get_receipt(sale_id: UUID, svc: SaleSvc) -> ReceiptOut:
+    """Recibo e (se Pix) a cobrança com "copia e cola", prontos para o WhatsApp.
+
+    O valor é o `gross_amount` da venda, já com desconto: o que a cliente paga.
+    """
+    try:
+        sale = svc.get(sale_id)
+    except SaleNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Venda não encontrada") from exc
+
+    patient = svc._patients.get(sale.patient_id)
+    prof = svc._professionals.get_by_id(svc._sales._professional_id)
+    names = []
+    for item in svc.get_items(sale.id):
+        proc = svc._procedures.get(item.procedure_id)
+        label = proc.name if proc else "Procedimento"
+        names.append(label if item.quantity == 1 else f"{item.quantity}x {label}")
+
+    patient_name = patient.name if patient else "Paciente"
+    method = sale.payment_method.value
+    amount_brl = format_brl(sale.gross_amount)
+    receipt = build_receipt_message(
+        patient_name, names, amount_brl, _PAYMENT_LABEL.get(method, method)
+    )
+
+    pix_key = prof.pix_key if prof else None
+    pix_payload = charge = None
+    if method == "PIX" and pix_key and sale.gross_amount > 0:
+        pix_payload = build_pix_payload(
+            key=pix_key,
+            merchant_name=prof.name if prof else "",
+            amount=sale.gross_amount,
+            txid=f"V{sale.id.hex[:20]}",
+        )
+        charge = build_charge_message(patient_name, names, amount_brl, pix_payload)
+
+    return ReceiptOut(
+        amount=sale.gross_amount,
+        payment_method=method,
+        receipt_message=receipt,
+        charge_message=charge,
+        pix_payload=pix_payload,
+        pix_configured=bool(pix_key),
+        patient_name=patient_name,
+        patient_phone=patient.phone if patient else None,
+        consent_whatsapp=bool(patient and patient.consent_whatsapp),
+    )
 
 
 @router.post("/{sale_id}/cancel", response_model=SaleOut)

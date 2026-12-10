@@ -13,6 +13,7 @@ import { PatientPicker } from "./PatientPicker";
 import styles from "./SaleForm.module.css";
 import { useCreateSale } from "./hooks";
 import { PostSaleRebookingPrompt } from "./PostSaleRebookingPrompt";
+import { SaleReceiptActions } from "./SaleReceiptActions";
 import type { Patient } from "@/features/patients/api";
 import type { Procedure } from "@/features/procedures/api";
 import type { Sale } from "./api";
@@ -213,6 +214,8 @@ export function PackageSaleForm() {
         <p style={{ fontSize: "16px", color: "#3b5846", marginBottom: "20px" }}>
           <strong>Lucro Líquido Provisório:</strong> {formatBRL(money(confirmedSale.net_profit))}
         </p>
+
+        <SaleReceiptActions saleId={confirmedSale.id} />
 
         {selectedPatient && confirmedSale.items[0] && (
           <PostSaleRebookingPrompt

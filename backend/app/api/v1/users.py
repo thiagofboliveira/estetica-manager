@@ -12,8 +12,10 @@ from app.api.deps import (
     UserSvc,
 )
 from app.domain.events import EventName
+from app.domain.payments.pix import InvalidPixKeyError, normalize_pix_key
 from app.models.professional import Professional
 from app.repositories.professional import ProfessionalRepository
+from app.schemas.payments import PixSettingsIn, PixSettingsOut
 from app.schemas.user import (
     PublicProfileUpdate,
     TermsAcceptInput,
@@ -270,3 +272,29 @@ def deactivate_user(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
+
+
+@router.get("/me/pix", response_model=PixSettingsOut)
+def get_pix_settings(session: DbSession, professional_id: CurrentProfessional) -> PixSettingsOut:
+    """Chave Pix usada para gerar o "copia e cola" da cobrança."""
+    prof = ProfessionalRepository(session, professional_id).get_by_id(professional_id)
+    return PixSettingsOut(pix_key=prof.pix_key if prof else None)
+
+
+@router.put("/me/pix", response_model=PixSettingsOut)
+def set_pix_settings(
+    body: PixSettingsIn, session: DbSession, professional_id: CurrentProfessional
+) -> PixSettingsOut:
+    prof = ProfessionalRepository(session, professional_id).get_by_id(professional_id)
+    if prof is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Perfil de profissional não encontrado")
+    raw = (body.pix_key or "").strip()
+    if not raw:
+        prof.pix_key = None
+    else:
+        try:
+            prof.pix_key = normalize_pix_key(raw)
+        except InvalidPixKeyError as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    session.flush()
+    return PixSettingsOut(pix_key=prof.pix_key)

@@ -15,6 +15,7 @@ import styles from "./SaleForm.module.css";
 import { useCreateSale } from "./hooks";
 import { useScheduleSession } from "@/features/agenda/hooks";
 import { PostSaleRebookingPrompt } from "./PostSaleRebookingPrompt";
+import { SaleReceiptActions } from "./SaleReceiptActions";
 import type { Patient } from "@/features/patients/api";
 import type { Sale } from "./api";
 
@@ -151,6 +152,8 @@ export function SaleForm() {
         <p style={{ fontSize: "16px", color: "#3b5846", marginBottom: "20px" }}>
           <strong>Lucro Líquido:</strong> {formatBRL(money(confirmedSale.net_profit))}
         </p>
+
+        <SaleReceiptActions saleId={confirmedSale.id} />
 
         {selectedPatient && (
           <PostSaleRebookingPrompt
