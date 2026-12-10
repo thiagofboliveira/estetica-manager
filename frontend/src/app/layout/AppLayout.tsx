@@ -16,6 +16,7 @@ import {
   IconX,
 } from "@/ui/icons";
 import { ThemeToggle } from "@/ui/ThemeToggle";
+import { PushToggle } from "@/features/agenda/PushToggle";
 import { useNewBookingAlerts } from "@/features/agenda/useNewBookingAlerts";
 import { PWAInstallBanner } from "@/ui/PWAInstallBanner";
 import styles from "./AppLayout.module.css";
@@ -136,6 +137,8 @@ export function AppLayout() {
               <IconWhatsApp width="16" height="16" />
               <span>Modo Ocupado</span>
             </Link>
+
+            <PushToggle />
 
             <Link to="/vendas/nova" className={styles.btnNovaVenda} aria-label="Nova venda">
               <IconPlus width="16" height="16" />

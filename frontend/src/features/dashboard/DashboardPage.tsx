@@ -14,6 +14,7 @@ import { useRetentionCards } from "@/features/retention/hooks";
 import { OnboardingChecklist } from "@/features/onboarding/OnboardingChecklist";
 import { DashboardSkeleton } from "./DashboardSkeleton";
 import { AgendaSummary } from "./AgendaSummary";
+import { QuickRegisterCard } from "./QuickRegisterCard";
 import { ROICard } from "./ROICard";
 import { LossAlertsCard } from "./LossAlertsCard";
 import { BotoxVialCard } from "@/features/vials/BotoxVialCard";
@@ -23,7 +24,6 @@ import { toWhatsAppUrl } from "@/lib/whatsapp";
 
 import {
   IconCalendar,
-  IconPlus,
   IconSparkles,
   IconWhatsApp,
   IconTarget,
@@ -124,32 +124,10 @@ export function DashboardPage() {
       </header>
 
 
-      {/* Barra de Ações Rápidas em 1 Clique */}
-      <section className={styles.quickActions} aria-label="Ações rápidas">
-        <Link to="/vendas/nova" className={`${styles.quickActionBtn} ${styles.quickActionBtnPrimary}`}>
-          <IconPlus width="16" height="16" />
-          <span>Nova Venda</span>
-        </Link>
-        <Link to="/vendas/nova-pacote" className={styles.quickActionBtn}>
-          <IconSparkles width="16" height="16" />
-          <span>Vender Pacote</span>
-        </Link>
-        <Link to="/agenda" className={styles.quickActionBtn}>
-          <IconCalendar width="16" height="16" />
-          <span>Novo Agendamento</span>
-        </Link>
-        <Link to="/agenda/rapido" className={styles.quickActionBtn}>
-          <IconWhatsApp width="16" height="16" />
-          <span>Modo Ocupado (Horários)</span>
-        </Link>
-        <Link to="/retornos" className={styles.quickActionBtn}>
-          <IconTarget width="16" height="16" />
-          <span>Quem Chamar Hoje</span>
-        </Link>
-      </section>
-
       {/* Novos agendamentos a confirmar (só aparece quando há algo) */}
       <AgendaSummary />
+
+      <QuickRegisterCard />
 
       {/* Foco Operacional de Hoje */}
       <div className={styles.todayGrid}>

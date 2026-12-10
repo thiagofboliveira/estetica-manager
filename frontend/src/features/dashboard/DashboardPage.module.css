@@ -38,53 +38,6 @@
   text-transform: capitalize;
 }
 
-/* Quick Actions Bar (Atalhos em 1 clique) */
-.quickActions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 14px 18px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-sm);
-}
-
-.quickActionBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  color: var(--text-h);
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.15s ease;
-  min-height: auto;
-}
-
-.quickActionBtn:hover {
-  background: var(--accent-bg);
-  border-color: var(--accent);
-  color: var(--accent);
-  transform: translateY(-1px);
-}
-
-.quickActionBtnPrimary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff !important;
-}
-
-.quickActionBtnPrimary:hover {
-  opacity: 0.92;
-  color: #ffffff !important;
-}
-
 /* Today's Operational Section (Cards lado a lado: 3 colunas no desktop) */
 .todayGrid {
   display: grid;
