@@ -3,6 +3,7 @@
 import calendar
 import re
 from datetime import date
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -18,6 +19,8 @@ from app.schemas.variable_expense import (
     VariableExpenseListOut,
     VariableExpenseOut,
 )
+
+MAX_AMOUNT = Decimal("10000000000")
 
 router = APIRouter(prefix="/variable-expenses", tags=["variable-expenses"])
 
@@ -56,6 +59,9 @@ def create_variable_expense(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Valor inválido") from exc
     if amount <= 0:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "O valor deve ser maior que zero")
+    if amount >= MAX_AMOUNT:
+        # Numeric(12,2) comporta até 9.999.999.999,99; acima disso o banco dá erro 500.
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Valor alto demais")
     expense = VariableExpenseRepository(session, professional_id).add(
         VariableExpense(
             spent_on=body.spent_on, amount=amount, label=body.label, category=body.category

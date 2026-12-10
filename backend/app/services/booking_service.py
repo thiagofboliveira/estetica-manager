@@ -201,6 +201,10 @@ class BookingService:
             if session_conflicts or booking_conflicts:
                 raise BookingConflictError("Este horário já está ocupado.")
 
+            if new_time != booking.scheduled_at:
+                # A confirmação valia para o horário antigo (mesma regra de update()).
+                booking.confirmed_at = None
+                booking.confirmed_via = None
             booking.scheduled_at = new_time
 
         if new_procedure_id is not None:

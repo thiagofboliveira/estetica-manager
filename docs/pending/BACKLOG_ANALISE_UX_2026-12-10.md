@@ -172,3 +172,21 @@ Lastro na entrevista (`docs/produto/ENTREVISTA.md`): no-show ~20% e ~10 atendime
 | `RS-01` | Métricas do negócio: MRR, clínicas em teste e dias restantes, último acesso, agendamentos e vendas por clínica, risco de cancelamento | `[ ]` | — | O produto mede o ROI da profissional com rigor e nada sobre si mesmo (corolário 3 da skill de escopo) |
 | `RS-02` | "Entrar como": registrar também **o que** foi alterado | `[ ]` | — | Quem e quando já são registrados (`52382e7`). Falta o quê, por LGPD |
 | `RS-03` | Configurar `AI_PROVIDER` em produção | `[ ]` | — | Operação. Fecha `RB-11` se for só isso |
+
+---
+
+## Code review da branch (2026-12-10)
+
+Revisão de `main..HEAD` antes do push: 4 achados relevantes e 4 menores. **6 corrigidos** (testes em `tests/test_review_fixes.py`) e 2 registrados abaixo, com o motivo de não terem sido mudados.
+
+| Achado | Estado | Nota |
+|---|:--:|---|
+| Reserva cancelada/convertida podia virar venda e ganhar sessão viva na agenda | `[x]` | `POST /sales` com `booking_id` agora exige reserva `SCHEDULED`; senão 409. A venda herda o horário da reserva (`RV-01`), então isto criaria atendimento vivo |
+| Remarcar pelo **link da paciente** não zerava a confirmação | `[x]` | `reschedule_by_token` agora zera `confirmed_at` quando o horário muda, como o `update()` do lado da profissional |
+| Recibo/Pix de venda cancelada ou estornada | `[x]` | `GET /sales/{id}/receipt` devolve 409 se a venda não está ativa; não gera cobrança com o valor de uma venda cancelada |
+| Valor de despesa acima do limite da coluna dava 500 | `[x]` | 422 acima de R$ 9.999.999.999,99 |
+| Identificadores de código em português nos validadores | `[x]` | Renomeados para inglês (CLAUDE.md: "Banco, código, API: inglês") |
+| Aviso "sem desfecho" prometia fila de retorno para reserva | `[x]` | Texto corrigido. **A lacuna real continua:** ver `RR-08` |
+| Falta em **reserva sem venda** não gera oportunidade de retorno (I6) | `[ ]` | `RR-08`. A oportunidade nasce de `sale_item`; uma reserva não tem. Quem falta a uma reserva nunca entra em "Quem chamar hoje?". **Capacidade, não ajuste:** exige oportunidade sem origem em venda (decidir antes de codar) |
+| Total das fixas conta despesa com início futuro | `[ ]` | **Comportamento antigo do dashboard, não da branch:** `list_active()` filtra só `active_to`, ignora `active_from`. O total novo usa a mesma seleção, então **concorda** com o ponto de equilíbrio; mudar só o total faria os dois divergirem. Corrigir os dois juntos (`RB-21`) |
+| Bloqueio de dia inteiro usa o fuso do **aparelho**, não o da profissional (I4) | `[ ]` | Mesma suposição de outros formulários (novo agendamento, remarcar). Só aparece se o aparelho estiver em fuso diferente da profissional. Correção: o backend montar o intervalo a partir de datas (`RA-04b`) |

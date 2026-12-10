@@ -15,7 +15,7 @@ class VariableExpenseCreate(InputSchema):
 
     @field_validator("amount", mode="before")
     @classmethod
-    def _amount_texto(cls, v: object) -> str:
+    def _normalize_amount(cls, v: object) -> str:
         # Vírgula brasileira é aceita; float não (I1): o valor chega como texto.
         if isinstance(v, float):
             raise ValueError("Envie o valor como texto, ex: '49.90'")
@@ -23,7 +23,7 @@ class VariableExpenseCreate(InputSchema):
 
     @field_validator("label", "category", mode="before")
     @classmethod
-    def _trim(cls, v: object) -> object:
+    def _trim_text(cls, v: object) -> object:
         return v.strip() or None if isinstance(v, str) else v
 
 

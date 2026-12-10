@@ -57,7 +57,8 @@ export function AwaitingOutcomeAlert() {
             {items.length} atendimento{items.length === 1 ? "" : "s"} sem desfecho
           </strong>
           <div style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
-            Diga o que aconteceu: sem isso a paciente não entra na fila de retorno.
+            Diga o que aconteceu. Concluir um atendimento vendido gera o retorno da paciente; reserva sem
+            venda não gera.
           </div>
         </div>
       </header>

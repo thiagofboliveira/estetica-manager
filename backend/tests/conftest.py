@@ -117,6 +117,18 @@ BASELINE_CLINIC_ID = uuid.UUID("00000000-0000-0000-0000-0000000000c1")
 _OLD = datetime(2000, 1, 1, tzinfo=UTC)
 
 
+@pytest.fixture(autouse=True)
+def _limpa_limitadores_publicos() -> None:
+    """Os limitadores da agenda pública são em memória, por IP e por processo: todo TestClient
+    chega do mesmo IP, então a suíte inteira divide o teto de 20 reservas por hora e um teste
+    novo passa a falhar com 429 conforme os anteriores consomem a cota (dependia da ordem).
+    Nenhum teste verifica esse teto; limpar antes de cada um deixa a suíte independente."""
+    from app.api.v1 import public_agenda
+
+    public_agenda._booking_rate_limiter._calls.clear()
+    public_agenda._query_rate_limiter._calls.clear()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def baseline_dev_tenant() -> None:
     if settings.ENV != "development" or not settings.DEV_AUTH_SECRET:

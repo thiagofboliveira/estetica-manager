@@ -9,6 +9,7 @@ from app.core.money import format_brl
 from app.domain.events import EventName
 from app.domain.messaging.templates import build_charge_message, build_receipt_message
 from app.domain.payments.pix import build_pix_payload
+from app.models.sale import SaleStatus
 from app.models.sale_item import SaleItem
 from app.models.session import Session as SessionModel
 from app.schemas.payments import ReceiptOut
@@ -21,6 +22,7 @@ from app.schemas.sale import (
     SessionOut,
 )
 from app.services.sale_service import (
+    BookingNotConvertibleError,
     IdempotencyKeyConflictError,
     PatientNotFoundForSaleError,
     ProcedureNotFoundForSaleError,
@@ -66,6 +68,11 @@ def create_sale(
     except ProcedureNotFoundForSaleError as exc:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, "Procedimento não encontrado"
+        ) from exc
+    except BookingNotConvertibleError as exc:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Este agendamento já foi convertido em venda, cancelado ou marcado como falta.",
         ) from exc
     except IdempotencyKeyConflictError as exc:
         raise HTTPException(
@@ -140,6 +147,12 @@ def get_receipt(sale_id: UUID, svc: SaleSvc) -> ReceiptOut:
         sale = svc.get(sale_id)
     except SaleNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Venda não encontrada") from exc
+
+    if sale.status != SaleStatus.ACTIVE:
+        # Venda cancelada/estornada: nem recibo nem cobrança Pix com o valor dela.
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Esta venda foi cancelada ou estornada: não há recibo nem cobrança."
+        )
 
     patient = svc._patients.get(sale.patient_id)
     prof = svc._professionals.get_by_id(svc._sales._professional_id)

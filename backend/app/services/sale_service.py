@@ -83,6 +83,10 @@ class SaleNotFoundError(Exception):
     pass
 
 
+class BookingNotConvertibleError(Exception):
+    """A reserva já foi convertida, cancelada ou marcada como falta."""
+
+
 class IdempotencyKeyConflictError(Exception):
     """Mesma chave, corpo diferente — a intenção mudou, não é o mesmo
     clique duplicado. 409, nunca silenciosamente ignorado."""
@@ -146,6 +150,14 @@ class SaleService:
 
         if self._patients.get(dto.patient_id) is None:
             raise PatientNotFoundForSaleError()
+
+        # Só reserva ainda AGENDADA vira venda. Um link antigo de "cobrar" não pode ressuscitar
+        # reserva cancelada nem duplicar a sessão de uma já convertida: a venda herda o horário
+        # da reserva, então isto criaria um atendimento vivo na agenda.
+        if dto.booking_id and self._bookings:
+            booked = self._bookings.get_by_id(dto.booking_id)
+            if booked is not None and booked.status != BookingStatus.SCHEDULED:
+                raise BookingNotConvertibleError()
 
         procedures = {
             item.procedure_id: self._procedures.get(item.procedure_id)
