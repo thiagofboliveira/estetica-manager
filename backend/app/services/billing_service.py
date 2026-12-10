@@ -426,6 +426,15 @@ class BillingService:
 
         now = datetime.now(UTC)
 
+        if event == "PAYMENT_CREATED":
+            # O Asaas não devolve o link da fatura ao criar a assinatura: a
+            # cobrança nasce depois e só este evento traz o `invoiceUrl`.
+            # Só guarda o link; status e período dependem de pagamento.
+            if payment_data.get("invoiceUrl"):
+                sub.invoice_url = payment_data["invoiceUrl"]
+                self._sub_repo.flush()
+            return
+
         if event in ("PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"):
             payment_id = payment_data.get("id")
             if payment_id and sub.last_payment_id == str(payment_id):

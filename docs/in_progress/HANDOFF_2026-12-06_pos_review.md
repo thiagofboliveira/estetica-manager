@@ -27,12 +27,12 @@ Nada foi enviado ao remoto: ~21 commits locais desde `7702207^`. **Revisar com `
 
 | ID | Task | Status | Depende | Nota |
 |---|---|:--:|---|---|
-| `CR-32` | Smoke test no **sandbox do Asaas** | `[ ]` | conta + chave sandbox | Nunca rodamos contra o Asaas real; todos os testes de cobrança usam mock. Validar: checkout PIX e cartão, troca de ciclo, `DELETE /subscriptions`, e **os nomes de evento/campo do webhook** (`paymentDate`, `PAYMENT_CHARGEBACK_*`, `SUBSCRIPTION_*`) que vêm da documentação. Ver também se `cpfCnpj` é exigido (campo opcional no front) |
+| `CR-32` | Smoke test no **sandbox do Asaas** | `[~]` | — | **09/12:** checkout, pagamento, webhook real até `ACTIVE`, 409 na troca de ciclo ativa e cancelamento no Asaas validados. Achados viraram `CR-36` a `CR-39`. Falta: troca de ciclo antes de pagar, `PAYMENT_OVERDUE`, estorno/chargeback, Pix. Ver `BACKLOG_CODE_REVIEW_2026-12-06.md` |
 | `CR-33` | Variáveis de produção + webhook no painel | `[ ]` | CR-32 | `ASAAS_API_KEY`, `ASAAS_API_URL=https://api.asaas.com/v3` (**o padrão é sandbox**), `ASAAS_WEBHOOK_SECRET`, `ENV=production`. Sem chave, o checkout recusa (503) |
 | `CR-20` | Ligar `ENFORCE_SUBSCRIPTION=true` | `[ ]` | CR-33 | Em dev, a clínica semeada (>14 dias) passaria a receber 402. Só ligar junto com `UX-02` |
 | `OPS-01` | Confirmar `FORWARDED_ALLOW_IPS` em produção | `[ ]` | deploy | Atrás do proxy, o rate limit por IP pode valer para a plataforma inteira; checar nos logs que o IP real chega |
 | `OPS-02` | Rodar o CI uma vez | `[ ]` | push | O job cria o banco `estetica_test` como `postgres`; se falhar, suspeitar de criação de banco ou grants de `estetica_app` (o erro do alembic agora aparece completo) |
-| `OPS-03` | Clicar o cancelamento de assinatura contra a API real | `[~]` | CR-32 | A tela `CancelSubscriptionCard` só passou em `tsc`/`vitest` — "tela pronta" exige tela clicada **Parcial:** clicado no navegador com a API real e Asaas **simulado** (dev): checkout → webhook → ACTIVE → "Cancelar assinatura" → `POST /billing/cancel` 200 → CANCELED no Postgres. Falta repetir no sandbox do Asaas (`CR-32`). |
+| `OPS-03` | Clicar o cancelamento de assinatura contra a API real | `[~]` | CR-32 | A tela `CancelSubscriptionCard` só passou em `tsc`/`vitest` — "tela pronta" exige tela clicada **Parcial:** clicado no navegador com a API real e Asaas **simulado** (dev): checkout → webhook → ACTIVE → "Cancelar assinatura" → `POST /billing/cancel` 200 → CANCELED no Postgres. Falta repetir no sandbox do Asaas (`CR-32`). **09/12:** `POST /billing/cancel` validado contra o sandbox real (assinatura `deleted` no Asaas); ainda falta clicar o card na tela. |
 | `OPS-04` | Rodar 1 worker até haver escala | `[ ]` | — | O rate limit é em memória por processo (`CR-24`) |
 
 ## Decisões de produto pendentes

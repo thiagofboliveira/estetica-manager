@@ -69,7 +69,23 @@ class AsaasClient:
                 data = query_resp.json()
                 items = data.get("data", [])
                 if items:
-                    return str(items[0]["id"])
+                    existing = items[0]
+                    update: dict[str, str] = {}
+                    if cpf_cnpj and not existing.get("cpfCnpj"):
+                        update["cpfCnpj"] = "".join(filter(str.isdigit, cpf_cnpj))
+                    if phone and not existing.get("phone"):
+                        update["phone"] = phone.strip()
+                    # Cliente criado antes sem CPF (tentativa anterior) ficava
+                    # sem CPF para sempre e o Asaas recusava toda assinatura nova.
+                    if update:
+                        upd_resp = client.put(f"/customers/{existing['id']}", json=update)
+                        if not upd_resp.is_success:
+                            raise AsaasError(
+                                f"Erro ao atualizar cliente no Asaas: {upd_resp.text}",
+                                status_code=upd_resp.status_code,
+                                details=upd_resp.json() if upd_resp.headers.get("content-type", "").startswith("application/json") else {},
+                            )
+                    return str(existing["id"])
 
             # 2. Se não existir, cria novo
             payload = {

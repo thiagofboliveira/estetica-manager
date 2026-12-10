@@ -116,6 +116,13 @@ export function PlansPage() {
       return;
     }
 
+    // O gateway recusa a assinatura sem CPF/CNPJ; avisar aqui evita um erro genérico.
+    const documentDigits = document.replace(/\D/g, "");
+    if (documentDigits.length !== 11 && documentDigits.length !== 14) {
+      setCheckoutError("Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido para continuar.");
+      return;
+    }
+
     setIsSubmitting(true);
     setCheckoutError(null);
 
@@ -124,7 +131,7 @@ export function PlansPage() {
         cycle: selectedCycle,
         coupon_code: appliedCoupon?.code,
         billing_type: billingType,
-        document: document.trim() || undefined,
+        document: documentDigits,
         phone: phone.trim() || undefined,
       });
       setCheckoutSuccess(res);
@@ -374,11 +381,14 @@ export function PlansPage() {
           <div className={styles.formGrid}>
             <div className={styles.fieldGroup}>
               <label className={styles.label} htmlFor="cpf-cnpj">
-                CPF ou CNPJ (para emissão de NF)
+                CPF ou CNPJ (obrigatório)
               </label>
               <input
                 id="cpf-cnpj"
                 type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                required
                 className={styles.input}
                 placeholder="000.000.000-00"
                 value={document}

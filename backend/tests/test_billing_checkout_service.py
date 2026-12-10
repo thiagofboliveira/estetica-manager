@@ -164,6 +164,7 @@ def test_asaas_sem_chave_em_producao_falha_fechado(monkeypatch: pytest.MonkeyPat
     from app.core.config import settings
 
     monkeypatch.setattr(settings, "ENV", "production")
+    monkeypatch.setattr(settings, "ASAAS_API_KEY", None)
     client = AsaasClient(api_key="")
     with pytest.raises(AsaasError):
         client.create_or_get_customer("Ana", "a@b.com")
@@ -178,6 +179,7 @@ def test_asaas_sem_chave_em_desenvolvimento_usa_mock(monkeypatch: pytest.MonkeyP
     from app.core.config import settings
 
     monkeypatch.setattr(settings, "ENV", "development")
+    monkeypatch.setattr(settings, "ASAAS_API_KEY", None)
     assert AsaasClient(api_key="").create_or_get_customer("Ana", "a@b.com").startswith("cus_mock_")
 
 
@@ -392,3 +394,22 @@ def test_clinica_nova_ganha_30_dias_de_teste():
     sub = svc.get_or_create_subscription(uuid4())
     assert sub.trial_ends_at - sub.trial_started_at == timedelta(days=30)
     assert sub.status == SubscriptionStatus.TRIALING
+
+
+def test_payment_created_guarda_link_da_fatura_sem_ativar():
+    """O Asaas só entrega o invoiceUrl no PAYMENT_CREATED; ele não pode
+    ativar a assinatura nem mexer no período (só o pagamento faz isso)."""
+    sub_repo = MagicMock()
+    sub = _sub()
+    sub.status = SubscriptionStatus.EXPIRED.value
+    sub.invoice_url = None
+    sub.current_period_end = None
+    sub_repo.get_by_asaas_subscription_id.return_value = sub
+    svc = BillingService(sub_repo, MagicMock(), MagicMock(), MagicMock())
+    svc.handle_asaas_webhook(
+        "PAYMENT_CREATED",
+        {"subscription": "sub_1", "invoiceUrl": "https://sandbox.asaas.com/i/x"},
+    )
+    assert sub.invoice_url == "https://sandbox.asaas.com/i/x"
+    assert sub.status == SubscriptionStatus.EXPIRED.value
+    assert sub.current_period_end is None
