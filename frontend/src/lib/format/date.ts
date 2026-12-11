@@ -28,3 +28,13 @@ export function formatIsoDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
+
+/**
+ * Dia local daqui a `days` dias, em "YYYY-MM-DD". Nunca use `toISOString().split("T")[0]` para
+ * isso: é a data em UTC, e no Brasil, depois das 21h, UTC já é "amanhã" (cada dia sai deslocado +1).
+ */
+export function localDateAfter(days: number, from: Date = new Date()): string {
+  const d = new Date(from);
+  d.setDate(d.getDate() + days);
+  return formatLocalDate(d);
+}

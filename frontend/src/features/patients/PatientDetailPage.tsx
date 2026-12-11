@@ -1,3 +1,4 @@
+import { formatPhoneBR } from "@/lib/format/phone";
 import { useState } from "react";
 import { toast } from "@/ui/ToastContext";
 import { useNavigate, useParams } from "react-router-dom";
@@ -162,7 +163,7 @@ export function PatientDetailPage() {
                       </span>
                     </div>
                     <p className="patient-header__meta">
-                      {patient.phone ? patient.phone : "Sem telefone"}
+                      {patient.phone ? formatPhoneBR(patient.phone) : "Sem telefone"}
                       {patient.email ? ` • ${patient.email}` : ""}
                       {patient.loyalty_points ? ` • 🏆 ${patient.loyalty_points} pontos` : ""}
                     </p>

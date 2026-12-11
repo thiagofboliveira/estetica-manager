@@ -4,7 +4,7 @@ import { toast } from "@/ui/ToastContext";
 import { IconAlertTriangle, IconCheck } from "@/ui/icons";
 import { useAwaitingOutcome, useScheduleSession, useUpdateBooking } from "./hooks";
 import type { AgendaItem } from "./api";
-import { saleUrlForBooking } from "./saleLink";
+import { saleNavStateForBooking, saleUrlForBooking } from "./saleLink";
 import styles from "./NoShowAlert.module.css";
 
 const when = (iso: string) =>
@@ -43,7 +43,7 @@ export function AwaitingOutcomeAlert() {
   }
 
   function convert(item: AgendaItem) {
-    navigate(saleUrlForBooking(item));
+    navigate(saleUrlForBooking(item), { state: saleNavStateForBooking(item) });
   }
 
   return (

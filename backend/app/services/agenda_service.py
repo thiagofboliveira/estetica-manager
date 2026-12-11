@@ -17,7 +17,7 @@ from app.domain.agenda.free_slots import (
     compute_free_slots,
     drop_past_slots,
 )
-from app.domain.messaging.templates import build_free_slots_message
+from app.domain.messaging.templates import build_free_slots_message, day_label
 from app.repositories.professional import ProfessionalRepository
 from app.repositories.schedule import ScheduleBlockRepository, WorkDayRepository
 from app.services.financial_settings_service import FinancialSettingsService
@@ -88,7 +88,10 @@ class AgendaService:
         # Horário que já passou nunca é "livre": o Modo Ocupado e a página
         # pública ofereciam o dia inteiro mesmo às 18h.
         slots = drop_past_slots(slots, day=day, now_local=datetime.now(tz))
-        message = build_free_slots_message(slots) if slots else ""
+        today_local = datetime.now(tz).date()
+        message = (
+            build_free_slots_message(slots, label=day_label(day, today_local)) if slots else ""
+        )
         return slots, message
 
     def _blocked_intervals(self, day: date, tz: ZoneInfo) -> list[Blocked]:

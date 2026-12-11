@@ -6,6 +6,21 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { startImpersonation } from "@/lib/auth/impersonation";
 import { toast } from "@/ui/ToastContext";
 
+interface ClinicUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  clinic_id: string | null;
+  is_superuser: boolean;
+}
+
+const ROLE_LABEL: Record<string, string> = {
+  admin: "Administradora",
+  professional: "Profissional",
+  superadmin: "Super Admin",
+};
+
 interface ClinicItem {
   id: string;
   name: string;
@@ -26,6 +41,7 @@ export function SuperAdminClinicsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [impersonatingId, setImpersonatingId] = useState<string | null>(null);
+  const [picker, setPicker] = useState<{ clinic: ClinicItem; users: ClinicUser[] } | null>(null);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -131,6 +147,20 @@ export function SuperAdminClinicsPage() {
     }
   }
 
+  /** Entra como um usuário específico da clínica (já escolhido). */
+  async function enterAs(clinicUser: { id: string; name: string }, clinic: ClinicItem) {
+    if (!currentUser) return;
+    setImpersonatingId(clinic.id);
+    try {
+      await startImpersonation(clinicUser.id, `${clinicUser.name} (${clinic.name})`, currentUser.name, currentUser.id);
+      await checkAuth();
+      navigate("/dashboard", { replace: true });
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Erro ao entrar como clínica.");
+      setImpersonatingId(null);
+    }
+  }
+
   async function handleImpersonateClinic(clinic: ClinicItem) {
     if (!currentUser) return;
     setImpersonatingId(clinic.id);
@@ -140,18 +170,23 @@ export function SuperAdminClinicsPage() {
       // privilégio global) — impersonar OUTRO superadmin vazaria acesso a
       // /super-admin/* dentro da sessão de teste, pois o backend não
       // distingue impersonação de login normal (mesmo registro de usuário).
-      const allUsers = await api.get<Array<{ id: string; name: string; role: string; clinic_id: string | null; is_superuser: boolean }>>("/super-admin/users");
-      const clinicUser = allUsers.find(
+      const allUsers = await api.get<ClinicUser[]>("/super-admin/users");
+      const candidates = allUsers.filter(
         (u) => u.clinic_id === clinic.id && (!u.is_superuser || u.id === currentUser.id),
       );
-      if (!clinicUser) {
+      if (candidates.length === 0) {
         toast.error(`Nenhum usuário encontrado para a clínica "${clinic.name}". Crie um usuário antes de entrar como ela.`);
         setImpersonatingId(null);
         return;
       }
-      await startImpersonation(clinicUser.id, `${clinicUser.name} (${clinic.name})`, currentUser.name, currentUser.id);
-      await checkAuth();
-      navigate("/dashboard", { replace: true });
+      if (candidates.length > 1) {
+        // Duas contas (ex.: administradora e profissional, mesmo nome) têm agendas e pacientes
+        // separados. Escolher a primeira em silêncio levava a uma conta sem dados.
+        setImpersonatingId(null);
+        setPicker({ clinic, users: candidates });
+        return;
+      }
+      await enterAs(candidates[0], clinic);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Erro ao entrar como clínica.");
       setImpersonatingId(null);
@@ -308,6 +343,42 @@ export function SuperAdminClinicsPage() {
           </>
         )}
       </div>
+
+      {picker && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalCard} role="dialog" aria-modal="true" aria-label="Escolher usuária">
+            <h2 className={styles.modalTitle}>Entrar como qual usuária?</h2>
+            <p style={{ margin: "0 0 12px", fontSize: 13.5, color: "var(--text-muted)" }}>
+              A clínica "{picker.clinic.name}" tem {picker.users.length} contas. Cada uma tem a própria agenda e os
+              próprios pacientes: escolha a que tem os dados que você quer ver.
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {picker.users.map((u) => (
+                <button
+                  key={u.id}
+                  type="button"
+                  className={styles.btnSubmit}
+                  style={{ textAlign: "left", minHeight: 48 }}
+                  onClick={() => {
+                    const target = picker;
+                    setPicker(null);
+                    void enterAs(u, target.clinic);
+                  }}
+                >
+                  <strong>{u.name}</strong> · {ROLE_LABEL[u.role] ?? u.role}
+                  <br />
+                  <span style={{ fontSize: 12.5, opacity: 0.85 }}>{u.email}</span>
+                </button>
+              ))}
+            </div>
+            <div className={styles.modalFooter}>
+              <button type="button" onClick={() => setPicker(null)} className={styles.btnCancel}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isModalOpen && (
         <div className={styles.modalOverlay}>

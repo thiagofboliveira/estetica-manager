@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-management/ClinicScopeSelector";
 import type { AgendaItem, SessionStatus } from "./api";
 import { useAgenda, useScheduleSession, useUpdateBooking } from "./hooks";
-import { saleUrlForBooking } from "./saleLink";
+import { saleNavStateForBooking, saleUrlForBooking } from "./saleLink";
 import { RescheduleModal } from "./RescheduleModal";
 import { VisualTimelineAgenda } from "./VisualTimelineAgenda";
 import { NewBookingModal } from "./NewBookingModal";
@@ -62,6 +62,23 @@ export function AgendaView() {
   const dateTo =
     mode === "today" ? todayStr : mode === "week" ? next7DaysStr : mode === "month" ? monthGridRange.to : customTo;
 
+  // Dia em foco na grade. Vive aqui (e não no componente da grade, que remonta a cada nova
+  // consulta). Fora da faixa carregada não há dados: a grade mostraria um dia vazio e ainda
+  // ofereceria agendar no passado, então navegar para fora AMPLIA o período (N3 da revisão).
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const inRange = (d: string) => d >= dateFrom && d <= dateTo;
+  const selectedDate =
+    pickedDate && inRange(pickedDate) ? pickedDate : inRange(todayStr) ? todayStr : dateFrom;
+
+  function handleSelectDate(d: string) {
+    if (!inRange(d)) {
+      setCustomFrom(d < dateFrom ? d : dateFrom);
+      setCustomTo(d > dateTo ? d : dateTo);
+      setMode("custom");
+    }
+    setPickedDate(d);
+  }
+
   const query = useAgenda(dateFrom, dateTo, {
     scope: clinicScope.scope,
     professional_id: clinicScope.professional_id,
@@ -99,7 +116,7 @@ export function AgendaView() {
   }
 
   function handleConvertBooking(booking: AgendaItem) {
-    navigate(saleUrlForBooking(booking));
+    navigate(saleUrlForBooking(booking), { state: saleNavStateForBooking(booking) });
   }
 
   return (
@@ -173,6 +190,8 @@ export function AgendaView() {
             items={items}
             currentDateFrom={dateFrom}
             currentDateTo={dateTo}
+            selectedDate={selectedDate}
+            onSelectDate={handleSelectDate}
             defaultViewType={mode === "month" ? "month" : "timeline"}
             monthCursor={mode === "month" ? monthCursor : undefined}
             onNavigateMonth={(delta) => {

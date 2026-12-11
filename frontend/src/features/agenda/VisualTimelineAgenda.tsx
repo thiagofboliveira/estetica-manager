@@ -5,6 +5,8 @@ import { IconCalendar, IconCheck, IconPlus, IconSparkles, IconAlertTriangle, Ico
 import { useConfirmSession } from "./hooks";
 import { chargeLabel } from "./saleLink";
 import { RiskAlertChip } from "./RiskAlertChip";
+import { gridHours, isPastSlot } from "./gridHours";
+import { useWorkHours } from "@/features/schedule/hooks";
 import { toast } from "@/ui/ToastContext";
 import styles from "./VisualTimelineAgenda.module.css";
 
@@ -12,6 +14,9 @@ interface Props {
   items: AgendaItem[];
   currentDateFrom: string;
   currentDateTo: string;
+  /** Dia em foco. Vive no pai: sobrevive a nova consulta e, ao sair da faixa carregada, o pai amplia o período. */
+  selectedDate: string;
+  onSelectDate: (dateStr: string) => void;
   defaultViewType?: "timeline" | "month";
   monthCursor?: Date;
   onNavigateMonth?: (delta: number) => void;
@@ -24,13 +29,14 @@ interface Props {
   currentProfessionalId?: string;
 }
 
-const OPERATING_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const WEEKDAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export function VisualTimelineAgenda({
   items,
   currentDateFrom,
   currentDateTo,
+  selectedDate,
+  onSelectDate,
   defaultViewType,
   monthCursor,
   onNavigateMonth,
@@ -65,11 +71,19 @@ export function VisualTimelineAgenda({
     if (defaultViewType) setViewType(defaultViewType);
   }, [defaultViewType, currentDateFrom, currentDateTo]);
 
-  // Selected day inside the view range (defaults to today or currentDateFrom)
   const todayStr = formatLocalDate(new Date());
-  const [selectedDate, setSelectedDate] = useState<string>(() => {
-    return currentDateFrom <= todayStr && todayStr <= currentDateTo ? todayStr : currentDateFrom;
-  });
+  const setSelectedDate = onSelectDate;
+
+  // Linhas da grade = expediente configurado (e toda hora que já tem atendimento).
+  const workHoursQuery = useWorkHours();
+  const dayHoursWithItems = useMemo(
+    () => items.filter((it) => formatLocalDate(new Date(it.scheduled_at)) === selectedDate).map((it) => new Date(it.scheduled_at).getHours()),
+    [items, selectedDate],
+  );
+  const operatingHours = useMemo(
+    () => gridHours(workHoursQuery.data?.days, dayHoursWithItems),
+    [workHoursQuery.data, dayHoursWithItems],
+  );
 
   // Calculate 7-day range for day selector strip
   const daysList = useMemo(() => {
@@ -106,7 +120,7 @@ export function VisualTimelineAgenda({
   // Group appointments by hour slot
   const appointmentsByHour = useMemo(() => {
     const map = new Map<number, AgendaItem[]>();
-    for (const h of OPERATING_HOURS) {
+    for (const h of operatingHours) {
       map.set(h, []);
     }
 
@@ -117,7 +131,7 @@ export function VisualTimelineAgenda({
       map.set(hour, existing);
     }
     return map;
-  }, [dayAppointments]);
+  }, [dayAppointments, operatingHours]);
 
   // Group items by day for the month grid (currentDateFrom/To already cover
   // full weeks, padding included, when defaultViewType === "month")
@@ -158,7 +172,7 @@ export function VisualTimelineAgenda({
 
   // Calculate occupancy statistics for the selected day
   const busyHoursCount = Array.from(appointmentsByHour.values()).filter((arr) => arr.length > 0).length;
-  const totalSlots = OPERATING_HOURS.length;
+  const totalSlots = operatingHours.length;
   const occupancyPercentage = Math.round((busyHoursCount / totalSlots) * 100);
 
   // Navigate back/forward by 1 day
@@ -406,7 +420,7 @@ export function VisualTimelineAgenda({
       {viewType === "timeline" && (
         <div className={styles.timelineGridWrapper}>
           <div className={styles.timelineGrid}>
-            {OPERATING_HOURS.map((hour) => {
+            {operatingHours.map((hour) => {
               const hourAppointments = appointmentsByHour.get(hour) || [];
               const hourStr = `${hour.toString().padStart(2, "0")}:00`;
               const slotISO = `${selectedDate}T${hour.toString().padStart(2, "0")}:00`;
@@ -419,7 +433,13 @@ export function VisualTimelineAgenda({
                   </div>
 
                   <div className={styles.slotsCol}>
-                    {hourAppointments.length === 0 ? (
+                    {hourAppointments.length === 0 && isPastSlot(selectedDate, hour) ? (
+                      <div className={styles.freeSlot} style={{ opacity: 0.55, cursor: "default" }} aria-label="Horário que já passou">
+                        <span className={styles.freeSlotText}>
+                          <span>Horário que já passou</span>
+                        </span>
+                      </div>
+                    ) : hourAppointments.length === 0 ? (
                       <div
                         className={styles.freeSlot}
                         onClick={() => onBookSlot(slotISO)}

@@ -33,11 +33,15 @@ export function MonthlyAchievementsCard({
 
   const updateSettingsMutation = useUpdateFinancialSettings();
 
-  const dashboardQuery = useDashboard({
-    period,
-    scope,
-    professional_id: professionalId,
-  });
+  // O Início já carregou este mesmo dashboard antes de montar o cartão: reaproveita.
+  const dashboardQuery = useDashboard(
+    {
+      period,
+      scope,
+      professional_id: professionalId,
+    },
+    { reuseLoaded: true },
+  );
 
   const rankingQuery = useProcedureRanking({
     period,

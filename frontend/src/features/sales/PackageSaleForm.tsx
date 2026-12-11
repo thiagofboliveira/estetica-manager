@@ -18,7 +18,7 @@ import type { Patient } from "@/features/patients/api";
 import type { Procedure } from "@/features/procedures/api";
 import type { Sale } from "./api";
 
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { usePatient, usePatients } from "@/features/patients/hooks";
 
 const lineSchema = z.object({
@@ -71,9 +71,11 @@ const emptyLine = { procedureId: "", procedureName: "", unitPrice: ZERO, quantit
  */
 export function PackageSaleForm() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const patientIdParam = searchParams.get("patient_id");
   const procedureIdParam = searchParams.get("procedure_id");
-  const patientNameParam = searchParams.get("patient_name");
+  // O nome vem no state da navegação, não na URL (dado pessoal no histórico e nos logs).
+  const patientNameParam = (location.state as { patientName?: string } | null)?.patientName ?? null;
 
   const preloadedPatientQuery = usePatient(patientIdParam || "");
   const searchPatientsQuery = usePatients(!patientIdParam && patientNameParam ? patientNameParam : "");

@@ -8,6 +8,7 @@ import {
 import { getProcedurePhoto } from "./procedureImages";
 import { formatBRL } from "@/lib/money/format";
 import { formatDuration } from "@/lib/format/duration";
+import { formatLocalDate, localDateAfter } from "@/lib/format/date";
 import { money } from "@/lib/money/money";
 import styles from "./PublicBookingPage.module.css";
 
@@ -24,11 +25,8 @@ export function PublicBookingPage() {
   const [profileError, setProfileError] = useState<string | null>(null);
 
   const [selectedProcedure, setSelectedProcedure] = useState<PublicProcedure | null>(null);
-  const [selectedDate, setSelectedDate] = useState<string>(() => {
-    const today = new Date();
-    today.setDate(today.getDate() + 1);
-    return today.toISOString().split("T")[0];
-  });
+  // Dia LOCAL (não UTC): à noite, a data em UTC já é a de amanhã e o dia escolhido saía +1.
+  const [selectedDate, setSelectedDate] = useState<string>(() => localDateAfter(1));
 
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [slots, setSlots] = useState<string[]>([]);
@@ -123,7 +121,7 @@ export function PublicBookingPage() {
     for (let i = 1; i <= 6; i++) {
       const d = new Date();
       d.setDate(base.getDate() + i);
-      const iso = d.toISOString().split("T")[0];
+      const iso = formatLocalDate(d);
       const weekday = d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
       const dayNum = d.toLocaleDateString("pt-BR", { day: "2-digit" });
       const monthNum = d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
@@ -350,7 +348,9 @@ export function PublicBookingPage() {
                   </span>
                 </div>
 
-                {/* Barra de Busca e Dropdown */}
+                {/* Busca e lista suspensa só quando há mais serviços do que cabem numa página:
+                    com poucos, eram dois seletores para escolher entre meia dúzia de cartões. */}
+                {profile.procedures.length > ITEMS_PER_PAGE && (
                 <div className={styles.procedureFilterBar}>
                   <div className={styles.searchBox}>
                     <span className={styles.searchIcon}>🔍</span>
@@ -397,6 +397,7 @@ export function PublicBookingPage() {
                     ))}
                   </select>
                 </div>
+                )}
 
                 {/* Grid de Procedimentos Paginados */}
                 {paginatedProcedures.length > 0 ? (
@@ -570,7 +571,7 @@ export function PublicBookingPage() {
                       type="date"
                       className={styles.dateInput}
                       value={selectedDate}
-                      min={new Date().toISOString().split("T")[0]}
+                      min={formatLocalDate(new Date())}
                       onChange={(e) => setSelectedDate(e.target.value)}
                     />
                   </div>

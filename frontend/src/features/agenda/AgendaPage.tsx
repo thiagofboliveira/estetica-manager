@@ -6,6 +6,7 @@ import { NewBookingModal } from "./NewBookingModal";
 import { NoShowAlert } from "./NoShowAlert";
 import { AwaitingOutcomeAlert } from "./AwaitingOutcomeAlert";
 import { PublicBookingBanner } from "./PublicBookingBanner";
+import { ScheduleNotConfiguredBanner } from "./ScheduleNotConfiguredBanner";
 
 type Tab = "agenda" | "packages";
 
@@ -28,6 +29,8 @@ export function AgendaPage() {
           Horários e folgas
         </Link>
       </header>
+
+      <ScheduleNotConfiguredBanner />
 
       <PublicBookingBanner />
 

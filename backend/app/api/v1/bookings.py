@@ -11,6 +11,16 @@ from app.services.booking_service import BookingNotFoundError
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
 
+def _to_out(booking) -> BookingOut:
+    """BookingOut com os nomes preenchidos: o modelo só tem as relações (patient/procedure),
+    então model_validate sozinho devolvia patient_name e procedure_name vazios e o card do
+    Início mostrava "Procedimento" no lugar do serviço."""
+    out = BookingOut.model_validate(booking)
+    out.patient_name = booking.patient.name if booking.patient else None
+    out.procedure_name = booking.procedure.name if booking.procedure else None
+    return out
+
+
 @router.post("", response_model=BookingOut, status_code=status.HTTP_201_CREATED)
 def create_booking(
     payload: BookingCreate,
@@ -21,7 +31,7 @@ def create_booking(
     booking, warnings = svc.create(payload)
     if warnings:
         response.headers["X-Warnings"] = "; ".join(warnings)
-    return BookingOut.model_validate(booking)
+    return _to_out(booking)
 
 
 @router.get("", response_model=list[BookingOut])
@@ -37,13 +47,13 @@ def list_bookings(
             "A data final deve ser maior ou igual à data inicial",
         )
     bookings = svc.list_bookings(date_from, date_to)
-    return [BookingOut.model_validate(b) for b in bookings]
+    return [_to_out(b) for b in bookings]
 
 
 @router.get("/pending", response_model=list[BookingOut])
 def list_pending_bookings(svc: BookingSvc) -> list[BookingOut]:
     """Agendamentos futuros ainda não confirmados (inbox da página inicial)."""
-    return [BookingOut.model_validate(b) for b in svc.list_pending()]
+    return [_to_out(b) for b in svc.list_pending()]
 
 
 @router.patch("/{booking_id}", response_model=BookingOut)
@@ -58,7 +68,7 @@ def update_booking(
         booking, warnings = svc.update(booking_id, payload)
         if warnings:
             response.headers["X-Warnings"] = "; ".join(warnings)
-        return BookingOut.model_validate(booking)
+        return _to_out(booking)
     except BookingNotFoundError as exc:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, "Agendamento provisório não encontrado"
@@ -72,7 +82,7 @@ def confirm_booking(booking_id: UUID, svc: BookingSvc) -> BookingOut:
     """Registra a confirmação de presença do agendamento público (anti-no-show)."""
     try:
         booking = svc.confirm(booking_id)
-        return BookingOut.model_validate(booking)
+        return _to_out(booking)
     except BookingNotFoundError as exc:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, "Agendamento não encontrado"

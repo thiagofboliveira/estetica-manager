@@ -48,6 +48,8 @@ export type PublicBooking = {
   procedure_id: string | null;
   procedure_name: string | null;
   procedure_price: string | null;
+  /** null = a clínica usa o horário padrão da agenda. */
+  duration_minutes?: number | null;
   scheduled_at: string;
   status: "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
   note: string | null;

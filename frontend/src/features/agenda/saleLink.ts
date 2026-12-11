@@ -13,10 +13,18 @@ export function isPastAppointment(item: Pick<AgendaItem, "scheduled_at">, now: D
 export function saleUrlForBooking(item: AgendaItem, now: Date = new Date()): string {
   const params = new URLSearchParams({ booking_id: item.id });
   if (item.patient_id) params.set("patient_id", item.patient_id);
-  if (item.patient_name) params.set("patient_name", item.patient_name);
   if (item.procedure_id) params.set("procedure_id", item.procedure_id);
   if (isPastAppointment(item, now)) params.set("complete", "1");
   return `/vendas/nova?${params.toString()}`;
+}
+
+/**
+ * O nome da cliente vai no `state` da navegação, NÃO na URL: o endereço fica no histórico do
+ * navegador e nos logs de acesso, e nome de paciente é dado pessoal (N7 da revisão de 11/12).
+ * Só serve quando a reserva não tem cadastro (sem patient_id) para achar a cliente pelo nome.
+ */
+export function saleNavStateForBooking(item: AgendaItem): { patientName?: string } | undefined {
+  return !item.patient_id && item.patient_name ? { patientName: item.patient_name } : undefined;
 }
 
 export function chargeLabel(item: Pick<AgendaItem, "scheduled_at">, now: Date = new Date()): string {

@@ -78,7 +78,7 @@ Lastro na entrevista (`docs/produto/ENTREVISTA.md`): no-show ~20% e ~10 atendime
 | `RA-07` | Repetir agendamento (pacote de N sessões semanais) em um passo | `[ ]` | RA-02 | O pacote já cria as sessões, mas elas são agendadas uma a uma |
 | `RA-08` | Visão semanal em colunas e uma coluna por profissional na visão da clínica | `[-]` | RA-05 | Adiado para a fase 3: a cliente-alvo é autônoma |
 | `RA-09` | Esconder "Remoto/Videochamada" por padrão e tirar "(Provisório)" do botão principal | `[~]` | — | **Feito:** botão "Novo agendamento" (sem "Provisório"), título e texto do modal sem "provisório", remoto virou uma caixa de seleção em vez de dois botões grandes. **Falta:** esconder "Remoto" por padrão conforme o perfil da clínica. Quase nenhum procedimento estético é remoto; "provisório" no título faz o agendamento parecer de mentira |
-| `RA-10` | Modo Ocupado: no máximo 3 opções na mensagem e um link para a cliente escolher | `[~]` | RB-02, RA-01 | **Parte feita:** o Modo Ocupado escolhe o procedimento antes e só mostra horários em que ele cabe. **Falta:** no máximo 3 opções na mensagem e o link para a cliente escolher. Uma lista de 20 horários passa a impressão de agenda vazia. Escolher o procedimento antes, para calcular encaixes corretos |
+| `RA-10` | Modo Ocupado: no máximo 3 opções na mensagem e um link para a cliente escolher | `[~]` | RB-02, RA-01 | Modo Ocupado: no máximo **3 opções** na mensagem (manhã, tarde e fim do dia) e escolhe o procedimento antes. **Falta** o link para a cliente escolher. **Parte feita:** o Modo Ocupado escolhe o procedimento antes e só mostra horários em que ele cabe. **Falta:** no máximo 3 opções na mensagem e o link para a cliente escolher. Uma lista de 20 horários passa a impressão de agenda vazia. Escolher o procedimento antes, para calcular encaixes corretos |
 
 ## RV — Venda, caixa e financeiro
 
@@ -112,7 +112,7 @@ Lastro na entrevista (`docs/produto/ENTREVISTA.md`): no-show ~20% e ~10 atendime
 | `RC-01` | Linha do tempo na ficha: atendimentos, vendas, pacotes, fotos, anamneses e mensagens | `[ ]` | — | O relatório diz que falta histórico |
 | `RC-02` | Alerta clínico no topo da ficha **e no card da agenda** | `[~]` | RB-04 | **Agenda feita:** `AgendaItemOut.risk_alerts` preenchido com UMA consulta para a agenda inteira (sem N consultas); o card mostra "Atenção: Possui alergia?: Sim". `test_agenda_risk_alerts.py` contra o Postgres. **Falta** o alerta no topo da ficha da paciente. A profissional vê o alerta antes de atender, não depois de abrir a ficha |
 | `RC-03` | Aviso de cliente duplicada (mesmo telefone) e opção de mesclar | `[ ]` | — | Não existe hoje. Mesclar mexe em vendas e retornos: tratar como capacidade |
-| `RC-04` | Telefone formatado (+55 87 98813-0231) | `[ ]` | — | — |
+| `RC-04` | Telefone formatado (+55 87 98813-0231) | `[x]` | — | Telefone em `+55 87 98813-0231` na lista e na ficha (`formatPhoneBR`, 3 testes). Número de outro país (`+1 ...`) volta como veio: o normalizador do WhatsApp o leria como brasileiro. — |
 | `RC-05` | Anamnese por procedimento (hoje uma ficha só para tudo) | `[ ]` | — | Ver se cabe em `BACKLOG_ANAMNESE_E_GESTAO_CLINICA.md` antes de duplicar |
 | `RC-06` | Foto de antes com a anterior em transparência, para repetir o ângulo | `[-]` | — | Fase 3 |
 | `RC-07` | Evolução ditada por voz, transcrita na ficha | `[-]` | — | Fase 3; ver `BACKLOG_IA.md` |
@@ -124,7 +124,7 @@ Lastro na entrevista (`docs/produto/ENTREVISTA.md`): no-show ~20% e ~10 atendime
 | `RR-01` | Unificar "Quem chamar hoje?" e as abas de Disparos em uma tela de Relacionamento com filas | `[ ]` | — | As duas telas se sobrepõem. Filas: retorno, aniversário, inativas, pacotes parados |
 | `RR-02` | "Enviar para a próxima" no envio 1 a 1 | `[ ]` | — | Disparar em sequência sem voltar à lista. Economiza tempo, sem custo de API |
 | `RR-03` | Modelos de campanha por área (facial, corporal, depilação, harmonização) | `[ ]` | RD-04 | Hoje "Botox Day" aparece para quem não faz injetável |
-| `RR-04` | Separar "nunca fez procedimento" (lead) de "inativa" (ex-cliente) | `[ ]` | — | É a correção de `RB-13` no modelo. A mensagem certa é diferente para cada uma |
+| `RR-04` | Separar "nunca fez procedimento" (lead) de "inativa" (ex-cliente) | `[~]` | — | Mensagens separadas: quem **nunca foi atendida** recebe um primeiro contato ("que tal agendar uma avaliação"), não "faz um tempo que não nos vemos" (`reengagementMessage`, 2 testes). **Falta:** separar as duas filas na tela (hoje `Inativas` ainda mostra as duas). É a correção de `RB-13` no modelo. A mensagem certa é diferente para cada uma |
 | `RR-05` | Link próprio de indicação, com pontos creditados quando a amiga comparece | `[ ]` | — | `referral_code` e `referred_by_id` já existem; falta o link e o gatilho |
 | `RR-06` | Cuidados pós-procedimento ao concluir, pergunta de satisfação em 2 dias, pedido de avaliação no Google para quem respondeu bem | `[ ]` | RW-01 | Depende do envio automático. Campo de cuidados por procedimento não existe |
 | `RR-07` | Cruzar horários vagos com clientes na janela de retorno ("4 vagas na quinta, 6 clientes para chamar") | `[ ]` | RA-04, RR-01 | É a fila de retorno, que já existe, virando vaga preenchida. Base do diferencial `RD-01` |
@@ -150,8 +150,8 @@ Lastro na entrevista (`docs/produto/ENTREVISTA.md`): no-show ~20% e ~10 atendime
 | `RP-01` | Nome fantasia e logo da clínica, não "Plataforma Lumina" | `[ ]` | — | — |
 | `RP-02` | Instagram, endereço com mapa, avaliações do Google, fotos reais | `[ ]` | — | O relatório diz que o campo do Google já existe na personalização; **não encontrei no backend**. Conferir antes |
 | `RP-03` | Duração, descrição e preparo de cada procedimento | `[~]` | RA-01 | **Parte feita:** a duração aparece no cartão e na lista de procedimentos da página pública. Falta descrição curta e preparo. — |
-| `RP-04` | Esconder busca e lista quando houver poucos serviços | `[ ]` | — | Hoje são dois seletores para um serviço só |
-| `RP-05` | Depois de agendar: "Adicionar à agenda", política de cancelamento | `[ ]` | — | Remarcar e cancelar pelo link **já existem** (`/bookings/{id}/reschedule` e `/cancel`) |
+| `RP-04` | Esconder busca e lista quando houver poucos serviços | `[x]` | — | Busca e lista suspensa só aparecem com mais serviços do que cabem numa página (6). Falta clicar. Hoje são dois seletores para um serviço só |
+| `RP-05` | Depois de agendar: "Adicionar à agenda", política de cancelamento | `[~]` | — | `.ics` (Apple Agenda e Outlook; `lib/calendar.ts`, 3 testes) e o link do Google Agenda agora usam a **duração real** do procedimento (antes 1 h fixa). **Não há política de cancelamento:** não existe o campo e não vou inventar um texto de política. Remarcar e cancelar pelo link **já existem** (`/bookings/{id}/reschedule` e `/cancel`) |
 
 ## RD — Diferenciais
 
@@ -190,3 +190,31 @@ Revisão de `main..HEAD` antes do push: 4 achados relevantes e 4 menores. **6 co
 | Falta em **reserva sem venda** não gera oportunidade de retorno (I6) | `[ ]` | `RR-08`. A oportunidade nasce de `sale_item`; uma reserva não tem. Quem falta a uma reserva nunca entra em "Quem chamar hoje?". **Capacidade, não ajuste:** exige oportunidade sem origem em venda (decidir antes de codar) |
 | Total das fixas conta despesa com início futuro | `[ ]` | **Comportamento antigo do dashboard, não da branch:** `list_active()` filtra só `active_to`, ignora `active_from`. O total novo usa a mesma seleção, então **concorda** com o ponto de equilíbrio; mudar só o total faria os dois divergirem. Corrigir os dois juntos (`RB-21`) |
 | Bloqueio de dia inteiro usa o fuso do **aparelho**, não o da profissional (I4) | `[ ]` | Mesma suposição de outros formulários (novo agendamento, remarcar). Só aparece se o aparelho estiver em fuso diferente da profissional. Correção: o backend montar o intervalo a partir de datas (`RA-04b`) |
+
+---
+
+## Revisão de 11/12/2026 (a primeira cliente real, Clínica Fabiana, já está usando)
+
+O relatório foi atualizado depois do deploy: 7 dos 19 problemas resolvidos, 8 em parte, 4 iguais, e **7 novos**. A clínica recebeu os primeiros agendamentos pelo link e achou o sistema fácil.
+
+| # | Prioridade | O que acontece | Estado | Nota |
+|---|:--:|---|:--:|---|
+| `N1` | P0 | Página pública: a sexta aparecia destacada, mas a data escolhida era sábado | `[x]` | **Causa:** `new Date().toISOString().split("T")[0]` é a data em **UTC**; no Brasil, depois das 21h já é "amanhã", e cada dia saía +1. Corrigido em 4 telas com `formatLocalDate`/`localDateAfter` (público, remarcação pelo link, fotos da paciente). O teste fixa o fuso em `America/Sao_Paulo` e simula 23h30 para reproduzir o erro em qualquer máquina. **Fica `RB-22`:** `FixedExpenseService.archive` e o `active_from` padrão usam `date.today()` (data do servidor) |
+| `N2` | P0 | "Pacientes" vazio apesar de agendamentos pelo link | `[x]` | **Não era bug de cadastro:** `test_public_booking_creates_patient.py` prova, no Postgres, que quem agenda pelo link **vira cliente** (telefone em E.164, consentimento, reserva ligada) e que agendar de novo com o mesmo telefone não duplica. **Causa real:** "Entrar como clínica" pegava o **primeiro usuário** da clínica; com duas contas de mesmo nome (administradora e profissional), podia entrar na que tem agenda e pacientes vazios. Agora, com mais de uma conta, a tela pergunta qual (papel e e-mail). Explica também parte do `RB-01` e do `RB-03` |
+| `N3` | P1 | Voltar para dias anteriores: grade vazia (0% ocupado) e "Agendar neste horário" no passado | `[x]` | As setas moviam o dia para **fora da faixa carregada**, sem dados. O dia selecionado agora vive no pai e sair da faixa **amplia o período**; horário que já passou não oferece agendar. Falta clicar |
+| `N4` | P1 | Sem horário salvo, vale o padrão em todos os dias (domingo incluso); a grade ia até 20h | `[x]` | Aviso na agenda enquanto o horário não for salvo, com atalho. A grade passa a usar o expediente configurado (e nunca esconde um atendimento fora dele; 6 testes). **Ação sua:** pedir à Fabiana para salvar o horário |
+| `N5` | P2 | Card de agendamentos a confirmar mostrava "Procedimento" | `[x]` | Todo `BookingOut` saía com `patient_name` e `procedure_name` vazios (o modelo só tem as relações). Corrigido e testado |
+| `N6` | P2 | Aba Amanhã dizia "hoje"; mensagem com 20 horários; "totalmente ocupada" depois do expediente | `[x]` | A mensagem diz "hoje", "amanhã" ou "na quinta (12/12)" e oferece até 3 horários. Um teste antigo **cravava o erro** (esperava "hoje" para um dia de 2031) e foi corrigido. O texto de "sem horário" não afirma "ocupada" quando o dia pode só ter acabado |
+| `N7` | P2 | "Concluir e cobrar" levava o nome da cliente na URL | `[x]` | O nome só viaja no `state` da navegação (não vai ao histórico nem aos logs); a URL leva só os ids |
+
+**Dos itens anteriores:**
+
+| Item | Estado | Nota |
+|---|:--:|---|
+| Alerta no topo da ficha sem a resposta | `[x]` | Meu ajuste valia só para fichas novas. A migration `0053` reescreve o resumo das fichas existentes (31 no banco de dev: "Está gestante…?" → "Está gestante…?: Sim"), idempotente. A regra do gatilho virou função pura única (`domain/anamnesis/risk.py`) usada pelo serviço e pela migration |
+| Simulador mostrava `0.0000%` | `[x]` | A taxa da maquininha usa `formatRate`. **Continua sem imposto nem custo da hora:** `RV-07` |
+| Início fazia `/dashboard` em dobro | `[~]` | O cartão filho reaproveita o dado recém-carregado (não usa cache velho). As outras chamadas (19 no total) **não foram investigadas** |
+| Clientes duplicadas | `[ ]` | `RC-03` |
+| Sugestão de mensagem com IA | `[!]` | `RB-11`: configuração de produção |
+| Aviso de teste encerrado | `[x]` | `RB-10`: passe livre. **Depende de você marcar a clínica** no painel Super Admin |
+| Relatório de agendamentos | `[?]` | `RB-08`: provavelmente o mesmo "Entrar como" na conta errada. Refazer a conferência logado como a profissional |

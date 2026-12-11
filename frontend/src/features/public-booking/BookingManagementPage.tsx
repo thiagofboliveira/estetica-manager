@@ -8,6 +8,8 @@ import {
 import { anamnesisApi } from "@/features/anamnesis/api";
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
+import { downloadIcs } from "@/lib/calendar";
+import { formatLocalDate, localDateAfter } from "@/lib/format/date";
 import styles from "./BookingManagementPage.module.css";
 import { confirmDialog } from "@/ui/confirmDialog";
 
@@ -22,11 +24,7 @@ export function BookingManagementPage() {
 
   // Estados de Remarcação
   const [isRescheduling, setIsRescheduling] = useState(false);
-  const [newDate, setNewDate] = useState<string>(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().split("T")[0];
-  });
+  const [newDate, setNewDate] = useState<string>(() => localDateAfter(1));
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [availableSlots, setAvailableSlots] = useState<string[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
@@ -162,15 +160,16 @@ export function BookingManagementPage() {
   }
 
   const isCancelled = booking.status === "CANCELLED";
+  // Sem duração cadastrada no procedimento, o calendário recebe 1 h (o mesmo de antes).
+  const eventDurationMinutes = booking.duration_minutes ?? 60;
+  const eventTitle = `Procedimento: ${booking.procedure_name || "Estética"} com ${booking.professional_name}`;
 
   const getGoogleCalendarUrl = () => {
     const start = new Date(booking.scheduled_at);
-    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    const end = new Date(start.getTime() + eventDurationMinutes * 60 * 1000);
     const formatGCal = (d: Date) => d.toISOString().replace(/-|:|\.\d\d\d/g, "");
 
-    const title = encodeURIComponent(
-      `Procedimento: ${booking.procedure_name || "Estética"} com ${booking.professional_name}`
-    );
+    const title = encodeURIComponent(eventTitle);
     const details = encodeURIComponent(
       `Agendamento confirmado no Lumina Estética Manager.\nPaciente: ${booking.patient_name}`
     );
@@ -268,7 +267,7 @@ export function BookingManagementPage() {
                     fontSize: "1rem",
                   }}
                   value={newDate}
-                  min={new Date().toISOString().split("T")[0]}
+                  min={formatLocalDate(new Date())}
                   onChange={(e) => setNewDate(e.target.value)}
                 />
 
@@ -401,6 +400,22 @@ export function BookingManagementPage() {
                 >
                   📅 Adicionar ao Meu Google Agenda
                 </a>
+
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={() =>
+                    downloadIcs({
+                      uid: `booking-${booking.id}@lumina`,
+                      title: eventTitle,
+                      description: `Agendamento confirmado.\nPaciente: ${booking.patient_name}`,
+                      start: new Date(booking.scheduled_at),
+                      durationMinutes: eventDurationMinutes,
+                    })
+                  }
+                >
+                  🗓️ Salvar no Apple Agenda ou Outlook (.ics)
+                </button>
 
                 <button type="button" className={styles.secondaryBtn} onClick={copyShareLink}>
                   {copied ? "✓ Link Copiado com Sucesso!" : "🔗 Salvar Link Deste Agendamento (WhatsApp)"}

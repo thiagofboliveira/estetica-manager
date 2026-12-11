@@ -220,7 +220,7 @@ export function PriceSimulatorPage() {
                 <dd>{simulation ? formatBRL(money(simulation.gross_amount)) : "—"}</dd>
               </div>
               <div className={styles.breakdownItem}>
-                <dt>Taxa da Maquininha ({simulation?.fee_rate}%):</dt>
+                <dt>Taxa da Maquininha ({simulation?.fee_rate ? formatRate(rate(simulation.fee_rate)) : "—"}):</dt>
                 <dd className={styles.textRed}>
                   - {simulation ? formatBRL(money(simulation.fee_amount)) : "—"}
                 </dd>

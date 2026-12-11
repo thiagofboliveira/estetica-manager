@@ -1,3 +1,4 @@
+import { formatLocalDate } from "@/lib/format/date";
 import { useState, useMemo, useRef } from "react";
 import { toast } from "@/ui/ToastContext";
 import styles from "./PatientPhotosGallery.module.css";
@@ -32,7 +33,7 @@ export function PatientPhotosGallery({
   const [procedureId, setProcedureId] = useState<string>("");
   const [caption, setCaption] = useState<string>("");
   const [capturedAt, setCapturedAt] = useState<string>(
-    new Date().toISOString().slice(0, 10)
+    formatLocalDate(new Date())
   );
   const [authorizedSocialMedia, setAuthorizedSocialMedia] = useState(false);
   const [isCompressing, setIsCompressing] = useState(false);
@@ -112,7 +113,7 @@ export function PatientPhotosGallery({
     setPhotoType("BEFORE");
     setProcedureId(filterProcedureId !== "ALL" ? filterProcedureId : "");
     setCaption("");
-    setCapturedAt(new Date().toISOString().slice(0, 10));
+    setCapturedAt(formatLocalDate(new Date()));
     setAuthorizedSocialMedia(false);
     setIsUploadOpen(true);
   }

@@ -55,7 +55,7 @@ def test_dia_sem_compromissos_retorna_slots_da_janela_configurada(
         body = resp.json()
         assert body["slots"] == ["08:00:00", "08:30:00"]
         assert body["message"] == (
-            "Oi! Tenho horário livre hoje às 8h e 8h30. Qual fica melhor pra você?"
+            "Oi! Tenho horário livre na quarta (15/01) às 8h e 8h30. Qual fica melhor pra você?"
         )
     finally:
         client.patch(

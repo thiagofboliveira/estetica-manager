@@ -1,6 +1,6 @@
 """Templates de Mensagens para Canais Externos (WhatsApp) (EPIC-S2-02, TASK-BACK-S2-08)."""
 
-from datetime import time
+from datetime import date, time
 from urllib.parse import quote
 
 
@@ -26,15 +26,45 @@ def build_confirmation_message(
     return f"{lead} Posso confirmar? 💜"
 
 
-def build_free_slots_message(slots: list[time]) -> str:
-    """Épico A — "Modo Ocupado": texto pronto pra colar no WhatsApp com
-    os horários livres do dia, em lista corrida ("14h, 15h30 e 16h")."""
-    formatted = [_format_time(s) for s in slots]
+_WEEKDAYS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
+
+
+def day_label(day: date, today: date) -> str:
+    """"hoje", "amanhã" ou "na quinta (12/12)": o dia do horário oferecido, dito como se fala."""
+    delta = (day - today).days
+    if delta == 0:
+        return "hoje"
+    if delta == 1:
+        return "amanhã"
+    return f"{'no' if day.weekday() >= 5 else 'na'} {_WEEKDAYS[day.weekday()]} ({day.day:02d}/{day.month:02d})"
+
+
+def pick_options(slots: list[time], max_options: int = 3) -> list[time]:
+    """Até `max_options` horários espalhados pelo dia (primeiro, meio e último).
+
+    Uma lista de 20 horários parece agenda vazia e a cliente não escolhe; 3 opções
+    (manhã, tarde e fim do dia) fecham mais rápido. Com poucos horários, oferece todos.
+    """
+    if len(slots) <= max_options:
+        return list(slots)
+    last = len(slots) - 1
+    idx = sorted({round(i * last / (max_options - 1)) for i in range(max_options)})
+    return [slots[i] for i in idx]
+
+
+def build_free_slots_message(slots: list[time], label: str = "hoje", max_options: int = 3) -> str:
+    """Épico A — "Modo Ocupado": texto pronto pra colar no WhatsApp com até 3 horários
+    livres do dia, em lista corrida ("14h, 15h30 e 16h")."""
+    options = pick_options(slots, max_options)
+    formatted = [_format_time(s) for s in options]
     if len(formatted) == 1:
         joined = formatted[0]
     else:
         joined = ", ".join(formatted[:-1]) + f" e {formatted[-1]}"
-    return f"Oi! Tenho horário livre hoje às {joined}. Qual fica melhor pra você?"
+    message = f"Oi! Tenho horário livre {label} às {joined}. Qual fica melhor pra você?"
+    if len(options) < len(slots):
+        message += " Se nenhum servir, tenho outros horários também."
+    return message
 
 
 def build_whatsapp_link(phone: str | None, message: str) -> str | None:

@@ -101,6 +101,8 @@ class PublicBookingOut(OutputSchema):
     procedure_id: UUID | None = None
     procedure_name: str | None = None
     procedure_price: Decimal | None = None
+    # None = a clínica usa o horário padrão da agenda (o procedimento não define a duração).
+    duration_minutes: int | None = None
     scheduled_at: datetime
     status: BookingStatus
     note: str | None = None

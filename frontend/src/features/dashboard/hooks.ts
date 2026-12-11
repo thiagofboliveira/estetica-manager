@@ -3,11 +3,18 @@ import { qk } from "@/lib/query/keys";
 import { CACHE } from "@/lib/query/client";
 import { dashboardApi, type DashboardParams, type ProcedureRankingParams } from "./api";
 
-export function useDashboard(params: DashboardParams) {
+/**
+ * `reuseLoaded`: quem monta DEPOIS de a tela já ter carregado este mesmo dashboard (um cartão
+ * filho) reaproveita o dado recém-chegado em vez de pedir de novo (com staleTime 0, o Início
+ * fazia /dashboard em dobro). Não é cache velho: a venda nova invalida a consulta e todos
+ * os observadores ativos refazem a chamada normalmente.
+ */
+export function useDashboard(params: DashboardParams, options?: { reuseLoaded?: boolean }) {
   return useQuery({
     queryKey: qk.dashboard(params),
     queryFn: () => dashboardApi.get(params),
     ...CACHE.MONEY,
+    refetchOnMount: options?.reuseLoaded ? false : true,
     enabled: params.period !== "custom" || Boolean(params.date_from && params.date_to),
   });
 }

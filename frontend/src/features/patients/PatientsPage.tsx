@@ -1,3 +1,4 @@
+import { formatPhoneBR } from "@/lib/format/phone";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
@@ -201,7 +202,7 @@ export function PatientsPage() {
                           </span>
                         ) : null}
                       </div>
-                      {p.phone && <span className="list__item-sub">{p.phone}</span>}
+                      {p.phone && <span className="list__item-sub">{formatPhoneBR(p.phone)}</span>}
                     </button>
                   </li>
                 ))}

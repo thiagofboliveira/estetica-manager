@@ -90,7 +90,11 @@ export function ModoOcupadoPage() {
           <EmptyState
             tone="filtered"
             title="Nenhum horário livre"
-            body="A agenda deste dia já está totalmente ocupada dentro do seu horário de trabalho."
+            body={
+              day === "today"
+                ? "Não há mais horários livres hoje: o expediente pode já ter acabado ou a agenda estar cheia."
+                : "Não há horários livres neste dia: a agenda está cheia ou é um dia em que você não atende."
+            }
           />
         }
         isEmpty={(data) => data.slots.length === 0}

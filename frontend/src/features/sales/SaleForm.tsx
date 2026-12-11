@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -37,10 +37,12 @@ type FormValues = z.infer<typeof schema>;
  */
 export function SaleForm() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const bookingId = searchParams.get("booking_id");
   const patientIdParam = searchParams.get("patient_id");
   const procedureIdParam = searchParams.get("procedure_id");
-  const patientNameParam = searchParams.get("patient_name");
+  // O nome vem no state da navegação, não na URL (dado pessoal no histórico e nos logs).
+  const patientNameParam = (location.state as { patientName?: string } | null)?.patientName ?? null;
   // "Concluir e cobrar": a reserva já passou, então registrar a venda também conclui o atendimento.
   const completeAfterSale = searchParams.get("complete") === "1";
 

@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
+from app.domain.anamnesis.risk import risk_alert_text
 from app.models.anamnesis import (
     AnamnesisQuestion,
     AnamnesisSubmission,
@@ -45,19 +46,6 @@ Declaro que recebi explicações detalhadas e claras sobre os procedimentos est�
 
 3. DECLARAÇÃO DE VERACIDADE:
 Afirmo sob minha responsabilidade que todas as informações de saúde prestadas neste formulário de anamnese são verdadeiras e completas, não tendo omitido alergias, uso de medicamentos, gestação ou condições clínicas preexistentes."""
-
-
-_YES = ("yes", "true", "sim", "1")
-_NO = ("no", "false", "não", "nao", "0")
-
-
-def _answer_label(ans_str: str, raw: object) -> str:
-    """Resposta em português para exibir: yes/no viram Sim/Não; texto segue como veio."""
-    if ans_str in _YES:
-        return "Sim"
-    if ans_str in _NO:
-        return "Não"
-    return str(raw).strip()
 
 
 class AnamnesisService:
@@ -365,29 +353,11 @@ class AnamnesisService:
             if ans is None:
                 continue
 
-            # Avalia gatilho
-            trigger = (q.risk_trigger_value or "yes").lower().strip()
-            ans_str = str(ans).lower().strip()
-
-            is_triggered = False
-            if trigger in ("yes", "true", "sim") and ans_str in (
-                "yes",
-                "true",
-                "sim",
-                "1",
-            ) or trigger in ("no", "false", "não", "nao") and ans_str in (
-                "no",
-                "false",
-                "não",
-                "nao",
-                "0",
-            ) or trigger and trigger == ans_str:
-                is_triggered = True
-
-            if is_triggered:
-                # O alerta leva a RESPOSTA, não só a pergunta: "Possui alergia?: Sim"
-                # diz o que a paciente declarou; a pergunta sozinha não diz nada.
-                risk_alerts.append(f"{q.title}: {_answer_label(ans_str, ans)}")
+            # Regra única do gatilho e do texto do alerta (domínio puro, compartilhada
+            # com a migration que corrigiu as fichas antigas).
+            alert = risk_alert_text(q.title, q.risk_trigger_value, ans)
+            if alert:
+                risk_alerts.append(alert)
 
         submission.has_risk_alerts = len(risk_alerts) > 0
         submission.risk_alerts_summary = risk_alerts
