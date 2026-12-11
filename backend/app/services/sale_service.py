@@ -16,7 +16,7 @@ iguais no mesmo dia usam chaves diferentes, geradas pelo cliente).
 
 import hashlib
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
@@ -70,6 +70,7 @@ from app.repositories.session import SessionRepository
 from app.schemas.sale import SaleCreate, SaleSimulationInput, SaleSimulationOut
 from app.services.financial_settings_service import FinancialSettingsService
 
+MAX_BACKDATE_DAYS = 366
 IDEMPOTENCY_TTL_HOURS = 24
 
 
@@ -216,9 +217,17 @@ class SaleService:
         tz_name = prof.timezone if prof and prof.timezone else "America/Sao_Paulo"
         today = today_in_timezone(tz_name)
 
+        # Venda lançada depois (RV-03): o dia da venda decide o caixa, o mês do dashboard e a
+        # previsão de recebimento. Nunca no futuro; e no máximo ~12 meses para trás.
+        sold_on = dto.sold_on or today
+        if sold_on > today:
+            raise ValueError("A data da venda não pode ser no futuro")
+        if sold_on < today - timedelta(days=MAX_BACKDATE_DAYS):
+            raise ValueError("Só é possível lançar vendas dos últimos 12 meses")
+
         expected_receipt = expected_receipt_date(
             CalcPaymentMethod(dto.payment_method.value),
-            today,
+            sold_on,
             dto.installments,
             anticipates=settings.anticipates_all,
         )
@@ -226,7 +235,7 @@ class SaleService:
         sale = Sale(
             patient_id=dto.patient_id,
             type=dto.type,
-            sold_at=today,
+            sold_at=sold_on,
             status=SaleStatus.ACTIVE,
             payment_method=dto.payment_method,
             installments=dto.installments,
@@ -246,7 +255,13 @@ class SaleService:
             margin=result.margin,
             expected_receipt_date=expected_receipt,
             notes=dto.notes,
-            snapshot_payload=_snapshot_payload(result, settings),
+            snapshot_payload={
+                **_snapshot_payload(result, settings),
+                # Venda retroativa usa as taxas e o repasse de HOJE (não há histórico de
+                # configuração): fica registrado para quem for auditar o número (I3/I7).
+                "retroactive": sold_on != today,
+                "recorded_on": today.isoformat(),
+            },
             idempotency_key=idempotency_key,
             idempotency_body_hash=body_hash if idempotency_key else None,
         )

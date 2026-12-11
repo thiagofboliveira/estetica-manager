@@ -26,8 +26,10 @@ class SaleCreate(InputSchema):
     installments: int = Field(default=1, ge=1, le=24)
     notes: str | None = None
     booking_id: UUID | None = None
+    # Dia em que a venda aconteceu, se não foi hoje (esqueceu de lançar). Vazio = hoje, no fuso da profissional.
+    sold_on: date | None = None
 
-    @field_validator("booking_id", "notes", mode="before")
+    @field_validator("booking_id", "notes", "sold_on", mode="before")
     @classmethod
     def sanitize_optional_fields(cls, v: Any) -> Any:
         if isinstance(v, str) and not v.strip():

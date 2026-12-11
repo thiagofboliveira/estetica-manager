@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parent.parent
-TEST_DB = "estetica_test"
+# Configurável só para rodar suítes em paralelo (uma por cópia de trabalho). O padrão é o do CI.
+TEST_DB = os.environ.get("TEST_DB_NAME", "estetica_test")
 
 # Dados mínimos que o /dev/login e os testes de integração assumem existir.
 _SEED = """
