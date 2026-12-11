@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -121,6 +122,24 @@ class SaleSimulationInput(InputSchema):
     payment_method: PaymentMethod = PaymentMethod.PIX
     installments: int = Field(default=1, ge=1, le=24)
     discount_amount: str = Field(default="0.00")
+    # Só do simulador (RV-07): alíquota sobre o faturamento, ex. "6.00" = 6%. Vazio = sem imposto.
+    tax_rate_percent: str | None = None
+
+    @field_validator("tax_rate_percent", mode="before")
+    @classmethod
+    def sanitize_tax_rate(cls, v: Any) -> Any:
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        if isinstance(v, float):
+            raise ValueError("Envie a alíquota como texto, ex: '6.00'")
+        text = str(v).strip().replace("%", "").replace(",", ".")
+        try:
+            rate = Decimal(text)
+        except Exception as exc:
+            raise ValueError(f"Alíquota inválida: {v}") from exc
+        if rate < 0 or rate > 100:
+            raise ValueError("A alíquota deve ficar entre 0 e 100")
+        return str(rate)
 
     @field_validator("procedure_id", "price", "estimated_cost", mode="before")
     @classmethod
@@ -160,4 +179,13 @@ class SaleSimulationOut(OutputSchema):
     margin: RateOut | None
     is_negative_margin: bool
     negative_margin_alert: str | None = None
+    # ESTIMATIVAS do simulador (RV-07): nunca entram no lucro real de uma venda (congelado, I3).
+    tax_amount: MoneyOut | None = None
+    hour_cost: MoneyOut | None = None  # despesas fixas do mês ÷ horas de expediente do mês
+    duration_minutes: int | None = None
+    duration_is_default: bool = False  # True: o procedimento não tem duração, usamos a padrão
+    time_cost: MoneyOut | None = None
+    profit_after_estimates: MoneyOut | None = None
+    # Por que não há custo da hora (ex.: expediente não definido). Nunca um número inventado.
+    estimates_note: str | None = None
 

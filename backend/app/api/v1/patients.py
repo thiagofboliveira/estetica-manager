@@ -2,17 +2,26 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
 
-from app.api.deps import EventSvc, PatientImportRateLimit, PatientSvc
+from app.api.deps import EventSvc, PatientImportRateLimit, PatientMergeSvc, PatientSvc
+from app.core.phone import InvalidPhoneError, normalize_br_phone
 from app.domain.events import EventName
 from app.models.patient import Gender
 from app.schemas.patient import (
+    DuplicateGroupOut,
     PatientBatchImportRequest,
     PatientBatchImportResult,
     PatientBirthdayOut,
     PatientCreate,
     PatientListOut,
+    PatientMergeIn,
+    PatientMergeOut,
     PatientOut,
     PatientUpdate,
+    PhoneMatchOut,
+)
+from app.services.patient_merge_service import PatientMergeError
+from app.services.patient_merge_service import (
+    PatientNotFoundError as MergePatientNotFoundError,
 )
 from app.services.patient_service import PatientNotFoundError
 
@@ -81,6 +90,35 @@ def list_patient_birthdays(
     month: int | None = Query(default=None, ge=1, le=12),
 ) -> list[PatientBirthdayOut]:
     return svc.list_birthdays(month=month)
+
+
+@router.get("/duplicates", response_model=list[DuplicateGroupOut])
+def list_duplicate_patients(merge: PatientMergeSvc) -> list[DuplicateGroupOut]:
+    """Cadastros ativos que dividem o mesmo telefone. Pode ser duplicidade de verdade ou uma
+    família que usa o mesmo número: por isso a mesclagem é sempre uma escolha da profissional."""
+    return [DuplicateGroupOut.model_validate(g) for g in merge.duplicate_groups()]
+
+
+@router.get("/by-phone", response_model=list[PhoneMatchOut])
+def patients_by_phone(svc: PatientSvc, phone: str = Query(min_length=8, max_length=30)) -> list[PhoneMatchOut]:
+    """Aviso ao cadastrar: já existe cliente com este telefone? Só avisa, nunca bloqueia."""
+    try:
+        normalized = normalize_br_phone(phone)
+    except InvalidPhoneError:
+        return []
+    return [PhoneMatchOut(id=p.id, name=p.name) for p in svc.list_by_phone(normalized)]
+
+
+@router.post("/{patient_id}/merge", response_model=PatientMergeOut)
+def merge_patients(patient_id: UUID, payload: PatientMergeIn, merge: PatientMergeSvc) -> PatientMergeOut:
+    """Mescla `duplicate_id` em `patient_id` (a principal): o histórico todo vai para a principal."""
+    try:
+        primary, moved = merge.merge(patient_id, payload.duplicate_id)
+    except MergePatientNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Paciente não encontrada") from exc
+    except PatientMergeError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    return PatientMergeOut(patient=PatientOut.model_validate(primary), moved=moved)
 
 
 @router.get("/{patient_id}", response_model=PatientOut)

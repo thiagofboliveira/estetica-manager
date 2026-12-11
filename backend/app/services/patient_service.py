@@ -43,6 +43,9 @@ class PatientService:
         self._return_opportunities = return_opportunity_repo
         self._professionals = professional_repo
 
+    def list_by_phone(self, phone: str) -> list[Patient]:
+        return self._repo.list_by_phone(phone)
+
     def create(self, dto: PatientCreate) -> Patient:
         phone = normalize_br_phone(dto.phone) if dto.phone else None
         consent_at = datetime.now(UTC) if dto.consent_whatsapp else None

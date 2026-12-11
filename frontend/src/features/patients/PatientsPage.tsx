@@ -1,11 +1,11 @@
 import { formatPhoneBR } from "@/lib/format/phone";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { EmptyState } from "@/ui/EmptyState";
 import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 import type { Gender } from "./api";
-import { usePatientsPage } from "./hooks";
+import { useDuplicateGroups, usePatientsPage } from "./hooks";
 import { usePageParam } from "@/lib/hooks/usePageParam";
 import { Pagination } from "@/ui/Pagination";
 
@@ -59,6 +59,7 @@ export function PatientsPage() {
     PAGE_SIZE,
   );
   const navigate = useNavigate();
+  const duplicates = useDuplicateGroups();
 
   return (
     <div className="page">
@@ -73,6 +74,16 @@ export function PatientsPage() {
           </button>
         </div>
       </header>
+
+      {duplicates.data && duplicates.data.length > 0 && (
+        <p
+          role="note"
+          style={{ margin: "0 0 12px", padding: "10px 12px", borderRadius: 10, background: "#fbf6e9", border: "1px solid #f0dcae", color: "#8a5a14", fontSize: 13.5 }}
+        >
+          {duplicates.data.length} telefone{duplicates.data.length === 1 ? "" : "s"} em mais de um cadastro.{" "}
+          <Link to="/pacientes/duplicadas">Ver possíveis duplicadas</Link>
+        </p>
+      )}
 
       <input
         type="search"

@@ -187,3 +187,28 @@ class PatientBirthdayOut(OutputSchema):
     formatted_date: str
     whatsapp_url: str | None = None
 
+
+class DuplicateMemberOut(OutputSchema):
+    id: UUID
+    name: str
+    sales_count: int
+    created_at: datetime
+
+
+class DuplicateGroupOut(OutputSchema):
+    phone: str
+    patients: list[DuplicateMemberOut]
+
+
+class PhoneMatchOut(OutputSchema):
+    id: UUID
+    name: str
+
+
+class PatientMergeIn(InputSchema):
+    duplicate_id: UUID
+
+
+class PatientMergeOut(OutputSchema):
+    patient: "PatientOut"
+    moved: dict[str, int]

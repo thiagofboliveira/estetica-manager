@@ -109,3 +109,35 @@ export function usePatientImport() {
     },
   });
 }
+
+/** Já existe cliente com este telefone? Só avisa ao cadastrar (família divide telefone: nunca bloqueia). */
+export function usePhoneMatches(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  return useQuery({
+    queryKey: [...qk.patients(), "by-phone", digits],
+    queryFn: () => patientsApi.byPhone(phone),
+    enabled: digits.length >= 10,
+    ...CACHE.SEARCH,
+  });
+}
+
+export function useDuplicateGroups() {
+  return useQuery({
+    queryKey: [...qk.patients(), "duplicates"],
+    queryFn: () => patientsApi.duplicates(),
+    ...CACHE.SEARCH,
+  });
+}
+
+export function useMergePatients() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ primaryId, duplicateId }: { primaryId: string; duplicateId: string }) =>
+      patientsApi.merge(primaryId, duplicateId),
+    // A mesclagem move vendas, reservas e pontos: invalida cadastro E o financeiro.
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: qk.patients() });
+      await qc.invalidateQueries({ queryKey: qk.financial() });
+    },
+  });
+}

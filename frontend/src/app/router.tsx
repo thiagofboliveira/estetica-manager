@@ -18,6 +18,7 @@ const HowWeCalculatePage = lazy(() => import("@/features/landing/HowWeCalculateP
 const ResetPasswordPage = lazy(() => import("@/features/onboarding/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })));
 const PatientsPage = lazy(() => import("@/features/patients/PatientsPage").then((m) => ({ default: m.PatientsPage })));
 const NewPatientPage = lazy(() => import("@/features/patients/NewPatientPage").then((m) => ({ default: m.NewPatientPage })));
+const DuplicatePatientsPage = lazy(() => import("@/features/patients/DuplicatePatientsPage").then((m) => ({ default: m.DuplicatePatientsPage })));
 const PatientImportPage = lazy(() => import("@/features/patients/PatientImportPage").then((m) => ({ default: m.PatientImportPage })));
 const PatientDetailPage = lazy(() => import("@/features/patients/PatientDetailPage").then((m) => ({ default: m.PatientDetailPage })));
 const ProceduresPage = lazy(() => import("@/features/procedures/ProceduresPage").then((m) => ({ default: m.ProceduresPage })));
@@ -99,6 +100,7 @@ export const router = createBrowserRouter([
               { path: "/pacientes", element: <PatientsPage /> },
               { path: "/pacientes/novo", element: <NewPatientPage /> },
               { path: "/pacientes/importar", element: <PatientImportPage /> },
+              { path: "/pacientes/duplicadas", element: <DuplicatePatientsPage /> },
               { path: "/pacientes/:id", element: <PatientDetailPage /> },
               { path: "/anamnese", element: <AnamnesisPage /> },
               { path: "/procedimentos", element: <ProceduresPage /> },

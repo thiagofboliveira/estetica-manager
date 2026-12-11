@@ -83,6 +83,8 @@ export type SaleSimulationInput = {
   payment_method?: PaymentMethod;
   installments?: number;
   discount_amount?: string;
+  /** Só do simulador: alíquota sobre o faturamento, ex. "6" = 6%. */
+  tax_rate_percent?: string;
 };
 
 export type SaleSimulationOut = {
@@ -97,6 +99,14 @@ export type SaleSimulationOut = {
   margin: string | null;
   is_negative_margin: boolean;
   negative_margin_alert: string | null;
+  /** ESTIMATIVAS do simulador: nunca entram no lucro real de uma venda. */
+  tax_amount?: string | null;
+  hour_cost?: string | null;
+  duration_minutes?: number | null;
+  duration_is_default?: boolean;
+  time_cost?: string | null;
+  profit_after_estimates?: string | null;
+  estimates_note?: string | null;
 };
 
 export const salesApi = {

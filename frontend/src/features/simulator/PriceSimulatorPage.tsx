@@ -21,6 +21,7 @@ export function PriceSimulatorPage() {
   const [discount, setDiscount] = useState<Money>(ZERO);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("PIX");
   const [installments, setInstallments] = useState<number>(1);
+  const [taxRate, setTaxRate] = useState<string>("");
 
   const [simulation, setSimulation] = useState<SaleSimulationOut | null>(null);
 
@@ -48,6 +49,7 @@ export function PriceSimulatorPage() {
           discount_amount: discount.toString(),
           payment_method: paymentMethod,
           installments: paymentMethod === "CREDIT" ? installments : 1,
+          tax_rate_percent: taxRate.trim() || undefined,
         });
         if (active) {
           setSimulation(res);
@@ -61,7 +63,7 @@ export function PriceSimulatorPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [selectedProcId, price, cost, discount, paymentMethod, installments]);
+  }, [selectedProcId, price, cost, discount, paymentMethod, installments, taxRate]);
 
   return (
     <div className={styles.container}>
@@ -130,6 +132,22 @@ export function PriceSimulatorPage() {
               onChange={(v) => setDiscount(v)}
               aria-label="Desconto concedido"
             />
+          </div>
+
+          <div className="form__field">
+            <label htmlFor="sim-tax">Imposto sobre o faturamento (%) — opcional</label>
+            <input
+              id="sim-tax"
+              type="text"
+              inputMode="decimal"
+              value={taxRate}
+              onChange={(e) => setTaxRate(e.target.value)}
+              placeholder="ex: 6 (Simples Nacional)"
+              style={{ fontSize: 16 }}
+            />
+            <span className={styles.hintText}>
+              Só para estimar. MEI paga um valor fixo por mês: cadastre em Despesas Fixas, não aqui.
+            </span>
           </div>
 
           <div className="form__field">
@@ -232,6 +250,46 @@ export function PriceSimulatorPage() {
                 </dd>
               </div>
             </dl>
+
+            {simulation && (simulation.tax_amount != null || simulation.time_cost != null || simulation.estimates_note) && (
+              <>
+                <hr className={styles.divider} />
+                <h3 className={styles.breakdownTitle}>Estimativas (não entram no lucro real da venda):</h3>
+                <dl className={styles.breakdownList}>
+                  {simulation.tax_amount != null && (
+                    <div className={styles.breakdownItem}>
+                      <dt>Imposto estimado:</dt>
+                      <dd className={styles.textRed}>- {formatBRL(money(simulation.tax_amount))}</dd>
+                    </div>
+                  )}
+                  {simulation.time_cost != null && simulation.hour_cost != null && (
+                    <div className={styles.breakdownItem}>
+                      <dt>
+                        Custo do seu tempo ({simulation.duration_minutes} min
+                        {simulation.duration_is_default ? ", duração padrão: o procedimento não tem a sua" : ""}, a{" "}
+                        {formatBRL(money(simulation.hour_cost))} por hora de expediente):
+                      </dt>
+                      <dd className={styles.textRed}>- {formatBRL(money(simulation.time_cost))}</dd>
+                    </div>
+                  )}
+                  {simulation.profit_after_estimates != null && (
+                    <div className={styles.breakdownItem}>
+                      <dt>
+                        <strong>Lucro depois dessas estimativas:</strong>
+                      </dt>
+                      <dd>
+                        <strong>{formatBRL(money(simulation.profit_after_estimates))}</strong>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                {simulation.estimates_note && <p className={styles.hintText}>{simulation.estimates_note}</p>}
+                <p className={styles.hintText}>
+                  O custo do tempo divide as despesas fixas do mês pelas horas de expediente: se a agenda não enche,
+                  cada hora realmente trabalhada custa mais.
+                </p>
+              </>
+            )}
 
             <div className={styles.auditFooter}>
               <span>🔒 Cálculo de precisão contábil considerando taxas, comissões e custos cadastrados.</span>

@@ -68,7 +68,20 @@ export type PatientListParams = {
   page_size?: number;
 };
 
+export type PhoneMatch = { id: string; name: string };
+
+export type DuplicateGroup = {
+  phone: string;
+  patients: { id: string; name: string; sales_count: number; created_at: string }[];
+};
+
 export const patientsApi = {
+  byPhone: (phone: string) => api.get<PhoneMatch[]>(`/patients/by-phone?phone=${encodeURIComponent(phone)}`),
+  duplicates: () => api.get<DuplicateGroup[]>("/patients/duplicates"),
+  merge: (primaryId: string, duplicateId: string) =>
+    api.post<{ patient: Patient; moved: Record<string, number> }>(`/patients/${primaryId}/merge`, {
+      duplicate_id: duplicateId,
+    }),
   list: (params: PatientListParams = {}) => {
     const qs = new URLSearchParams();
     if (params.search) qs.set("search", params.search);

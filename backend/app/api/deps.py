@@ -55,6 +55,7 @@ from app.services.expenses_by_category_service import ExpensesByCategoryService
 from app.services.export_service import ExportService
 from app.services.financial_settings_service import FinancialSettingsService
 from app.services.fixed_expense_service import FixedExpenseService
+from app.services.patient_merge_service import PatientMergeService
 from app.services.patient_photo_service import PatientPhotoService
 from app.services.patient_service import PatientService
 from app.services.payment_fee_rule_service import PaymentFeeRuleService
@@ -278,6 +279,15 @@ def get_patient_service(
     )
 
 
+def get_patient_merge_service(
+    session: DbSession, professional_id: CurrentProfessional
+) -> PatientMergeService:
+    return PatientMergeService(PatientRepository(session, professional_id))
+
+
+PatientMergeSvc = Annotated[PatientMergeService, Depends(get_patient_merge_service)]
+
+
 def get_procedure_service(
     session: DbSession, professional_id: CurrentProfessional
 ) -> ProcedureService:
@@ -352,6 +362,8 @@ def get_sale_service(
         booking_repo=BookingRepository(session, professional_id),
         return_opportunity_repo=ReturnOpportunityRepository(session, professional_id),
         loyalty_repo=LoyaltyRepository(session, professional_id),
+        fixed_expense_repo=FixedExpenseRepository(session, professional_id),
+        work_day_repo=WorkDayRepository(session, professional_id),
     )
 
 

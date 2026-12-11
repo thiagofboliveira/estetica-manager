@@ -7,6 +7,7 @@ import type { Patient } from "./api";
 
 import { toast } from "@/ui/ToastContext";
 import { IconWhatsApp } from "@/ui/icons";
+import { PhoneMatchWarning } from "./PhoneMatchWarning";
 
 const schema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
@@ -78,6 +79,7 @@ export function PatientForm({ initial, onSubmit, submitLabel }: Props) {
         <span>Telefone (WhatsApp)</span>
         <input {...register("phone")} inputMode="tel" placeholder="(11) 91234-5678" />
       </label>
+      <PhoneMatchWarning phone={watch("phone") ?? ""} ignoreId={initial?.id} />
 
       <label className="form__field">
         <span>E-mail</span>

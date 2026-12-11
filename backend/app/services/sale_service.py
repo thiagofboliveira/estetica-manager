@@ -20,7 +20,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from app.core.money import money
+from app.core.money import ZERO, money
 from app.core.tz import today_in_timezone
 from app.domain.bookings.enums import BookingStatus
 from app.domain.financial.calculator import (
@@ -44,6 +44,8 @@ from app.domain.financial.calculator import (
 from app.domain.financial.calculator import (
     SplitBase as CalcSplitBase,
 )
+from app.domain.financial.dashboard import FixedExpenseForDashboard, monthly_equivalent
+from app.domain.financial.price_estimates import WorkDayHours, estimate
 from app.domain.loyalty.rules import calculate_earned_points, determine_vip_tier
 from app.models.loyalty import LoyaltyTransactionType
 from app.models.procedure import ProcedureType
@@ -54,6 +56,7 @@ from app.models.session import SessionStatus
 from app.models.supply import MovementType, Supply, SupplyMovement
 from app.repositories.booking import BookingRepository
 from app.repositories.financial_settings import FinancialSettingsRepository
+from app.repositories.fixed_expense import FixedExpenseRepository
 from app.repositories.loyalty_repository import LoyaltyRepository
 from app.repositories.patient import PatientRepository
 from app.repositories.payment_fee_rule import PaymentFeeRuleRepository
@@ -62,6 +65,7 @@ from app.repositories.professional import ProfessionalRepository
 from app.repositories.return_opportunity import ReturnOpportunityRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.sale_item import SaleItemRepository
+from app.repositories.schedule import WorkDayRepository
 from app.repositories.session import SessionRepository
 from app.schemas.sale import SaleCreate, SaleSimulationInput, SaleSimulationOut
 from app.services.financial_settings_service import FinancialSettingsService
@@ -112,7 +116,11 @@ class SaleService:
         booking_repo: BookingRepository | None = None,
         return_opportunity_repo: ReturnOpportunityRepository | None = None,
         loyalty_repo: LoyaltyRepository | None = None,
+        fixed_expense_repo: FixedExpenseRepository | None = None,
+        work_day_repo: WorkDayRepository | None = None,
     ) -> None:
+        self._fixed_expenses = fixed_expense_repo
+        self._work_days = work_day_repo
         self._sales = sale_repo
         self._sale_items = sale_item_repo
         self._sessions = session_repo
@@ -529,6 +537,8 @@ class SaleService:
                 "por atendimento (custo de insumos e taxas superam o valor cobrado)."
             )
 
+        estimates, estimates_note = self._simulation_estimates(dto, proc, result)
+
         return SaleSimulationOut(
             price=price,
             estimated_cost=estimated_cost,
@@ -541,7 +551,55 @@ class SaleService:
             margin=result.margin,
             is_negative_margin=is_negative,
             negative_margin_alert=alert,
+            tax_amount=estimates.tax_amount,
+            hour_cost=estimates.hour_cost,
+            duration_minutes=estimates.duration_minutes,
+            duration_is_default=estimates.duration_is_default,
+            time_cost=estimates.time_cost,
+            profit_after_estimates=estimates.profit_after_estimates,
+            estimates_note=estimates_note,
         )
+
+    def _simulation_estimates(self, dto: SaleSimulationInput, proc, result: SaleCalculationResult):
+        """Imposto e custo do tempo, só para o simulador. Não altera `result` nem a venda real."""
+        settings = self._financial_settings_or_default()
+        monthly_fixed = ZERO
+        if self._fixed_expenses is not None:
+            monthly_fixed = sum(
+                (
+                    monthly_equivalent(
+                        FixedExpenseForDashboard(amount=e.amount, periodicity=e.periodicity.value)
+                    )
+                    for e in self._fixed_expenses.list_active()
+                ),
+                ZERO,
+            )
+        days = (
+            [
+                WorkDayHours(d.is_open, d.start_time, d.end_time, d.break_start, d.break_end)
+                for d in self._work_days.list_all()
+            ]
+            if self._work_days is not None
+            else []
+        )
+        estimates = estimate(
+            gross=result.gross_amount,
+            net_profit=result.net_profit,
+            tax_rate_percent=Decimal(dto.tax_rate_percent) if dto.tax_rate_percent else None,
+            monthly_fixed=monthly_fixed,
+            days=days,
+            duration_minutes=proc.duration_minutes if proc else None,
+            default_duration_minutes=settings.slot_duration_minutes,
+        )
+        note = None
+        if estimates.hour_cost is None:
+            note = (
+                "Defina seu horário de funcionamento (Agenda › Horários e folgas) para ver o "
+                "custo do seu tempo."
+            )
+        elif monthly_fixed == ZERO:
+            note = "Você não cadastrou despesas fixas, então o custo do seu tempo aparece como R$ 0,00."
+        return estimates, note
 
     def _financial_settings_or_default(self):
 
