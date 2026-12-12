@@ -6,11 +6,12 @@ tenant na aplicação inteira.
 """
 
 import logging
+from contextlib import suppress
 from functools import lru_cache
 from uuid import UUID
 
 import jwt
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 
@@ -122,6 +123,7 @@ def _authorize_impersonation(actor_id: UUID, target_id: UUID) -> None:
 
 
 def get_current_professional_id(
+    request: Request,
     creds: HTTPAuthorizationCredentials = Depends(_bearer),
     x_impersonate_user: str | None = Header(default=None, alias=IMPERSONATE_HEADER),
 ) -> UUID:
@@ -145,6 +147,13 @@ def get_current_professional_id(
     except (KeyError, ValueError) as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Claim sub inválido") from exc
 
+    # Token de impersonação do modo dev: o ator real vem na claim.
+    dev_actor = claims.get("impersonated_by")
+    if dev_actor and not x_impersonate_user:
+        with suppress(ValueError):
+            request.state.impersonation = (UUID(str(dev_actor)), actor_id)
+        return actor_id
+
     if not x_impersonate_user:
         return actor_id
 
@@ -165,4 +174,5 @@ def get_current_professional_id(
 
     _authorize_impersonation(actor_id, target_id)
     logger.info("impersonation actor=%s target=%s", actor_id, target_id)
+    request.state.impersonation = (actor_id, target_id)
     return target_id

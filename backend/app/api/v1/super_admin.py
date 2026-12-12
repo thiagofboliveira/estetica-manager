@@ -1,6 +1,7 @@
+from datetime import UTC, datetime
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 
 from app.api.deps import (
@@ -10,9 +11,12 @@ from app.api.deps import (
     SystemUserSvc,
 )
 from app.models.impersonation_audit import ImpersonationAudit
+from app.repositories.saas_metrics_repository import PlatformMetricsRepository
 from app.repositories.user import UserRepository
 from app.schemas.clinic import ClinicCreateInput, ClinicOutput, ClinicUpdateInput
+from app.schemas.saas_metrics import ImpersonationActionOut, SaasMetricsOut
 from app.schemas.user import UserCreateInput, UserOutput, UserUpdateInput
+from app.services.saas_metrics_service import SaasMetricsService
 from app.services.user_service import UserServiceError
 
 router = APIRouter(prefix="/super-admin", tags=["super-admin"])
@@ -284,3 +288,34 @@ def start_impersonation(
     if UserRepository(session).get_by_id(body.target_user_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Usuário não encontrado")
     session.add(ImpersonationAudit(actor_id=superadmin.id, target_id=body.target_user_id))
+
+
+@router.get("/impersonation-actions", response_model=list[ImpersonationActionOut])
+def list_impersonation_actions(
+    _superadmin: GlobalSuperAdminUser,
+    session: SystemDbSession,
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+) -> list[ImpersonationActionOut]:
+    """O que o Super Admin alterou sob "Entrar como" (RS-02), mais recentes primeiro.
+
+    Só método, caminho (sem query string) e status: nunca corpo nem dado pessoal.
+    """
+    rows = PlatformMetricsRepository(session).list_impersonation_actions(
+        limit=limit, offset=offset
+    )
+    return [ImpersonationActionOut.model_validate(r) for r in rows]
+
+
+# ==============================================================================
+# Métricas do negócio SaaS (RS-01)
+# ==============================================================================
+
+
+@router.get("/saas-metrics", response_model=SaasMetricsOut)
+def get_saas_metrics(
+    _superadmin: GlobalSuperAdminUser,
+    session: SystemDbSession,
+) -> SaasMetricsOut:
+    """MRR, status de assinatura, atividade dos últimos 30 dias e risco por clínica."""
+    return SaasMetricsService(PlatformMetricsRepository(session)).compute(datetime.now(UTC))

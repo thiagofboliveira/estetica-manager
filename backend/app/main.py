@@ -42,6 +42,7 @@ from app.api.v1 import (
 )
 from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import settings
+from app.core.impersonation_actions import audit_impersonated_writes
 from app.db.session import unsafe_session_without_tenant
 from app.repositories.user import UserRepository
 
@@ -71,6 +72,9 @@ app.add_middleware(
     max_bytes=2 * 1024 * 1024,
     path_prefixes=("/api/v1/public", "/api/v1/billing/webhooks"),
 )
+
+# RS-02: ações que mudam dado sob "Entrar como" ficam auditadas.
+app.middleware("http")(audit_impersonated_writes)
 
 # B-04: sem isto, front e back em domínios diferentes (o cenário normal
 # de deploy — ex. Vercel + Railway) têm toda chamada bloqueada pelo
