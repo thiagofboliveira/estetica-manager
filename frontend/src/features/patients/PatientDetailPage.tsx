@@ -1,7 +1,7 @@
 import { formatPhoneBR } from "@/lib/format/phone";
 import { useState } from "react";
 import { toast } from "@/ui/ToastContext";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { PatientForm, type PatientFormValues } from "./PatientForm";
 import { useAnonymizePatient, useOptOutPatient, usePatient, useUpdatePatient } from "./hooks";
@@ -30,7 +30,9 @@ export function PatientDetailPage() {
   const generateTokenMut = useGenerateSubmissionToken();
   const photosQuery = usePatientPhotos(id);
 
-  const [tab, setTab] = useState<Tab>("data");
+  // ?aba=anamnese (vindo do botão "Ver anamnese" da agenda) abre direto na ficha.
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(searchParams.get("aba") === "anamnese" ? "anamnesis" : "data");
   const [exporting, setExporting] = useState(false);
   const [copiedAnamnesis, setCopiedAnamnesis] = useState(false);
 

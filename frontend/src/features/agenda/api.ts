@@ -25,6 +25,11 @@ export type AgendaItem = {
   duration_minutes?: number | null;
   /** Alertas clínicos da anamnese (ex.: "Possui alergia?: Sim"). */
   risk_alerts?: string[];
+  /** A cliente já preencheu uma ficha de anamnese (dela ou desta reserva). */
+  has_anamnesis?: boolean;
+  consent_whatsapp?: boolean;
+  /** Mensagem de confirmação (ou lembrete, se já confirmou) para atendimento futuro e ativo. */
+  confirmation_message?: string | null;
   scheduled_at: string;
   modality: Modality;
   status: string;

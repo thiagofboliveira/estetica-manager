@@ -1,10 +1,11 @@
 import { useState, useMemo, useEffect } from "react";
 import type { AgendaItem, SessionStatus } from "./api";
 import { formatLocalDate } from "@/lib/format/date";
-import { IconCalendar, IconCheck, IconPlus, IconSparkles, IconAlertTriangle, IconWhatsApp } from "@/ui/icons";
+import { IconCalendar, IconCheck, IconPlus, IconSparkles, IconAlertTriangle } from "@/ui/icons";
 import { useConfirmSession } from "./hooks";
 import { chargeLabel } from "./saleLink";
 import { RiskAlertChip } from "./RiskAlertChip";
+import { AgendaContactActions } from "./AgendaContactActions";
 import {
   DEFAULT_GRID_STEP,
   GRID_STEPS,
@@ -25,7 +26,7 @@ interface Props {
   /** Dia em foco. Vive no pai: sobrevive a nova consulta e, ao sair da faixa carregada, o pai amplia o período. */
   selectedDate: string;
   onSelectDate: (dateStr: string) => void;
-  defaultViewType?: "timeline" | "month";
+  defaultViewType?: "timeline" | "list" | "month";
   monthCursor?: Date;
   onNavigateMonth?: (delta: number) => void;
   onUpdateSessionStatus: (item: AgendaItem, status: SessionStatus) => void;
@@ -570,25 +571,8 @@ export function VisualTimelineAgenda({
                               {isOwn(item) && !item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
                                 <>
                                   {(() => {
-                                    const rawPhone = item.patient_phone?.replace(/\D/g, "") || "";
-                                    const phoneFormatted = rawPhone.length >= 10 && !rawPhone.startsWith("55") ? `55${rawPhone}` : rawPhone;
-                                    const msg = `Oi ${item.patient_name}! Tudo bem? Passando para confirmar seu horário de ${item.procedure_name} no dia ${new Date(item.scheduled_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${timeFormatted}. Podemos confirmar? ✨`;
-                                    const waUrl = phoneFormatted ? `https://api.whatsapp.com/send?phone=${phoneFormatted}&text=${encodeURIComponent(msg)}` : null;
-
                                     return (
                                       <>
-                                        {waUrl && (
-                                          <a
-                                            href={waUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className={styles.btnActionWhatsApp}
-                                            title="Enviar mensagem de confirmação no WhatsApp"
-                                          >
-                                            <IconWhatsApp width="12" height="12" />
-                                            <span>WhatsApp</span>
-                                          </a>
-                                        )}
                                         <button
                                           type="button"
                                           className={styles.btnActionConfirm}
@@ -635,6 +619,8 @@ export function VisualTimelineAgenda({
                                   </button>
                                 </>
                               )}
+
+                              {isOwn(item) && <AgendaContactActions item={item} buttonClass={styles.btnActionSmall} />}
 
                               {isOwn(item) && (item.type === "BOOKING" || item.status === "SCHEDULED" || item.status === "CONFIRMED") && (
                                 <button
@@ -735,25 +721,8 @@ export function VisualTimelineAgenda({
                     {isOwn(item) && !item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
                       <>
                         {(() => {
-                          const rawPhone = item.patient_phone?.replace(/\D/g, "") || "";
-                          const phoneFormatted = rawPhone.length >= 10 && !rawPhone.startsWith("55") ? `55${rawPhone}` : rawPhone;
-                          const msg = `Oi ${item.patient_name}! Tudo bem? Passando para confirmar seu horário de ${item.procedure_name} no dia ${dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${timeStr}. Podemos confirmar? ✨`;
-                          const waUrl = phoneFormatted ? `https://api.whatsapp.com/send?phone=${phoneFormatted}&text=${encodeURIComponent(msg)}` : null;
-
                           return (
                             <>
-                              {waUrl && (
-                                <a
-                                  href={waUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={styles.btnActionWhatsApp}
-                                  title="Enviar mensagem de confirmação no WhatsApp"
-                                >
-                                  <IconWhatsApp width="13" height="13" />
-                                  <span>WhatsApp</span>
-                                </a>
-                              )}
                               <button
                                 type="button"
                                 className={styles.btnActionConfirm}
@@ -798,6 +767,8 @@ export function VisualTimelineAgenda({
                         </button>
                       </div>
                     )}
+
+                    {isOwn(item) && <AgendaContactActions item={item} buttonClass="button button--ghost tap-target" />}
 
                     {isOwn(item) && (item.type === "BOOKING" || item.status === "SCHEDULED" || item.status === "CONFIRMED") && (
                       <button

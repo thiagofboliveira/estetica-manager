@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "@/ui/ToastContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { formatLocalDate } from "@/lib/format/date";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -42,6 +42,9 @@ export function AgendaView() {
   }));
 
   const [mode, setMode] = useState<ViewMode>("week");
+  // ?visao=lista (atalho "Consulta rápida" do Início) abre na lista cronológica.
+  const [searchParams] = useSearchParams();
+  const startInList = searchParams.get("visao") === "lista";
   const [slotToBook, setSlotToBook] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState<AgendaItem | null>(null);
   const [monthCursor, setMonthCursor] = useState(() => new Date());
@@ -192,7 +195,7 @@ export function AgendaView() {
             currentDateTo={dateTo}
             selectedDate={selectedDate}
             onSelectDate={handleSelectDate}
-            defaultViewType={mode === "month" ? "month" : "timeline"}
+            defaultViewType={mode === "month" ? "month" : startInList ? "list" : "timeline"}
             monthCursor={mode === "month" ? monthCursor : undefined}
             onNavigateMonth={(delta) => {
               setMonthCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));

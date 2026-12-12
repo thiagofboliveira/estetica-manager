@@ -129,6 +129,29 @@ class AnamnesisSubmissionRepository(TenantRepository[AnamnesisSubmission]):
                         seen.append(alert)
         return by_patient, by_booking
 
+    def submitted_for(
+        self, patient_ids: list[UUID], booking_ids: list[UUID]
+    ) -> tuple[set[UUID], set[UUID]]:
+        """Pacientes e reservas com ao menos uma ficha já preenchida (uma consulta só)."""
+        if not patient_ids and not booking_ids:
+            return set(), set()
+        conditions = []
+        if patient_ids:
+            conditions.append(AnamnesisSubmission.patient_id.in_(patient_ids))
+        if booking_ids:
+            conditions.append(AnamnesisSubmission.booking_id.in_(booking_ids))
+        stmt = self._scoped().where(
+            AnamnesisSubmission.submitted_at.is_not(None), or_(*conditions)
+        )
+        patients: set[UUID] = set()
+        bookings: set[UUID] = set()
+        for sub in self._session.scalars(stmt):
+            if sub.patient_id is not None:
+                patients.add(sub.patient_id)
+            if sub.booking_id is not None:
+                bookings.add(sub.booking_id)
+        return patients, bookings
+
     def count_all(self) -> int:
         stmt = select(func.count()).select_from(self._scoped().subquery())
         return int(self._session.scalar(stmt) or 0)

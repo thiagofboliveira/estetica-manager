@@ -10,7 +10,9 @@ from app.core.tz import today_in_timezone
 from app.domain.bookings.enums import BookingStatus
 from app.domain.messaging.templates import (
     build_confirmation_message,
+    build_reminder_message,
     build_whatsapp_link,
+    day_label,
 )
 from app.domain.retention.enums import ReturnOpportunityStatus
 from app.domain.retention.opportunity_rules import calculate_due_date
@@ -345,6 +347,7 @@ class SessionService:
                     note=sess.notes,
                     confirmed_at=sess.confirmed_at,
                     duration_minutes=proc.duration_minutes if proc else None,
+                    consent_whatsapp=bool(patient and patient.consent_whatsapp),
                 )
             )
 
@@ -369,10 +372,12 @@ class SessionService:
                     note=b.note,
                     confirmed_at=b.confirmed_at,
                     duration_minutes=b.procedure.duration_minutes if b.procedure else None,
+                    consent_whatsapp=bool(b.patient and b.patient.consent_whatsapp),
                 )
             )
 
         self._attach_risk_alerts(agenda)
+        self._attach_confirmation_messages(agenda, tz_name)
         agenda.sort(key=lambda item: item.scheduled_at)
         return agenda
 
@@ -383,11 +388,42 @@ class SessionService:
         patient_ids = list({i.patient_id for i in agenda if i.patient_id})
         booking_ids = [i.id for i in agenda if i.type == "BOOKING"]
         by_patient, by_booking = self._anamnesis.risk_alerts_for(patient_ids, booking_ids)
+        filled_patients, filled_bookings = self._anamnesis.submitted_for(patient_ids, booking_ids)
         for item in agenda:
+            item.has_anamnesis = (item.patient_id in filled_patients) or (
+                item.type == "BOOKING" and item.id in filled_bookings
+            )
             alerts = list(by_patient.get(item.patient_id, [])) if item.patient_id else []
             if item.type == "BOOKING":
                 alerts += [a for a in by_booking.get(item.id, []) if a not in alerts]
             item.risk_alerts = alerts
+
+    def _attach_confirmation_messages(self, agenda: list[AgendaItemOut], tz_name: str) -> None:
+        """Mensagem de confirmação para todo atendimento futuro ainda ativo, de qualquer dia
+        (não só o de amanhã): "hoje", "amanhã" ou "na quinta (17/12)" no fuso dela (I4)."""
+        tz = ZoneInfo(tz_name)
+        today = today_in_timezone(tz_name)
+        now = datetime.now(UTC)
+        professional_id = self._sessions._professional_id
+        for item in agenda:
+            if item.scheduled_at < now or item.status not in ("SCHEDULED", "CONFIRMED"):
+                continue
+            local = item.scheduled_at.astimezone(tz)
+            day = day_label(local.date(), today)
+            if item.confirmed_at is not None:
+                # Já confirmou: pedir de novo soa estranho; vai um lembrete.
+                item.confirmation_message = build_reminder_message(
+                    item.patient_name, item.procedure_name, local.strftime("%H:%M"), day
+                )
+                continue
+            kind = "B" if item.type == "BOOKING" else "S"
+            item.confirmation_message = build_confirmation_message(
+                item.patient_name,
+                item.procedure_name,
+                local.strftime("%H:%M"),
+                _confirm_url(kind, professional_id, item.id),
+                day=day,
+            )
 
     def list_awaiting_outcome(self, days_back: int = 30) -> list[AgendaItemOut]:
         """Atendimentos que já passaram e seguem "agendados": sem desfecho (concluído,

@@ -13,6 +13,7 @@ def build_confirmation_message(
     procedure_name: str,
     scheduled_time: str,
     confirm_url: str | None = None,
+    day: str = "amanhã",
 ) -> str:
     """Monta a mensagem de confirmação de agendamento D-1.
 
@@ -20,10 +21,21 @@ def build_confirmation_message(
     agenda registra sozinha; sem ele, segue o texto antigo de resposta manual.
     """
     first_name = patient_name.strip().split()[0] if patient_name else ""
-    lead = f"Oi {first_name}! 😊 Lembrete da sua sessão de {procedure_name} amanhã às {scheduled_time}."
+    lead = f"Oi {first_name}! 😊 Lembrete da sua sessão de {procedure_name} {day} às {scheduled_time}."
     if confirm_url:
         return f"{lead} Confirme sua presença por aqui: {confirm_url} 💜"
     return f"{lead} Posso confirmar? 💜"
+
+
+def build_reminder_message(
+    patient_name: str, procedure_name: str, scheduled_time: str, day: str
+) -> str:
+    """Lembrete para quem já confirmou presença (sem pedir confirmação de novo)."""
+    first_name = patient_name.strip().split()[0] if patient_name else ""
+    return (
+        f"Oi {first_name}! 😊 Passando para lembrar da sua sessão de {procedure_name} "
+        f"{day} às {scheduled_time}. Te espero! 💜"
+    )
 
 
 _WEEKDAYS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")

@@ -60,6 +60,12 @@ class AgendaItemOut(OutputSchema):
     duration_minutes: int | None = None
     # Alertas clínicos da anamnese (ex.: "Possui alergia?: Sim"), para ver antes de atender.
     risk_alerts: list[str] = []
+    # A cliente já preencheu alguma ficha de anamnese (dela ou desta reserva).
+    has_anamnesis: bool = False
+    consent_whatsapp: bool = False
+    # Mensagem de confirmação/lembrete com o link de confirmar num toque; só para atendimento
+    # futuro e ainda ativo. O front abre o WhatsApp se houver consentimento, senão copia.
+    confirmation_message: str | None = None
 
 
 class UnconfirmedSessionOut(OutputSchema):

@@ -83,3 +83,21 @@ def test_item_da_agenda_traz_o_alerta_clinico_da_anamnese() -> None:
         "/api/v1/sessions", params={"from": day.isoformat(), "to": day.isoformat()}, headers=h
     ).json()
     assert next(i for i in items if i["id"] == other)["risk_alerts"] == []
+    # Ficha preenchida libera "Ver anamnese"; sem ficha, o botão leva a preencher.
+    assert mine["has_anamnesis"] is True
+    assert next(i for i in items if i["id"] == other)["has_anamnesis"] is False
+
+    # Atendimento futuro traz a mensagem de confirmação com o dia dito por extenso.
+    assert "Confirme sua presença" in mine["confirmation_message"] or "Posso confirmar" in (
+        mine["confirmation_message"]
+    )
+    assert f"({day.day:02d}/{day.month:02d}) às 10:00" in mine["confirmation_message"]
+
+    # Depois de confirmado, vira lembrete (não pede confirmação de novo).
+    assert client.post(f"/api/v1/sessions/{sid}/confirm", headers=h).status_code == 200
+    items = client.get(
+        "/api/v1/sessions", params={"from": day.isoformat(), "to": day.isoformat()}, headers=h
+    ).json()
+    reminder = next(i for i in items if i["id"] == sid)["confirmation_message"]
+    assert reminder.startswith("Oi Alerta! 😊 Passando para lembrar")
+    assert "Confirme" not in reminder
