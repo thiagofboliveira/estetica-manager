@@ -42,9 +42,11 @@ export function AgendaView() {
   }));
 
   const [mode, setMode] = useState<ViewMode>("week");
-  // ?visao=lista (atalho "Consulta rápida" do Início) abre na lista cronológica.
+  // A lista cronológica é a visão padrão: quem marca o horário costuma ser a cliente (página
+  // pública), e a profissional quer ver "quem vem e quando", não montar a grade.
+  // ?visao=grade abre na grade de horários.
   const [searchParams] = useSearchParams();
-  const startInList = searchParams.get("visao") === "lista";
+  const startInGrid = searchParams.get("visao") === "grade";
   const [slotToBook, setSlotToBook] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState<AgendaItem | null>(null);
   const [monthCursor, setMonthCursor] = useState(() => new Date());
@@ -196,7 +198,7 @@ export function AgendaView() {
             selectedDate={selectedDate}
             onSelectDate={handleSelectDate}
             defaultViewType={mode === "month" ? "month" : "timeline"}
-            initialViewType={startInList ? "list" : undefined}
+            initialViewType={startInGrid ? "timeline" : "list"}
             monthCursor={mode === "month" ? monthCursor : undefined}
             onNavigateMonth={(delta) => {
               setMonthCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));

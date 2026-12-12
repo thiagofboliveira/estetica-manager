@@ -84,8 +84,8 @@ export function VisualTimelineAgenda({
   useEffect(() => {
     // Só a aba "Mês" impõe a grade mensal; fora dela, a escolha dela (grade ou lista) fica.
     if (defaultViewType === "month") setViewType("month");
-    else setViewType((v) => (v === "month" ? (defaultViewType ?? "timeline") : v));
-  }, [defaultViewType, currentDateFrom, currentDateTo]);
+    else setViewType((v) => (v === "month" ? (initialViewType ?? defaultViewType ?? "timeline") : v));
+  }, [defaultViewType, initialViewType, currentDateFrom, currentDateTo]);
 
   const todayStr = formatLocalDate(new Date());
   const setSelectedDate = onSelectDate;
@@ -236,18 +236,18 @@ export function VisualTimelineAgenda({
         <div className={styles.viewSwitchGroup}>
           <button
             type="button"
+            className={viewType === "list" ? `${styles.viewSwitchBtn} ${styles.viewSwitchBtnActive}` : styles.viewSwitchBtn}
+            onClick={() => setViewType("list")}
+          >
+            <span>Lista Cronológica</span>
+          </button>
+          <button
+            type="button"
             className={viewType === "timeline" ? `${styles.viewSwitchBtn} ${styles.viewSwitchBtnActive}` : styles.viewSwitchBtn}
             onClick={() => setViewType("timeline")}
           >
             <IconCalendar width="15" height="15" />
             <span>Grade Visual de Horários</span>
-          </button>
-          <button
-            type="button"
-            className={viewType === "list" ? `${styles.viewSwitchBtn} ${styles.viewSwitchBtnActive}` : styles.viewSwitchBtn}
-            onClick={() => setViewType("list")}
-          >
-            <span>Lista Cronológica</span>
           </button>
           {monthCursor && (
             <button
