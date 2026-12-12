@@ -11,11 +11,12 @@ import { IconAlertTriangle, IconCheck, IconCopy } from "@/ui/icons";
 import { patientsApi } from "./api";
 import { PatientPhotosGallery } from "./PatientPhotosGallery";
 import { usePatientPhotos } from "./usePatientPhotos";
+import { PatientTimelineTab } from "./PatientTimelineTab";
 import { PatientLoyaltyTab } from "@/features/loyalty/PatientLoyaltyTab";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import { confirmDialog } from "@/ui/confirmDialog";
 
-type Tab = "data" | "history" | "anamnesis" | "photos" | "loyalty";
+type Tab = "data" | "history" | "anamnesis" | "photos" | "loyalty" | "timeline";
 
 export function PatientDetailPage() {
   const { id = "" } = useParams();
@@ -265,6 +266,15 @@ export function PatientDetailPage() {
                   onClick={() => setTab("photos")}
                 >
                   📷 Fotos & Evolução {photosQuery.data && photosQuery.data.length > 0 ? `(${photosQuery.data.length})` : ""}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "timeline"}
+                  className="tab-button tap-target"
+                  onClick={() => setTab("timeline")}
+                >
+                  🕑 Linha do tempo
                 </button>
                 <button
                   type="button"
@@ -556,6 +566,8 @@ export function PatientDetailPage() {
                 {tab === "photos" && (
                   <PatientPhotosGallery patientId={patient.id} patientName={patient.name} />
                 )}
+
+                {tab === "timeline" && <PatientTimelineTab patientId={patient.id} />}
 
                 {tab === "loyalty" && (
                   <PatientLoyaltyTab

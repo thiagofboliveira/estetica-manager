@@ -5,6 +5,8 @@ from uuid import UUID
 from sqlalchemy import func, select
 
 from app.domain.sales.session_state_machine import SessionStatus
+from app.models.procedure import Procedure
+from app.models.sale import Sale
 from app.models.sale_item import SaleItem
 from app.models.session import Session
 from app.repositories.base import TenantRepository
@@ -169,3 +171,27 @@ class SessionRepository(TenantRepository[Session]):
             .order_by(event_ts.asc())
         )
         return [(row[0], row[1]) for row in self._session.execute(stmt)]
+
+    def list_timeline_for_patient(
+        self, patient_id: UUID, limit: int
+    ) -> list[tuple[Session, str, int]]:
+        """Sessões com data/andamento da paciente (sem PENDING/EXPIRED),
+        mais recentes primeiro, com nome do procedimento e total de
+        sessões do item (para "sessão 2 de 5"). A paciente vem da Sale
+        do item (a Session não guarda patient_id)."""
+        event_ts = func.coalesce(
+            Session.completed_at, Session.scheduled_at, Session.updated_at
+        )
+        stmt = (
+            select(Session, Procedure.name, SaleItem.quantity)
+            .select_from(Session)
+            .join(SaleItem, SaleItem.id == Session.sale_item_id)
+            .join(Sale, Sale.id == SaleItem.sale_id)
+            .join(Procedure, Procedure.id == SaleItem.procedure_id)
+            .where(Session.professional_id == self._professional_id)
+            .where(Sale.patient_id == patient_id)
+            .where(Session.status.not_in([SessionStatus.PENDING, SessionStatus.EXPIRED]))
+            .order_by(event_ts.desc(), Session.id.desc())
+            .limit(limit)
+        )
+        return [(row[0], row[1], row[2]) for row in self._session.execute(stmt)]

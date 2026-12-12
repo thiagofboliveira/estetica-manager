@@ -43,3 +43,19 @@ class PatientPhotoRepository(TenantRepository[PatientPhoto]):
             )
         )
         return self._session.scalars(stmt).unique().one_or_none()
+
+    def list_recent_for_patient(
+        self, patient_id: UUID, limit: int
+    ) -> list[PatientPhoto]:
+        """Fotos ativas mais recentes (por data de captura), com limite."""
+        stmt = (
+            self._scoped()
+            .options(joinedload(PatientPhoto.procedure))
+            .where(
+                PatientPhoto.patient_id == patient_id,
+                PatientPhoto.is_active.is_(True),
+            )
+            .order_by(PatientPhoto.captured_at.desc(), PatientPhoto.id.desc())
+            .limit(limit)
+        )
+        return list(self._session.scalars(stmt).unique())

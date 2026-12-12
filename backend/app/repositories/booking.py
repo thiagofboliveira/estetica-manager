@@ -55,3 +55,18 @@ class BookingRepository(TenantRepository[Booking]):
         if exclude_booking_id:
             stmt = stmt.where(Booking.id != exclude_booking_id)
         return list(self._session.scalars(stmt))
+
+    def list_open_for_patient(self, patient_id: UUID, limit: int) -> list[Booking]:
+        """Reservas da paciente ainda não convertidas em venda
+        (SCHEDULED e sem sale_id), mais recentes primeiro."""
+        stmt = (
+            self._scoped()
+            .where(
+                Booking.patient_id == patient_id,
+                Booking.status == BookingStatus.SCHEDULED,
+                Booking.sale_id.is_(None),
+            )
+            .order_by(Booking.scheduled_at.desc(), Booking.id.desc())
+            .limit(limit)
+        )
+        return list(self._session.scalars(stmt))

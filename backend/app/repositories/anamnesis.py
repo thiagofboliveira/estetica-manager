@@ -146,3 +146,18 @@ class AnamnesisSubmissionRepository(TenantRepository[AnamnesisSubmission]):
             .offset(offset)
         )
         return list(self._session.scalars(stmt))
+
+    def list_submitted_for_patient(
+        self, patient_id: UUID, limit: int
+    ) -> list[AnamnesisSubmission]:
+        """Fichas já preenchidas (submitted_at) da paciente, mais recentes primeiro."""
+        stmt = (
+            self._scoped()
+            .where(
+                AnamnesisSubmission.patient_id == patient_id,
+                AnamnesisSubmission.submitted_at.is_not(None),
+            )
+            .order_by(AnamnesisSubmission.submitted_at.desc())
+            .limit(limit)
+        )
+        return list(self._session.scalars(stmt))

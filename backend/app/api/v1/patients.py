@@ -2,9 +2,16 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
 
-from app.api.deps import EventSvc, PatientImportRateLimit, PatientMergeSvc, PatientSvc
+from app.api.deps import (
+    EventSvc,
+    PatientImportRateLimit,
+    PatientMergeSvc,
+    PatientSvc,
+    PatientTimelineSvc,
+)
 from app.core.phone import InvalidPhoneError, normalize_br_phone
 from app.domain.events import EventName
+from app.domain.patients.timeline import DEFAULT_LIMIT
 from app.models.patient import Gender
 from app.schemas.patient import (
     DuplicateGroupOut,
@@ -19,6 +26,7 @@ from app.schemas.patient import (
     PatientUpdate,
     PhoneMatchOut,
 )
+from app.schemas.patient_timeline import PatientTimelineOut, TimelineEventOut
 from app.services.patient_merge_service import PatientMergeError
 from app.services.patient_merge_service import (
     PatientNotFoundError as MergePatientNotFoundError,
@@ -119,6 +127,31 @@ def merge_patients(patient_id: UUID, payload: PatientMergeIn, merge: PatientMerg
     except PatientMergeError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
     return PatientMergeOut(patient=PatientOut.model_validate(primary), moved=moved)
+
+
+@router.get("/{patient_id}/timeline", response_model=PatientTimelineOut)
+def get_patient_timeline(
+    patient_id: UUID,
+    svc: PatientTimelineSvc,
+    limit: int = Query(default=DEFAULT_LIMIT, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+) -> PatientTimelineOut:
+    """Linha do tempo da paciente (RC-01), mais recente primeiro. Não inclui
+    mensagens de WhatsApp: o sistema não as armazena."""
+    try:
+        events, has_more = svc.get(patient_id, limit=limit, offset=offset)
+    except PatientNotFoundError as exc:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "Paciente não encontrada"
+        ) from exc
+    return PatientTimelineOut(
+        items=[
+            TimelineEventOut.model_validate(e, from_attributes=True) for e in events
+        ],
+        limit=limit,
+        offset=offset,
+        has_more=has_more,
+    )
 
 
 @router.get("/{patient_id}", response_model=PatientOut)
