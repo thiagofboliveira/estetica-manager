@@ -1,0 +1,71 @@
+import type { PendingBooking, UnconfirmedSession } from "@/features/agenda/api";
+import type { PatientRetentionCard } from "@/features/retention/api";
+import type { OpenVial } from "@/features/vials/vialsApi";
+import { cmp, money } from "@/lib/money/money";
+
+export type TodoItem =
+  | { kind: "booking"; key: string; booking: PendingBooking }
+  | { kind: "confirm"; key: string; session: UnconfirmedSession }
+  | { kind: "vial"; key: string; vial: OpenVial }
+  | { kind: "return"; key: string; card: PatientRetentionCard };
+
+/** Retornos que ainda pedem contato: já chamada, agendada ou recusada sai da fila. */
+export function returnsToCall(cards: PatientRetentionCard[]): PatientRetentionCard[] {
+  return cards
+    .filter((c) => {
+      const { timing, status } = c.primary_opportunity;
+      return (timing === "DUE" || timing === "OVERDUE") && (status === "OPEN" || status === "NO_RESPONSE");
+    })
+    .sort((a, b) => {
+      const aLate = a.primary_opportunity.timing === "OVERDUE";
+      const bLate = b.primary_opportunity.timing === "OVERDUE";
+      if (aLate !== bLate) return aLate ? -1 : 1;
+      return cmp(money(b.total_potential_value || "0.00"), money(a.total_potential_value || "0.00"));
+    });
+}
+
+/**
+ * Fila única do Início, na ordem de urgência: quem agendou e espera resposta,
+ * presença de amanhã, frasco vencendo e, por último, retornos (a lista mais longa,
+ * que não pode empurrar o resto para fora dos primeiros itens).
+ */
+export function buildTodoQueue(input: {
+  bookings: PendingBooking[];
+  unconfirmed: UnconfirmedSession[];
+  vials: OpenVial[];
+  cards: PatientRetentionCard[];
+}): TodoItem[] {
+  const bookingIds = new Set(input.bookings.map((b) => b.id));
+  return [
+    ...[...input.bookings]
+      .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
+      .map((booking): TodoItem => ({ kind: "booking", key: `booking:${booking.id}`, booking })),
+    ...input.unconfirmed
+      // A mesma reserva não aparece duas vezes (aceitar já confirma).
+      .filter((s) => !s.confirmed_at && !bookingIds.has(s.session_id))
+      .map((session): TodoItem => ({ kind: "confirm", key: `confirm:${session.session_id}`, session })),
+    ...input.vials
+      .filter((v) => v.status === "OPEN" && (v.is_expired || v.days_remaining <= 5))
+      .map((vial): TodoItem => ({ kind: "vial", key: `vial:${vial.id}`, vial })),
+    ...returnsToCall(input.cards).map(
+      (card): TodoItem => ({ kind: "return", key: `return:${card.primary_opportunity.id}`, card }),
+    ),
+  ];
+}
+
+/**
+ * Os primeiros da fila: um de cada tipo por vez, para uma pilha de um tipo só
+ * (dezenas de agendamentos, por exemplo) não esconder os outros. A ordem de
+ * urgência entre os tipos se mantém.
+ */
+export function firstOfQueue(items: TodoItem[], limit: number): TodoItem[] {
+  const seen: Partial<Record<TodoItem["kind"], number>> = {};
+  const picked = new Set(
+    items
+      .map((item, position) => ({ item, position, turn: (seen[item.kind] = (seen[item.kind] ?? 0) + 1) }))
+      .sort((a, b) => a.turn - b.turn || a.position - b.position)
+      .slice(0, limit)
+      .map((x) => x.item),
+  );
+  return items.filter((i) => picked.has(i));
+}

@@ -5,14 +5,14 @@ import { getImpersonationState, stopImpersonation } from "@/lib/auth/impersonati
 import { ImpersonationBanner } from "./ImpersonationBanner";
 import { TrialCountdownBanner } from "@/features/billing/TrialCountdownBanner";
 import { Sidebar } from "./Sidebar";
+import { NewMenu } from "./NewMenu";
+import { BottomNav } from "./BottomNav";
 import {
   IconSparkles,
-  IconPlus,
   IconShield,
   IconCrown,
   IconLogout,
   IconWhatsApp,
-  IconMenu,
   IconX,
 } from "@/ui/icons";
 import { ThemeToggle } from "@/ui/ThemeToggle";
@@ -119,15 +119,6 @@ export function AppLayout() {
         <TrialCountdownBanner />
         {/* Top bar fina — ações rápidas, tema, atalhos admin (F6-02) */}
         <header className={styles.topHeader}>
-          <button
-            type="button"
-            className={styles.hamburgerBtn}
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Abrir menu"
-          >
-            <IconMenu width="22" height="22" />
-          </button>
-
           <div className={styles.headerRight}>
             <Link
               to="/agenda/rapido"
@@ -140,10 +131,7 @@ export function AppLayout() {
 
             <PushToggle />
 
-            <Link to="/vendas/nova" className={styles.btnNovaVenda} aria-label="Nova venda">
-              <IconPlus width="16" height="16" />
-              <span>Nova Venda</span>
-            </Link>
+            <NewMenu />
 
             <ThemeToggle />
 
@@ -174,6 +162,7 @@ export function AppLayout() {
           </div>
         </main>
         <PWAInstallBanner />
+        <BottomNav onMore={() => setDrawerOpen(true)} />
       </div>
     </div>
   );

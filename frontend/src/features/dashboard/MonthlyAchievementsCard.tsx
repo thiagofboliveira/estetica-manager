@@ -190,7 +190,8 @@ ${
 
       <div className={styles.headerText}>
         <h3 className={styles.title}>Conquistas & Lucro Real {periodLabel}</h3>
-        <p className={styles.motivationalText}>{motivationalMessage}</p>
+        {/* No mês atual a faixa de lucro do Início já diz estes números */}
+        {period === "last_month" && <p className={styles.motivationalText}>{motivationalMessage}</p>}
       </div>
 
       {/* GAMIFICAÇÃO 1: CELEBRAÇÃO DE PONTO DE EQUILÍBRIO BATIDO */}
@@ -308,41 +309,45 @@ ${
       </div>
 
       <div className={styles.metricsGrid}>
-        <div className={styles.metricBox}>
-          <span className={styles.metricLabel}>Faturamento Bruto</span>
-          <span className={styles.metricValue}>
-            {formatBRL(money(data.gross_revenue))}
-          </span>
-          <span className={styles.metricSubtext}>
-            {data.sale_count} venda(s) registrada(s)
-          </span>
-        </div>
+        {period === "last_month" && (
+          <>
+            <div className={styles.metricBox}>
+              <span className={styles.metricLabel}>Faturamento Bruto</span>
+              <span className={styles.metricValue}>
+                {formatBRL(money(data.gross_revenue))}
+              </span>
+              <span className={styles.metricSubtext}>
+                {data.sale_count} venda(s) registrada(s)
+              </span>
+            </div>
 
-        <div className={styles.metricBox}>
-          <span className={styles.metricLabel}>Lucro Limpo no Bolso</span>
-          <span className={`${styles.metricValue} ${styles.metricValueHighlight}`}>
-            {formatBRL(money(netProfitInPocket))}
-          </span>
-          <span className={styles.metricSubtext}>
-            Livre de insumos, taxas e despesas fixas
-          </span>
-        </div>
+            <div className={styles.metricBox}>
+              <span className={styles.metricLabel}>Lucro Limpo no Bolso</span>
+              <span className={`${styles.metricValue} ${styles.metricValueHighlight}`}>
+                {formatBRL(money(netProfitInPocket))}
+              </span>
+              <span className={styles.metricSubtext}>
+                Livre de insumos, taxas e despesas fixas
+              </span>
+            </div>
 
-        <div className={styles.metricBox}>
-          <span className={styles.metricLabel}>Custos Fixos & Breakeven</span>
-          <span className={styles.metricValue} style={{ fontSize: "15px" }}>
-            {isBreakevenAchieved
-              ? "100% cobertos"
-              : data.breakeven_remaining_amount
-              ? `Faltam ${formatBRL(money(data.breakeven_remaining_amount))}`
-              : "Sem despesas fixas"}
-          </span>
-          <span className={styles.metricSubtext}>
-            {isBreakevenAchieved
-              ? "Tudo que entrar agora é lucro puro"
-              : "Necessário para pagar contas fixas"}
-          </span>
-        </div>
+            <div className={styles.metricBox}>
+              <span className={styles.metricLabel}>Custos Fixos & Breakeven</span>
+              <span className={styles.metricValue} style={{ fontSize: "15px" }}>
+                {isBreakevenAchieved
+                  ? "100% cobertos"
+                  : data.breakeven_remaining_amount
+                  ? `Faltam ${formatBRL(money(data.breakeven_remaining_amount))}`
+                  : "Sem despesas fixas"}
+              </span>
+              <span className={styles.metricSubtext}>
+                {isBreakevenAchieved
+                  ? "Tudo que entrar agora é lucro puro"
+                  : "Necessário para pagar contas fixas"}
+              </span>
+            </div>
+          </>
+        )}
 
         {championProcedure && (
           <div className={styles.metricBox}>

@@ -15,7 +15,7 @@ export interface OpenVial {
   expires_at: string;
   days_remaining: number;
   is_expired: boolean;
-  status: "active" | "finished" | "discarded";
+  status: "OPEN" | "FINISHED" | "EXPIRED" | "DISCARDED";
   procedure_id?: string | null;
   procedure_name?: string | null;
   notes?: string | null;

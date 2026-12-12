@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    LUMINA AESTHETICS — HIGH-AGENCY DESIGN SYSTEM (design-taste-frontend)
    Quiet Luxury, Medical-Grade Typography & Dual-Theme (Light & Dark)
    ========================================================================== */
@@ -62,6 +62,7 @@
 
   --tap: 44px;
   --tap-primary: 48px;
+  --bottom-nav: 0px; /* altura da barra inferior; só existe no celular */
 
   font: 15px/160% var(--sans);
   color-scheme: light;
@@ -945,3 +946,7 @@ a:not([class]) { color: var(--accent); }
 }
 .patient-header__name { overflow-wrap: anywhere; min-width: 0; }
 select { min-width: 0; max-width: 100%; }
+
+@media (max-width: 900px) {
+  :root { --bottom-nav: calc(64px + env(safe-area-inset-bottom)); }
+}

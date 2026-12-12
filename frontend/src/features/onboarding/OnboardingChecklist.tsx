@@ -114,6 +114,9 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
   const completedCount = steps.filter((s) => s.done).length;
   const progressPct = Math.round((completedCount / steps.length) * 100);
   const allDone = completedCount === steps.length;
+  // A primeira etapa pendente sobe para o topo, em destaque.
+  const nextStep = steps.find((s) => !s.done);
+  const orderedSteps = nextStep ? [nextStep, ...steps.filter((s) => s !== nextStep)] : steps;
 
   function handleDismiss() {
     localStorage.setItem("estetica_onboarding_dismissed", "true");
@@ -251,10 +254,10 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
       {!isMinimized && (
         <>
           <div className={styles.stepsGrid}>
-            {steps.map((step) => (
+            {orderedSteps.map((step) => (
               <div
                 key={step.id}
-                className={`${styles.stepCard} ${step.done ? styles.stepCardDone : ""}`}
+                className={`${styles.stepCard} ${step.done ? styles.stepCardDone : ""} ${step === nextStep ? styles.stepCardNext : ""}`}
               >
                 <div className={styles.stepLeft}>
                   {step.done ? (
@@ -267,6 +270,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
                     </div>
                   )}
                   <div className={styles.stepTextGroup}>
+                    {step === nextStep && <span className={styles.nextTag}>Próximo passo</span>}
                     <h3 className={styles.stepLabel}>{step.label}</h3>
                     <p className={styles.stepDesc}>{step.desc}</p>
                   </div>
@@ -278,8 +282,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
                       type="button"
                       onClick={handleOpenGoalModal}
                       className={styles.stepActionBtn}
-                      style={{ background: "#eef3ef", border: "1px solid #86efac", color: "#2c4335" }}
-                    >
+                                          >
                       <span>Definir</span>
                       <IconArrowRight width="13" height="13" />
                     </button>
