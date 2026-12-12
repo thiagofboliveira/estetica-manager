@@ -134,7 +134,14 @@ export const anamnesisApi = {
     booking_id?: string;
     patient_name?: string;
     patient_phone?: string;
-  }) => api.post<AnamnesisSubmission>("/anamnesis/submissions/token", params),
+  }) => {
+    // O endpoint lê estes campos da URL (query), não do corpo: no corpo eles eram ignorados e a
+    // ficha nascia solta, sem cliente nem reserva (nunca aparecia na ficha dela nem na agenda).
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params ?? {})) if (value) query.set(key, value);
+    const qs = query.toString();
+    return api.post<AnamnesisSubmission>(`/anamnesis/submissions/token${qs ? `?${qs}` : ""}`, {});
+  },
 
   // Public APIs
   getPublicForm: (token: string) =>

@@ -307,7 +307,22 @@ class AnamnesisService:
         if booking_id:
             existing = self.submission_repo.list_by_booking(booking_id)
             if existing:
-                return existing[0]
+                sub = existing[0]
+                if sub.patient_id is None and patient_id is not None:
+                    # A reserva virou cliente depois: a ficha passa a aparecer na ficha dela.
+                    sub.patient_id = patient_id
+                    self.submission_repo._session.flush()
+                return sub
+        elif patient_id:
+            # Gerar o link de novo (agenda, ficha da cliente) reusa a ficha ainda não
+            # preenchida em vez de criar uma nova a cada clique.
+            pending = [
+                s
+                for s in self.submission_repo.list_by_patient(patient_id)
+                if s.submitted_at is None
+            ]
+            if pending:
+                return pending[0]
 
         submission = AnamnesisSubmission(
             template_id=template_id,
