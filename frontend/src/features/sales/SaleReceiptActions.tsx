@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { api } from "@/lib/http/client";
 import { toast } from "@/ui/ToastContext";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
+import { formatBRL } from "@/lib/money/format";
+import { cmp, money } from "@/lib/money/money";
 import { qk } from "@/lib/query/keys";
 
 type Receipt = {
@@ -12,6 +14,8 @@ type Receipt = {
   charge_message: string | null;
   pix_payload: string | null;
   pix_configured: boolean;
+  /** Quanto é pago no Pix: igual a `amount` se a venda é toda no Pix, menor na venda dividida. */
+  pix_amount: string | null;
   patient_name: string;
   patient_phone: string | null;
   consent_whatsapp: boolean;
@@ -71,7 +75,10 @@ export function SaleReceiptActions({ saleId }: { saleId: string }) {
           )}
         </div>
       )}
-      {r.payment_method === "PIX" && !r.pix_configured && (
+      {r.pix_payload && r.pix_amount && cmp(money(r.pix_amount), money(r.amount)) < 0 && (
+        <p style={{ margin: 0, fontSize: 13 }}>Cobrar {formatBRL(money(r.pix_amount))} no Pix (o resto é de outra forma).</p>
+      )}
+      {(r.payment_method === "PIX" || r.pix_amount) && !r.pix_configured && (
         <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>
           Quer gerar o Pix copia e cola?{" "}
           <Link to="/financeiro">Cadastre sua chave Pix</Link>.

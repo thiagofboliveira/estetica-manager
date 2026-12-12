@@ -36,6 +36,7 @@ from app.domain.financial.calculator import (
     PaymentMethod as CalcPaymentMethod,
 )
 from app.domain.financial.calculator import (
+    PaymentPart,
     SaleCalculationResult,
     SaleParams,
     calculate_sale,
@@ -51,6 +52,7 @@ from app.models.loyalty import LoyaltyTransactionType
 from app.models.procedure import ProcedureType
 from app.models.sale import Sale, SaleStatus
 from app.models.sale_item import SaleItem
+from app.models.sale_payment import SalePayment
 from app.models.session import Session as SessionModel
 from app.models.session import SessionStatus
 from app.models.supply import MovementType, Supply, SupplyMovement
@@ -65,6 +67,7 @@ from app.repositories.professional import ProfessionalRepository
 from app.repositories.return_opportunity import ReturnOpportunityRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.sale_item import SaleItemRepository
+from app.repositories.sale_payment import SalePaymentRepository
 from app.repositories.schedule import WorkDayRepository
 from app.repositories.session import SessionRepository
 from app.schemas.sale import SaleCreate, SaleSimulationInput, SaleSimulationOut
@@ -98,7 +101,10 @@ class IdempotencyKeyConflictError(Exception):
 
 
 def _hash_body(dto: SaleCreate) -> str:
-    payload = dto.model_dump(mode="json")
+    # `payments` só entra quando informado: corpo de venda de uma forma só mantém o mesmo hash
+    # de antes do RV-02 (retry que atravessa o deploy não vira 409).
+    exclude = {"payments"} if dto.payments is None else None
+    payload = dto.model_dump(mode="json", exclude=exclude)
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -119,7 +125,9 @@ class SaleService:
         loyalty_repo: LoyaltyRepository | None = None,
         fixed_expense_repo: FixedExpenseRepository | None = None,
         work_day_repo: WorkDayRepository | None = None,
+        sale_payment_repo: SalePaymentRepository | None = None,
     ) -> None:
+        self._sale_payments = sale_payment_repo
         self._fixed_expenses = fixed_expense_repo
         self._work_days = work_day_repo
         self._sales = sale_repo
@@ -177,7 +185,30 @@ class SaleService:
                 raise ProcedureNotFoundForSaleError(pid)
 
         settings = self._financial_settings_or_default()
-        fee_rules = self._payment_fee_rules.list_for_method(dto.payment_method.value)
+
+        # RV-02: venda dividida. A forma "principal" da venda é a de maior valor (empate: a
+        # primeira informada); o detalhe de cada forma vai para sale_payments.
+        split = dto.payments or None
+        if split:
+            if self._sale_payments is None:
+                raise RuntimeError("SalePaymentRepository ausente: venda dividida não pode ser gravada")
+            main = max(split, key=lambda p: money(p.amount))
+            sale_method, sale_installments = main.payment_method, main.installments
+        else:
+            assert dto.payment_method is not None  # garantido pelo schema
+            sale_method, sale_installments = dto.payment_method, dto.installments
+
+        def calc_rules(method) -> list[CalcFeeRule]:
+            return [
+                CalcFeeRule(
+                    installments_min=r.installments_min,
+                    installments_max=r.installments_max,
+                    fee_percentage=r.fee_percentage,
+                    fixed_fee=r.fixed_fee,
+                )
+                for r in self._payment_fee_rules.list_for_method(method.value)
+            ]
+
         line_items = [
             CalcLineItem(
                 unit_price=proc.price,
@@ -193,25 +224,31 @@ class SaleService:
         # domain/ não importa models nem schemas).
         params = SaleParams(
             discount_amount=money(dto.discount_amount),
-            payment_method=CalcPaymentMethod(dto.payment_method.value),
-            installments=dto.installments,
+            payment_method=CalcPaymentMethod(sale_method.value),
+            installments=sale_installments,
             split_clinic_percentage=settings.split_clinic_percentage,
             split_base=CalcSplitBase(settings.split_base.value),
             fee_payer=CalcFeePayer(settings.fee_payer.value),
-            fee_rules=[
-                CalcFeeRule(
-                    installments_min=r.installments_min,
-                    installments_max=r.installments_max,
-                    fee_percentage=r.fee_percentage,
-                    fixed_fee=r.fixed_fee,
-                )
-                for r in fee_rules
-            ],
+            fee_rules=calc_rules(sale_method),
             anticipates_all=settings.anticipates_all,
             anticipation_rate_per_installment=settings.anticipation_rate_per_installment,
         )
 
-        result: SaleCalculationResult = calculate_sale(line_items, params)
+        parts = (
+            [
+                PaymentPart(
+                    payment_method=CalcPaymentMethod(p.payment_method.value),
+                    installments=p.installments,
+                    amount=money(p.amount),
+                    fee_rules=calc_rules(p.payment_method),
+                )
+                for p in split
+            ]
+            if split
+            else None
+        )
+
+        result: SaleCalculationResult = calculate_sale(line_items, params, parts)
 
         prof = self._professionals.get_by_id(self._sales._professional_id)
         tz_name = prof.timezone if prof and prof.timezone else "America/Sao_Paulo"
@@ -225,11 +262,20 @@ class SaleService:
         if sold_on < today - timedelta(days=MAX_BACKDATE_DAYS):
             raise ValueError("Só é possível lançar vendas dos últimos 12 meses")
 
-        expected_receipt = expected_receipt_date(
-            CalcPaymentMethod(dto.payment_method.value),
-            sold_on,
-            dto.installments,
-            anticipates=settings.anticipates_all,
+        def receipt_date(method, installments: int):
+            return expected_receipt_date(
+                CalcPaymentMethod(method.value),
+                sold_on,
+                installments,
+                anticipates=settings.anticipates_all,
+            )
+
+        part_dates = (
+            [receipt_date(p.payment_method, p.installments) for p in split] if split else []
+        )
+        # Venda dividida: "previsão de recebimento" da venda é quando entra a ÚLTIMA parte.
+        expected_receipt = (
+            max(part_dates) if part_dates else receipt_date(sale_method, sale_installments)
         )
 
         sale = Sale(
@@ -237,8 +283,8 @@ class SaleService:
             type=dto.type,
             sold_at=sold_on,
             status=SaleStatus.ACTIVE,
-            payment_method=dto.payment_method,
-            installments=dto.installments,
+            payment_method=sale_method,
+            installments=sale_installments,
             items_total=result.items_total,
             discount_amount=result.discount_amount,
             gross_amount=result.gross_amount,
@@ -256,7 +302,7 @@ class SaleService:
             expected_receipt_date=expected_receipt,
             notes=dto.notes,
             snapshot_payload={
-                **_snapshot_payload(result, settings),
+                **_snapshot_payload(result, settings, part_dates),
                 # Venda retroativa usa as taxas e o repasse de HOJE (não há histórico de
                 # configuração): fica registrado para quem for auditar o número (I3/I7).
                 "retroactive": sold_on != today,
@@ -266,6 +312,26 @@ class SaleService:
             idempotency_body_hash=body_hash if idempotency_key else None,
         )
         sale = self._sales.add(sale)
+
+        if split and self._sale_payments is not None:
+            for position, (part, part_result, part_date) in enumerate(
+                zip(split, result.payments, part_dates, strict=True)
+            ):
+                self._sale_payments.add(
+                    SalePayment(
+                        sale_id=sale.id,
+                        position=position,
+                        payment_method=part.payment_method,
+                        installments=part.installments,
+                        amount=part_result.amount,
+                        fee_rate=part_result.fee_rate,
+                        fee_amount=part_result.fee_amount,
+                        anticipated=(
+                            part.payment_method.value == "CREDIT" and bool(settings.anticipates_all)
+                        ),
+                        expected_receipt_date=part_date,
+                    )
+                )
 
         # Se a venda veio de um booking, converte na mesma transação (TASK-034b, v7.1 §16.6)
         booking_slot = None
@@ -623,10 +689,24 @@ class SaleService:
         ).get_or_create_default()
 
 
-def _snapshot_payload(result: SaleCalculationResult, settings) -> dict:
+def _snapshot_payload(
+    result: SaleCalculationResult, settings, part_dates: list | None = None
+) -> dict:
     """Auditoria — payload bruto do cálculo, para reconstituir 'por que
     esse número' sem depender da config atual (invariante I3)."""
+    payments = [
+        {
+            "payment_method": p.payment_method.value,
+            "installments": p.installments,
+            "amount": str(p.amount),
+            "fee_rate": str(p.fee_rate),
+            "fee_amount": str(p.fee_amount),
+            "expected_receipt_date": d.isoformat() if d else None,
+        }
+        for p, d in zip(result.payments, part_dates or [], strict=False)
+    ]
     return {
+        **({"payments": payments} if payments else {}),
         "split_clinic_percentage": str(settings.split_clinic_percentage),
         "split_base": settings.split_base.value,
         "fee_payer": settings.fee_payer.value,

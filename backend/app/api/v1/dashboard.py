@@ -180,6 +180,7 @@ def get_receivables(
         )
         from app.repositories.professional import ProfessionalRepository
         from app.repositories.sale import SaleRepository
+        from app.services.sale_legs import receivable_inputs
 
         prof = ProfessionalRepository(session, user.id).get_current()
         from app.core.tz import today_in_timezone
@@ -191,20 +192,7 @@ def get_receivables(
                 s_repo = SaleRepository(sess, pid)
                 for s in s_repo.list(limit=5000):
                     if s.status.value == "ACTIVE":
-                        all_sales_inputs.append(
-                            SaleReceivableInput(
-                                sale_id=str(s.id),
-                                sold_at=s.sold_at,
-                                payment_method=s.payment_method.value
-                                if hasattr(s.payment_method, "value")
-                                else str(s.payment_method),
-                                installments=s.installments,
-                                net_received_amount=s.gross_amount - s.fee_amount_applied,
-                                is_anticipated=bool(
-                                    (s.snapshot_payload or {}).get("anticipates_all", False)
-                                ),
-                            )
-                        )
+                        all_sales_inputs.extend(receivable_inputs(s))
         projection = project_monthly_receivables(
             sales=all_sales_inputs,
             reference_date=today,

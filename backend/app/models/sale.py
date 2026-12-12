@@ -26,7 +26,7 @@ from enum import StrEnum
 from sqlalchemy import CheckConstraint, Date, Enum, Numeric, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import TenantModel
 from app.models.financial_settings import FeePayer, PaymentMethod, SplitBase
@@ -130,3 +130,14 @@ class Sale(TenantModel):
     # duas profissionais podem usar a mesma chave por coincidência).
     idempotency_key: Mapped[str | None] = mapped_column(String, nullable=True)
     idempotency_body_hash: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    # RV-02: formas de pagamento de uma venda DIVIDIDA (vazio = uma forma só, guardada nas colunas
+    # acima). Só leitura: as linhas entram pelo SalePaymentRepository, no ato da venda.
+    payments: Mapped[list["SalePayment"]] = relationship(  # noqa: F821
+        "SalePayment",
+        primaryjoin="and_(Sale.id == SalePayment.sale_id, Sale.professional_id == SalePayment.professional_id)",
+        foreign_keys="[SalePayment.sale_id, SalePayment.professional_id]",
+        order_by="SalePayment.position",
+        lazy="selectin",
+        viewonly=True,
+    )

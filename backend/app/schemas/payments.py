@@ -21,6 +21,9 @@ class ReceiptOut(OutputSchema):
     # Cobrança por Pix. Só existe se a venda é Pix E a profissional cadastrou a chave.
     charge_message: str | None = None
     pix_payload: str | None = None
+    # Quanto desta venda é pago no Pix (RV-02). Igual a `amount` na venda toda no Pix; menor na
+    # venda dividida. Nulo se nenhuma parte é Pix.
+    pix_amount: MoneyOut | None = None
     pix_configured: bool
     patient_name: str
     patient_phone: str | None = None

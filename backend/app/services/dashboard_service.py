@@ -30,8 +30,15 @@ from app.repositories.fixed_expense import FixedExpenseRepository
 from app.repositories.professional import ProfessionalRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.session import SessionRepository
+from app.services.sale_legs import dashboard_sale, receivable_inputs
 
 RECENT_TICKET_MONTHS = 3
+
+
+def _end_of_month(day: date) -> date:
+    from calendar import monthrange
+
+    return day.replace(day=monthrange(day.year, day.month)[1])
 
 
 class DashboardService:
@@ -67,12 +74,7 @@ class DashboardService:
         )
 
         sales = [
-            SaleForDashboard(
-                gross_amount=s.gross_amount,
-                net_profit=s.net_profit,
-                expected_receipt_date=s.expected_receipt_date,
-                sold_at=s.sold_at,
-            )
+            dashboard_sale(s)
             for s in self._sales.list_in_period(period.date_from, period.date_to)
         ]
         session_count = self._sessions.count_completed_in_period(
@@ -96,15 +98,7 @@ class DashboardService:
             )
             recent_sales = self._sales.list_in_period(recent_from, recent_to)
             average_ticket_recent = calculate_recent_average_ticket(
-                [
-                    SaleForDashboard(
-                        gross_amount=s.gross_amount,
-                        net_profit=s.net_profit,
-                        expected_receipt_date=s.expected_receipt_date,
-                        sold_at=s.sold_at,
-                    )
-                    for s in recent_sales
-                ]
+                [dashboard_sale(s) for s in recent_sales]
             )
 
         monthly_revenue_goal = None
@@ -127,9 +121,50 @@ class DashboardService:
         )
         return result, period
 
+    def get_monthly_series(self, *, months: int, professional_ids: list[UUID] | None = None):
+        """Série mensal. Com `professional_ids` (clínica), soma as vendas de
+        cada profissional (tenant_session de cada uma); o mês segue o fuso
+        de quem consulta."""
+        from app.db.session import tenant_session
+        from app.domain.financial.monthly_series import (
+            MonthlySaleInput,
+            build_monthly_series,
+            month_range,
+        )
+        from app.repositories.sale import SaleRepository as _SaleRepo
+
+        professional = self._professionals.get_current()
+        today = today_in_timezone(professional.timezone)
+        first_label = month_range(today, months)[0]
+        date_from = date(int(first_label[:4]), int(first_label[5:]), 1)
+        date_to = _end_of_month(today)
+
+        def to_inputs(sales) -> list[MonthlySaleInput]:
+            return [
+                MonthlySaleInput(
+                    sold_at=s.sold_at,
+                    gross_amount=s.gross_amount,
+                    net_profit=s.net_profit,
+                )
+                for s in sales
+            ]
+
+        inputs: list[MonthlySaleInput] = []
+        has_any = False
+        if professional_ids is None:
+            inputs = to_inputs(self._sales.list_in_period(date_from, date_to))
+            has_any = self._sales.has_any_sale()
+        else:
+            for pid in professional_ids:
+                with tenant_session(pid) as sess:
+                    repo = _SaleRepo(sess, pid)
+                    inputs.extend(to_inputs(repo.list_in_period(date_from, date_to)))
+                    has_any = has_any or repo.has_any_sale()
+        points = build_monthly_series(inputs, today=today, months=months)
+        return points, has_any
+
     def get_receivables_projection(self, *, months_ahead: int = 12):
         from app.domain.financial.receivables import (
-            SaleReceivableInput,
             project_monthly_receivables,
         )
 
@@ -138,20 +173,10 @@ class DashboardService:
 
         sales_models = self._sales.list(limit=5000)
         sales_inputs = [
-            SaleReceivableInput(
-                sale_id=str(s.id),
-                sold_at=s.sold_at,
-                payment_method=s.payment_method.value
-                if hasattr(s.payment_method, "value")
-                else str(s.payment_method),
-                installments=s.installments,
-                net_received_amount=s.gross_amount - s.fee_amount_applied,
-                is_anticipated=bool(
-                    (s.snapshot_payload or {}).get("anticipates_all", False)
-                ),
-            )
+            leg_input
             for s in sales_models
             if s.status.value == "ACTIVE"
+            for leg_input in receivable_inputs(s)
         ]
 
         return project_monthly_receivables(
@@ -213,14 +238,7 @@ class DashboardService:
                     has_any_sale = True
 
                 for s in s_repo.list_in_period(period.date_from, period.date_to):
-                    all_sales.append(
-                        SaleForDashboard(
-                            gross_amount=s.gross_amount,
-                            net_profit=s.net_profit,
-                            expected_receipt_date=s.expected_receipt_date,
-                            sold_at=s.sold_at,
-                        )
-                    )
+                    all_sales.append(dashboard_sale(s))
 
                 total_session_count += sess_repo.count_completed_in_period(
                     period.date_from, period.date_to, professional.timezone
@@ -238,14 +256,7 @@ class DashboardService:
 
                 if is_current_month and recent_from and recent_to:
                     for s in s_repo.list_in_period(recent_from, recent_to):
-                        all_recent_sales.append(
-                            SaleForDashboard(
-                                gross_amount=s.gross_amount,
-                                net_profit=s.net_profit,
-                                expected_receipt_date=s.expected_receipt_date,
-                                sold_at=s.sold_at,
-                            )
-                        )
+                        all_recent_sales.append(dashboard_sale(s))
 
         average_ticket_recent = (
             calculate_recent_average_ticket(all_recent_sales)

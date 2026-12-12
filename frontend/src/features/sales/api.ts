@@ -16,10 +16,15 @@ export type SaleCreateInput = {
   type: SaleType;
   items: SaleItemCreate[];
   discount_amount: string;
-  payment_method: PaymentMethod;
-  installments: number;
+  /** Forma única; ausente quando `payments` (pagamento dividido) é enviado. */
+  payment_method?: PaymentMethod;
+  installments?: number;
+  /** RV-02: duas formas de pagamento; os valores somam o valor da venda. */
+  payments?: { payment_method: PaymentMethod; installments: number; amount: string }[];
   notes?: string | null;
   booking_id?: string | null;
+  /** RV-03: "YYYY-MM-DD" quando a venda foi em outro dia; ausente = hoje. */
+  sold_on?: string;
 };
 
 export type SaleItemOut = {
@@ -74,6 +79,8 @@ export type Sale = {
 
   items: SaleItemOut[];
   sessions: SessionOut[];
+  /** Só em venda dividida: uma linha por forma de pagamento. */
+  payments?: { payment_method: PaymentMethod; installments: number; amount: string; fee_amount: string }[];
 };
 
 export type SaleSimulationInput = {

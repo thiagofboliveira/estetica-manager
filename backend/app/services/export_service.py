@@ -14,6 +14,7 @@ from app.repositories.patient import PatientRepository
 from app.repositories.procedure import ProcedureRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.session import SessionRepository
+from app.services.sale_legs import payment_legs
 
 _NUMERIC = re.compile(r"^[+-]?[\d.,]+$")
 
@@ -98,6 +99,7 @@ class ExportService:
                 "Lucro Líquido (R$)",
                 "Margem (%)",
                 "Status",
+                "Formas de Pagamento",
             ]
         )
 
@@ -112,9 +114,7 @@ class ExportService:
                     s.sold_at.strftime("%d/%m/%Y"),
                     pat_name,
                     s.type.value if hasattr(s.type, "value") else str(s.type),
-                    s.payment_method.value
-                    if hasattr(s.payment_method, "value")
-                    else str(s.payment_method),
+                    s.payment_method.value,
                     str(s.installments),
                     f"{s.gross_amount:.2f}".replace(".", ","),
                     f"{s.discount_amount:.2f}".replace(".", ","),
@@ -124,6 +124,11 @@ class ExportService:
                     f"{s.net_profit:.2f}".replace(".", ","),
                     margin_str,
                     s.status.value if hasattr(s.status, "value") else str(s.status),
+                    # RV-02: venda dividida detalha cada forma; as colunas acima ficam com a principal.
+                    " + ".join(
+                        f"{leg.payment_method} {leg.installments}x {leg.amount:.2f}".replace(".", ",")
+                        for leg in payment_legs(s)
+                    ),
                 ]
             )
 

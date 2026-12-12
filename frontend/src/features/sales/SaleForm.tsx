@@ -13,8 +13,12 @@ import { toast } from "@/ui/ToastContext";
 import { PatientPicker } from "./PatientPicker";
 import styles from "./SaleForm.module.css";
 import { useCreateSale } from "./hooks";
+import { SoldOnField } from "./SoldOnField";
+import { soldOnPayload } from "./soldOn";
 import { useScheduleSession } from "@/features/agenda/hooks";
 import { PostSaleRebookingPrompt } from "./PostSaleRebookingPrompt";
+import { SplitPaymentFields } from "./SplitPaymentFields";
+import { buildPayments, EMPTY_SPLIT, validateSplit, type SplitState } from "./splitPayment";
 import { SaleReceiptActions } from "./SaleReceiptActions";
 import type { Patient } from "@/features/patients/api";
 import type { Sale } from "./api";
@@ -55,6 +59,8 @@ export function SaleForm() {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [confirmedSale, setConfirmedSale] = useState<Sale | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [soldOn, setSoldOn] = useState<string | null>(null);
+  const [split, setSplit] = useState<SplitState>(EMPTY_SPLIT);
 
   const {
     register,
@@ -98,19 +104,31 @@ export function SaleForm() {
 
   const procedureId = watch("procedureId");
   const paymentMethod = watch("paymentMethod");
+  const priceOfSelected = proceduresQuery.data?.find((p) => p.id === procedureId)?.price;
+  const saleTotal = priceOfSelected ? money(priceOfSelected) : null;
 
   const submit = handleSubmit(
     async (values) => {
       setServerError(null);
+      const splitParts = buildPayments(split, saleTotal);
+      if (split.enabled && !splitParts) {
+        setServerError(validateSplit(split, saleTotal) ?? "Confira a divisão do pagamento.");
+        return;
+      }
       try {
         const sale = await createSale.mutateAsync({
           patient_id: values.patientId,
           type: "SINGLE",
           items: [{ procedure_id: values.procedureId, quantity: 1 }],
           discount_amount: "0.00",
-          payment_method: values.paymentMethod,
-          installments: values.paymentMethod === "CREDIT" ? Number(values.installments) : 1,
+          ...(splitParts
+            ? { payments: splitParts }
+            : {
+                payment_method: values.paymentMethod,
+                installments: values.paymentMethod === "CREDIT" ? Number(values.installments) : 1,
+              }),
           booking_id: bookingId || null,
+          sold_on: soldOnPayload(soldOn),
         });
         setConfirmedSale(sale);
         const sessionId = sale.sessions?.[0]?.id;
@@ -180,6 +198,8 @@ export function SaleForm() {
             onClick={() => {
               setConfirmedSale(null);
               setSelectedPatient(null);
+              setSoldOn(null);
+              setSplit(EMPTY_SPLIT);
               setValue("patientId", "");
               setValue("procedureId", "");
             }}
@@ -258,6 +278,7 @@ export function SaleForm() {
         )}
       </div>
 
+      {!split.enabled && (
       <fieldset className="form__field">
         <legend>Forma de pagamento</legend>
         <label>
@@ -276,13 +297,18 @@ export function SaleForm() {
           <input type="radio" value="TRANSFER" {...register("paymentMethod")} /> Transferência
         </label>
       </fieldset>
+      )}
 
-      {paymentMethod === "CREDIT" && (
+      {!split.enabled && paymentMethod === "CREDIT" && (
         <label className="form__field">
           <span>Parcelas</span>
           <input {...register("installments")} type="number" min={1} max={12} />
         </label>
       )}
+
+      <SplitPaymentFields state={split} onChange={setSplit} total={saleTotal} />
+
+      <SoldOnField value={soldOn} onChange={setSoldOn} />
 
       {serverError && (
         <p role="alert" className={styles.error}>

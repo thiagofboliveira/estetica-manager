@@ -17,13 +17,46 @@ class SaleItemCreate(InputSchema):
     quantity: int = Field(ge=1, le=100)
 
 
+MAX_PAYMENT_PARTS = 4
+
+
+class PaymentPartCreate(InputSchema):
+    """Uma forma de pagamento de uma venda dividida (RV-02). `amount` em texto, como todo dinheiro (I1)."""
+
+    payment_method: PaymentMethod
+    installments: int = Field(default=1, ge=1, le=24)
+    amount: str
+
+    @field_validator("amount")
+    @classmethod
+    def validate_amount(cls, v: str) -> str:
+        try:
+            m = money(v)
+        except Exception as exc:
+            raise ValueError(f"Valor inválido: {v}") from exc
+        if m <= ZERO:
+            raise ValueError("O valor de cada forma de pagamento precisa ser maior que zero")
+        return str(m)
+
+    @model_validator(mode="after")
+    def _installments_only_on_credit(self) -> "PaymentPartCreate":
+        if self.payment_method is not PaymentMethod.CREDIT and self.installments != 1:
+            raise ValueError("Só o crédito pode ser parcelado")
+        return self
+
+
 class SaleCreate(InputSchema):
     patient_id: UUID
     type: SaleType
     items: list[SaleItemCreate] = Field(min_length=1)
     discount_amount: str = Field(default="0.00")
-    payment_method: PaymentMethod
+    # Pagamento de uma forma só. Com `payments` (venda dividida) fica de fora: a forma principal
+    # da venda passa a ser a de maior valor.
+    payment_method: PaymentMethod | None = None
     installments: int = Field(default=1, ge=1, le=24)
+    # RV-02: duas ou mais formas (ex.: parte Pix, parte cartão). A soma tem que fechar com o valor
+    # da venda depois do desconto; quem confere é o cálculo.
+    payments: list[PaymentPartCreate] | None = Field(default=None, max_length=MAX_PAYMENT_PARTS)
     notes: str | None = None
     booking_id: UUID | None = None
     # Dia em que a venda aconteceu, se não foi hoje (esqueceu de lançar). Vazio = hoje, no fuso da profissional.
@@ -55,6 +88,21 @@ class SaleCreate(InputSchema):
         return str(m)
 
     @model_validator(mode="after")
+    def _payment_form(self) -> "SaleCreate":
+        if self.payments is None:
+            if self.payment_method is None:
+                raise ValueError("Informe a forma de pagamento")
+            return self
+        if self.payment_method is not None:
+            raise ValueError("Envie a forma de pagamento OU a lista de formas, não as duas")
+        if len(self.payments) < 2:
+            raise ValueError("Pagamento dividido precisa de pelo menos duas formas")
+        methods = [p.payment_method for p in self.payments]
+        if len(set(methods)) != len(methods):
+            raise ValueError("Cada forma de pagamento só pode aparecer uma vez")
+        return self
+
+    @model_validator(mode="after")
     def _pacote_pre_pago(self) -> "SaleCreate":
         # "PACKAGE significa pré-pago" (§11.2) — não há regra adicional
         # de validação aqui além da existente (venda sempre à vista no
@@ -80,6 +128,17 @@ class SessionOut(OutputSchema):
     scheduled_at: datetime | None
     status: str
     modality: str
+
+
+class SalePaymentOut(OutputSchema):
+    """Como uma venda dividida foi paga (RV-02). Vazio na venda de uma forma só."""
+
+    payment_method: PaymentMethod
+    installments: int
+    amount: MoneyOut
+    fee_rate: RateOut
+    fee_amount: MoneyOut
+    expected_receipt_date: date | None
 
 
 class SaleOut(OutputSchema):
@@ -115,6 +174,7 @@ class SaleOut(OutputSchema):
 
     items: list[SaleItemOut] = Field(default_factory=list)
     sessions: list[SessionOut] = Field(default_factory=list)
+    payments: list[SalePaymentOut] = Field(default_factory=list)
 
 
 class SaleSimulationInput(InputSchema):

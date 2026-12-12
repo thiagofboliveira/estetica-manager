@@ -1,0 +1,13 @@
+/* RV-03: venda lançada em outro dia. */
+.box { display: flex; flex-direction: column; gap: 10px; }
+.toggle { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 16px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; }
+.date { min-height: 48px; font-size: 16px; max-width: 220px; box-sizing: border-box; }
+.hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-size: 14px;
+}

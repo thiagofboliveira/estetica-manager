@@ -24,6 +24,12 @@ Fórmula parametrizada exata (§12, TASK-018):
                    exceto sessões EXPIRED
     lucro_real   = bruto − split − taxa_dela − custo
 
+Pagamento dividido (RV-02): quando a venda é paga em mais de uma forma, `taxa` é a SOMA da
+taxa de cada parte, cada uma calculada sobre o valor DA PARTE com a regra da forma dela (cada
+parte é uma transação própria na adquirente). Daí em diante nada muda: base do split, quem
+paga a taxa e o lucro usam a taxa total. Com uma parte só (ou sem partes), o resultado é
+idêntico ao de antes.
+
 Duas decisões de arredondamento (backend/ENGENHARIA.md §5):
   1) Taxa: calcula o TOTAL e rateia — não calcula por item e soma. Somar
      N arredondamentos diverge da taxa que a adquirente cobra sobre o
@@ -33,7 +39,7 @@ Duas decisões de arredondamento (backend/ENGENHARIA.md §5):
      contradiz o detalhamento.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
 from enum import StrEnum
@@ -85,6 +91,25 @@ class FeeRule:
 
 
 @dataclass(frozen=True)
+class PaymentPart:
+    """Uma forma de pagamento de uma venda dividida (RV-02)."""
+
+    payment_method: PaymentMethod
+    installments: int
+    amount: Decimal  # quanto da venda é pago por esta forma
+    fee_rules: list[FeeRule]
+
+
+@dataclass(frozen=True)
+class PaymentPartResult:
+    payment_method: PaymentMethod
+    installments: int
+    amount: Decimal
+    fee_rate: Decimal  # percentual efetivo da parte (auditoria)
+    fee_amount: Decimal
+
+
+@dataclass(frozen=True)
 class SaleParams:
     split_clinic_percentage: Decimal  # ex: Decimal("30.00") == 30%
     split_base: SplitBase
@@ -132,6 +157,8 @@ class SaleCalculationResult:
     margin: Decimal | None  # net_profit / gross_amount; None se gross=0
 
     items: list[ItemCalculationResult]
+    # Vazio = pagamento de uma forma só (o de sempre). Com partes: o que cada uma pagou de taxa.
+    payments: list[PaymentPartResult] = field(default_factory=list)
 
 
 def _find_fee_rule(rules: list[FeeRule], installments: int) -> FeeRule | None:
@@ -163,7 +190,76 @@ def _sum_realized_cost(items: list[LineItem]) -> Decimal:
     return money(sum((_resolve_cost(i) for i in items), ZERO))
 
 
-def calculate_sale(items: list[LineItem], params: SaleParams) -> SaleCalculationResult:
+def _rate_and_fee(
+    *,
+    rules: list[FeeRule],
+    payment_method: PaymentMethod,
+    installments: int,
+    base: Decimal,
+    anticipates_all: bool,
+    anticipation_rate_per_installment: Decimal | None,
+) -> tuple[Decimal, Decimal]:
+    """Percentual e valor da taxa de UMA transação de `base` reais."""
+    rule = _find_fee_rule(rules, installments)
+    fee_rate = rule.fee_percentage if rule else ZERO
+    fixed_fee = rule.fixed_fee if rule else ZERO
+
+    # E7: se antecipa crédito parcelado, soma a taxa de antecipação.
+    if (
+        payment_method == PaymentMethod.CREDIT
+        and anticipates_all
+        and anticipation_rate_per_installment is not None
+        and installments > 0
+    ):
+        fee_rate = fee_rate + anticipation_rate_per_installment * Decimal(installments)
+
+    return fee_rate, money(apply_rate(base, fee_rate / Decimal(100)) + fixed_fee)
+
+
+def _fee_by_parts(
+    parts: list[PaymentPart], gross_amount: Decimal, params: SaleParams
+) -> tuple[Decimal, Decimal, list[PaymentPartResult]]:
+    """Taxa total e percentual efetivo de uma venda dividida, mais o detalhe por parte."""
+    if len(parts) < 2:
+        raise ValueError("pagamento dividido precisa de pelo menos duas formas")
+    amounts = [money(p.amount) for p in parts]
+    if any(a <= ZERO for a in amounts):
+        raise ValueError("cada forma de pagamento precisa de um valor maior que zero")
+    if money(sum(amounts, ZERO)) != gross_amount:
+        raise ValueError(
+            f"a soma das formas de pagamento ({money(sum(amounts, ZERO))}) "
+            f"precisa ser igual ao valor da venda ({gross_amount})"
+        )
+
+    results: list[PaymentPartResult] = []
+    for part, amount in zip(parts, amounts, strict=True):
+        rate, fee = _rate_and_fee(
+            rules=part.fee_rules,
+            payment_method=part.payment_method,
+            installments=part.installments,
+            base=amount,
+            anticipates_all=params.anticipates_all,
+            anticipation_rate_per_installment=params.anticipation_rate_per_installment,
+        )
+        results.append(
+            PaymentPartResult(
+                payment_method=part.payment_method,
+                installments=part.installments,
+                amount=amount,
+                fee_rate=rate,
+                fee_amount=fee,
+            )
+        )
+    total_fee = money(sum((r.fee_amount for r in results), ZERO))
+    effective_rate = (total_fee * Decimal(100) / gross_amount).quantize(Decimal("0.01"))
+    return effective_rate, total_fee, results
+
+
+def calculate_sale(
+    items: list[LineItem],
+    params: SaleParams,
+    parts: list[PaymentPart] | None = None,
+) -> SaleCalculationResult:
     if not items:
         raise ValueError("venda sem itens")
 
@@ -190,23 +286,19 @@ def calculate_sale(items: list[LineItem], params: SaleParams) -> SaleCalculation
     ]
 
     # Taxa: calcula sobre o TOTAL, não por item (backend/ENGENHARIA.md §5).
-    rule = _find_fee_rule(params.fee_rules, params.installments)
-    fee_rate = rule.fee_percentage if rule else ZERO
-    fixed_fee = rule.fixed_fee if rule else ZERO
-
-    # E7: Se antecipa crédito parcelado, adiciona taxa de antecipação
-    if (
-        params.payment_method == PaymentMethod.CREDIT
-        and params.anticipates_all
-        and params.anticipation_rate_per_installment is not None
-        and params.installments > 0
-    ):
-        anticipation_fee = params.anticipation_rate_per_installment * Decimal(
-            params.installments
+    payment_results: list[PaymentPartResult] = []
+    if parts:
+        # RV-02: venda dividida. A taxa é a soma das taxas de cada transação.
+        fee_rate, fee_amount, payment_results = _fee_by_parts(parts, gross_amount, params)
+    else:
+        fee_rate, fee_amount = _rate_and_fee(
+            rules=params.fee_rules,
+            payment_method=params.payment_method,
+            installments=params.installments,
+            base=gross_amount,
+            anticipates_all=params.anticipates_all,
+            anticipation_rate_per_installment=params.anticipation_rate_per_installment,
         )
-        fee_rate = fee_rate + anticipation_fee
-
-    fee_amount = money(apply_rate(gross_amount, fee_rate / Decimal(100)) + fixed_fee)
 
     has_split_override = any(item.split_override is not None for item in items)
 
@@ -320,6 +412,7 @@ def calculate_sale(items: list[LineItem], params: SaleParams) -> SaleCalculation
         net_profit=net_profit,
         margin=margin,
         items=item_results,
+        payments=payment_results,
     )
 
 

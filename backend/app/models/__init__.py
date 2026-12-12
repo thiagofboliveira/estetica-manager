@@ -23,6 +23,7 @@ from app.models.financial_settings import (
     SplitBase,
 )
 from app.models.fixed_expense import ExpensePeriodicity, FixedExpense
+from app.models.impersonation_action import ImpersonationAction
 from app.models.impersonation_audit import ImpersonationAudit
 from app.models.loyalty import LoyaltyTransaction, LoyaltyTransactionType
 from app.models.patient import Patient
@@ -39,6 +40,7 @@ from app.models.return_opportunity import (
 )
 from app.models.sale import Sale, SaleStatus, SaleType
 from app.models.sale_item import SaleItem
+from app.models.sale_payment import SalePayment
 from app.models.session import Session, SessionStatus
 from app.models.subscription import Subscription, SubscriptionStatus
 from app.models.supply import (
@@ -55,6 +57,7 @@ from app.models.work_schedule import ScheduleBlock, WorkDay
 
 __all__ = [
     "AIUsage",
+    "ImpersonationAction",
     "ImpersonationAudit",
     "Base",
     "TenantModel",
@@ -89,6 +92,7 @@ __all__ = [
     "SaleType",
     "SaleStatus",
     "SaleItem",
+    "SalePayment",
     "Session",
     "SessionStatus",
     "ReturnOpportunity",

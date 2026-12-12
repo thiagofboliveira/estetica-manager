@@ -45,6 +45,9 @@ class SaleForDashboard:
     net_profit: Decimal
     expected_receipt_date: date | None
     sold_at: date
+    # (valor, data prevista) de cada forma de pagamento (RV-02). Vazio = usa a venda inteira com
+    # `expected_receipt_date`, como sempre foi.
+    receipts: tuple[tuple[Decimal, date | None], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -131,9 +134,10 @@ def build_dashboard(
     receivable = money(
         sum(
             (
-                s.gross_amount
+                amount
                 for s in sales
-                if s.expected_receipt_date and s.expected_receipt_date > today
+                for amount, receipt_date in (s.receipts or ((s.gross_amount, s.expected_receipt_date),))
+                if receipt_date and receipt_date > today
             ),
             ZERO,
         )

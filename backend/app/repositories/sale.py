@@ -1,4 +1,5 @@
 from datetime import date
+from uuid import UUID
 
 from sqlalchemy import exists
 
@@ -44,3 +45,14 @@ class SaleRepository(TenantRepository[Sale]):
             .where(Sale.status == SaleStatus.ACTIVE)
         )
         return len(list(self._session.scalars(stmt)))
+
+    def list_for_patient(self, patient_id: UUID, limit: int) -> list[Sale]:
+        """Vendas da paciente em qualquer status (a linha do tempo mostra
+        cancelada/estornada como tal), mais recentes primeiro."""
+        stmt = (
+            self._scoped()
+            .where(Sale.patient_id == patient_id)
+            .order_by(Sale.sold_at.desc(), Sale.created_at.desc())
+            .limit(limit)
+        )
+        return list(self._session.scalars(stmt))

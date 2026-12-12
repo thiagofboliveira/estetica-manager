@@ -6,12 +6,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import CurrentProfessional, DbSession
+from app.core.money import ZERO
 from app.core.tz import today_in_timezone
 from app.domain.financial.cash_day import DaySale, summarize_day
 from app.repositories.professional import ProfessionalRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.variable_expense import VariableExpenseRepository
 from app.schemas.cash import CashDayOut, MethodTotalsOut
+from app.services.sale_legs import payment_legs
 
 router = APIRouter(prefix="/cash", tags=["cash"])
 
@@ -41,13 +43,15 @@ def get_cash_day(
     summary = summarize_day(
         [
             DaySale(
-                payment_method=s.payment_method.value,
+                payment_method=leg.payment_method,
                 status=s.status.value,
-                gross_amount=s.gross_amount,
-                fee_amount=s.fee_amount_applied,
-                net_profit=s.net_profit,
+                gross_amount=leg.amount,
+                fee_amount=leg.fee_amount,
+                net_profit=s.net_profit if index == 0 else ZERO,
+                is_primary=index == 0,
             )
             for s in sales_repo.list_sold_on(day)
+            for index, leg in enumerate(payment_legs(s))
         ],
         [e.amount for e in expenses_repo.list_between(day, day)],
     )

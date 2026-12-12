@@ -17,6 +17,7 @@ from sqlalchemy import event, inspect
 from sqlalchemy.orm import Session as OrmSession
 
 from app.models.sale import Sale
+from app.models.sale_payment import SalePayment
 
 # Campos congelados no ato da venda (invariante I3) — nunca UPDATE
 # depois do INSERT. cost_realized é a ÚNICA exceção intencional: muda
@@ -38,6 +39,16 @@ FROZEN_FIELDS: dict[type, tuple[str, ...]] = {
         # vida das sessões (COMPLETED/EXPIRED), não é congelado.
         "net_profit",
         "margin",
+    ),
+    # RV-02: como a venda dividida foi paga (valor, taxa, data prevista) também é snapshot.
+    SalePayment: (
+        "payment_method",
+        "installments",
+        "amount",
+        "fee_rate",
+        "fee_amount",
+        "anticipated",
+        "expected_receipt_date",
     ),
 }
 

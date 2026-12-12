@@ -28,6 +28,7 @@ from app.repositories.clinic import ClinicRepository
 from app.repositories.event import EventRepository
 from app.repositories.financial_settings import FinancialSettingsRepository
 from app.repositories.fixed_expense import FixedExpenseRepository
+from app.repositories.loyalty_repository import LoyaltyRepository
 from app.repositories.patient import PatientRepository
 from app.repositories.patient_photo_repository import PatientPhotoRepository
 from app.repositories.payment_fee_rule import PaymentFeeRuleRepository
@@ -36,6 +37,7 @@ from app.repositories.professional import ProfessionalRepository
 from app.repositories.return_opportunity import ReturnOpportunityRepository
 from app.repositories.sale import SaleRepository
 from app.repositories.sale_item import SaleItemRepository
+from app.repositories.sale_payment import SalePaymentRepository
 from app.repositories.schedule import ScheduleBlockRepository, WorkDayRepository
 from app.repositories.session import SessionRepository
 from app.repositories.supply_repository import SupplyRepository
@@ -55,9 +57,11 @@ from app.services.expenses_by_category_service import ExpensesByCategoryService
 from app.services.export_service import ExportService
 from app.services.financial_settings_service import FinancialSettingsService
 from app.services.fixed_expense_service import FixedExpenseService
+from app.services.goal_suggestion_service import GoalSuggestionService
 from app.services.patient_merge_service import PatientMergeService
 from app.services.patient_photo_service import PatientPhotoService
 from app.services.patient_service import PatientService
+from app.services.patient_timeline_service import PatientTimelineService
 from app.services.payment_fee_rule_service import PaymentFeeRuleService
 from app.services.procedure_ranking_service import ProcedureRankingService
 from app.services.procedure_service import ProcedureService
@@ -288,6 +292,22 @@ def get_patient_merge_service(
 PatientMergeSvc = Annotated[PatientMergeService, Depends(get_patient_merge_service)]
 
 
+def get_patient_timeline_service(
+    session: DbSession, professional_id: CurrentProfessional
+) -> PatientTimelineService:
+    return PatientTimelineService(
+        PatientRepository(session, professional_id),
+        SessionRepository(session, professional_id),
+        SaleRepository(session, professional_id),
+        SaleItemRepository(session, professional_id),
+        BookingRepository(session, professional_id),
+        AnamnesisSubmissionRepository(session, professional_id),
+        PatientPhotoRepository(session, professional_id),
+        LoyaltyRepository(session, professional_id),
+        ProfessionalRepository(session, professional_id),
+    )
+
+
 def get_procedure_service(
     session: DbSession, professional_id: CurrentProfessional
 ) -> ProcedureService:
@@ -364,6 +384,7 @@ def get_sale_service(
         loyalty_repo=LoyaltyRepository(session, professional_id),
         fixed_expense_repo=FixedExpenseRepository(session, professional_id),
         work_day_repo=WorkDayRepository(session, professional_id),
+        sale_payment_repo=SalePaymentRepository(session, professional_id),
     )
 
 
@@ -465,6 +486,9 @@ def get_export_service(
 
 EventSvc = Annotated[EventService, Depends(get_event_service)]
 PatientSvc = Annotated[PatientService, Depends(get_patient_service)]
+PatientTimelineSvc = Annotated[
+    PatientTimelineService, Depends(get_patient_timeline_service)
+]
 ProcedureSvc = Annotated[ProcedureService, Depends(get_procedure_service)]
 FinancialSettingsSvc = Annotated[
     FinancialSettingsService, Depends(get_financial_settings_service)
@@ -475,6 +499,18 @@ PaymentFeeRuleSvc = Annotated[
 FixedExpenseSvc = Annotated[FixedExpenseService, Depends(get_fixed_expense_service)]
 SaleSvc = Annotated[SaleService, Depends(get_sale_service)]
 DashboardSvc = Annotated[DashboardService, Depends(get_dashboard_service)]
+
+
+def get_goal_suggestion_service(
+    session: DbSession, professional_id: CurrentProfessional
+) -> GoalSuggestionService:
+    return GoalSuggestionService(
+        sale_repo=SaleRepository(session, professional_id),
+        professional_repo=ProfessionalRepository(session, professional_id),
+    )
+
+
+GoalSuggestionSvc = Annotated[GoalSuggestionService, Depends(get_goal_suggestion_service)]
 ProcedureRankingSvc = Annotated[
     ProcedureRankingService, Depends(get_procedure_ranking_service)
 ]

@@ -21,6 +21,7 @@ from app.schemas.sale import (
     SaleSimulationOut,
     SessionOut,
 )
+from app.services.sale_legs import payment_legs
 from app.services.sale_service import (
     BookingNotConvertibleError,
     IdempotencyKeyConflictError,
@@ -128,6 +129,11 @@ def get_sale(sale_id: UUID, svc: SaleSvc) -> SaleOut:
     return _to_sale_out(svc, sale)
 
 
+def _leg_label(leg) -> str:
+    label = _PAYMENT_LABEL.get(leg.payment_method, leg.payment_method)
+    return f"{label} em {leg.installments}x" if leg.payment_method == "CREDIT" and leg.installments > 1 else label
+
+
 _PAYMENT_LABEL = {
     "PIX": "Pix",
     "DEBIT": "Cartão de débito",
@@ -165,20 +171,26 @@ def get_receipt(sale_id: UUID, svc: SaleSvc) -> ReceiptOut:
     patient_name = patient.name if patient else "Paciente"
     method = sale.payment_method.value
     amount_brl = format_brl(sale.gross_amount)
-    receipt = build_receipt_message(
-        patient_name, names, amount_brl, _PAYMENT_LABEL.get(method, method)
-    )
+    legs = payment_legs(sale)
+    if len(legs) > 1:
+        # RV-02: venda dividida. O recibo lista cada forma com o seu valor.
+        payment_label = " + ".join(f"{_leg_label(leg)} {format_brl(leg.amount)}" for leg in legs)
+    else:
+        payment_label = _PAYMENT_LABEL.get(method, method)
+    receipt = build_receipt_message(patient_name, names, amount_brl, payment_label)
 
+    # A cobrança Pix é só da parte paga no Pix (a venda toda, se for toda no Pix).
+    pix_leg = next((leg for leg in legs if leg.payment_method == "PIX"), None)
     pix_key = prof.pix_key if prof else None
     pix_payload = charge = None
-    if method == "PIX" and pix_key and sale.gross_amount > 0:
+    if pix_leg is not None and pix_key and pix_leg.amount > 0:
         pix_payload = build_pix_payload(
             key=pix_key,
             merchant_name=prof.name if prof else "",
-            amount=sale.gross_amount,
+            amount=pix_leg.amount,
             txid=f"V{sale.id.hex[:20]}",
         )
-        charge = build_charge_message(patient_name, names, amount_brl, pix_payload)
+        charge = build_charge_message(patient_name, names, format_brl(pix_leg.amount), pix_payload)
 
     return ReceiptOut(
         amount=sale.gross_amount,
@@ -186,6 +198,7 @@ def get_receipt(sale_id: UUID, svc: SaleSvc) -> ReceiptOut:
         receipt_message=receipt,
         charge_message=charge,
         pix_payload=pix_payload,
+        pix_amount=pix_leg.amount if pix_leg is not None else None,
         pix_configured=bool(pix_key),
         patient_name=patient_name,
         patient_phone=patient.phone if patient else None,

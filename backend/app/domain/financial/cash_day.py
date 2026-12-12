@@ -20,11 +20,16 @@ METHOD_ORDER = ("PIX", "DEBIT", "CASH", "TRANSFER", "CREDIT")
 
 @dataclass(frozen=True)
 class DaySale:
+    """Uma forma de pagamento de uma venda do dia (RV-02). Venda de uma forma só é uma linha; venda
+    dividida são várias, uma por forma, com o valor e a taxa DA FORMA. `is_primary` marca uma linha
+    por venda: só ela conta como "venda" e leva o lucro, para não contar a mesma venda duas vezes."""
+
     payment_method: str
     status: str  # ACTIVE | CANCELLED | REFUNDED
-    gross_amount: Decimal
-    fee_amount: Decimal  # taxa total da transação (fee_amount_applied)
-    net_profit: Decimal
+    gross_amount: Decimal  # valor pago por ESTA forma
+    fee_amount: Decimal  # taxa desta transação
+    net_profit: Decimal  # lucro da venda inteira na linha primária; zero nas demais
+    is_primary: bool = True
 
 
 @dataclass(frozen=True)
@@ -59,6 +64,8 @@ def summarize_day(sales: list[DaySale], expenses: list[Decimal] | None = None) -
     spent = expenses or []
     active = [s for s in sales if s.status == "ACTIVE"]
     voided = [s for s in sales if s.status != "ACTIVE"]
+    active_sales = [s for s in active if s.is_primary]
+    voided_sales = [s for s in voided if s.is_primary]
 
     by_method: list[MethodTotals] = []
     for method in METHOD_ORDER:
@@ -70,7 +77,7 @@ def summarize_day(sales: list[DaySale], expenses: list[Decimal] | None = None) -
         by_method.append(
             MethodTotals(
                 payment_method=method,
-                count=len(group),
+                count=len(group),  # vendas pagas nesta forma (uma venda dividida entra em cada forma dela)
                 gross=gross,
                 fee=fee,
                 net=gross - fee,
@@ -82,7 +89,7 @@ def summarize_day(sales: list[DaySale], expenses: list[Decimal] | None = None) -
     expenses_total = sum(spent, ZERO)
 
     return CashDaySummary(
-        sales_count=len(active),
+        sales_count=len(active_sales),
         by_method=by_method,
         gross_total=sum((m.gross for m in by_method), ZERO),
         fee_total=sum((m.fee for m in by_method), ZERO),
@@ -90,7 +97,7 @@ def summarize_day(sales: list[DaySale], expenses: list[Decimal] | None = None) -
         received_on_the_day=received,
         to_receive=sum((m.net for m in by_method if not m.on_the_day), ZERO),
         net_profit_total=sum((s.net_profit for s in active), ZERO),
-        voided_count=len(voided),
+        voided_count=len(voided_sales),
         voided_gross=sum((s.gross_amount for s in voided), ZERO),
         expenses_total=expenses_total,
         expenses_count=len(spent),

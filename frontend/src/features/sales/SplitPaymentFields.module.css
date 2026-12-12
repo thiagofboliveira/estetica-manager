@@ -1,0 +1,9 @@
+.wrap { display: flex; flex-direction: column; gap: 10px; }
+.toggle { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.parts { display: flex; flex-direction: column; gap: 10px; }
+.part { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.part select, .part input { font-size: 16px; min-height: 48px; }
+.part input[type="number"] { width: 84px; }
+.rest { font-size: 16px; font-weight: 600; min-width: 110px; }
+.hint { margin: 0; font-size: 13px; color: var(--text-muted); }
+.error { color: var(--danger, #b3261e); font-size: 14px; }
