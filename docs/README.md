@@ -60,6 +60,7 @@ Documentos **atemporais** (não têm estado de execução) ficam fora das pastas
 |---|---|---|
 | [`BACKLOG_PROVA_DE_VALOR.md`](in_progress/BACKLOG_PROVA_DE_VALOR.md) | Próximos passos de produto: provar valor com a cliente zero antes de investir em mais coisa | `PV-01` ✅ (paciente confirma presença), `PV-02` (segredo no Render), `PV-06` (preço) |
 | [`BACKLOG_CODE_REVIEW_2026-12-06.md`](in_progress/BACKLOG_CODE_REVIEW_2026-12-06.md) | Code review completo: 28 itens entregues (segurança, financeiro, billing, testes) e 7 abertos/adiados | Ligar paywall, lucro realizado derivado, isolamento da suíte |
+| [`HANDOFF_2026-12-10_backlog_ux.md`](in_progress/HANDOFF_2026-12-10_backlog_ux.md) | **Mais recente.** Estado após a base do backlog de UX (agenda, cobrança, caixa, despesas): o que ainda não foi clicado, decisões do dono e próximos passos | `V-01`..`V-05` (verificar em produção), `RW-00`, `RV-06b`, `RR-08` |
 | [`HANDOFF_2026-12-06_pos_review.md`](in_progress/HANDOFF_2026-12-06_pos_review.md) | Estado atual, o que falta para cobrar de verdade (Asaas, paywall), decisões de produto e backlog de UX | `CR-32`/`CR-33` (sandbox e produção do Asaas), `UX-01` a `UX-07` |
 | [`BACKLOG_REVISAO_2026-11-23.md`](in_progress/BACKLOG_REVISAO_2026-11-23.md) | Revisão de código: segurança da cobrança e da anamnese pública, CI, testes e UX | 14 de 20 ✅, 4 em andamento (REV-04, 09, 12, 20), 2 dependem de você (REV-14, REV-18) |
 
@@ -81,6 +82,7 @@ Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_L
 | [`BACKLOG_FILTROS_E_LAYOUT.md`](pending/BACKLOG_FILTROS_E_LAYOUT.md) | Filtros, sidebar, carrosséis, reengajamento (E1-E6) | ✅ Entregue — só `F6-05` aberto (decisão de escopo) |
 | [`BACKLOG_PAGINACAO.md`](pending/BACKLOG_PAGINACAO.md) | Paginação compartilhada e tela de venda (PG-01..PG-12) | ✅ Entregue — PG-01..PG-12, conferido no Chrome com a API real |
 | [`BACKLOG_ANALISE_UX_2026-12-10.md`](pending/BACKLOG_ANALISE_UX_2026-12-10.md) | Análise de UX externa: 19 bugs (`RB`), agenda (`RA`), venda e caixa (`RV`), WhatsApp automático (`RW`), ficha (`RC`), relacionamento (`RR`), navegação (`RN`), página pública (`RP`), diferenciais (`RD`), SaaS (`RS`) | Auditado no código em 2026-12-10; 3 fases com portões |
+| [`BACKLOG_ROADMAP_2027.md`](pending/BACKLOG_ROADMAP_2027.md) | Roadmap em sprints a partir do mapa de melhorias de 2026-12-11: vitrine, cadastro público, sinal no Pix, WhatsApp oficial, Recepcionista IA, estética avançada. Reusa IDs de `RW`/`RD`/`RP`/`RS` e do go-live | 10 sprints (dez/2026 a abr/2027), 2 portões; auditado no código em 2026-12-11 |
 
 **As 4 lacunas do `BACKLOG_VERSAO_COMPLETA.md`** — reauditadas em 2026-09-04:
 
