@@ -26,7 +26,9 @@ interface Props {
   /** Dia em foco. Vive no pai: sobrevive a nova consulta e, ao sair da faixa carregada, o pai amplia o período. */
   selectedDate: string;
   onSelectDate: (dateStr: string) => void;
-  defaultViewType?: "timeline" | "list" | "month";
+  defaultViewType?: "timeline" | "month";
+  /** Visão ao abrir (ex.: atalho do Início abre na lista); depois quem manda é ela. */
+  initialViewType?: "timeline" | "list";
   monthCursor?: Date;
   onNavigateMonth?: (delta: number) => void;
   onUpdateSessionStatus: (item: AgendaItem, status: SessionStatus) => void;
@@ -47,6 +49,7 @@ export function VisualTimelineAgenda({
   selectedDate,
   onSelectDate,
   defaultViewType,
+  initialViewType,
   monthCursor,
   onNavigateMonth,
   onUpdateSessionStatus,
@@ -58,7 +61,9 @@ export function VisualTimelineAgenda({
 }: Props) {
   const isOwn = (item: AgendaItem) =>
     !item.professional_id || !currentProfessionalId || item.professional_id === currentProfessionalId;
-  const [viewType, setViewType] = useState<"timeline" | "list" | "month">(defaultViewType ?? "timeline");
+  const [viewType, setViewType] = useState<"timeline" | "list" | "month">(
+    defaultViewType === "month" ? "month" : (initialViewType ?? defaultViewType ?? "timeline"),
+  );
   const confirmMutation = useConfirmSession();
 
   const handleConfirmAttendance = async (item: AgendaItem) => {
@@ -77,7 +82,9 @@ export function VisualTimelineAgenda({
   // faz sentido para o range consultado; sincroniza sem apagar a escolha
   // manual do usuário dentro do mesmo range (ex.: trocar para "Lista").
   useEffect(() => {
-    if (defaultViewType) setViewType(defaultViewType);
+    // Só a aba "Mês" impõe a grade mensal; fora dela, a escolha dela (grade ou lista) fica.
+    if (defaultViewType === "month") setViewType("month");
+    else setViewType((v) => (v === "month" ? (defaultViewType ?? "timeline") : v));
   }, [defaultViewType, currentDateFrom, currentDateTo]);
 
   const todayStr = formatLocalDate(new Date());
@@ -570,10 +577,7 @@ export function VisualTimelineAgenda({
                               )}
                               {isOwn(item) && !item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
                                 <>
-                                  {(() => {
-                                    return (
-                                      <>
-                                        <button
+                                                                          <button
                                           type="button"
                                           className={styles.btnActionConfirm}
                                           onClick={() => handleConfirmAttendance(item)}
@@ -583,9 +587,6 @@ export function VisualTimelineAgenda({
                                           <IconCheck width="12" height="12" />
                                           <span>Confirmar</span>
                                         </button>
-                                      </>
-                                    );
-                                  })()}
                                 </>
                               )}
 
@@ -720,10 +721,7 @@ export function VisualTimelineAgenda({
                     )}
                     {isOwn(item) && !item.confirmed_at && (item.status === "SCHEDULED" || item.type === "BOOKING") && (
                       <>
-                        {(() => {
-                          return (
-                            <>
-                              <button
+                                                      <button
                                 type="button"
                                 className={styles.btnActionConfirm}
                                 onClick={() => handleConfirmAttendance(item)}
@@ -733,9 +731,6 @@ export function VisualTimelineAgenda({
                                 <IconCheck width="13" height="13" />
                                 <span>Confirmar</span>
                               </button>
-                            </>
-                          );
-                        })()}
                       </>
                     )}
                     {isOwn(item) && item.type === "BOOKING" && (

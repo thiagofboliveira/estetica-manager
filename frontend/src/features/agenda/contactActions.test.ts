@@ -46,9 +46,13 @@ describe("anamnesisAction", () => {
       to: "/pacientes/p1?aba=anamnese",
     });
   });
-  it("sem ficha (ou sem cadastro) oferece preencher", () => {
+  it("sem ficha oferece preencher", () => {
     expect(anamnesisAction(base)).toEqual({ kind: "fill" });
-    expect(anamnesisAction({ ...base, has_anamnesis: true, patient_id: null })).toEqual({ kind: "fill" });
+    // Preenchida numa reserva sem cadastro: não diz que falta; abre a lista de fichas.
+    expect(anamnesisAction({ ...base, has_anamnesis: true, patient_id: null })).toEqual({
+      kind: "view",
+      to: "/anamnese?aba=fichas",
+    });
   });
   it("convite usa só o primeiro nome", () => {
     expect(anamnesisInviteMessage("Erica de Araújo", "https://x/anamnese/t")).toMatch(/^Oi Erica! .*https:\/\/x\/anamnese\/t/);

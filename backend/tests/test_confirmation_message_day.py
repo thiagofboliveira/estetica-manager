@@ -26,3 +26,8 @@ def test_lembrete_nao_pede_confirmacao() -> None:
     assert msg.startswith("Oi Maria!")
     assert "de Limpeza hoje às 10:00" in msg
     assert "confirm" not in msg.lower()
+
+
+def test_contato_sem_nome_nao_vira_oi_contato() -> None:
+    assert build_confirmation_message("Contato novo", "Limpeza", "10:00").startswith("Oi! 😊")
+    assert build_reminder_message("", "Limpeza", "10:00", "hoje").startswith("Oi! 😊")

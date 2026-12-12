@@ -8,6 +8,17 @@ def _format_time(t: time) -> str:
     return f"{t.hour}h" if t.minute == 0 else f"{t.hour}h{t.minute:02d}"
 
 
+# Nome de reserva sem cadastro: "Oi Contato!" soaria como robô.
+_PLACEHOLDER_NAMES = {"contato novo", "paciente", "cliente"}
+
+
+def _greeting(patient_name: str | None) -> str:
+    name = (patient_name or "").strip()
+    if not name or name.lower() in _PLACEHOLDER_NAMES:
+        return "Oi!"
+    return f"Oi {name.split()[0]}!"
+
+
 def build_confirmation_message(
     patient_name: str,
     procedure_name: str,
@@ -20,8 +31,7 @@ def build_confirmation_message(
     Com `confirm_url` (PV-01), a paciente confirma num toque pelo link e a
     agenda registra sozinha; sem ele, segue o texto antigo de resposta manual.
     """
-    first_name = patient_name.strip().split()[0] if patient_name else ""
-    lead = f"Oi {first_name}! 😊 Lembrete da sua sessão de {procedure_name} {day} às {scheduled_time}."
+    lead = f"{_greeting(patient_name)} 😊 Lembrete da sua sessão de {procedure_name} {day} às {scheduled_time}."
     if confirm_url:
         return f"{lead} Confirme sua presença por aqui: {confirm_url} 💜"
     return f"{lead} Posso confirmar? 💜"
@@ -31,9 +41,8 @@ def build_reminder_message(
     patient_name: str, procedure_name: str, scheduled_time: str, day: str
 ) -> str:
     """Lembrete para quem já confirmou presença (sem pedir confirmação de novo)."""
-    first_name = patient_name.strip().split()[0] if patient_name else ""
     return (
-        f"Oi {first_name}! 😊 Passando para lembrar da sua sessão de {procedure_name} "
+        f"{_greeting(patient_name)} 😊 Passando para lembrar da sua sessão de {procedure_name} "
         f"{day} às {scheduled_time}. Te espero! 💜"
     )
 

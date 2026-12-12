@@ -195,7 +195,8 @@ export function AgendaView() {
             currentDateTo={dateTo}
             selectedDate={selectedDate}
             onSelectDate={handleSelectDate}
-            defaultViewType={mode === "month" ? "month" : startInList ? "list" : "timeline"}
+            defaultViewType={mode === "month" ? "month" : "timeline"}
+            initialViewType={startInList ? "list" : undefined}
             monthCursor={mode === "month" ? monthCursor : undefined}
             onNavigateMonth={(delta) => {
               setMonthCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));

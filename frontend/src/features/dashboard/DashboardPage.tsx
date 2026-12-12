@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-management/ClinicScopeSelector";
 import { useDashboard } from "./hooks";
 import type { Dashboard } from "./api";
-import { useAgenda, useUnconfirmedSessions, useOpenPackages } from "@/features/agenda/hooks";
+import { useAgenda, useUnconfirmedSessions, useOpenPackages, usePendingBookings, useConfirmSession } from "@/features/agenda/hooks";
 import { useRetentionCards } from "@/features/retention/hooks";
 import { OnboardingChecklist } from "@/features/onboarding/OnboardingChecklist";
 import { DashboardSkeleton } from "./DashboardSkeleton";
@@ -70,6 +70,12 @@ export function DashboardPage() {
 
   const todaySessions = todayAgendaQuery.data ?? [];
   const unconfirmedSessions = unconfirmedQuery.data ?? [];
+  // Agendamentos novos da página pública, de qualquer data, que ela ainda não confirmou.
+  // Ficam neste mesmo card (antes eram um aviso separado no topo, repetindo o assunto).
+  const pendingBookingsQuery = usePendingBookings();
+  const pendingBookings = pendingBookingsQuery.data ?? [];
+  const confirmBooking = useConfirmSession();
+  const pendingConfirmations = unconfirmedSessions.length + pendingBookings.length;
   const retentionCards = retentionQuery.data ?? [];
   const openPackages = openPackagesQuery.data ?? [];
 
@@ -190,11 +196,11 @@ export function DashboardPage() {
               <div
                 className={styles.cardIcon}
                 style={{
-                  background: unconfirmedSessions.length > 0 ? "rgba(183, 121, 31, 0.12)" : undefined,
-                  color: unconfirmedSessions.length > 0 ? "#b7791f" : undefined,
+                  background: pendingConfirmations > 0 ? "rgba(183, 121, 31, 0.12)" : undefined,
+                  color: pendingConfirmations > 0 ? "#b7791f" : undefined,
                 }}
               >
-                {unconfirmedSessions.length > 0 ? (
+                {pendingConfirmations > 0 ? (
                   <IconWhatsApp width="18" height="18" />
                 ) : (
                   <IconCheck width="18" height="18" />
@@ -202,23 +208,64 @@ export function DashboardPage() {
               </div>
               <h2 className={styles.cardTitle}>Confirmações de Presença</h2>
             </div>
-            {unconfirmedSessions.length > 0 && (
+            {pendingConfirmations > 0 && (
               <span
                 className={styles.countBadge}
                 style={{ background: "rgba(183, 121, 31, 0.15)", color: "#8a5a14" }}
               >
-                {unconfirmedSessions.length} pendente{unconfirmedSessions.length === 1 ? "" : "s"}
+                {pendingConfirmations} pendente{pendingConfirmations === 1 ? "" : "s"}
               </span>
             )}
           </div>
 
+          {pendingBookings.length > 0 && (
+            <div className={styles.appointmentList}>
+              <p style={{ fontSize: "13px", color: "var(--text)", margin: 0 }}>
+                <strong>{pendingBookings.length}</strong> agendamento{pendingBookings.length === 1 ? "" : "s"} novo
+                {pendingBookings.length === 1 ? "" : "s"} pela sua página, esperando você confirmar:
+              </p>
+              {pendingBookings.slice(0, 3).map((b) => (
+                <div key={b.id} className={styles.appointmentItem}>
+                  <div className={styles.appointmentInfo}>
+                    <span className={styles.appointmentPatient}>{b.patient_name ?? b.patient_name_hint ?? "Contato novo"}</span>
+                    <span className={styles.appointmentProcedure}>
+                      {b.procedure_name ?? "Procedimento"} •{" "}
+                      {new Date(b.scheduled_at).toLocaleString("pt-BR", {
+                        weekday: "short",
+                        day: "2-digit",
+                        month: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="button button--ghost tap-target"
+                    disabled={confirmBooking.isPending}
+                    onClick={() => confirmBooking.mutate({ session_id: b.id, type: "BOOKING" })}
+                  >
+                    Confirmar
+                  </button>
+                </div>
+              ))}
+              {pendingBookings.length > 3 && (
+                <Link to="/agenda?visao=lista" style={{ fontSize: "12.5px" }}>
+                  Ver mais {pendingBookings.length - 3} na agenda
+                </Link>
+              )}
+            </div>
+          )}
+
           {unconfirmedSessions.length === 0 ? (
+            pendingBookings.length > 0 ? null : (
             <div className={styles.cardEmpty}>
               <p>Tudo em dia! 🎉</p>
               <p style={{ fontSize: "12.5px" }}>
                 Não há confirmações pendentes para amanhã. Suas clientes agendadas já estão confirmadas.
               </p>
             </div>
+            )
           ) : (
             <div className={styles.appointmentList}>
               <p style={{ fontSize: "13px", color: "var(--text)", margin: 0 }}>

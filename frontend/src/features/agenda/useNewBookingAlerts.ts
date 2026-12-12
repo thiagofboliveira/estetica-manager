@@ -55,7 +55,7 @@ export function useNewBookingAlerts() {
     const body =
       fresh.length === 1
         ? `${who} — ${first.procedure_name ?? "Procedimento"} em ${when}`
-        : `${who} e mais ${fresh.length - 1}. Confirme na página inicial.`;
+        : `${who} e mais ${fresh.length - 1}. Confirme no Início, em Confirmações de Presença.`;
     toast.show(`${title}: ${body}`, "info", 8000);
     void showSystemNotification(title, body);
   }, [data]);

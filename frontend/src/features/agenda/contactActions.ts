@@ -21,10 +21,10 @@ export function confirmationAction(item: AgendaItem): ConfirmationAction {
 
 /** "Ver anamnese" leva à ficha da cliente; sem ficha preenchida, o botão oferece preencher. */
 export function anamnesisAction(item: AgendaItem): { kind: "view"; to: string } | { kind: "fill" } {
-  if (item.has_anamnesis && item.patient_id) {
-    return { kind: "view", to: `/pacientes/${item.patient_id}?aba=anamnese` };
-  }
-  return { kind: "fill" };
+  if (!item.has_anamnesis) return { kind: "fill" };
+  // Reserva sem cadastro: a ficha existe, mas não há página da cliente; abre a lista de fichas.
+  if (!item.patient_id) return { kind: "view", to: "/anamnese?aba=fichas" };
+  return { kind: "view", to: `/pacientes/${item.patient_id}?aba=anamnese` };
 }
 
 export function anamnesisInviteMessage(patientName: string, url: string): string {
