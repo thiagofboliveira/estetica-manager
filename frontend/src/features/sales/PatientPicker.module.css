@@ -42,4 +42,5 @@
   background: var(--accent-bg);
   border-radius: 10px;
 }
-.selectedName { font-weight: 600; color: var(--text-h); }
+.selectedName { font-weight: 600; color: var(--text-h); min-width: 0; overflow-wrap: anywhere; }
+.selected > button { flex-shrink: 0; }
