@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,6 +10,8 @@ import type { Modality, Procedure, ProcedureSupplyItem, ProcedureType } from "./
 import { toast } from "@/ui/ToastContext";
 import { SUGGESTED_PROCEDURE_PHOTOS, getProcedurePhoto } from "@/features/public-booking/procedureImages";
 import { useSupplies } from "@/features/supplies/useSupplies";
+import { compressImage } from "@/features/patients/imageUtils";
+import { isUploadedImage, MAX_UPLOADED_IMAGE_CHARS } from "./procedureImage";
 
 const schema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
@@ -27,7 +29,14 @@ const schema = z.object({
   default_modality: z.enum(["IN_PERSON", "REMOTE"]),
   is_invasive: z.boolean(),
   session_plan: z.enum(["SINGLE", "MULTIPLE"]),
-  image_url: z.string().max(500, "URL da foto deve ter no máximo 500 caracteres").optional(),
+  // Link (até 500) ou foto enviada pela plataforma (data URL comprimida no navegador).
+  image_url: z
+    .string()
+    .optional()
+    .refine(
+      (v) => !v || (isUploadedImage(v) ? v.length <= MAX_UPLOADED_IMAGE_CHARS : v.length <= 500),
+      "URL da foto deve ter no máximo 500 caracteres",
+    ),
 });
 
 export type ProcedureFormValues = z.infer<typeof schema> & {
@@ -76,6 +85,34 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
   const type = watch("type");
   const name = watch("name");
   const currentImageUrl = watch("image_url");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const uploaded = isUploadedImage(currentImageUrl);
+
+  async function handlePhotoFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // permite escolher o mesmo arquivo de novo
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Escolha um arquivo de imagem (JPG, PNG ou WebP).");
+      return;
+    }
+    setUploading(true);
+    try {
+      // Vitrine não precisa de foto grande: 800 px deixa a imagem em ~50-120 KB.
+      const dataUrl = await compressImage(file, 800, 0.78);
+      if (dataUrl.length > MAX_UPLOADED_IMAGE_CHARS) {
+        toast.error("A foto ficou grande demais. Tente outra imagem.");
+        return;
+      }
+      setValue("image_url", dataUrl, { shouldDirty: true, shouldValidate: true });
+    } catch {
+      toast.error("Não consegui ler essa imagem. Tente outra foto.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   const activePreview = currentImageUrl?.trim() || (name ? getProcedurePhoto(name) : "");
 
   useEffect(() => {
@@ -243,10 +280,32 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
 
           <div style={{ flex: 1 }}>
             <input
-              {...register("image_url")}
-              placeholder="Cole a URL de uma foto (https://...)"
-              style={{ width: "100%", fontSize: "0.85rem" }}
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePhotoFile}
+              hidden
             />
+            <button
+              type="button"
+              className="button button--secondary tap-target"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              style={{ marginBottom: "8px" }}
+            >
+              {uploading ? "Preparando a foto…" : uploaded ? "📷 Trocar foto" : "📷 Enviar foto"}
+            </button>
+            {uploaded ? (
+              <p style={{ margin: "0 0 4px", fontSize: "0.82rem", color: "#6a6157" }}>
+                Foto enviada do seu aparelho. Toque no ✕ para remover.
+              </p>
+            ) : (
+              <input
+                {...register("image_url")}
+                placeholder="Ou cole o link de uma foto (https://...)"
+                style={{ width: "100%", fontSize: "16px" }}
+              />
+            )}
             {errors.image_url && (
               <span role="alert" style={{ color: "#b4473c", fontSize: "0.8rem", display: "block", marginTop: "2px" }}>
                 {errors.image_url.message}

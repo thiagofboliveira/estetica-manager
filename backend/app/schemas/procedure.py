@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
@@ -7,6 +8,28 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from app.models.procedure import Modality, ProcedureType, SessionPlan
 from app.schemas.base import InputSchema, OutputSchema
 from app.schemas.types import MoneyOut
+
+# Foto enviada pela plataforma: o navegador comprime para ~50-150 KB; 700 mil caracteres
+# de base64 (~500 KB) é folga, não meta. Ela volta em toda listagem de procedimentos.
+MAX_UPLOADED_IMAGE_CHARS = 700_000
+MAX_IMAGE_LINK_CHARS = 500
+_UPLOADED_IMAGE = re.compile(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$")
+
+
+def _clean_image_url(v: object) -> str | None:
+    """Link http(s) de até 500 caracteres, ou foto enviada (data URL JPEG/PNG/WebP)."""
+    if not v or not str(v).strip():
+        return None
+    s = str(v).strip()
+    if s.startswith("data:"):
+        if len(s) > MAX_UPLOADED_IMAGE_CHARS:
+            raise ValueError("A foto ficou grande demais. Tente outra imagem.")
+        if not _UPLOADED_IMAGE.match(s):
+            raise ValueError("Envie uma foto em JPG, PNG ou WebP.")
+        return s
+    if len(s) > MAX_IMAGE_LINK_CHARS:
+        raise ValueError("URL da foto deve ter no máximo 500 caracteres")
+    return s
 
 
 class ProcedureSupplyItem(BaseModel):
@@ -48,7 +71,7 @@ class ProcedureCreate(InputSchema):
     )
     is_invasive: bool = False
     session_plan: SessionPlan = SessionPlan.SINGLE
-    image_url: str | None = Field(default=None, max_length=500)
+    image_url: str | None = Field(default=None, max_length=MAX_UPLOADED_IMAGE_CHARS)
     supplies: list[ProcedureSupplyItem] | None = None
 
     @field_validator("return_interval_days", mode="before")
@@ -65,12 +88,7 @@ class ProcedureCreate(InputSchema):
     @field_validator("image_url", mode="before")
     @classmethod
     def _sanitize_image_url(cls, v: object) -> str | None:
-        if not v or not str(v).strip():
-            return None
-        s = str(v).strip()
-        if len(s) > 500:
-            raise ValueError("URL da foto deve ter no máximo 500 caracteres")
-        return s
+        return _clean_image_url(v)
 
     @field_validator("price", "estimated_cost", "split_override", mode="before")
     @classmethod
@@ -99,7 +117,7 @@ class ProcedureUpdate(InputSchema):
     is_active: bool | None = None
     is_invasive: bool | None = None
     session_plan: SessionPlan | None = None
-    image_url: str | None = Field(default=None, max_length=500)
+    image_url: str | None = Field(default=None, max_length=MAX_UPLOADED_IMAGE_CHARS)
     supplies: list[ProcedureSupplyItem] | None = None
 
     @field_validator("return_interval_days", mode="before")
@@ -116,12 +134,7 @@ class ProcedureUpdate(InputSchema):
     @field_validator("image_url", mode="before")
     @classmethod
     def _sanitize_image_url(cls, v: object) -> str | None:
-        if not v or not str(v).strip():
-            return None
-        s = str(v).strip()
-        if len(s) > 500:
-            raise ValueError("URL da foto deve ter no máximo 500 caracteres")
-        return s
+        return _clean_image_url(v)
 
     @field_validator("price", "estimated_cost", "split_override", mode="before")
     @classmethod
