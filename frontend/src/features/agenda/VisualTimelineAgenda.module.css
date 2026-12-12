@@ -651,3 +651,30 @@
 .btnActionConfirm:hover {
   background: rgba(74, 107, 87, 0.2) !important;
 }
+
+/* RA-05: seletor do tamanho do horário na grade. */
+.stepPicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.stepBtn {
+  min-height: 40px;
+  min-width: 56px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.stepBtnActive {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--text-h);
+}

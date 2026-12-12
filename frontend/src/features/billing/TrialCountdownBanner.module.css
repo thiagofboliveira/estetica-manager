@@ -100,3 +100,13 @@
   .message { line-height: 1.25; }
   .ctaBtn { padding: 0.35rem 0.6rem; font-size: 0.75rem; min-height: 36px; }
 }
+
+/* RN-07: faixa fina também no desktop (era ~45 px em toda tela). Uma linha só, sem caixa de ícone. */
+@media (min-width: 641px) {
+  .banner { padding: 0.3rem 1rem; font-size: 0.82rem; }
+  .content { flex-wrap: nowrap; gap: 0.5rem; min-width: 0; }
+  .iconWrapper { width: auto; height: auto; background: none; }
+  .message { line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { padding: 0.05rem 0.45rem; }
+  .ctaBtn { padding: 0.25rem 0.75rem; font-size: 0.78rem; }
+}

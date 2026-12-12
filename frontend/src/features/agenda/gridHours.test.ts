@@ -40,3 +40,51 @@ describe("isPastSlot", () => {
     expect(isPastSlot("2026-12-11", 8, now)).toBe(false);
   });
 });
+
+import { formatRowTime, gridRows, isPastRow } from "./gridHours";
+
+describe("gridRows (RA-05)", () => {
+  const hours = [9, 10, 11];
+
+  it("de 30 em 30 minutos, 3 horas viram 6 linhas", () => {
+    const rows = gridRows(hours, [], 30);
+    expect(rows.map((r) => formatRowTime(r.minutes))).toEqual(["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"]);
+    expect(rows.every((r) => !r.covered && r.starting.length === 0)).toBe(true);
+  });
+
+  it("atendimento de 30 min às 10:00 deixa o 10:30 livre", () => {
+    const rows = gridRows(hours, [{ startMinutes: 600, durationMinutes: 30 }], 30);
+    expect(rows.find((r) => r.minutes === 600)?.starting).toEqual([0]);
+    const r1030 = rows.find((r) => r.minutes === 630)!;
+    expect(r1030.covered).toBe(false);
+    expect(r1030.starting).toEqual([]);
+  });
+
+  it("atendimento de 90 min às 10:00 cobre o 10:30 e o 11:00, e o 11:30 fica livre", () => {
+    const rows = gridRows(hours, [{ startMinutes: 600, durationMinutes: 90 }], 30);
+    expect(rows.filter((r) => r.covered).map((r) => r.minutes)).toEqual([630, 660]);
+    expect(rows.find((r) => r.minutes === 690)?.covered).toBe(false);
+  });
+
+  it("sem duração declarada usa 60 minutos", () => {
+    const rows = gridRows(hours, [{ startMinutes: 540, durationMinutes: null }], 30);
+    expect(rows.filter((r) => r.covered).map((r) => r.minutes)).toEqual([570]);
+  });
+
+  it("atendimento fora do passo cai na linha em que começa", () => {
+    const rows = gridRows(hours, [{ startMinutes: 610, durationMinutes: 30 }], 30);
+    expect(rows.find((r) => r.minutes === 600)?.starting).toEqual([0]);
+  });
+
+  it("passo de 15 e de 60", () => {
+    expect(gridRows([9], [], 15)).toHaveLength(4);
+    expect(gridRows([9, 10], [], 60)).toHaveLength(2);
+  });
+
+  it("linha que já terminou é passado; a em andamento não", () => {
+    const now = new Date(2026, 11, 11, 10, 10);
+    expect(isPastRow("2026-12-11", 600, 30, now)).toBe(false); // 10:00–10:30 em andamento
+    expect(isPastRow("2026-12-11", 570, 30, now)).toBe(true); // 09:30–10:00
+    expect(isPastRow("2026-12-10", 1200, 30, now)).toBe(true); // dia passado
+  });
+});

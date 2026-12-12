@@ -1,9 +1,9 @@
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 40px;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--bg-card);
@@ -18,13 +18,35 @@
   cursor: not-allowed;
 }
 
-.on {
-  color: var(--accent);
-  border-color: var(--accent);
+/* RN-06: interruptor. */
+.track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.15s ease;
+  flex-shrink: 0;
 }
 
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+.on { color: var(--text-h); }
+.on .track { background: var(--accent); }
+.on .knob { transform: translateX(14px); }
+
+.state { min-width: 30px; text-align: left; font-size: 12px; }
+
 @media (max-width: 720px) {
-  .label {
-    display: none;
-  }
+  .state { display: none; }
 }

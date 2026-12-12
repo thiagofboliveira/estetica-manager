@@ -31,24 +31,30 @@ export function PushToggle() {
     }
   }
 
-  const label = denied ? "Avisos bloqueados" : on ? "Avisos ativados" : "Avisos desativados";
+  const label = denied ? "Avisos bloqueados" : "Avisos";
   const title = denied
     ? "Notificações bloqueadas no navegador — libere nas configurações do site"
     : on
-      ? "Clique para desativar o aviso de agendamento novo"
-      : "Clique para ativar o aviso de agendamento novo";
+      ? "Aviso de agendamento novo ligado neste aparelho. Toque para desligar"
+      : "Aviso de agendamento novo desligado neste aparelho. Toque para ligar";
 
+  // RN-06: cara de interruptor (trilho + bolinha), estado legível sem depender só da cor.
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={denied ? label : `Avisos de agendamento ${on ? "ligados" : "desligados"}`}
       className={`${styles.btn} ${on ? styles.on : ""}`}
       onClick={() => void toggle()}
       disabled={busy || denied}
       title={title}
-      aria-pressed={on}
     >
-      <span aria-hidden>{on ? "🔔" : "🔕"}</span>
       <span className={styles.label}>{label}</span>
+      <span className={styles.track} aria-hidden>
+        <span className={styles.knob} />
+      </span>
+      <span className={styles.state} aria-hidden>{denied ? "" : on ? "Lig." : "Desl."}</span>
     </button>
   );
 }

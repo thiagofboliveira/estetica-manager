@@ -5,7 +5,15 @@ import { IconCalendar, IconCheck, IconPlus, IconSparkles, IconAlertTriangle, Ico
 import { useConfirmSession } from "./hooks";
 import { chargeLabel } from "./saleLink";
 import { RiskAlertChip } from "./RiskAlertChip";
-import { gridHours, isPastSlot } from "./gridHours";
+import {
+  DEFAULT_GRID_STEP,
+  GRID_STEPS,
+  formatRowTime,
+  gridHours,
+  gridRows,
+  isPastRow,
+  type GridStep,
+} from "./gridHours";
 import { useWorkHours } from "@/features/schedule/hooks";
 import { toast } from "@/ui/ToastContext";
 import styles from "./VisualTimelineAgenda.module.css";
@@ -132,6 +140,30 @@ export function VisualTimelineAgenda({
     }
     return map;
   }, [dayAppointments, operatingHours]);
+
+  // RA-05: passo da grade (15/30/60 min) lembrado neste aparelho.
+  const [gridStep, setGridStep] = useState<GridStep>(() => {
+    const saved = Number(localStorage.getItem("agenda_grid_step"));
+    return (GRID_STEPS as readonly number[]).includes(saved) ? (saved as GridStep) : DEFAULT_GRID_STEP;
+  });
+  function chooseGridStep(step: GridStep) {
+    setGridStep(step);
+    localStorage.setItem("agenda_grid_step", String(step));
+  }
+
+  // Linhas da grade respeitando a duração de cada atendimento.
+  const timelineRows = useMemo(
+    () =>
+      gridRows(
+        operatingHours,
+        dayAppointments.map((a) => {
+          const d = new Date(a.scheduled_at);
+          return { startMinutes: d.getHours() * 60 + d.getMinutes(), durationMinutes: a.duration_minutes };
+        }),
+        gridStep,
+      ),
+    [operatingHours, dayAppointments, gridStep],
+  );
 
   // Group items by day for the month grid (currentDateFrom/To already cover
   // full weeks, padding included, when defaultViewType === "month")
@@ -420,20 +452,39 @@ export function VisualTimelineAgenda({
       {viewType === "timeline" && (
         <div className={styles.timelineGridWrapper}>
           <div className={styles.timelineGrid}>
-            {operatingHours.map((hour) => {
-              const hourAppointments = appointmentsByHour.get(hour) || [];
-              const hourStr = `${hour.toString().padStart(2, "0")}:00`;
-              const slotISO = `${selectedDate}T${hour.toString().padStart(2, "0")}:00`;
+            <div className={styles.stepPicker} role="group" aria-label="Tamanho do horário na grade">
+              <span>Grade:</span>
+              {GRID_STEPS.map((step) => (
+                <button
+                  key={step}
+                  type="button"
+                  className={`${styles.stepBtn} ${gridStep === step ? styles.stepBtnActive : ""}`}
+                  aria-pressed={gridStep === step}
+                  onClick={() => chooseGridStep(step)}
+                >
+                  {step === 60 ? "1 h" : `${step} min`}
+                </button>
+              ))}
+            </div>
+            {timelineRows.map((row) => {
+              // Linha coberta por um atendimento mais longo: o cartão dele já ocupa o lugar.
+              if (row.covered) return null;
+              const hour = Math.floor(row.minutes / 60);
+              const hourAppointments = row.starting.map((i) => dayAppointments[i]);
+              const hourStr = formatRowTime(row.minutes);
+              const slotISO = `${selectedDate}T${hourStr}`;
 
               return (
-                <div key={hour} className={styles.timeRow}>
+                <div key={row.minutes} className={styles.timeRow}>
                   <div className={styles.timeCol}>
                     <span className={styles.timeLabel}>{hourStr}</span>
-                    <span className={styles.timePeriod}>{hour < 12 ? "Manhã" : hour < 18 ? "Tarde" : "Noite"}</span>
+                    {row.minutes % 60 === 0 && (
+                      <span className={styles.timePeriod}>{hour < 12 ? "Manhã" : hour < 18 ? "Tarde" : "Noite"}</span>
+                    )}
                   </div>
 
                   <div className={styles.slotsCol}>
-                    {hourAppointments.length === 0 && isPastSlot(selectedDate, hour) ? (
+                    {hourAppointments.length === 0 && isPastRow(selectedDate, row.minutes, gridStep) ? (
                       <div className={styles.freeSlot} style={{ opacity: 0.55, cursor: "default" }} aria-label="Horário que já passou">
                         <span className={styles.freeSlotText}>
                           <span>Horário que já passou</span>

@@ -1,10 +1,14 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ApiError } from "@/lib/http/client";
 import type { OpenPackage } from "./api";
 import { formatDateToLocalInput } from "@/lib/format/date";
+import { salesApi } from "@/features/sales/api";
+import { conflictingDates, pendingSessionsOf, weeklyDates } from "./repeatWeekly";
+import { sessionsApi } from "./api";
 import { useScheduleSession } from "./hooks";
 import { toast } from "@/ui/ToastContext";
 
@@ -31,9 +35,24 @@ export function ScheduleSessionModal({ pkg, onClose }: Props) {
   
   const localISOTime = formatDateToLocalInput(defaultDate);
 
+  // RA-07: repetir toda semana, uma sessão pendente por semana, no mesmo dia e horário.
+  const [repeatWeekly, setRepeatWeekly] = useState(false);
+  const [repeatCount, setRepeatCount] = useState(pkg.pending_sessions);
+  const saleQuery = useQuery({
+    queryKey: ["sale", pkg.sale_id],
+    queryFn: () => salesApi.get(pkg.sale_id),
+    enabled: repeatWeekly,
+    staleTime: 0,
+    gcTime: 0,
+  });
+  const pending = pendingSessionsOf(saleQuery.data?.sessions ?? [], pkg.sale_item_id);
+  const maxRepeat = Math.min(pending.length || pkg.pending_sessions, 52);
+  const count = Math.max(1, Math.min(repeatCount, maxRepeat));
+
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -43,7 +62,51 @@ export function ScheduleSessionModal({ pkg, onClose }: Props) {
     },
   });
 
+  const startValue = watch("scheduled_at");
+  const previewDates = repeatWeekly ? weeklyDates(startValue, count) : [];
+  const rangeFrom = previewDates[0]?.slice(0, 10) ?? "";
+  const rangeTo = previewDates.at(-1)?.slice(0, 10) ?? "";
+  const agendaQuery = useQuery({
+    queryKey: ["agenda-conflicts", rangeFrom, rangeTo],
+    queryFn: () => sessionsApi.getAgenda(rangeFrom, rangeTo),
+    enabled: repeatWeekly && Boolean(rangeFrom && rangeTo),
+    staleTime: 0,
+  });
+  const conflicts = conflictingDates(previewDates, agendaQuery.data ?? []);
+
   const submit = handleSubmit(async (values) => {
+    if (repeatWeekly) {
+      if (pending.length === 0) {
+        setServerError("Não consegui carregar as sessões do pacote. Tente de novo.");
+        return;
+      }
+      setServerError(null);
+      const dates = weeklyDates(values.scheduled_at, count);
+      let done = 0;
+      try {
+        for (let i = 0; i < dates.length; i++) {
+          await scheduleSession.mutateAsync({
+            id: pending[i].id,
+            payload: {
+              scheduled_at: new Date(dates[i]).toISOString(),
+              status: "SCHEDULED",
+              notes: i === 0 ? values.notes || null : null,
+            },
+          });
+          done += 1;
+        }
+        toast.success(`${done} ${done === 1 ? "sessão agendada" : "sessões agendadas"}, uma por semana.`);
+        onClose();
+      } catch (e) {
+        const why = e instanceof ApiError ? e.message : "Erro ao agendar sessão.";
+        setServerError(
+          done > 0
+            ? `${done} de ${dates.length} sessões ficaram marcadas. A de ${new Date(dates[done]).toLocaleDateString("pt-BR")} não deu: ${why} As outras seguem sem horário; agende-as depois.`
+            : why,
+        );
+      }
+      return;
+    }
     if (!pkg.next_pending_session_id) {
       setServerError("Nenhuma sessão pendente encontrada neste pacote.");
       return;
@@ -96,6 +159,44 @@ export function ScheduleSessionModal({ pkg, onClose }: Props) {
             )}
           </label>
 
+          {pkg.pending_sessions > 1 && (
+            <div className="form__field">
+              <label style={{ display: "flex", alignItems: "center", gap: "10px", minHeight: "48px" }}>
+                <input
+                  type="checkbox"
+                  checked={repeatWeekly}
+                  onChange={(e) => setRepeatWeekly(e.target.checked)}
+                  style={{ width: 22, height: 22 }}
+                />
+                <span>Repetir toda semana, no mesmo dia e horário</span>
+              </label>
+              {repeatWeekly && (
+                <>
+                  <label className="form__field">
+                    <span>Quantas sessões marcar (de {pkg.pending_sessions} restantes)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={maxRepeat}
+                      value={repeatCount}
+                      onChange={(e) => setRepeatCount(Number(e.target.value) || 1)}
+                    />
+                  </label>
+                  <ul aria-label="Datas das sessões" style={{ margin: 0, paddingLeft: "18px", fontSize: "14px" }}>
+                    {previewDates.map((d, i) => (
+                      <li key={d} style={conflicts.has(d) ? { color: "var(--danger)", fontWeight: 600 } : undefined}>
+                        {conflicts.has(d) ? "⚠ " : ""}Sessão {pkg.used_sessions + i + 1}:{" "}
+                        {new Date(d).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })} às{" "}
+                        {new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                        {conflicts.has(d) ? " — já tem atendimento neste horário" : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+
           <label className="form__field">
             <span>Observações da sessão</span>
             <textarea {...register("notes")} rows={2} placeholder="ex: Aplicar na região frontal" />
@@ -109,7 +210,7 @@ export function ScheduleSessionModal({ pkg, onClose }: Props) {
 
           <div className="form__actions">
             <button type="submit" disabled={isSubmitting} className="tap-target">
-              {isSubmitting ? "Agendando…" : "Confirmar Agendamento"}
+              {isSubmitting ? "Agendando…" : repeatWeekly ? `Agendar ${count} ${count === 1 ? "sessão" : "sessões"}` : "Confirmar Agendamento"}
             </button>
             <button type="button" onClick={onClose} className="tap-target button--ghost">
               Cancelar
