@@ -36,7 +36,10 @@ const SUBMISSIONS_PAGE_SIZE = 10;
 
 export function AnamnesisPage() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<"questions" | "submissions">("questions");
+  // ?aba=fichas (atalho "Consulta rápida" do Início) abre nas fichas preenchidas.
+  const [activeTab, setActiveTab] = useState<"questions" | "submissions">(() =>
+    new URLSearchParams(window.location.search).get("aba") === "fichas" ? "submissions" : "questions",
+  );
   const [editingQuestion, setEditingQuestion] = useState<AnamnesisQuestion | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSubmission, setSelectedSubmission] = useState<AnamnesisSubmission | null>(null);

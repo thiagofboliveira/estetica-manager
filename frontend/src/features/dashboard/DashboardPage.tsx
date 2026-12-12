@@ -13,8 +13,8 @@ import { useAgenda, useUnconfirmedSessions, useOpenPackages } from "@/features/a
 import { useRetentionCards } from "@/features/retention/hooks";
 import { OnboardingChecklist } from "@/features/onboarding/OnboardingChecklist";
 import { DashboardSkeleton } from "./DashboardSkeleton";
-import { AgendaSummary } from "./AgendaSummary";
 import { QuickRegisterCard } from "./QuickRegisterCard";
+import { QuickLookupCard } from "./QuickLookupCard";
 import { ROICard } from "./ROICard";
 import { LossAlertsCard } from "./LossAlertsCard";
 import { BotoxVialCard } from "@/features/vials/BotoxVialCard";
@@ -124,10 +124,8 @@ export function DashboardPage() {
       </header>
 
 
-      {/* Novos agendamentos a confirmar (só aparece quando há algo) */}
-      <AgendaSummary />
-
       <QuickRegisterCard />
+      <QuickLookupCard />
 
       {/* Foco Operacional de Hoje */}
       <div className={styles.todayGrid}>
