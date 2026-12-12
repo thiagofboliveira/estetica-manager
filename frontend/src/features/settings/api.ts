@@ -58,6 +58,14 @@ export const financialSettingsApi = {
   get: () => api.get<FinancialSettings>("/financial-settings"),
   update: (payload: FinancialSettingsUpdate) =>
     api.patch<FinancialSettings>("/financial-settings", payload),
+  goalSuggestion: () => api.get<GoalSuggestion>("/financial-settings/goal-suggestion"),
+};
+
+/** RN-04: média dos meses fechados com venda (até 3) + 10%. Valores em string (I1). */
+export type GoalSuggestion = {
+  suggested_goal: string | null;
+  average_revenue: string | null;
+  months_used: number;
 };
 
 export const paymentFeeRulesApi = {

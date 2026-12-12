@@ -44,3 +44,15 @@ export function useROI(params: DashboardParams) {
     enabled: params.period === "this_month" || params.period === "last_month",
   });
 }
+
+export function useMonthlySeries(params: {
+  months: number;
+  scope?: "me" | "clinic";
+  professional_id?: string;
+}) {
+  return useQuery({
+    queryKey: qk.monthlySeries(params),
+    queryFn: () => dashboardApi.getMonthlySeries(params),
+    ...CACHE.MONEY,
+  });
+}

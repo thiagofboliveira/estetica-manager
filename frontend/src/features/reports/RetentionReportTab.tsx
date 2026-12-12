@@ -158,7 +158,7 @@ export function RetentionReportTab({ params }: Props) {
                   O motor de retorno seleciona as clientes ideais para contato hoje, já com sugestão de mensagem no WhatsApp.
                 </span>
               </div>
-              <Link to="/retornos" className={styles.actionBannerBtn}>
+              <Link to="/relacionamento?fila=retorno" className={styles.actionBannerBtn}>
                 <span>Quem chamar hoje?</span>
                 <IconArrowRight width="16" height="16" />
               </Link>

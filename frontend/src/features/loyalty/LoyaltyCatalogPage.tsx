@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useLoyaltyOverview } from "./useLoyalty";
 import { LoyaltyRewardsManager } from "./LoyaltyRewardsManager";
 import { formatBRL } from "@/lib/money/format";
@@ -29,15 +28,6 @@ export function LoyaltyCatalogPage() {
             Gerencie seu catálogo de benefícios resgatáveis por pontos, acompanhe a circulação de
             pontos e estimule a fidelização e indicações das suas clientes.
           </p>
-        </div>
-        <div>
-          <Link
-            to="/financeiro?tab=loyalty"
-            className="button button--secondary"
-            style={{ fontSize: "0.84rem", display: "inline-flex", alignItems: "center", gap: "6px" }}
-          >
-            <span>⚙️ Regras Financeiras do VIP &rarr;</span>
-          </Link>
         </div>
       </header>
 

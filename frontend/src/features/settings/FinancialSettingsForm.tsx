@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { GoalSuggestionChips } from "./GoalSuggestionChips";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -335,37 +336,9 @@ export function FinancialSettingsForm({ initial }: Props) {
               </div>
             </label>
 
-            {/* Sugestões Rápidas de Meta */}
+            {/* RN-04: meta sugerida pelo histórico */}
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginTop: "10px" }}>
-              <span style={{ fontSize: "0.78rem", color: "#2c4335", fontWeight: 600 }}>
-                Sugestões rápidas:
-              </span>
-              {[
-                { label: "R$ 5.000", val: "5000.00" },
-                { label: "R$ 10.000", val: "10000.00" },
-                { label: "R$ 20.000", val: "20000.00" },
-                { label: "R$ 30.000", val: "30000.00" },
-                { label: "R$ 50.000", val: "50000.00" },
-              ].map((sug) => (
-                <button
-                  key={sug.val}
-                  type="button"
-                  style={{
-                    fontSize: "0.78rem",
-                    padding: "4px 10px",
-                    borderRadius: "6px",
-                    border: "1px solid #86efac",
-                    background: "#ffffff",
-                    color: "#3b5846",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                    transition: "all 0.15s ease",
-                  }}
-                  onClick={() => setValue("monthly_revenue_goal", sug.val, { shouldDirty: true })}
-                >
-                  {sug.label}
-                </button>
-              ))}
+              <GoalSuggestionChips onPick={(v) => setValue("monthly_revenue_goal", v, { shouldDirty: true })} />
               <button
                 type="button"
                 style={{

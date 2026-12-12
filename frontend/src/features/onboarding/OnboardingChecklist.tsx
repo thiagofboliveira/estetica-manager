@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { usePatients } from "@/features/patients/hooks";
 import { useProcedures } from "@/features/procedures/hooks";
 import { useFinancialSettings, useUpdateFinancialSettings } from "@/features/settings/hooks";
+import { GoalSuggestionChips } from "@/features/settings/GoalSuggestionChips";
 import { useCampaignTemplates } from "@/features/whatsapp-campaigns/useCampaignTemplates";
 import { toast } from "@/ui/ToastContext";
 import {
@@ -97,7 +98,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
       label: "Campanhas de WhatsApp",
       desc: "Conheça os modelos de disparo para aniversariantes e retorno",
       done: hasCustomOrExploredCampaigns,
-      link: "/disparos-whatsapp",
+      link: "/relacionamento?fila=modelos",
       actionText: "Ver Modelos",
     },
     {
@@ -356,30 +357,12 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
             </div>
 
             <div>
-              <span style={{ fontSize: "12px", fontWeight: 600, color: "#5c554b", display: "block", marginBottom: "6px" }}>
-                Valores sugeridos:
-              </span>
-              <div className={styles.chipRow}>
-                {[
-                  { label: "R$ 5.000", val: "5000.00" },
-                  { label: "R$ 10.000", val: "10000.00" },
-                  { label: "R$ 20.000", val: "20000.00" },
-                  { label: "R$ 30.000", val: "30000.00" },
-                  { label: "R$ 50.000", val: "50000.00" },
-                ].map((sug) => (
-                  <button
-                    key={sug.val}
-                    type="button"
-                    className={styles.chipBtn}
-                    onClick={() => {
-                      setGoalInputValue(sug.val);
-                      handleSaveGoalModal(sug.val);
-                    }}
-                  >
-                    {sug.label}
-                  </button>
-                ))}
-              </div>
+              <GoalSuggestionChips
+                onPick={(v) => {
+                  setGoalInputValue(v);
+                  handleSaveGoalModal(v);
+                }}
+              />
             </div>
 
             <footer className={styles.modalFooter}>

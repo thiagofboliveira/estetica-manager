@@ -1,0 +1,25 @@
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.label { font-size: 0.8rem; font-weight: 600; color: var(--text-h); }
+.chip {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chipMuted {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hint { margin: 0; font-size: 0.78rem; color: var(--text-muted); width: 100%; }

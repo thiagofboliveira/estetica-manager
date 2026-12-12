@@ -98,8 +98,8 @@ export function ReportsPage() {
         })}
       </nav>
 
-      {/* Barra de Filtro de Período Compartilhada */}
-      <div className={styles.toolbar}>
+      {/* Barra de Filtro de Período Compartilhada (a aba financeira tem o próprio seletor de meses) */}
+      {category !== "financial" && <div className={styles.toolbar}>
         <div className={styles.periodGroup} role="group" aria-label="Filtro de período">
           {PERIOD_OPTIONS.map((opt) => (
             <button
@@ -136,19 +136,19 @@ export function ReportsPage() {
             </label>
           </div>
         )}
-      </div>
+      </div>}
 
-      {period === "custom" && isInvalidRange ? (
+      {category !== "financial" && period === "custom" && isInvalidRange ? (
         <p className="form__error" style={{ color: "#b4473c" }}>
           A data final deve ser maior ou igual à data inicial.
         </p>
-      ) : period === "custom" && !(dateFrom && dateTo) ? (
+      ) : category !== "financial" && period === "custom" && !(dateFrom && dateTo) ? (
         <p style={{ color: "var(--text-muted)" }}>
           Escolha as duas datas para visualizar o relatório personalizado.
         </p>
       ) : (
         <main>
-          {category === "financial" && <FinancialReportTab params={params} />}
+          {category === "financial" && <FinancialReportTab scope={params.scope} professional_id={params.professional_id} />}
           {category === "appointments" && (
             <AppointmentsReportTab dateRange={dateRange} />
           )}

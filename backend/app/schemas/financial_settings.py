@@ -39,3 +39,11 @@ class FinancialSettingsOut(OutputSchema):
     monthly_revenue_goal: MoneyOut | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class GoalSuggestionOut(OutputSchema):
+    """RN-04: meta sugerida (média dos meses fechados com venda + 10%). Nulo sem histórico."""
+
+    suggested_goal: MoneyOut | None = None
+    average_revenue: MoneyOut | None = None
+    months_used: int

@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from app.api.deps import (
     AITextSvc,
     CurrentUser,
+    DashboardSvc,
     DbSession,
     ExpensesByCategorySvc,
     ProcedureRankingSvc,
@@ -17,6 +18,7 @@ from app.schemas.expenses_by_category import (
     ExpenseByCategoryRowOut,
     ExpensesByCategoryOut,
 )
+from app.schemas.monthly_series import MonthlyPointOut, MonthlySeriesOut
 from app.schemas.procedure_ranking import (
     LossAlertExplanationOut,
     LossAlertOut,
@@ -104,6 +106,44 @@ def get_procedure_ranking(
                 session_count=row.session_count,
             )
             for row in page_rows
+        ],
+    )
+
+
+@router.get("/monthly", response_model=MonthlySeriesOut)
+def get_monthly_series(
+    svc: DashboardSvc,
+    user: CurrentUser,
+    session: DbSession,
+    months: int = Query(default=6, ge=1, le=24, description="Meses, terminando no atual"),
+    scope: str = Query(default="me", description="me | clinic"),
+    professional_id: UUID | None = Query(default=None),
+) -> MonthlySeriesOut:
+    """Faturamento bruto e lucro líquido por mês (série contínua, mês sem
+    venda = zero). Só vendas ACTIVE; mês pela data civil `sold_at`."""
+    target_pids, resolved_scope, _ = resolve_clinic_scope(
+        user=user,
+        session=session,
+        scope=scope,
+        target_professional_id=professional_id,
+    )
+    if resolved_scope == "me" and target_pids == [user.id]:
+        points, has_any = svc.get_monthly_series(months=months)
+    else:
+        points, has_any = svc.get_monthly_series(
+            months=months, professional_ids=target_pids
+        )
+    return MonthlySeriesOut(
+        months=months,
+        has_any_data=has_any,
+        points=[
+            MonthlyPointOut(
+                year_month=p.year_month,
+                gross_revenue=p.gross_revenue,
+                net_profit=p.net_profit,
+                sale_count=p.sale_count,
+            )
+            for p in points
         ],
     )
 

@@ -18,6 +18,15 @@ export function useFinancialSettings() {
   });
 }
 
+/** RN-04: meta sugerida pelo histórico. Valor em R$ → sempre fresco. */
+export function useGoalSuggestion() {
+  return useQuery({
+    queryKey: [...qk.financialSettings(), "goal-suggestion"],
+    queryFn: () => financialSettingsApi.goalSuggestion(),
+    ...CACHE.MONEY,
+  });
+}
+
 export function useUpdateFinancialSettings() {
   return useMutation({
     mutationFn: (payload: FinancialSettingsUpdate) => financialSettingsApi.update(payload),

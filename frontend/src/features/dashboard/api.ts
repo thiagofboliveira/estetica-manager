@@ -81,6 +81,19 @@ export type ExpensesByCategory = {
   rows: ExpenseByCategoryRow[];
 };
 
+export type MonthlyPoint = {
+  year_month: string; // "YYYY-MM"
+  gross_revenue: string;
+  net_profit: string;
+  sale_count: number;
+};
+
+export type MonthlySeries = {
+  months: number;
+  has_any_data: boolean;
+  points: MonthlyPoint[];
+};
+
 export type ROI = {
   attributed_revenue: string;
   attributed_sale_count: number;
@@ -117,6 +130,16 @@ export const dashboardApi = {
     if (params?.professional_id) qs.set("professional_id", params.professional_id);
     const qStr = qs.toString() ? `?${qs.toString()}` : "";
     return api.get<ExpensesByCategory>(`/reports/expenses-by-category${qStr}`);
+  },
+  getMonthlySeries: (params: {
+    months: number;
+    scope?: "me" | "clinic";
+    professional_id?: string;
+  }) => {
+    const qs = new URLSearchParams({ months: String(params.months) });
+    if (params.scope) qs.set("scope", params.scope);
+    if (params.professional_id) qs.set("professional_id", params.professional_id);
+    return api.get<MonthlySeries>(`/reports/monthly?${qs.toString()}`);
   },
   getRoi: (params: DashboardParams) => {
     const qs = new URLSearchParams({ period: params.period });

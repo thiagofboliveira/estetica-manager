@@ -48,6 +48,8 @@ export const qk = {
   }) => [...qk.financial(), "procedure-ranking", params] as const,
   expensesByCategory: (params?: { scope?: string; professional_id?: string }) =>
     [...qk.financial(), "expenses-by-category", params ?? {}] as const,
+  monthlySeries: (params: { months: number; scope?: string; professional_id?: string }) =>
+    [...qk.financial(), "monthly-series", params] as const,
   roi: (params: { period: string; date_from?: string; date_to?: string }) =>
     [...qk.financial(), "roi", params] as const,
   vials: () => [...qk.all, "vials"] as const,
