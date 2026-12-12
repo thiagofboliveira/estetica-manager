@@ -14,6 +14,9 @@ import { usePageParam } from "@/lib/hooks/usePageParam";
 import { Pagination } from "@/ui/Pagination";
 import type { AnamnesisQuestion, AnamnesisSubmission } from "./api";
 import { QuestionModal } from "./QuestionModal";
+import { LinkPatientModal } from "./LinkPatientModal";
+import { useLinkSubmissionPatient } from "./hooks";
+import { Link } from "react-router-dom";
 import { printAnamnesisPdf } from "./exportPdf";
 import { formatAnswer } from "./formatAnswer";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -47,7 +50,21 @@ export function AnamnesisPage() {
   const [submissionsPage, setSubmissionsPage] = usePageParam("", "fichas");
 
   const { data: template, isLoading } = useAnamnesisTemplate();
-  const { data: submissionsData } = useAnamnesisSubmissions(submissionsPage, SUBMISSIONS_PAGE_SIZE);
+  // "Só sem cliente": as fichas que chegaram soltas e esperam a profissional dizer de quem são.
+  const [onlyUnlinked, setOnlyUnlinked] = useState(false);
+  const [linking, setLinking] = useState<AnamnesisSubmission | null>(null);
+  const unlink = useLinkSubmissionPatient();
+  const { data: submissionsData } = useAnamnesisSubmissions(submissionsPage, SUBMISSIONS_PAGE_SIZE, onlyUnlinked);
+
+  async function handleUnlink(sub: AnamnesisSubmission) {
+    if (!(await confirmDialog(`Desvincular a ficha de "${sub.patient_name}"? Os alertas saem da ficha da cliente.`))) return;
+    try {
+      await unlink.mutateAsync({ submissionId: sub.id, patientId: null });
+      toast.success("Ficha desvinculada.");
+    } catch {
+      toast.error("Não consegui desvincular a ficha. Tente de novo.");
+    }
+  }
   const submissions = submissionsData?.items ?? [];
   const submissionsTotal = submissionsData?.total_count ?? 0;
 
@@ -280,7 +297,23 @@ export function AnamnesisPage() {
       ) : (
         /* Aba de Respostas Recebidas */
         <div className={styles.submissionsTableCard}>
-          {submissions.length === 0 ? (
+          <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 48, padding: "0 4px" }}>
+            <input
+              type="checkbox"
+              checked={onlyUnlinked}
+              onChange={(e) => {
+                setOnlyUnlinked(e.target.checked);
+                setSubmissionsPage(1);
+              }}
+            />
+            Só fichas sem cliente vinculada
+          </label>
+          {submissions.length === 0 && onlyUnlinked ? (
+            <div className={styles.emptyState}>
+              <IconCheck width="32" height="32" />
+              <p>Nenhuma ficha solta: todas estão na ficha de alguma cliente.</p>
+            </div>
+          ) : submissions.length === 0 ? (
             <div className={styles.emptyState}>
               <IconUsers width="32" height="32" />
               <p>Nenhuma ficha de anamnese respondida até o momento.</p>
@@ -308,6 +341,17 @@ export function AnamnesisPage() {
                   <tr key={sub.id}>
                     <td>
                       <strong>{sub.patient_name}</strong>
+                      <div style={{ fontSize: "0.8rem", marginTop: 2 }}>
+                        {sub.patient_id ? (
+                          <Link to={`/pacientes/${sub.patient_id}?aba=anamnese`}>
+                            Na ficha da cliente{sub.patient_linked_via === "AUTO_PHONE" ? " (vinculada pelo telefone)" : ""}
+                          </Link>
+                        ) : sub.booking_id ? (
+                          <span style={{ color: "var(--text-muted)" }}>Ligada a uma reserva</span>
+                        ) : (
+                          <span className={styles.submissionAlertBadge}>Sem cliente vinculada</span>
+                        )}
+                      </div>
                     </td>
                     <td>{sub.patient_phone || "—"}</td>
                     <td>
@@ -335,6 +379,28 @@ export function AnamnesisPage() {
                         : "Pendente"}
                     </td>
                     <td style={{ textAlign: "right" }}>
+                      {!sub.patient_id && (
+                        <button
+                          type="button"
+                          className={styles.btnSecondary}
+                          style={{ padding: "6px 12px", fontSize: "0.85rem", marginRight: 6 }}
+                          onClick={() => setLinking(sub)}
+                        >
+                          Vincular
+                        </button>
+                      )}
+                      {sub.patient_linked_via && (
+                        <button
+                          type="button"
+                          className={styles.btnSecondary}
+                          style={{ padding: "6px 12px", fontSize: "0.85rem", marginRight: 6 }}
+                          onClick={() => void handleUnlink(sub)}
+                          disabled={unlink.isPending}
+                          title="Vinculada depois (pelo telefone ou à mão): desfaça se a cliente estiver errada"
+                        >
+                          Desvincular
+                        </button>
+                      )}
                       <button
                         type="button"
                         className={styles.btnSecondary}
@@ -359,6 +425,8 @@ export function AnamnesisPage() {
           />
         </div>
       )}
+
+      {linking && <LinkPatientModal submission={linking} onClose={() => setLinking(null)} />}
 
       {/* Modal de Criação / Edição de Pergunta */}
       <QuestionModal

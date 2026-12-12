@@ -585,6 +585,7 @@ def get_anamnesis_service(
         template_repo=AnamnesisTemplateRepository(session, professional_id),
         question_repo=AnamnesisQuestionRepository(session, professional_id),
         submission_repo=AnamnesisSubmissionRepository(session, professional_id),
+        patient_repo=PatientRepository(session, professional_id),
     )
 
 

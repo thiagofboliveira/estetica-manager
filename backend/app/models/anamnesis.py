@@ -138,6 +138,12 @@ class AnamnesisSubmission(TenantModel):
         TIMESTAMP(timezone=True), nullable=True
     )
     client_ip: Mapped[str | None] = mapped_column(String(45), nullable=True)
+    # Como a ficha foi ligada à cliente depois de nascer solta (0058): "AUTO_PHONE" (telefone +
+    # primeiro nome, ao enviar) ou "MANUAL" (a profissional vinculou). Nulo = ligada na criação.
+    patient_linked_via: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    patient_linked_at: Mapped[datetime | None] = mapped_column(
+        TIMESTAMP(timezone=True), nullable=True
+    )
     submitted_at: Mapped[datetime | None] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )

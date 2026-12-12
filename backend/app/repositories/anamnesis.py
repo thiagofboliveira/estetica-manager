@@ -152,15 +152,34 @@ class AnamnesisSubmissionRepository(TenantRepository[AnamnesisSubmission]):
                 bookings.add(sub.booking_id)
         return patients, bookings
 
-    def count_all(self) -> int:
-        stmt = select(func.count()).select_from(self._scoped().subquery())
+    def _listing(self, *, include_pending: bool, only_unlinked: bool):
+        stmt = self._scoped()
+        if not include_pending:
+            # Ficha vazia (link gerado e nunca respondido) só polui a lista; o link segue valendo.
+            stmt = stmt.where(AnamnesisSubmission.submitted_at.is_not(None))
+        if only_unlinked:
+            stmt = stmt.where(
+                AnamnesisSubmission.patient_id.is_(None),
+                AnamnesisSubmission.booking_id.is_(None),
+            )
+        return stmt
+
+    def count_all(self, *, include_pending: bool = True, only_unlinked: bool = False) -> int:
+        stmt = select(func.count()).select_from(
+            self._listing(include_pending=include_pending, only_unlinked=only_unlinked).subquery()
+        )
         return int(self._session.scalar(stmt) or 0)
 
     def list_recent(
-        self, limit: int = 50, offset: int = 0
+        self,
+        limit: int = 50,
+        offset: int = 0,
+        *,
+        include_pending: bool = True,
+        only_unlinked: bool = False,
     ) -> list[AnamnesisSubmission]:
         stmt = (
-            self._scoped()
+            self._listing(include_pending=include_pending, only_unlinked=only_unlinked)
             .order_by(
                 AnamnesisSubmission.submitted_at.desc().nullslast(),
                 AnamnesisSubmission.created_at.desc(),

@@ -54,6 +54,9 @@ export interface AnamnesisSubmission {
   tcle_accepted: boolean;
   tcle_accepted_at?: string | null;
   client_ip?: string | null;
+  /** Como foi ligada à cliente depois de nascer solta; null = ligada na criação (ou solta). */
+  patient_linked_via?: "AUTO_PHONE" | "MANUAL" | null;
+  patient_linked_at?: string | null;
   submitted_at: string | null;
   created_at: string;
 }
@@ -123,10 +126,13 @@ export const anamnesisApi = {
   deleteQuestion: (id: string) => api.del<void>(`/anamnesis/questions/${id}`),
   reorderQuestions: (questions: { question_id: string; order_index: number }[]) =>
     api.post<AnamnesisQuestion[]>("/anamnesis/questions/reorder", { questions }),
-  listSubmissions: (page: number, pageSize: number) =>
+  listSubmissions: (page: number, pageSize: number, onlyUnlinked = false) =>
     api.get<AnamnesisSubmissionList>(
-      `/anamnesis/submissions?page=${page}&page_size=${pageSize}`,
+      `/anamnesis/submissions?page=${page}&page_size=${pageSize}${onlyUnlinked ? "&only_unlinked=true" : ""}`,
     ),
+  /** Vincula a ficha a uma cliente; `null` desvincula. */
+  linkPatient: (submissionId: string, patientId: string | null) =>
+    api.put<AnamnesisSubmission>(`/anamnesis/submissions/${submissionId}/patient`, { patient_id: patientId }),
   getPatientSubmissions: (patientId: string) =>
     api.get<AnamnesisSubmission[]>(`/anamnesis/patient/${patientId}`),
   generateSubmissionToken: (params?: {

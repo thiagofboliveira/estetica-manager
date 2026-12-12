@@ -14,10 +14,13 @@ from app.schemas.anamnesis import (
     AnamnesisSubmissionOut,
     AnamnesisTemplateOut,
     AnamnesisTemplateUpdate,
+    SubmissionPatientLinkIn,
 )
 from app.services.anamnesis_service import (
     AnamnesisNotFoundError,
     AnamnesisQuestionNotFoundError,
+    PatientNotFoundError,
+    SubmissionNotFoundError,
 )
 
 router = APIRouter(prefix="/anamnesis", tags=["anamnesis"])
@@ -99,15 +102,42 @@ def list_submissions(
     svc: AnamnesisSvc,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
+    include_pending: bool = Query(default=False),
+    only_unlinked: bool = Query(default=False),
 ) -> AnamnesisSubmissionListOut:
-    """Lista paginada das fichas de anamnese, mais recentes primeiro."""
-    subs = svc.list_submissions(limit=page_size, offset=(page - 1) * page_size)
+    """Lista paginada das fichas preenchidas, mais recentes primeiro.
+
+    `include_pending` traz também os links nunca respondidos; `only_unlinked`, só as fichas
+    sem cliente nem reserva (para a profissional vincular).
+    """
+    subs = svc.list_submissions(
+        limit=page_size,
+        offset=(page - 1) * page_size,
+        include_pending=include_pending,
+        only_unlinked=only_unlinked,
+    )
     return AnamnesisSubmissionListOut(
         items=[AnamnesisSubmissionOut.model_validate(s) for s in subs],
-        total_count=svc.count_submissions(),
+        total_count=svc.count_submissions(
+            include_pending=include_pending, only_unlinked=only_unlinked
+        ),
         page=page,
         page_size=page_size,
     )
+
+
+@router.put("/submissions/{submission_id}/patient", response_model=AnamnesisSubmissionOut)
+def link_submission_patient(
+    submission_id: UUID, payload: SubmissionPatientLinkIn, svc: AnamnesisSvc
+) -> AnamnesisSubmissionOut:
+    """Vincula a ficha a uma cliente (ou desvincula com `patient_id: null`)."""
+    try:
+        sub = svc.link_patient(submission_id, payload.patient_id)
+    except SubmissionNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Ficha de anamnese não encontrada") from exc
+    except PatientNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Cliente não encontrada") from exc
+    return AnamnesisSubmissionOut.model_validate(sub)
 
 
 @router.get(

@@ -142,8 +142,16 @@ class AnamnesisSubmissionOut(OutputSchema):
     tcle_accepted: bool = False
     tcle_accepted_at: datetime | None = None
     client_ip: str | None = None
+    patient_linked_via: str | None = None
+    patient_linked_at: datetime | None = None
     submitted_at: datetime | None
     created_at: datetime
+
+
+class SubmissionPatientLinkIn(InputSchema):
+    """Vincular a ficha a uma cliente (ou `null` para desvincular)."""
+
+    patient_id: UUID | None
 
 
 class AnamnesisSubmissionListOut(OutputSchema):

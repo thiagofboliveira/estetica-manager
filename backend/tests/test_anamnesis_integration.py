@@ -234,10 +234,10 @@ class TestSubmissionsPagination:
             assert r.status_code == 200
 
         p1 = client.get(
-            "/api/v1/anamnesis/submissions?page=1&page_size=2", headers=auth_headers
+            "/api/v1/anamnesis/submissions?page=1&page_size=2&include_pending=true", headers=auth_headers
         ).json()
         p2 = client.get(
-            "/api/v1/anamnesis/submissions?page=2&page_size=2", headers=auth_headers
+            "/api/v1/anamnesis/submissions?page=2&page_size=2&include_pending=true", headers=auth_headers
         ).json()
 
         assert p1["total_count"] >= 3

@@ -3,6 +3,8 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
+from app.core.phone import InvalidPhoneError, normalize_br_phone
+from app.domain.anamnesis.patient_match import PatientCandidate, pick_patient
 from app.domain.anamnesis.risk import risk_alert_text
 from app.models.anamnesis import (
     AnamnesisQuestion,
@@ -15,6 +17,7 @@ from app.repositories.anamnesis import (
     AnamnesisSubmissionRepository,
     AnamnesisTemplateRepository,
 )
+from app.repositories.patient import PatientRepository
 from app.schemas.anamnesis import (
     AnamnesisQuestionCreate,
     AnamnesisQuestionUpdate,
@@ -22,6 +25,14 @@ from app.schemas.anamnesis import (
     AnamnesisTemplateUpdate,
     PublicAnamnesisSubmitInput,
 )
+
+
+class SubmissionNotFoundError(Exception):
+    pass
+
+
+class PatientNotFoundError(Exception):
+    pass
 
 
 class AnamnesisNotFoundError(Exception):
@@ -54,10 +65,12 @@ class AnamnesisService:
         template_repo: AnamnesisTemplateRepository,
         question_repo: AnamnesisQuestionRepository,
         submission_repo: AnamnesisSubmissionRepository,
+        patient_repo: PatientRepository | None = None,
     ) -> None:
         self.template_repo = template_repo
         self.question_repo = question_repo
         self.submission_repo = submission_repo
+        self.patient_repo = patient_repo
 
     def get_or_create_default_template(self) -> AnamnesisTemplate:
         template = self.template_repo.get_default_with_questions()
@@ -280,12 +293,68 @@ class AnamnesisService:
         return self.question_repo.list_by_template(template_id, active_only=True)
 
     def list_submissions(
-        self, limit: int = 50, offset: int = 0
+        self,
+        limit: int = 50,
+        offset: int = 0,
+        *,
+        include_pending: bool = False,
+        only_unlinked: bool = False,
     ) -> list[AnamnesisSubmission]:
-        return self.submission_repo.list_recent(limit=limit, offset=offset)
+        return self.submission_repo.list_recent(
+            limit=limit,
+            offset=offset,
+            include_pending=include_pending,
+            only_unlinked=only_unlinked,
+        )
 
-    def count_submissions(self) -> int:
-        return self.submission_repo.count_all()
+    def count_submissions(
+        self, *, include_pending: bool = False, only_unlinked: bool = False
+    ) -> int:
+        return self.submission_repo.count_all(
+            include_pending=include_pending, only_unlinked=only_unlinked
+        )
+
+    def auto_link_patient(self, submission: AnamnesisSubmission) -> None:
+        """Ficha solta enviada: liga à cliente pelo telefone + primeiro nome (regra estrita
+        em domain/anamnesis/patient_match.py). Sem certeza, fica solta para vincular à mão."""
+        if submission.patient_id is not None or self.patient_repo is None:
+            return
+        if not submission.patient_phone:
+            return
+        try:
+            phone = normalize_br_phone(submission.patient_phone)
+        except InvalidPhoneError:
+            return
+        candidates = [
+            PatientCandidate(id=p.id, name=p.name) for p in self.patient_repo.list_by_phone(phone)
+        ]
+        patient_id = pick_patient(submission.patient_name, candidates)
+        if patient_id is None:
+            return
+        submission.patient_id = patient_id
+        submission.patient_linked_via = "AUTO_PHONE"
+        submission.patient_linked_at = datetime.now(UTC)
+        self.submission_repo._session.flush()
+
+    def link_patient(
+        self, submission_id: UUID, patient_id: UUID | None
+    ) -> AnamnesisSubmission:
+        """A profissional vincula (ou desvincula, com `None`) a ficha a uma cliente."""
+        sub = self.submission_repo.get(submission_id)
+        if sub is None:
+            raise SubmissionNotFoundError()
+        if patient_id is not None:
+            if self.patient_repo is None or self.patient_repo.get(patient_id) is None:
+                raise PatientNotFoundError()
+            sub.patient_id = patient_id
+            sub.patient_linked_via = "MANUAL"
+            sub.patient_linked_at = datetime.now(UTC)
+        else:
+            sub.patient_id = None
+            sub.patient_linked_via = None
+            sub.patient_linked_at = None
+        self.submission_repo._session.flush()
+        return sub
 
     def get_patient_submissions(
         self, patient_id: UUID
@@ -378,4 +447,5 @@ class AnamnesisService:
         submission.risk_alerts_summary = risk_alerts
 
         self.submission_repo._session.flush()
+        self.auto_link_patient(submission)
         return submission

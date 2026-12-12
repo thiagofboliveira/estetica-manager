@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { qk } from "@/lib/query/keys";
 import {
   anamnesisApi,
   type CreateQuestionPayload,
@@ -74,10 +75,23 @@ export function useReorderQuestions() {
   });
 }
 
-export function useAnamnesisSubmissions(page: number, pageSize: number) {
+export function useAnamnesisSubmissions(page: number, pageSize: number, onlyUnlinked = false) {
   return useQuery({
-    queryKey: [...ANAMNESIS_KEYS.submissions, page, pageSize] as const,
-    queryFn: () => anamnesisApi.listSubmissions(page, pageSize),
+    queryKey: [...ANAMNESIS_KEYS.submissions, page, pageSize, onlyUnlinked] as const,
+    queryFn: () => anamnesisApi.listSubmissions(page, pageSize, onlyUnlinked),
+  });
+}
+
+/** Vincular/desvincular muda a ficha da cliente e os alertas/botão de anamnese da agenda. */
+export function useLinkSubmissionPatient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ submissionId, patientId }: { submissionId: string; patientId: string | null }) =>
+      anamnesisApi.linkPatient(submissionId, patientId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["anamnesis"] });
+      qc.invalidateQueries({ queryKey: qk.sessions() });
+    },
   });
 }
 

@@ -21,6 +21,7 @@ from app.repositories.anamnesis import (
     AnamnesisTemplateRepository,
 )
 from app.repositories.clinic import ClinicRepository
+from app.repositories.patient import PatientRepository
 from app.repositories.professional import ProfessionalRepository
 from app.schemas.anamnesis import (
     AnamnesisQuestionOut,
@@ -54,6 +55,7 @@ def _build_anamnesis_service(session, professional_id: UUID) -> AnamnesisService
         template_repo=AnamnesisTemplateRepository(session, professional_id),
         question_repo=AnamnesisQuestionRepository(session, professional_id),
         submission_repo=AnamnesisSubmissionRepository(session, professional_id),
+        patient_repo=PatientRepository(session, professional_id),
     )
 
 
