@@ -1005,3 +1005,9 @@
   line-height: 1.4;
   color: var(--text-muted);
 }
+
+.profileOwner {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}

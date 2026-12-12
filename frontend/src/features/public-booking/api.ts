@@ -21,6 +21,9 @@ export type PublicProfessionalInfo = {
   credentials?: string | null;
   service_area?: string | null;
   reviews_url?: string | null;
+  instagram_handle?: string | null;
+  address?: string | null;
+  clinic_name?: string | null;
   procedures: PublicProcedure[];
 };
 

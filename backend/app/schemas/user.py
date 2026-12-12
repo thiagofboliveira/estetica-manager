@@ -41,6 +41,9 @@ MAX_AVATAR_CHARS = 200_000
 _AVATAR_DATA_URL = re.compile(r"^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$")
 
 
+_INSTAGRAM_HANDLE = re.compile(r"^[A-Za-z0-9._]{1,30}$")
+
+
 class PublicProfileUpdate(InputSchema):
     slug: str | None = Field(
         default=None, min_length=3, max_length=100, pattern=r"^[a-z0-9-]+$"
@@ -53,6 +56,21 @@ class PublicProfileUpdate(InputSchema):
     credentials: str | None = Field(default=None, max_length=1500)
     service_area: str | None = Field(default=None, max_length=160)
     reviews_url: str | None = Field(default=None, max_length=500)
+    instagram_handle: str | None = Field(default=None, max_length=31)
+    address: str | None = Field(default=None, max_length=200)
+
+    @field_validator("instagram_handle")
+    @classmethod
+    def _valid_handle(cls, v: str | None) -> str | None:
+        # Vira parte de um link (instagram.com/<handle>): só o que o Instagram aceita.
+        if v is None or not v.strip():
+            return None
+        handle = v.strip().removeprefix("@")
+        if not _INSTAGRAM_HANDLE.match(handle):
+            raise ValueError(
+                "Instagram inválido: use só letras, números, ponto e underscore (até 30)."
+            )
+        return handle
 
     @field_validator("practicing_since")
     @classmethod
@@ -109,6 +127,8 @@ class UserOutput(OutputSchema):
     credentials: str | None = None
     service_area: str | None = None
     reviews_url: str | None = None
+    instagram_handle: str | None = None
+    address: str | None = None
     terms_accepted_at: datetime | None = None
     terms_version: str | None = None
     created_at: datetime

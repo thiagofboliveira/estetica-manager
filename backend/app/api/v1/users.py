@@ -28,7 +28,14 @@ from app.services.user_service import UserServiceError
 router = APIRouter(prefix="/users", tags=["users"])
 
 # Portfólio da página pública (0043): copiados 1:1 entre Professional e UserOutput.
-_PORTFOLIO_FIELDS = {"practicing_since", "credentials", "service_area", "reviews_url"}
+_PORTFOLIO_FIELDS = {
+    "practicing_since",
+    "credentials",
+    "service_area",
+    "reviews_url",
+    "instagram_handle",
+    "address",
+}
 
 
 @router.get("/me", response_model=UserOutput)

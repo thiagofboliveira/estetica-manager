@@ -10,6 +10,7 @@ import { formatBRL } from "@/lib/money/format";
 import { formatDuration } from "@/lib/format/duration";
 import { formatLocalDate, localDateAfter } from "@/lib/format/date";
 import { money } from "@/lib/money/money";
+import { instagramUrl, mapsUrl } from "./profileLinks";
 import styles from "./PublicBookingPage.module.css";
 
 type Step = 1 | 2 | 3;
@@ -61,6 +62,17 @@ export function PublicBookingPage() {
       })
       .finally(() => setLoadingProfile(false));
   }, [slug]);
+
+  // A aba mostra a clínica, não a plataforma.
+  const displayName = profile?.clinic_name?.trim() || profile?.name;
+  useEffect(() => {
+    if (!displayName) return;
+    const previous = document.title;
+    document.title = displayName;
+    return () => {
+      document.title = previous;
+    };
+  }, [displayName]);
 
   // Lista filtrada por busca
   const filteredProcedures = useMemo(() => {
@@ -253,12 +265,12 @@ export function PublicBookingPage() {
                   ) : null}
                   {!profile.avatar_url && profile.name.charAt(0).toUpperCase()}
                 </div>
-                <h1 className={styles.profName}>{profile.name}</h1>
+                <h1 className={styles.profName}>{profile.clinic_name?.trim() || profile.name}</h1>
+                {profile.clinic_name?.trim() && profile.clinic_name.trim() !== profile.name && (
+                  <div className={styles.profileOwner}>com {profile.name}</div>
+                )}
                 <div className={styles.specialtyBadge}>
                   {profile.specialty || "Especialista em Estética Avançada"}
-                </div>
-                <div className={styles.verifiedBadge}>
-                  ✓ Agenda Verificada Lumina
                 </div>
                 {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
                 <ProfilePortfolio profile={profile} />
@@ -708,7 +720,7 @@ export function PublicBookingPage() {
                 </div>
 
                 <div className={styles.footer}>
-                  {profile?.name ?? "Agendamento online"} • Agendamento seguro
+                  {displayName ?? "Agendamento online"} • Agendamento seguro • Agendamento por Lumina
                 </div>
               </form>
             )}
@@ -730,9 +742,11 @@ function ProfilePortfolio({ profile }: { profile: PublicProfessionalInfo }) {
     .filter(Boolean);
   const area = profile.service_area?.trim();
   // O backend só aceita https; a checagem repetida aqui impede um javascript: de virar link.
+  const instagram = profile.instagram_handle ? instagramUrl(profile.instagram_handle) : null;
+  const map = mapsUrl(profile.address);
   const reviews = profile.reviews_url?.startsWith("https://") ? profile.reviews_url : null;
 
-  if (years === null && credentials.length === 0 && !area && !reviews) return null;
+  if (years === null && credentials.length === 0 && !area && !reviews && !instagram && !map) return null;
 
   return (
     <div className={styles.portfolio}>
@@ -757,6 +771,32 @@ function ProfilePortfolio({ profile }: { profile: PublicProfessionalInfo }) {
               <li key={i}>{c}</li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {profile.address?.trim() && (
+        <div className={styles.portfolioFacts}>
+          <span className={styles.portfolioFact}>🏠 {profile.address.trim()}</span>
+        </div>
+      )}
+
+      {(map || instagram) && (
+        <div className={styles.portfolioFacts}>
+          {map && (
+            <a className={styles.reviewsLink} href={map} target="_blank" rel="noopener noreferrer">
+              📍 Ver no mapa ↗
+            </a>
+          )}
+          {instagram && (
+            <a
+              className={styles.reviewsLink}
+              href={instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              @{profile.instagram_handle} no Instagram ↗
+            </a>
+          )}
         </div>
       )}
 

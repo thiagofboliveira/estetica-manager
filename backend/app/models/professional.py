@@ -51,6 +51,9 @@ class Professional(Base, TimestampMixin):
     credentials: Mapped[str | None] = mapped_column(Text, nullable=True)
     service_area: Mapped[str | None] = mapped_column(String(160), nullable=True)
     reviews_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Perfil público (0055): @ do Instagram (sem o "@") e endereço em texto livre.
+    instagram_handle: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(200), nullable=True)
     # Chave Pix para receber das clientes (RV-04). Só gera o "copia e cola" estático.
     pix_key: Mapped[str | None] = mapped_column(String(77), nullable=True)
     weekly_summary_enabled: Mapped[bool] = mapped_column(default=True, nullable=False)

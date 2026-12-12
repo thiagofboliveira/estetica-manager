@@ -89,6 +89,9 @@ class PublicProfessionalInfo(OutputSchema):
     credentials: str | None = None
     service_area: str | None = None
     reviews_url: str | None = None
+    instagram_handle: str | None = None
+    address: str | None = None
+    clinic_name: str | None = None
     procedures: list[PublicProcedureOut]
 
 

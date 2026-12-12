@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { compressImage } from "@/features/patients/imageUtils";
 import { toast } from "@/ui/ToastContext";
+import { normalizeInstagramHandle } from "@/features/public-booking/profileLinks";
 import styles from "./PublicBookingBanner.module.css";
 
 export function PublicBookingBanner() {
@@ -19,6 +20,8 @@ export function PublicBookingBanner() {
   const [credentialsInput, setCredentialsInput] = useState(user?.credentials || "");
   const [areaInput, setAreaInput] = useState(user?.service_area || "");
   const [reviewsInput, setReviewsInput] = useState(user?.reviews_url || "");
+  const [instagramInput, setInstagramInput] = useState(user?.instagram_handle || "");
+  const [addressInput, setAddressInput] = useState(user?.address || "");
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
@@ -86,6 +89,14 @@ export function PublicBookingBanner() {
         return;
       }
 
+      const instagramRaw = instagramInput.trim();
+      const instagram = normalizeInstagramHandle(instagramRaw);
+      if (instagramRaw && !instagram) {
+        setModalError("Instagram inválido: use só letras, números, ponto e underscore (até 30).");
+        setSaving(false);
+        return;
+      }
+
       await updatePublicProfile({
         slug: cleanSlug,
         bio: bioInput.trim() || undefined,
@@ -97,6 +108,8 @@ export function PublicBookingBanner() {
         credentials: credentialsInput.trim(),
         service_area: areaInput.trim(),
         reviews_url: reviews,
+        instagram_handle: instagram ?? "",
+        address: addressInput.trim(),
       });
       setShowModal(false);
     } catch (err: unknown) {
@@ -150,6 +163,8 @@ export function PublicBookingBanner() {
               setCredentialsInput(user.credentials || "");
               setAreaInput(user.service_area || "");
               setReviewsInput(user.reviews_url || "");
+              setInstagramInput(user.instagram_handle || "");
+              setAddressInput(user.address || "");
               setShowModal(true);
             }}
           >
@@ -332,6 +347,35 @@ export function PublicBookingBanner() {
               />
               <p className={styles.hint}>
                 No Google Meu Negócio: &quot;Pedir avaliações&quot; → copiar o link.
+              </p>
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-instagram">Instagram</label>
+              <input
+                id="pf-instagram"
+                type="text"
+                maxLength={31}
+                className={styles.input}
+                placeholder="@seuusuario"
+                value={instagramInput}
+                onChange={(e) => setInstagramInput(e.target.value)}
+              />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-address">Endereço</label>
+              <input
+                id="pf-address"
+                type="text"
+                maxLength={200}
+                className={styles.input}
+                placeholder="Rua, número, bairro, cidade"
+                value={addressInput}
+                onChange={(e) => setAddressInput(e.target.value)}
+              />
+              <p className={styles.hint}>
+                A paciente vê o botão &quot;Ver no mapa&quot; com este endereço.
               </p>
             </div>
 

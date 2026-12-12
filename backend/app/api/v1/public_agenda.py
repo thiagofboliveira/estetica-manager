@@ -31,6 +31,7 @@ from app.models.booking import Booking
 from app.models.procedure import Procedure, ProcedureType
 from app.models.professional import Professional
 from app.repositories.booking import BookingRepository
+from app.repositories.clinic import ClinicRepository
 from app.repositories.event import EventRepository
 from app.repositories.financial_settings import FinancialSettingsRepository
 from app.repositories.patient import PatientRepository
@@ -228,6 +229,12 @@ def get_public_agenda_profile(
 
     with tenant_session(prof_id) as session:
         prof = ProfessionalRepository(session, prof_id).get_by_id(prof_id)
+        clinic = (
+            ClinicRepository(session).get_by_id(prof.clinic_id)
+            if prof and prof.clinic_id
+            else None
+        )
+        clinic_name = clinic.name if clinic else None
         proc_repo = ProcedureRepository(session, prof_id)
         # Lista somente serviços ativos
         stmt = (
@@ -262,6 +269,9 @@ def get_public_agenda_profile(
             credentials=prof.credentials if prof else None,
             service_area=prof.service_area if prof else None,
             reviews_url=prof.reviews_url if prof else None,
+            instagram_handle=prof.instagram_handle if prof else None,
+            address=prof.address if prof else None,
+            clinic_name=clinic_name,
             procedures=proc_out,
         )
 
