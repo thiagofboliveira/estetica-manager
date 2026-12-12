@@ -118,8 +118,8 @@ export function ReengagementSection() {
           <h2 className={styles.title}>Reengajamento</h2>
           <p className={styles.subtitle}>
             <IconInfo width="12" height="12" style={{ verticalAlign: "-1px", marginRight: "4px" }} />
-            Diferente das oportunidades acima: aqui não há previsão de retorno calculada — são
-            pacientes frios que talvez valha a pena chamar de volta.
+            Diferente da fila de retorno: aqui não há previsão de retorno calculada. São
+            clientes frias que talvez valha a pena chamar de volta.
           </p>
         </div>
         <div className={styles.controls}>

@@ -186,6 +186,8 @@ class PatientBirthdayOut(OutputSchema):
     is_today: bool
     formatted_date: str
     whatsapp_url: str | None = None
+    # False = a paciente não autorizou contato por WhatsApp (sem `whatsapp_url`).
+    consent_whatsapp: bool = False
 
 
 class DuplicateMemberOut(OutputSchema):

@@ -11,6 +11,8 @@ export interface PatientBirthday {
   is_today: boolean;
   formatted_date: string;
   whatsapp_url?: string | null;
+  /** false = não autorizou contato por WhatsApp (o servidor não manda `whatsapp_url`). */
+  consent_whatsapp?: boolean;
 }
 
 export async function getBirthdays(month?: number): Promise<PatientBirthday[]> {

@@ -27,7 +27,6 @@ const ProcedureDetailPage = lazy(() => import("@/features/procedures/ProcedureDe
 const NewSalePage = lazy(() => import("@/features/sales/NewSalePage").then((m) => ({ default: m.NewSalePage })));
 const NewPackageSalePage = lazy(() => import("@/features/sales/NewPackageSalePage").then((m) => ({ default: m.NewPackageSalePage })));
 const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage").then((m) => ({ default: m.DashboardPage })));
-const RetentionPage = lazy(() => import("@/features/retention/RetentionPage").then((m) => ({ default: m.RetentionPage })));
 const AgendaPage = lazy(() => import("@/features/agenda/AgendaPage").then((m) => ({ default: m.AgendaPage })));
 const CashPage = lazy(() => import("@/features/cash/CashPage").then((m) => ({ default: m.CashPage })));
 const SchedulePage = lazy(() => import("@/features/schedule/SchedulePage").then((m) => ({ default: m.SchedulePage })));
@@ -37,10 +36,11 @@ const FixedExpensesPage = lazy(() => import("@/features/fixed-expenses/FixedExpe
 const PriceSimulatorPage = lazy(() => import("@/features/simulator/PriceSimulatorPage").then((m) => ({ default: m.PriceSimulatorPage })));
 const ReportsPage = lazy(() => import("@/features/reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 const EstoquePage = lazy(() => import("@/features/vials/EstoquePage").then((m) => ({ default: m.EstoquePage })));
-const WhatsAppCampaignsPage = lazy(() => import("@/features/whatsapp-campaigns/WhatsAppCampaignsPage").then((m) => ({ default: m.WhatsAppCampaignsPage })));
+const RelationshipPage = lazy(() => import("@/features/relationship/RelationshipPage").then((m) => ({ default: m.RelationshipPage })));
 const SetupWizardPage = lazy(() => import("@/features/admin/SetupWizardPage").then((m) => ({ default: m.SetupWizardPage })));
 const AdminUsersPage = lazy(() => import("@/features/admin/AdminUsersPage").then((m) => ({ default: m.AdminUsersPage })));
 const SuperAdminClinicsPage = lazy(() => import("@/features/admin/SuperAdminClinicsPage").then((m) => ({ default: m.SuperAdminClinicsPage })));
+const SuperAdminMetricsPage = lazy(() => import("@/features/admin/SuperAdminMetricsPage").then((m) => ({ default: m.SuperAdminMetricsPage })));
 const SuperAdminUsersPage = lazy(() => import("@/features/admin/SuperAdminUsersPage").then((m) => ({ default: m.SuperAdminUsersPage })));
 const TermsOfServicePage = lazy(() => import("@/features/legal/TermsOfServicePage").then((m) => ({ default: m.TermsOfServicePage })));
 const PrivacyPolicyPage = lazy(() => import("@/features/legal/PrivacyPolicyPage").then((m) => ({ default: m.PrivacyPolicyPage })));
@@ -88,6 +88,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "clinicas", element: <SuperAdminClinicsPage /> },
               { path: "usuarios", element: <SuperAdminUsersPage /> },
+              { path: "metricas", element: <SuperAdminMetricsPage /> },
               { index: true, element: <Navigate to="clinicas" replace /> },
             ]
           },
@@ -95,8 +96,10 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               { path: "/dashboard", element: <DashboardPage /> },
-              { path: "/retornos", element: <RetentionPage /> },
-              { path: "/disparos-whatsapp", element: <WhatsAppCampaignsPage /> },
+              // RR-01: "Quem chamar hoje?" e a Central de Disparos viraram uma tela só, em filas.
+              { path: "/relacionamento", element: <RelationshipPage /> },
+              { path: "/retornos", element: <Navigate to="/relacionamento?fila=retorno" replace /> },
+              { path: "/disparos-whatsapp", element: <Navigate to="/relacionamento?fila=aniversarios" replace /> },
               { path: "/pacientes", element: <PatientsPage /> },
               { path: "/pacientes/novo", element: <NewPatientPage /> },
               { path: "/pacientes/importar", element: <PatientImportPage /> },

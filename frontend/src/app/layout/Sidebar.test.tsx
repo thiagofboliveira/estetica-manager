@@ -38,7 +38,7 @@ const group = (name: string) => screen.getByRole("button", { name });
 describe("Sidebar agrupado", () => {
   it("deixa o uso diário solto e os grupos fechados", () => {
     render(<Sidebar />);
-    for (const label of ["Início", "Agenda", "Quem chamar hoje?", "Pacientes"]) {
+    for (const label of ["Início", "Agenda", "Relacionamento", "Pacientes"]) {
       expect(screen.getByRole("link", { name: label })).toBeTruthy();
     }
     expect(group("Gestão financeira").getAttribute("aria-expanded")).toBe("false");

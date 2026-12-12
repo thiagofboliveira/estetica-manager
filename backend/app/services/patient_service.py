@@ -356,7 +356,10 @@ class PatientService:
                 f"Para comemorar, preparamos um presente especial para você: "
                 f"um mimo exclusivo no seu próximo procedimento este mês! Vamos agendar seu momento de autocuidado? ✨"
             )
-            wpp_link = build_whatsapp_link(p.phone, wpp_msg) if p.phone else None
+            # Sem consentimento de WhatsApp não se monta o link: a fila de relacionamento
+            # não pode induzir a profissional a escrever para quem não autorizou.
+            consent = bool(p.consent_whatsapp)
+            wpp_link = build_whatsapp_link(p.phone, wpp_msg) if p.phone and consent else None
 
             result.append(
                 PatientBirthdayOut(
@@ -370,6 +373,7 @@ class PatientService:
                     is_today=is_today,
                     formatted_date=f"{b_day} de {meses[b_month - 1]}",
                     whatsapp_url=wpp_link,
+                    consent_whatsapp=consent,
                 )
             )
 

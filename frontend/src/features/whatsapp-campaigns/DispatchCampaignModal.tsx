@@ -1,9 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, type MouseEvent } from "react";
 import type { CampaignTemplate } from "./campaignsApi";
 import { usePatients } from "@/features/patients/hooks";
 import type { Patient } from "@/features/patients/api";
 import { IconWhatsApp, IconX } from "@/ui/icons";
-import { toWhatsAppUrl } from "@/lib/whatsapp";
+import { normalizeWhatsAppPhone, toWhatsAppUrl } from "@/lib/whatsapp";
 import { escapeToClose, focusModal } from "@/ui/modalA11y";
 import styles from "./WhatsAppCampaignsPage.module.css";
 
@@ -17,6 +17,8 @@ export function DispatchCampaignModal({
   const [search, setSearch] = useState("");
   const [selectedVipTier, setSelectedVipTier] = useState<string>("ALL");
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  // RR-02: quem já recebeu nesta rodada (só nesta tela; o WhatsApp não confirma o envio).
+  const [sentIds, setSentIds] = useState<Set<string>>(() => new Set());
   const patientsQuery = usePatients(search);
   const rawPatients = patientsQuery.data ?? [];
 
@@ -47,7 +49,30 @@ export function DispatchCampaignModal({
     .replace(/{pontos}/gi, String(selectedPatient?.loyalty_points || 0))
     .replace(/{nivel_vip}/gi, vipTierName);
 
-  const whatsappUrl = toWhatsAppUrl(selectedPatient?.phone, personalizedMessage);
+  // Sem consentimento de WhatsApp não se dispara, nem pela lista de modelos.
+  const whatsappUrl = selectedPatient?.consent_whatsapp
+    ? toWhatsAppUrl(selectedPatient.phone, personalizedMessage)
+    : null;
+
+  // RR-02: próxima da lista, depois da atual, que ainda não recebeu e tem telefone.
+  const nextPatient = useMemo(() => {
+    if (!selectedPatient) return null;
+    const idx = patients.findIndex((p) => p.id === selectedPatient.id);
+    const rest = [...patients.slice(idx + 1), ...patients.slice(0, Math.max(idx, 0))];
+    return rest.find((p) => p.id !== selectedPatient.id && !sentIds.has(p.id) && p.consent_whatsapp && normalizeWhatsAppPhone(p.phone)) ?? null;
+  }, [patients, selectedPatient, sentIds]);
+
+  function markSentAndAdvance(e: MouseEvent<HTMLAnchorElement>) {
+    if (!selectedPatient || !whatsappUrl) return;
+    // Abre o link da cliente ATUAL antes de trocar a seleção: se o navegador seguisse o href
+    // depois do re-render, o WhatsApp abriria com o telefone e a mensagem da próxima.
+    e.preventDefault();
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    const sentId = selectedPatient.id;
+    setSentIds((prev) => new Set(prev).add(sentId));
+    // O link abre o WhatsApp em outra aba; aqui já deixamos a próxima pronta.
+    if (nextPatient) setSelectedPatient(nextPatient);
+  }
 
   return (
     <div className={styles.modalOverlay} onClick={onClose} ref={focusModal} tabIndex={-1} onKeyDown={escapeToClose(onClose)}>
@@ -178,13 +203,18 @@ export function DispatchCampaignModal({
                   </div>
                   <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                     {p.phone || "Sem telefone cadastrado"}
+                    {p.phone && !p.consent_whatsapp ? " • Sem consentimento de WhatsApp" : ""}
                   </div>
                 </div>
-                {selectedPatient?.id === p.id && (
+                {selectedPatient?.id === p.id ? (
                   <span style={{ color: "var(--accent)", fontSize: "12px", fontWeight: 700 }}>
                     ✓ Selecionada
                   </span>
-                )}
+                ) : sentIds.has(p.id) ? (
+                  <span style={{ color: "var(--text-muted)", fontSize: "12px", fontWeight: 700 }}>
+                    ✓ Enviada
+                  </span>
+                ) : null}
               </div>
             ))
           )}
@@ -199,6 +229,13 @@ export function DispatchCampaignModal({
           </div>
         </div>
 
+        {sentIds.size > 0 && (
+          <p role="status" style={{ margin: 0, fontSize: "13px", color: "var(--text-muted)" }}>
+            {sentIds.size} {sentIds.size === 1 ? "mensagem aberta" : "mensagens abertas"} nesta rodada
+            {nextPatient ? "" : " · não há mais ninguém com telefone na lista"}
+          </p>
+        )}
+
         <div className={styles.modalFooter}>
           <button type="button" className={styles.secondaryCardBtn} onClick={onClose}>
             Fechar
@@ -210,9 +247,14 @@ export function DispatchCampaignModal({
               rel="noreferrer"
               className={styles.wppButton}
               style={{ width: "auto" }}
+              onClick={markSentAndAdvance}
             >
               <IconWhatsApp width="16" height="16" />
-              <span>Abrir WhatsApp com Mensagem</span>
+              <span>
+                {nextPatient
+                  ? `Abrir WhatsApp e ir para ${nextPatient.name.trim().split(" ")[0]}`
+                  : "Abrir WhatsApp com Mensagem"}
+              </span>
             </a>
           ) : (
             <button
@@ -223,9 +265,11 @@ export function DispatchCampaignModal({
             >
               <IconWhatsApp width="16" height="16" />
               <span>
-                {selectedPatient
-                  ? "Paciente sem telefone válido"
-                  : "Selecione uma paciente"}
+                {!selectedPatient
+                  ? "Selecione uma cliente"
+                  : !selectedPatient.consent_whatsapp
+                    ? "Sem consentimento de WhatsApp"
+                    : "Cliente sem telefone válido"}
               </span>
             </button>
           )}

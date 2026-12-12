@@ -91,7 +91,7 @@ export function ROICard({ params }: Props) {
       ) : (
         <div className={styles.emptyState}>
           <p className={styles.emptyText}>Nenhuma venda de paciente contatada pelo sistema neste período ainda.</p>
-          <Link to="/retornos" className={styles.link}>
+          <Link to="/relacionamento?fila=retorno" className={styles.link}>
             <span>Acessar "Quem chamar hoje" para iniciar disparos</span>
             <IconArrowRight width="14" height="14" />
           </Link>

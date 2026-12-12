@@ -13,7 +13,6 @@ import {
   IconTrendingUp,
   IconClipboard,
   IconDroplet,
-  IconWhatsApp,
   IconCreditCard,
   IconTag,
   IconEdit,
@@ -29,7 +28,7 @@ type NavGroup = { id: string; label: string; Icon: Icon; items: NavItem[] };
 const PRIMARY: NavItem[] = [
   { to: "/dashboard", label: "Início", Icon: IconDashboard, end: true },
   { to: "/agenda", label: "Agenda", Icon: IconCalendar },
-  { to: "/retornos", label: "Quem chamar hoje?", Icon: IconTarget },
+  { to: "/relacionamento", label: "Relacionamento", Icon: IconTarget },
   { to: "/pacientes", label: "Pacientes", Icon: IconUsers },
 ];
 
@@ -51,7 +50,6 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Marketing e fidelidade",
     Icon: IconTag,
     items: [
-      { to: "/disparos-whatsapp", label: "Disparos WhatsApp", Icon: IconWhatsApp },
       { to: "/catalogo-vip", label: "Clube VIP & Fidelidade", Icon: IconGift },
     ],
   },

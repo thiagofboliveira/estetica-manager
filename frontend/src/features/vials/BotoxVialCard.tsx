@@ -94,7 +94,7 @@ export function BotoxVialCard() {
             </span>
           </div>
           <Link
-            to="/retornos"
+            to="/relacionamento?fila=retorno"
             className={styles.actionBtnSmall}
             style={{ borderColor: "#b7791f", color: "#8a5a14", background: "rgba(183, 121, 31, 0.1)" }}
           >

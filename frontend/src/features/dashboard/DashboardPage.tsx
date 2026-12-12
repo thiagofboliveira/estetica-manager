@@ -349,7 +349,7 @@ export function DashboardPage() {
                       </a>
                     ) : (
                       <Link
-                        to="/retornos"
+                        to="/relacionamento?fila=retorno"
                         style={{
                           color: "var(--accent)",
                           fontWeight: 600,
@@ -372,7 +372,7 @@ export function DashboardPage() {
             </div>
           )}
 
-          <Link to="/retornos" className={styles.cardLink}>
+          <Link to="/relacionamento?fila=retorno" className={styles.cardLink}>
             <span>Ver todos os retornos</span>
             <IconArrowRight width="14" height="14" />
           </Link>
@@ -447,7 +447,7 @@ export function DashboardPage() {
               {retentionStats.dueCount} {retentionStats.dueCount === 1 ? "cliente pronta" : "clientes prontas"} para contato hoje
             </span>
           </div>
-          <Link to="/retornos" className={styles.cardLink}>
+          <Link to="/relacionamento?fila=retorno" className={styles.cardLink}>
             <span>Chamar clientes no WhatsApp</span>
             <IconArrowRight width="14" height="14" />
           </Link>

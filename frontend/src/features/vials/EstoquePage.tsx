@@ -562,7 +562,7 @@ function ActiveVialCardItem({
             <strong>{formatBRL(money(lossValue.toFixed(2)))}</strong> em risco caso vença.
           </span>
           <Link
-            to="/retornos"
+            to="/relacionamento?fila=retorno"
             className={styles.actionBtn}
             style={{ marginLeft: "auto", borderColor: "#b7791f", color: "#8a5a14", background: "rgba(183, 121, 31, 0.1)" }}
           >
