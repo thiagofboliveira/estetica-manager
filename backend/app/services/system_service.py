@@ -72,9 +72,11 @@ class SystemService:
         )
         self._session.add(clinic)
 
+        # A conta da plataforma fica fora da clínica: quem atende nela é
+        # cadastrado depois, com login próprio, pelo painel de Super Admin.
         user = User(
             id=root_id,
-            clinic_id=clinic_id,
+            clinic_id=None,
             name=admin_name.strip(),
             email=normalized_email,
             role="superadmin",
@@ -85,16 +87,14 @@ class SystemService:
             self._user_repo.add(user)
             self._session.flush()
 
-            # Cria o tenant inicial associado ao primeiro usuário administrador
-            from app.core.slug import generate_slug
-
-            prof_name = clinic_name.strip() or admin_name.strip()
+            # O tenant técnico da conta da plataforma (o JWT resolve para ele),
+            # sem clínica e sem link público.
             professional = Professional(
                 id=root_id,
-                clinic_id=clinic_id,
+                clinic_id=None,
                 user_id=root_id,
-                name=prof_name,
-                slug=generate_slug(prof_name, root_id),
+                name=admin_name.strip(),
+                slug=None,
                 timezone=settings.DEFAULT_TIMEZONE,
                 is_active=True,
             )
