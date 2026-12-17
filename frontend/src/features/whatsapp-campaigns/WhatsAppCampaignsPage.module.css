@@ -83,7 +83,9 @@
   gap: 8px;
   border-bottom: 1px solid var(--border, #e7e1d8);
   padding-bottom: 8px;
-  overflow-x: auto;
+  /* Quebra em linhas em vez de rolar: com rolagem, a última aba
+     ("Modelos de mensagem") ficava escondida atrás de uma barra em ~1000px. */
+  flex-wrap: wrap;
 }
 
 .tabBtn {

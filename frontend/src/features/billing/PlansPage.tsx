@@ -152,6 +152,21 @@ export function PlansPage() {
     }
   }
 
+  // A conta da plataforma opera o SaaS e não assina: a API recusa o status
+  // dela, e o checkout daria erro no fim do formulário.
+  if (user?.role === "superadmin") {
+    return (
+      <div className={styles.container}>
+        <div style={{ textAlign: "center", padding: "4rem" }}>
+          <p style={{ color: "var(--text-secondary)" }}>
+            A conta da plataforma não tem assinatura. Para ver a página como uma cliente, use
+            &quot;Entrar como&quot; no Painel SaaS.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (isLoading) {
     return (
       <div className={styles.container}>

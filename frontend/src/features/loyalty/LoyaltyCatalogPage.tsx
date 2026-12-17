@@ -24,7 +24,7 @@ export function LoyaltyCatalogPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <h1>Clube VIP &amp; Catálogo de Recompensas</h1>
+          <h1>Clube VIP</h1>
           <p className={styles.subtitle}>
             Gerencie seu catálogo de benefícios resgatáveis por pontos, acompanhe a circulação de
             pontos e estimule a fidelização e indicações das suas pacientes.

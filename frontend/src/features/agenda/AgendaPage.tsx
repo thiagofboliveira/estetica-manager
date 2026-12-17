@@ -17,7 +17,7 @@ export function AgendaPage() {
   return (
     <div className="page">
       <header className="page__header">
-        <h1>Agenda & Atendimentos</h1>
+        <h1>Agenda</h1>
         <button
           type="button"
           onClick={() => setShowBookingModal(true)}

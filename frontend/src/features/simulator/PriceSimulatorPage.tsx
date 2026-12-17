@@ -70,7 +70,7 @@ export function PriceSimulatorPage() {
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.badge}>Inteligência Financeira</div>
-        <h1 className={styles.title}>Simulador de Preço & Margem de Lucro</h1>
+        <h1 className={styles.title}>Simulador de preço</h1>
         <p className={styles.subtitle}>
           Descubra o lucro líquido real de cada procedimento antes de fechar com a paciente. 
           O cálculo considera suas taxas reais de maquininha, regras de repasse e custo de insumos.
