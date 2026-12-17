@@ -29,6 +29,7 @@ from app.models.loyalty import LoyaltyTransaction, LoyaltyTransactionType
 from app.models.patient import Patient
 from app.models.patient_photo import PatientPhoto, PhotoType
 from app.models.payment_fee_rule import PaymentFeeRule
+from app.models.plan import Plan, PlanFeature
 from app.models.procedure import Modality, Procedure, ProcedureType
 from app.models.procedure_supply import ProcedureSupply
 from app.models.professional import Professional
@@ -56,6 +57,8 @@ from app.models.vial import OpenVial, VialStatus
 from app.models.work_schedule import ScheduleBlock, WorkDay
 
 __all__ = [
+    "Plan",
+    "PlanFeature",
     "AIUsage",
     "ImpersonationAction",
     "ImpersonationAudit",

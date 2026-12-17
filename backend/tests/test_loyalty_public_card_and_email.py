@@ -13,6 +13,7 @@ from app.models.patient import Patient
 from app.models.professional import Professional
 from app.models.user import User
 from app.services.email_service import EmailService
+from tests.plan_helpers import put_clinic_on_plan
 
 
 @pytest.fixture
@@ -46,6 +47,7 @@ def test_public_vip_card_endpoint_and_service(client: TestClient):
         clinic = Clinic(id=clinic_id, name="Clínica Renovare")
         session.add(clinic)
         session.flush()
+        put_clinic_on_plan(session, clinic_id, "pro")
 
         user = User(
             id=prof_id,
@@ -117,6 +119,7 @@ def test_send_vip_card_email_route(client: TestClient):
         clinic = Clinic(id=clinic_id, name="Clínica Estética Prime")
         session.add(clinic)
         session.flush()
+        put_clinic_on_plan(session, clinic_id, "pro")
 
         user = User(
             id=prof_id,

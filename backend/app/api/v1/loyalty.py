@@ -1,10 +1,11 @@
 import logging
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 
-from app.api.deps import LoyaltySvc
+from app.api.deps import LoyaltySvc, require_feature
 from app.api.v1.public_agenda import PublicQueryRateLimit
+from app.domain.billing.plan_features import VIP_CLUB
 from app.schemas.loyalty import (
     LoyaltyAdjustRequest,
     LoyaltyOverviewOut,
@@ -23,6 +24,10 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/loyalty", tags=["loyalty"])
 
+# Clube VIP só para planos que o liberam. O cartão público (sem login) checa
+# o plano da clínica no serviço e responde 404 quando está desligado.
+_VIP = [Depends(require_feature(VIP_CLUB))]
+
 
 @router.get("/public-card/{code}", response_model=PublicVipCardOut)
 def get_public_vip_card(code: str, _rate_limit: PublicQueryRateLimit) -> PublicVipCardOut:
@@ -38,13 +43,13 @@ def get_public_vip_card(code: str, _rate_limit: PublicQueryRateLimit) -> PublicV
         ) from exc
 
 
-@router.get("/overview", response_model=LoyaltyOverviewOut)
+@router.get("/overview", response_model=LoyaltyOverviewOut, dependencies=_VIP)
 def get_loyalty_overview(svc: LoyaltySvc) -> LoyaltyOverviewOut:
     """Retorna métricas consolidadas do Clube VIP e Fidelidade da clínica."""
     return svc.get_overview()
 
 
-@router.get("/rewards", response_model=list[LoyaltyRewardOut])
+@router.get("/rewards", response_model=list[LoyaltyRewardOut], dependencies=_VIP)
 def list_rewards(
     svc: LoyaltySvc,
     active_only: bool = Query(False, description="Filtrar apenas recompensas ativas"),
@@ -53,7 +58,7 @@ def list_rewards(
     return svc.list_rewards(active_only=active_only)
 
 
-@router.post("/rewards", response_model=LoyaltyRewardOut, status_code=status.HTTP_201_CREATED)
+@router.post("/rewards", response_model=LoyaltyRewardOut, status_code=status.HTTP_201_CREATED, dependencies=_VIP)
 def create_reward(payload: LoyaltyRewardCreate, svc: LoyaltySvc) -> LoyaltyRewardOut:
     """Cria uma nova recompensa no catálogo VIP."""
     try:
@@ -62,7 +67,7 @@ def create_reward(payload: LoyaltyRewardCreate, svc: LoyaltySvc) -> LoyaltyRewar
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
 
-@router.put("/rewards/{reward_id}", response_model=LoyaltyRewardOut)
+@router.put("/rewards/{reward_id}", response_model=LoyaltyRewardOut, dependencies=_VIP)
 def update_reward(
     reward_id: UUID, payload: LoyaltyRewardUpdate, svc: LoyaltySvc
 ) -> LoyaltyRewardOut:
@@ -73,7 +78,7 @@ def update_reward(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
-@router.delete("/rewards/{reward_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/rewards/{reward_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=_VIP)
 def delete_reward(reward_id: UUID, svc: LoyaltySvc) -> Response:
     """Remove uma recompensa do catálogo VIP."""
     try:
@@ -83,7 +88,7 @@ def delete_reward(reward_id: UUID, svc: LoyaltySvc) -> Response:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
-@router.get("/patients/{patient_id}", response_model=LoyaltyPatientOut)
+@router.get("/patients/{patient_id}", response_model=LoyaltyPatientOut, dependencies=_VIP)
 def get_patient_loyalty(patient_id: UUID, svc: LoyaltySvc) -> LoyaltyPatientOut:
     """Retorna o extrato de fidelidade, nível VIP e saldo de pontos do paciente."""
     try:
@@ -92,7 +97,7 @@ def get_patient_loyalty(patient_id: UUID, svc: LoyaltySvc) -> LoyaltyPatientOut:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
-@router.post("/patients/{patient_id}/adjust", response_model=LoyaltyTransactionOut)
+@router.post("/patients/{patient_id}/adjust", response_model=LoyaltyTransactionOut, dependencies=_VIP)
 def adjust_patient_points(
     patient_id: UUID, payload: LoyaltyAdjustRequest, svc: LoyaltySvc
 ) -> LoyaltyTransactionOut:
@@ -105,7 +110,7 @@ def adjust_patient_points(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
-@router.get("/patients/{patient_id}/referral", response_model=ReferralInfoOut)
+@router.get("/patients/{patient_id}/referral", response_model=ReferralInfoOut, dependencies=_VIP)
 def get_patient_referral_info(patient_id: UUID, svc: LoyaltySvc) -> ReferralInfoOut:
     """Retorna link de indicação 'Traga uma Amiga' com WhatsApp e lista de amigas convertidas."""
     try:
@@ -114,7 +119,7 @@ def get_patient_referral_info(patient_id: UUID, svc: LoyaltySvc) -> ReferralInfo
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
-@router.post("/patients/{patient_id}/send-card-email", response_model=SendVipEmailResponse)
+@router.post("/patients/{patient_id}/send-card-email", response_model=SendVipEmailResponse, dependencies=_VIP)
 def send_patient_vip_email(
     patient_id: UUID,
     request: Request,

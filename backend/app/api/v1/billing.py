@@ -160,6 +160,7 @@ async def asaas_webhook(
     from app.db.session import unsafe_session_without_tenant
     from app.repositories.clinic import ClinicRepository
     from app.repositories.coupon_repository import CouponRepository
+    from app.repositories.plan_repository import PlanRepository
     from app.repositories.subscription_repository import SubscriptionRepository
     from app.services.billing_service import BillingService
 
@@ -168,6 +169,7 @@ async def asaas_webhook(
             subscription_repo=SubscriptionRepository(db),
             coupon_repo=CouponRepository(db),
             clinic_repo=ClinicRepository(db),
+            plan_repo=PlanRepository(db),
         )
         svc.handle_asaas_webhook(event, payment)
 

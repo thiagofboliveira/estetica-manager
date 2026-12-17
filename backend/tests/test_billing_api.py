@@ -90,7 +90,8 @@ class TestBillingStatusEndpoint:
         assert "status" in data
         assert "is_trial_active" in data
         assert "days_left_in_trial" in data
-        assert data["plan_id"] == "clinic_pro" or data["plan_id"] == "pro"
+        # Assinatura nova nasce no plano padrão da tela de Planos (semente: "essencial").
+        assert data["plan_id"] in ("essencial", "pro")
 
 
 class TestCheckoutEndpoint:
