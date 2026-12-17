@@ -11,8 +11,8 @@ Semente:
   desligados. Vira o padrão das clínicas novas (sugestão do revisor: mostrar à
   esteticista nova só o que serve a lucro real e trazer clientes de volta).
 
-Revision ID: 0059
-Revises: 0058
+Revision ID: 0061
+Revises: 0060
 Create Date: 2026-12-17
 """
 
@@ -22,8 +22,8 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision: str = "0059"
-down_revision: str | None = "0058"
+revision: str = "0061"
+down_revision: str | None = "0060"
 branch_labels: Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
