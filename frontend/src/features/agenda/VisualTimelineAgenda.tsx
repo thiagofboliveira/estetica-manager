@@ -599,7 +599,7 @@ export function VisualTimelineAgenda({
                                   className={styles.btnActionSmall}
                                   onClick={() => onConvertBooking(item)}
                                 >
-                                  💳 {chargeLabel(item)}
+                                  {chargeLabel(item)}
                                 </button>
                               )}
 
@@ -760,7 +760,7 @@ export function VisualTimelineAgenda({
                         onClick={() => onConvertBooking(item)}
                         className="button button--secondary tap-target"
                       >
-                        💳 {chargeLabel(item)}
+                        {chargeLabel(item)}
                       </button>
                     )}
 

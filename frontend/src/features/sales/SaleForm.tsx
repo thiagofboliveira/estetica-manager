@@ -158,7 +158,7 @@ export function SaleForm() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
           <h2 style={{ margin: 0, color: "#2a2622" }}>Venda registrada com sucesso!</h2>
           <span className="badge badge--success" style={{ backgroundColor: "#eef3ef", color: "#2c4335", padding: "6px 12px", borderRadius: "20px", fontWeight: "600" }}>
-            🟢 Lucro Realizado
+            Lucro realizado
           </span>
         </div>
         {selectedPatient && (
@@ -207,10 +207,10 @@ export function SaleForm() {
             + Registrar outra venda
           </button>
           <Link to="/agenda" className="button button--secondary tap-target">
-            📅 Ver na Agenda
+            Ver na agenda
           </Link>
           <Link to="/dashboard" className="button button--secondary tap-target">
-            📊 Ir para o Dashboard
+            Ir para o Início
           </Link>
         </div>
       </div>

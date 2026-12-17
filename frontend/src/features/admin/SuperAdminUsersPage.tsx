@@ -231,7 +231,7 @@ export function SuperAdminUsersPage() {
                               onClick={() => handleImpersonate(u)}
                               title={`Visualizar sistema como ${u.name}`}
                             >
-                              {impersonatingId === u.id ? "Entrando…" : "👁 Entrar como"}
+                              {impersonatingId === u.id ? "Entrando…" : "Entrar como"}
                             </button>
                           )}
                         </div>
@@ -289,7 +289,7 @@ export function SuperAdminUsersPage() {
                         onClick={() => handleImpersonate(u)}
                         title={`Visualizar sistema como ${u.name}`}
                       >
-                        {impersonatingId === u.id ? "Entrando…" : "👁 Entrar como"}
+                        {impersonatingId === u.id ? "Entrando…" : "Entrar como"}
                       </button>
                     )}
                   </div>

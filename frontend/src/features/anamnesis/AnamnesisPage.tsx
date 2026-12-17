@@ -57,7 +57,7 @@ export function AnamnesisPage() {
   const { data: submissionsData } = useAnamnesisSubmissions(submissionsPage, SUBMISSIONS_PAGE_SIZE, onlyUnlinked);
 
   async function handleUnlink(sub: AnamnesisSubmission) {
-    if (!(await confirmDialog(`Desvincular a ficha de "${sub.patient_name}"? Os alertas saem da ficha da cliente.`))) return;
+    if (!(await confirmDialog(`Desvincular a ficha de "${sub.patient_name}"? Os alertas saem da ficha da paciente.`))) return;
     try {
       await unlink.mutateAsync({ submissionId: sub.id, patientId: null });
       toast.success("Ficha desvinculada.");
@@ -306,12 +306,12 @@ export function AnamnesisPage() {
                 setSubmissionsPage(1);
               }}
             />
-            Só fichas sem cliente vinculada
+            Só fichas sem paciente vinculada
           </label>
           {submissions.length === 0 && onlyUnlinked ? (
             <div className={styles.emptyState}>
               <IconCheck width="32" height="32" />
-              <p>Nenhuma ficha solta: todas estão na ficha de alguma cliente.</p>
+              <p>Nenhuma ficha solta: todas estão na ficha de alguma paciente.</p>
             </div>
           ) : submissions.length === 0 ? (
             <div className={styles.emptyState}>
@@ -344,12 +344,12 @@ export function AnamnesisPage() {
                       <div style={{ fontSize: "0.8rem", marginTop: 2 }}>
                         {sub.patient_id ? (
                           <Link to={`/pacientes/${sub.patient_id}?aba=anamnese`}>
-                            Na ficha da cliente{sub.patient_linked_via === "AUTO_PHONE" ? " (vinculada pelo telefone)" : ""}
+                            Na ficha da paciente{sub.patient_linked_via === "AUTO_PHONE" ? " (vinculada pelo telefone)" : ""}
                           </Link>
                         ) : sub.booking_id ? (
                           <span style={{ color: "var(--text-muted)" }}>Ligada a uma reserva</span>
                         ) : (
-                          <span className={styles.submissionAlertBadge}>Sem cliente vinculada</span>
+                          <span className={styles.submissionAlertBadge}>Sem paciente vinculada</span>
                         )}
                       </div>
                     </td>
@@ -396,7 +396,7 @@ export function AnamnesisPage() {
                           style={{ padding: "6px 12px", fontSize: "0.85rem", marginRight: 6 }}
                           onClick={() => void handleUnlink(sub)}
                           disabled={unlink.isPending}
-                          title="Vinculada depois (pelo telefone ou à mão): desfaça se a cliente estiver errada"
+                          title="Vinculada depois (pelo telefone ou à mão): desfaça se a paciente estiver errada"
                         >
                           Desvincular
                         </button>

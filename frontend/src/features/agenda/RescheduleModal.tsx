@@ -31,7 +31,7 @@ export function RescheduleModal({ item, onClose }: { item: AgendaItem; onClose: 
       } else {
         await updateSession.mutateAsync({ id: item.id, payload: { scheduled_at } });
       }
-      toast.success("Atendimento remarcado. Avise a cliente pelo WhatsApp.");
+      toast.success("Atendimento remarcado. Avise a paciente pelo WhatsApp.");
       onClose();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Não foi possível remarcar.");

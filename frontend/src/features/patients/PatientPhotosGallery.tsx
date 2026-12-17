@@ -12,6 +12,7 @@ import { compressImage } from "./imageUtils";
 import type { PatientPhoto, PhotoType } from "./photosApi";
 import { confirmDialog } from "@/ui/confirmDialog";
 import { escapeToClose, focusModal } from "@/ui/modalA11y";
+import { IconSparkles } from "@/ui/icons";
 
 interface PatientPhotosGalleryProps {
   patientId: string;
@@ -178,7 +179,7 @@ export function PatientPhotosGallery({
             }`}
             onClick={() => setViewMode("grid")}
           >
-            🖼️ Galeria ({photos.length})
+            Galeria ({photos.length})
           </button>
           <button
             type="button"
@@ -187,7 +188,7 @@ export function PatientPhotosGallery({
             }`}
             onClick={() => setViewMode("compare")}
           >
-            ⚖️ Comparador Antes & Depois
+            Comparador Antes & Depois
           </button>
         </div>
 
@@ -223,7 +224,7 @@ export function PatientPhotosGallery({
             className={styles.primaryActionBtn}
             onClick={handleOpenUpload}
           >
-            📷 + Nova Foto
+            + Nova Foto
           </button>
         </div>
       </div>
@@ -233,7 +234,7 @@ export function PatientPhotosGallery({
         <>
           {photos.length === 0 ? (
             <div className={styles.emptyState}>
-              <div className={styles.emptyIcon}>📷</div>
+              <div className={styles.emptyIcon}><IconSparkles width="28" height="28" /></div>
               <h3>Nenhuma foto registrada ainda</h3>
               <p>
                 Acompanhe visualmente a evolução estética de {patientName}.
@@ -280,7 +281,7 @@ export function PatientPhotosGallery({
                     </span>
                     {photo.authorized_social_media && (
                       <span className={styles.badgeLgpd} title="Uso em redes autorizado pela paciente">
-                        ✨ Redes OK
+                        Redes OK
                       </span>
                     )}
                   </div>
@@ -295,7 +296,7 @@ export function PatientPhotosGallery({
                       {photo.caption || <em>Sem legenda</em>}
                     </p>
                     <div className={styles.dateFooter}>
-                      <span>📅 {formatDate(photo.captured_at)}</span>
+                      <span>{formatDate(photo.captured_at)}</span>
                       <button
                         type="button"
                         className={styles.deleteBtn}
@@ -337,7 +338,7 @@ export function PatientPhotosGallery({
             {/* Lado do Antes */}
             <div className={styles.comparatorSide}>
               <div className={styles.sideHeader}>
-                <strong style={{ color: "#3b5846" }}>🔵 PONTO DE PARTIDA (ANTES)</strong>
+                <strong style={{ color: "#3b5846" }}>PONTO DE PARTIDA (ANTES)</strong>
                 <select
                   className={styles.filterSelect}
                   value={selectedBefore?.id || ""}
@@ -377,7 +378,7 @@ export function PatientPhotosGallery({
             {/* Lado do Depois */}
             <div className={styles.comparatorSide}>
               <div className={styles.sideHeader}>
-                <strong style={{ color: "var(--success)" }}>🟢 RESULTADO ALCANÇADO (DEPOIS)</strong>
+                <strong style={{ color: "var(--success)" }}>RESULTADO ALCANÇADO (DEPOIS)</strong>
                 <select
                   className={styles.filterSelect}
                   value={selectedAfter?.id || ""}
@@ -427,7 +428,7 @@ export function PatientPhotosGallery({
             aria-modal="true"
             aria-label="Nova Foto de Evolução"
           >
-            <h2 className={styles.modalTitle}>📷 Registrar Foto de Evolução</h2>
+            <h2 className={styles.modalTitle}>Registrar Foto de Evolução</h2>
 
             <form onSubmit={handleSavePhoto} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
               {/* Seletor de Arquivo ou Câmera */}
@@ -445,7 +446,6 @@ export function PatientPhotosGallery({
                   className={styles.uploadArea}
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <div style={{ fontSize: "2rem" }}>📸</div>
                   <strong>Tirar foto com o celular ou escolher da galeria</strong>
                   <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
                     {isCompressing ? "Processando imagem..." : "Formatos: JPG, PNG, WEBP. Compressão automática."}
@@ -476,9 +476,9 @@ export function PatientPhotosGallery({
                   onChange={(e) => setPhotoType(e.target.value as PhotoType)}
                   required
                 >
-                  <option value="BEFORE">🔵 Antes (Ponto de Partida)</option>
-                  <option value="AFTER">🟢 Depois (Resultado Alcançado)</option>
-                  <option value="GENERAL">⚪ Acompanhamento Geral</option>
+                  <option value="BEFORE">Antes (Ponto de Partida)</option>
+                  <option value="AFTER">Depois (Resultado Alcançado)</option>
+                  <option value="GENERAL">Acompanhamento Geral</option>
                 </select>
               </div>
 
@@ -580,16 +580,16 @@ export function PatientPhotosGallery({
           <div className={styles.lightboxMeta} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ margin: "0 0 4px" }}>
               {lightboxPhoto.photo_type === "BEFORE"
-                ? "🔵 Foto do Antes"
+                ? "Foto do Antes"
                 : lightboxPhoto.photo_type === "AFTER"
-                ? "🟢 Foto do Depois"
-                : "⚪ Acompanhamento Geral"}
+                ? "Foto do Depois"
+                : "Acompanhamento Geral"}
               {lightboxPhoto.procedure_name && ` — ${lightboxPhoto.procedure_name}`}
             </h3>
             {lightboxPhoto.caption && <p style={{ margin: "4px 0" }}>{lightboxPhoto.caption}</p>}
             <p style={{ margin: 0, fontSize: "0.8125rem", opacity: 0.8 }}>
               Registrada em {formatDate(lightboxPhoto.captured_at)}
-              {lightboxPhoto.authorized_social_media && " • ✨ Divulgação autorizada"}
+              {lightboxPhoto.authorized_social_media && " • Divulgação autorizada"}
             </p>
           </div>
         </div>

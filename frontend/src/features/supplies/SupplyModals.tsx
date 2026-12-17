@@ -281,10 +281,10 @@ export function RecordMovementModal({
               value={type}
               onChange={(e) => setType(e.target.value as MovementType)}
             >
-              <option value="ENTRY">➕ Entrada / Compra (Aumenta estoque)</option>
-              <option value="EXIT">➖ Saída / Uso em Atendimento (Reduz estoque)</option>
-              <option value="LOSS">⚠️ Perda / Descarte (Reduz estoque)</option>
-              <option value="ADJUSTMENT">🔄 Ajuste de Balanço (Define saldo exato)</option>
+              <option value="ENTRY">Entrada / Compra (Aumenta estoque)</option>
+              <option value="EXIT">Saída / Uso em Atendimento (Reduz estoque)</option>
+              <option value="LOSS">Perda / Descarte (Reduz estoque)</option>
+              <option value="ADJUSTMENT">Ajuste de Balanço (Define saldo exato)</option>
             </select>
           </div>
 

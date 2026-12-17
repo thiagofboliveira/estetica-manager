@@ -263,7 +263,7 @@ export function TodoQueue({
       ) : items.length > 0 ? (
         <ul className={styles.list}>{visible.map(renderItem)}</ul>
       ) : (
-        !hasError && <p className={styles.muted}>Nada pendente. Bom atendimento! 🎉</p>
+        !hasError && <p className={styles.muted}>Nada pendente. Bom atendimento!</p>
       )}
 
       {!isLoading && items.length > LIMIT && (

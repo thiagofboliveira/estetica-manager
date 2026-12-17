@@ -56,7 +56,7 @@ export function TermsAcceptanceModal() {
             rel="noopener noreferrer"
             className={styles.linkItem}
           >
-            <span>📄 Ler Termos de Uso e Prestação de Serviços</span>
+            <span>Ler Termos de Uso e Prestação de Serviços</span>
             <span>↗</span>
           </a>
           <a
@@ -65,7 +65,7 @@ export function TermsAcceptanceModal() {
             rel="noopener noreferrer"
             className={styles.linkItem}
           >
-            <span>🔒 Ler Política de Privacidade e Contrato LGPD (DPA)</span>
+            <span>Ler Política de Privacidade e Contrato LGPD (DPA)</span>
             <span>↗</span>
           </a>
         </div>

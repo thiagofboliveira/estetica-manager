@@ -47,7 +47,7 @@ export function ProceduresPage() {
             className="button button--secondary tap-target"
             onClick={() => navigate("/simulador")}
           >
-            📊 Simulador de Preço
+            Simulador de Preço
           </button>
           <button className="tap-target" onClick={() => navigate("novo")}>
             + Novo procedimento
@@ -67,7 +67,7 @@ export function ProceduresPage() {
           onClick={() => setIsInvasive((v) => nextTriState(v))}
           aria-pressed={isInvasive !== undefined}
         >
-          ⚠️ Invasivo{isInvasive === true ? ": sim" : isInvasive === false ? ": não" : ""}
+          Invasivo{isInvasive === true ? ": sim" : isInvasive === false ? ": não" : ""}
         </button>
 
         <select
@@ -123,14 +123,14 @@ export function ProceduresPage() {
                           <span className="list__item-title">{p.name}</span>
                           <span className="list__item-badge">
                             {p.type === "PRODUCT"
-                              ? "📦 Produto"
+                              ? "Produto"
                               : p.default_modality === "REMOTE"
-                                ? "💻 Remoto"
-                                : "📍 Presencial"}
+                                ? "Remoto"
+                                : "Presencial"}
                           </span>
-                          {p.is_invasive && <span className="list__item-badge">⚠️ Invasivo</span>}
+                          {p.is_invasive && <span className="list__item-badge">Invasivo</span>}
                           {p.session_plan === "MULTIPLE" && (
-                            <span className="list__item-badge">🔁 Múltiplas sessões</span>
+                            <span className="list__item-badge">Múltiplas sessões</span>
                           )}
                           {p.estimated_cost && Number(p.estimated_cost) >= Number(p.price) && (
                             <span
@@ -138,7 +138,7 @@ export function ProceduresPage() {
                               style={{ background: "#fef2f2", color: "#8f3128", borderColor: "#fecaca" }}
                               title="Custo de insumos igual ou maior que o preço cobrado"
                             >
-                              ⚠️ Margem no vermelho
+                              Margem no vermelho
                             </span>
                           )}
                         </div>

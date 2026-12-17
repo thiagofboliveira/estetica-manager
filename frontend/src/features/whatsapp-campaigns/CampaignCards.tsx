@@ -9,13 +9,13 @@ export function BirthdayCard({ item }: { item: PatientBirthday }) {
         <div className={styles.cardPatientInfo}>
           <h3 className={styles.patientName}>{item.patient_name}</h3>
           <span className={styles.patientMeta}>
-            🎂 {item.formatted_date}
+            {item.formatted_date}
             {item.patient_phone ? ` • ${item.patient_phone}` : " • Sem telefone"}
           </span>
         </div>
 
         <span className={`${styles.badge} ${item.is_today ? styles.badgeToday : styles.badgeUpcoming}`}>
-          {item.is_today ? "🎉 É HOJE!" : `Em ${item.days_until} dia(s)`}
+          {item.is_today ? "É HOJE!" : `Em ${item.days_until} dia(s)`}
         </span>
       </div>
 
@@ -41,7 +41,7 @@ export function BirthdayCard({ item }: { item: PatientBirthday }) {
           className={styles.wppButtonDisabled}
           title={
             item.patient_phone
-              ? "A cliente não autorizou contato por WhatsApp"
+              ? "A paciente não autorizou contato por WhatsApp"
               : "Cadastre o telefone no prontuário para habilitar o WhatsApp"
           }
         >

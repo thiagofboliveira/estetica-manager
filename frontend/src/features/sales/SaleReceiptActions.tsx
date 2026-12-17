@@ -58,7 +58,7 @@ export function SaleReceiptActions({ saleId }: { saleId: string }) {
             className="button tap-target"
             onClick={() => void copy(r.pix_payload!, "Pix copia e cola copiado!")}
           >
-            📋 Copiar Pix copia e cola
+            Copiar Pix copia e cola
           </button>
           {chargeUrl ? (
             <a className="button button--secondary tap-target" href={chargeUrl} target="_blank" rel="noreferrer">
@@ -92,7 +92,7 @@ export function SaleReceiptActions({ saleId }: { saleId: string }) {
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {receiptUrl ? (
           <a className="button button--ghost tap-target" href={receiptUrl} target="_blank" rel="noreferrer">
-            🧾 Enviar recibo no WhatsApp
+            Enviar recibo no WhatsApp
           </a>
         ) : (
           <button
@@ -100,7 +100,7 @@ export function SaleReceiptActions({ saleId }: { saleId: string }) {
             className="button button--ghost tap-target"
             onClick={() => void copy(r.receipt_message, "Recibo copiado!")}
           >
-            🧾 Copiar recibo
+            Copiar recibo
           </button>
         )}
       </div>

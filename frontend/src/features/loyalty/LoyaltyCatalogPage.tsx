@@ -3,6 +3,7 @@ import { LoyaltyRewardsManager } from "./LoyaltyRewardsManager";
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import styles from "./LoyaltyCatalogPage.module.css";
+import { IconTag, IconCrown, IconGift } from "@/ui/icons";
 
 export function LoyaltyCatalogPage() {
   const { data: overview } = useLoyaltyOverview();
@@ -26,7 +27,7 @@ export function LoyaltyCatalogPage() {
           <h1>Clube VIP &amp; Catálogo de Recompensas</h1>
           <p className={styles.subtitle}>
             Gerencie seu catálogo de benefícios resgatáveis por pontos, acompanhe a circulação de
-            pontos e estimule a fidelização e indicações das suas clientes.
+            pontos e estimule a fidelização e indicações das suas pacientes.
           </p>
         </div>
       </header>
@@ -36,7 +37,7 @@ export function LoyaltyCatalogPage() {
         <div className={styles.statCard}>
           <div className={styles.statHeader}>
             <span className={styles.statLabel}>Pontos em Circulação</span>
-            <span className={styles.statIcon}>⭐</span>
+            <span className={styles.statIcon}><IconTag width="18" height="18" /></span>
           </div>
           <div className={styles.statValue}>{totalPoints.toLocaleString("pt-BR")} pts</div>
           <span className={styles.statHint}>
@@ -47,25 +48,25 @@ export function LoyaltyCatalogPage() {
         <div className={styles.statCard}>
           <div className={styles.statHeader}>
             <span className={styles.statLabel}>Membros no Clube VIP</span>
-            <span className={styles.statIcon}>👑</span>
+            <span className={styles.statIcon}><IconCrown width="18" height="18" /></span>
           </div>
-          <div className={styles.statValue}>{totalMembers} clientes</div>
+          <div className={styles.statValue}>{totalMembers} pacientes</div>
           <div className={styles.tiersList}>
-            <span className={styles.tierTag}>🥉 {overview?.tier_counts?.BRONZE ?? 0}</span>
-            <span className={styles.tierTag}>🥈 {overview?.tier_counts?.SILVER ?? 0}</span>
-            <span className={styles.tierTag}>🥇 {overview?.tier_counts?.GOLD ?? 0}</span>
-            <span className={styles.tierTag}>💎 {overview?.tier_counts?.DIAMOND ?? 0}</span>
+            <span className={styles.tierTag}>Bronze {overview?.tier_counts?.BRONZE ?? 0}</span>
+            <span className={styles.tierTag}>Prata {overview?.tier_counts?.SILVER ?? 0}</span>
+            <span className={styles.tierTag}>Ouro {overview?.tier_counts?.GOLD ?? 0}</span>
+            <span className={styles.tierTag}>Diamante {overview?.tier_counts?.DIAMOND ?? 0}</span>
           </div>
         </div>
 
         <div className={styles.statCard}>
           <div className={styles.statHeader}>
             <span className={styles.statLabel}>Traga uma Amiga</span>
-            <span className={styles.statIcon}>👭</span>
+            <span className={styles.statIcon}><IconGift width="18" height="18" /></span>
           </div>
           <div className={styles.statValue}>{convertedReferrals} convertidas</div>
           <span className={styles.statHint}>
-            de {totalReferrals} amigas indicadas pelas clientes
+            de {totalReferrals} amigas indicadas pelas pacientes
           </span>
         </div>
       </section>

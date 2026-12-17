@@ -81,7 +81,7 @@ export function TemplateFormModal({
             <input
               type="text"
               className={styles.formInput}
-              placeholder="Ex: 💎 Exclusivo Clube VIP Diamante"
+              placeholder="Ex: Exclusivo Clube VIP Diamante"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -95,12 +95,12 @@ export function TemplateFormModal({
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
-              <option value="promos">🔥 Promoção / Lançamento</option>
-              <option value="retencao">🎯 Retenção / Manutenção</option>
-              <option value="reengajamento">❄️ Reengajamento (Clientes Sumidas)</option>
-              <option value="aniversario">🎂 Aniversariantes</option>
-              <option value="indica">🎁 Indicação ("Traga uma Amiga")</option>
-              <option value="fidelidade">🏆 Clube VIP & Fidelidade</option>
+              <option value="promos">Promoção / Lançamento</option>
+              <option value="retencao">Retenção / Manutenção</option>
+              <option value="reengajamento">Reengajamento (pacientes inativas)</option>
+              <option value="aniversario">Aniversariantes</option>
+              <option value="indica">Indicação ("Traga uma Amiga")</option>
+              <option value="fidelidade">Clube VIP & Fidelidade</option>
             </select>
           </div>
 
@@ -109,7 +109,7 @@ export function TemplateFormModal({
             <input
               type="text"
               className={styles.formInput}
-              placeholder="Ex: Disparo exclusivo para clientes VIP com saldo de pontos alto"
+              placeholder="Ex: Disparo exclusivo para pacientes VIP com saldo de pontos alto"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />

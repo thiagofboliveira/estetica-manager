@@ -1,10 +1,10 @@
 /** RR-01: as filas da tela de Relacionamento e o `?fila=` da URL. */
 export const QUEUES = [
-  { id: "retorno", label: "Retorno", emoji: "🎯" },
-  { id: "aniversarios", label: "Aniversários", emoji: "🎂" },
-  { id: "inativas", label: "Clientes paradas", emoji: "💤" },
-  { id: "pacotes", label: "Pacotes sem horário", emoji: "📦" },
-  { id: "modelos", label: "Modelos de mensagem", emoji: "📢" },
+  { id: "retorno", label: "Retorno" },
+  { id: "aniversarios", label: "Aniversários" },
+  { id: "inativas", label: "Pacientes inativas" },
+  { id: "pacotes", label: "Pacotes sem horário" },
+  { id: "modelos", label: "Modelos de mensagem" },
 ] as const;
 
 export type QueueId = (typeof QUEUES)[number]["id"];

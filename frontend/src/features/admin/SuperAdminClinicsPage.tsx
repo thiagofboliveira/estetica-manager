@@ -264,7 +264,7 @@ export function SuperAdminClinicsPage() {
                               onClick={() => handleImpersonateClinic(c)}
                               title={`Visualizar sistema como gerente de ${c.name}`}
                             >
-                              {impersonatingId === c.id ? "Entrando…" : "👁 Entrar como"}
+                              {impersonatingId === c.id ? "Entrando…" : "Entrar como"}
                             </button>
                           )}
                         </div>
@@ -323,7 +323,7 @@ export function SuperAdminClinicsPage() {
                         onClick={() => handleImpersonateClinic(c)}
                         title={`Visualizar sistema como gerente de ${c.name}`}
                       >
-                        {impersonatingId === c.id ? "Entrando…" : "👁 Entrar como"}
+                        {impersonatingId === c.id ? "Entrando…" : "Entrar como"}
                       </button>
                     )}
                   </div>

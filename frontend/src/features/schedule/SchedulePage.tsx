@@ -32,7 +32,7 @@ export function SchedulePage() {
       <header className="page__header">
         <h1 className="page__title">Horários e folgas</h1>
         <p className="page__subtitle">
-          Define quando você atende. O link público e o Modo Ocupado só oferecem horários dentro disso.
+          Define quando você atende. O link público e a tela de horários livres só oferecem horários dentro disso.
         </p>
         <Link to="/agenda" className="button button--ghost tap-target">
           ← Voltar à agenda

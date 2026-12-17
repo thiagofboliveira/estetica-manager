@@ -49,7 +49,7 @@ export function LossAlertsCard() {
           >
             <strong>{a.procedure_name}</strong>
             <span style={{ marginLeft: "8px", fontSize: "0.8rem", fontWeight: 600 }}>
-              {a.kind === "loss" ? "⚠ Prejuízo" : "↓ Margem baixa"}
+              {a.kind === "loss" ? "Prejuízo" : "↓ Margem baixa"}
             </span>
             <div style={{ fontSize: "0.85rem", color: "#475569", marginTop: "2px" }}>
               Lucro {formatBRL(money(a.net_profit))} sobre {formatBRL(money(a.gross_revenue))} faturados

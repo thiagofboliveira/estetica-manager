@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useDashboard, useProcedureRanking } from "./hooks";
-import { useUpdateFinancialSettings } from "@/features/settings/hooks";
+import { GoalSuggestionChips } from "@/features/settings/GoalSuggestionChips";
+import { useGoalSuggestion, useUpdateFinancialSettings } from "@/features/settings/hooks";
 import { formatBRL } from "@/lib/money/format";
-import { money } from "@/lib/money/money";
+import { cmp, money, mulQty, percentOf, sub, ZERO } from "@/lib/money/money";
 import { toast } from "@/ui/ToastContext";
 import {
   IconSparkles,
@@ -27,21 +28,17 @@ export function MonthlyAchievementsCard({
   const [showShareModal, setShowShareModal] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Gamificação: Estado de edição da Meta
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [goalInput, setGoalInput] = useState("");
 
   const updateSettingsMutation = useUpdateFinancialSettings();
+  const suggestionQuery = useGoalSuggestion();
 
-  // O Início já carregou este mesmo dashboard antes de montar o cartão: reaproveita.
-  const dashboardQuery = useDashboard(
-    {
-      period,
-      scope,
-      professional_id: professionalId,
-    },
-    { reuseLoaded: true },
-  );
+  const dashboardQuery = useDashboard({
+    period,
+    scope,
+    professional_id: professionalId,
+  });
 
   const rankingQuery = useProcedureRanking({
     period,
@@ -65,7 +62,7 @@ export function MonthlyAchievementsCard({
 
   const isBreakevenAchieved =
     data.breakeven_remaining_amount != null
-      ? !(Number(data.breakeven_remaining_amount) > 0)
+      ? cmp(money(data.breakeven_remaining_amount), ZERO) <= 0
       : null;
 
   const isBreakevenBeaten = Boolean(data.breakeven_beaten);
@@ -76,37 +73,44 @@ export function MonthlyAchievementsCard({
       })
     : null;
 
-  // Gamificação: Metas Financeiras
-  const hasGoal = data.monthly_revenue_goal != null && Number(data.monthly_revenue_goal) > 0;
-  const goalAmount = hasGoal ? Number(data.monthly_revenue_goal) : 0;
-  const grossRevenueNum = Number(data.gross_revenue) || 0;
-  const goalPercent = hasGoal ? Math.min(100, Math.round((grossRevenueNum / goalAmount) * 100)) : 0;
-  const isGoalBeaten = hasGoal && grossRevenueNum >= goalAmount;
-  const remainingToGoal = hasGoal ? Math.max(0, goalAmount - grossRevenueNum) : 0;
+  // Meta do mês: tudo em Money (I1), nada de Number() em R$.
+  const goal = data.monthly_revenue_goal ? money(data.monthly_revenue_goal) : null;
+  const hasGoal = goal != null && cmp(goal, ZERO) > 0;
+  const revenue = money(data.gross_revenue);
+  const goalPercent = goal && hasGoal ? Math.min(100, percentOf(revenue, goal)) : 0;
+  const isGoalBeaten = goal != null && hasGoal && cmp(revenue, goal) >= 0;
+  const remainingToGoal = goal && hasGoal && !isGoalBeaten ? sub(goal, revenue) : ZERO;
+
+  // RN-04: a meta sugerida pelo histórico real (média dos meses fechados + 10%).
+  const suggestion = suggestionQuery.data;
+  const suggestedGoal = suggestion?.suggested_goal ? money(suggestion.suggested_goal) : null;
+  // Meta acima de 1,5x a sugestão (2·meta > 3·sugestão) desanima mais do que puxa.
+  const goalOutOfReach =
+    goal != null && hasGoal && suggestedGoal != null && cmp(mulQty(goal, 2), mulQty(suggestedGoal, 3)) > 0;
 
   const handleStartEditGoal = () => {
-    setGoalInput(data.monthly_revenue_goal ? String(Number(data.monthly_revenue_goal)) : "");
+    setGoalInput(goal ?? "");
     setIsEditingGoal(true);
   };
 
-  const handleSaveGoal = async () => {
+  const saveGoal = async (raw: string) => {
     try {
-      const cleanVal = goalInput.trim() ? goalInput.replace(/[^\d.,]/g, "").replace(",", ".") : null;
+      const cleanVal = raw.trim() ? raw.replace(/[^\d.,]/g, "").replace(",", ".") : null;
       await updateSettingsMutation.mutateAsync({
         monthly_revenue_goal: cleanVal,
       });
-      toast.success("Meta financeira mensal atualizada!");
+      toast.success("Meta do mês atualizada.");
       setIsEditingGoal(false);
       dashboardQuery.refetch();
     } catch {
-      toast.error("Erro ao salvar a meta.");
+      toast.error("Não consegui salvar a meta. Tente de novo.");
     }
   };
 
-  const periodLabel = period === "this_month" ? "Deste Mês" : "Do Mês Anterior";
+  const periodLabel = period === "this_month" ? "deste mês" : "do mês anterior";
 
   const motivationalMessage = isGoalBeaten
-    ? `Incrível! 🏆 Você já atingiu 100% da sua meta de faturamento e colocou ${formatBRL(
+    ? `Você já atingiu 100% da sua meta de faturamento e colocou ${formatBRL(
         money(netProfitInPocket)
       )} líquidos no bolso!`
     : isBreakevenAchieved
@@ -127,7 +131,7 @@ export function MonthlyAchievementsCard({
 💵 *Lucro Real no Bolso:* ${formatBRL(money(netProfitInPocket))}
 ${
   hasGoal
-    ? `🎯 *Meta do Mês:* ${formatBRL(money(String(goalAmount)))} (${goalPercent}% batida ${isGoalBeaten ? "🏆" : ""})\n`
+    ? `🎯 *Meta do Mês:* ${formatBRL(goal!)} (${goalPercent}% batida ${isGoalBeaten ? "🏆" : ""})\n`
     : ""
 }🎯 *Ponto de Equilíbrio:* ${
     isBreakevenAchieved
@@ -136,20 +140,20 @@ ${
       ? `Faltam ${formatBRL(money(data.breakeven_remaining_amount))}`
       : "Em dia"
   }
-💆‍♀️ *Atendimentos:* ${data.session_count} clientes atendidas
+💆‍♀️ *Atendimentos:* ${data.session_count} pacientes atendidas
 ${
   championProcedure
     ? `⭐ *Procedimento Campeão:* ${championProcedure.procedure_name} (${championProcedure.session_count} sessões)`
     : ""
 }
 ━━━━━━━━━━━━━━━━━━━━
-🚀 Gestão inteligente com Estética Manager`;
+🚀 Gestão inteligente com Lumina Manager`;
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(shareText);
       setCopied(true);
-      toast.success("Resumo copiado para o clipboard!");
+      toast.success("Resumo copiado.");
       setTimeout(() => setCopied(false), 2500);
     } catch {
       // fallback
@@ -163,7 +167,7 @@ ${
       <div className={styles.topBar}>
         <div className={styles.badge}>
           <IconSparkles width="14" height="14" />
-          <span>Seu Mês no Bolso</span>
+          <span>Seu mês</span>
         </div>
 
         <div className={styles.periodToggle}>
@@ -174,7 +178,7 @@ ${
             }`}
             onClick={() => setPeriod("this_month")}
           >
-            Mês Atual
+            Mês atual
           </button>
           <button
             type="button"
@@ -183,13 +187,13 @@ ${
             }`}
             onClick={() => setPeriod("last_month")}
           >
-            Mês Anterior
+            Mês anterior
           </button>
         </div>
       </div>
 
       <div className={styles.headerText}>
-        <h3 className={styles.title}>Conquistas & Lucro Real {periodLabel}</h3>
+        <h3 className={styles.title}>Lucro real {periodLabel}</h3>
         {/* No mês atual a faixa de lucro do Início já diz estes números */}
         {period === "last_month" && <p className={styles.motivationalText}>{motivationalMessage}</p>}
       </div>
@@ -202,7 +206,7 @@ ${
           </div>
           <div className={styles.breakevenTextGroup}>
             <h4 className={styles.breakevenTitle}>
-              Ponto de Equilíbrio Conquistado{breakevenDateFormatted ? ` no dia ${breakevenDateFormatted}` : ""}!
+              Ponto de equilíbrio atingido{breakevenDateFormatted ? ` no dia ${breakevenDateFormatted}` : ""}!
             </h4>
             <p className={styles.breakevenSubtitle}>
               Todas as contas e custos fixos já foram 100% cobertos neste mês. A partir de agora, cada novo atendimento é lucro limpo no seu bolso.
@@ -215,10 +219,10 @@ ${
       <div className={styles.goalSection}>
         <div className={styles.goalHeader}>
           <div className={styles.goalTitleGroup}>
-            <h4 className={styles.goalTitle}>Meta de Faturamento Mensal</h4>
+            <h4 className={styles.goalTitle}>Meta do mês</h4>
             {hasGoal && (
               <span className={`${styles.goalBadge} ${isGoalBeaten ? styles.goalBadgeBeaten : ""}`}>
-                {isGoalBeaten ? "Meta batida" : `${goalPercent}% Atingido`}
+                {isGoalBeaten ? "Meta batida" : `${goalPercent}% atingido`}
               </span>
             )}
           </div>
@@ -230,7 +234,7 @@ ${
               onClick={handleStartEditGoal}
             >
               <IconEdit width="13" height="13" />
-              <span>{hasGoal ? "Alterar Meta" : "Definir Meta"}</span>
+              <span>{hasGoal ? "Alterar meta" : "Definir meta"}</span>
             </button>
           )}
         </div>
@@ -250,10 +254,10 @@ ${
             <button
               type="button"
               className={styles.goalSaveBtn}
-              onClick={handleSaveGoal}
+              onClick={() => void saveGoal(goalInput)}
               disabled={updateSettingsMutation.isPending}
             >
-              {updateSettingsMutation.isPending ? "Salvando..." : "Salvar Meta"}
+              {updateSettingsMutation.isPending ? "Salvando…" : "Salvar meta"}
             </button>
             <button
               type="button"
@@ -262,8 +266,9 @@ ${
             >
               Cancelar
             </button>
+            <GoalSuggestionChips onPick={(v) => setGoalInput(v)} />
           </div>
-        ) : hasGoal ? (
+        ) : hasGoal && goal ? (
           <>
             <div className={styles.progressBarContainer}>
               <div
@@ -277,34 +282,40 @@ ${
               <span>25%</span>
               <span>50%</span>
               <span>75%</span>
-              <span>100% 🏁</span>
+              <span>100%</span>
             </div>
 
             <div className={styles.goalSummaryRow}>
               <span>
-                <strong>Faturado:</strong> {formatBRL(money(data.gross_revenue))} de{" "}
-                <strong>{formatBRL(money(String(goalAmount)))}</strong>
+                <strong>Faturado:</strong> {formatBRL(revenue)} de{" "}
+                <strong>{formatBRL(goal)}</strong>
               </span>
               <span>
                 {isGoalBeaten
-                  ? "✨ Parabéns pelo resultado extraordinário!"
-                  : `Faltam ${formatBRL(money(String(remainingToGoal)))} para a meta`}
+                  ? "Meta do mês alcançada."
+                  : `Faltam ${formatBRL(remainingToGoal)} para a meta`}
               </span>
             </div>
+
+            {goalOutOfReach && suggestedGoal && suggestion?.average_revenue && period === "this_month" && (
+              <div className={styles.goalHint}>
+                <span>
+                  Seu faturamento médio recente é {formatBRL(money(suggestion.average_revenue))}. Uma meta de{" "}
+                  {formatBRL(suggestedGoal)} é desafiadora e alcançável.
+                </span>
+                <button
+                  type="button"
+                  className={styles.goalEditBtn}
+                  onClick={() => void saveGoal(suggestedGoal)}
+                  disabled={updateSettingsMutation.isPending}
+                >
+                  Usar {formatBRL(suggestedGoal)}
+                </button>
+              </div>
+            )}
           </>
         ) : (
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
-            <span style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
-              Defina sua meta mensal para acompanhar o termômetro de conquista da clínica.
-            </span>
-            <button
-              type="button"
-              className={styles.goalSaveBtn}
-              onClick={handleStartEditGoal}
-            >
-              + Definir Meta
-            </button>
-          </div>
+          <GoalSuggestionChips onPick={(v) => void saveGoal(v)} />
         )}
       </div>
 
@@ -312,7 +323,7 @@ ${
         {period === "last_month" && (
           <>
             <div className={styles.metricBox}>
-              <span className={styles.metricLabel}>Faturamento Bruto</span>
+              <span className={styles.metricLabel}>Faturamento bruto</span>
               <span className={styles.metricValue}>
                 {formatBRL(money(data.gross_revenue))}
               </span>
@@ -322,7 +333,7 @@ ${
             </div>
 
             <div className={styles.metricBox}>
-              <span className={styles.metricLabel}>Lucro Limpo no Bolso</span>
+              <span className={styles.metricLabel}>Lucro real</span>
               <span className={`${styles.metricValue} ${styles.metricValueHighlight}`}>
                 {formatBRL(money(netProfitInPocket))}
               </span>
@@ -332,7 +343,7 @@ ${
             </div>
 
             <div className={styles.metricBox}>
-              <span className={styles.metricLabel}>Custos Fixos & Breakeven</span>
+              <span className={styles.metricLabel}>Despesas fixas</span>
               <span className={styles.metricValue} style={{ fontSize: "15px" }}>
                 {isBreakevenAchieved
                   ? "100% cobertos"
@@ -351,7 +362,7 @@ ${
 
         {championProcedure && (
           <div className={styles.metricBox}>
-            <span className={styles.metricLabel}>Procedimento Campeão</span>
+            <span className={styles.metricLabel}>Procedimento que mais vendeu</span>
             <span className={styles.metricValue} style={{ fontSize: "14px" }}>
               {championProcedure.procedure_name}
             </span>
@@ -370,7 +381,7 @@ ${
           onClick={() => setShowShareModal(true)}
         >
           <IconSparkles width="14" height="14" />
-          <span>Ver Resumo de Compartilhamento</span>
+          <span>Compartilhar resumo</span>
         </button>
       </div>
 
@@ -379,7 +390,7 @@ ${
           <div className={styles.modalBox}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h4 style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>
-                Resumo Conquistas {periodLabel}
+                Resumo {periodLabel}
               </h4>
               <button
                 type="button"
@@ -401,7 +412,7 @@ ${
                 onClick={handleCopy}
               >
                 {copied ? <IconCheck width="14" height="14" color="#4a6b57" /> : <IconCopy width="14" height="14" />}
-                <span>{copied ? "Copiado!" : "Copiar Texto"}</span>
+                <span>{copied ? "Copiado!" : "Copiar texto"}</span>
               </button>
               <a
                 href={whatsappUrl}

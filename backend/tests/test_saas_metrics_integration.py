@@ -184,7 +184,20 @@ def test_acao_que_muda_dado_sob_impersonacao_e_auditada(client, clinics):
     assert a["method"] == "POST"
     assert a["path"] == "/api/v1/patients"  # sem query string
     assert a["status_code"] == 201
-    assert set(a) == {"id", "actor_id", "target_id", "method", "path", "status_code", "created_at"}
+    assert set(a) == {
+        "id",
+        "actor_id",
+        "actor_name",
+        "target_id",
+        "target_name",
+        "method",
+        "path",
+        "status_code",
+        "created_at",
+    }
+    # Nomes para a tela montar "Fulano, como Ciclana, cadastrou uma paciente".
+    assert a["target_name"] == "Prof SaaS"
+    assert isinstance(a["actor_name"], str) and a["actor_name"]
     assert seg not in resp.text and "segredo123" not in resp.text  # sem corpo nem query
 
     page = client.get("/api/v1/super-admin/impersonation-actions?limit=1", headers=h).json()

@@ -78,7 +78,7 @@ export function NewBookingModal({ onClose, initialDateTime, patientNameHint, not
       return;
     }
     if (!isNewContact && !patient) {
-      setContactError("Escolha a cliente ou cadastre um contato novo.");
+      setContactError("Escolha a paciente ou cadastre um contato novo.");
       return;
     }
 
@@ -118,7 +118,7 @@ export function NewBookingModal({ onClose, initialDateTime, patientNameHint, not
 
         <form onSubmit={submit} className="form">
           <div className="form__field">
-            <span>Cliente *</span>
+            <span>Paciente *</span>
             {isNewContact ? (
               <>
                 <input
@@ -143,7 +143,7 @@ export function NewBookingModal({ onClose, initialDateTime, patientNameHint, not
                     setContactError(null);
                   }}
                 >
-                  Buscar entre as clientes cadastradas
+                  Buscar entre as pacientes cadastradas
                 </button>
               </>
             ) : (
@@ -210,7 +210,7 @@ export function NewBookingModal({ onClose, initialDateTime, patientNameHint, not
 
           <label className="radio-label" style={{ minHeight: 48 }}>
             <input type="checkbox" {...register("remote")} />
-            <span>💻 Atendimento remoto (videochamada)</span>
+            <span>Atendimento remoto (videochamada)</span>
           </label>
 
           <label className="form__field">

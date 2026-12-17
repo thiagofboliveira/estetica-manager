@@ -110,7 +110,7 @@ export function FinancialSettingsForm({ initial }: Props) {
         }}>
           <div>
             <strong style={{ fontSize: "0.85rem", color: "#8a5a14", display: "block" }}>
-              💡 Não tem certeza das suas taxas ou modelo agora?
+              Não tem certeza das suas taxas ou modelo agora?
             </strong>
             <span style={{ fontSize: "0.78rem", color: "#78350f" }}>
               Preencha com os padrões médios de mercado (consultório próprio, Pix 0%, Débito 1.99%) e ajuste quando quiser.

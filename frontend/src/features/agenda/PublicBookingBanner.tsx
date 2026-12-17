@@ -4,6 +4,7 @@ import { compressImage } from "@/features/patients/imageUtils";
 import { toast } from "@/ui/ToastContext";
 import { normalizeInstagramHandle } from "@/features/public-booking/profileLinks";
 import styles from "./PublicBookingBanner.module.css";
+import { IconCalendar } from "@/ui/icons";
 
 export function PublicBookingBanner() {
   const { user, updatePublicProfile } = useAuth();
@@ -124,7 +125,7 @@ export function PublicBookingBanner() {
     <>
       <div className={styles.banner}>
         <div className={styles.info}>
-          <div className={styles.icon}>🔗</div>
+          <div className={styles.icon}><IconCalendar width="20" height="20" /></div>
           <div className={styles.textGroup}>
             <span className={styles.title}>Seu Link de Agendamento (Bio & WhatsApp)</span>
             <span className={styles.linkPreview}>{publicUrl}</span>
