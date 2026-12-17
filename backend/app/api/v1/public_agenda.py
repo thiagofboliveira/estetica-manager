@@ -196,6 +196,29 @@ def _build_agenda_service(session, professional_id: UUID) -> AgendaService:
     )
 
 
+PUBLIC_BOOKING_CLOSED_DETAIL = (
+    "A agenda online desta profissional ainda não está aberta. "
+    "Para marcar, entre em contato direto com a profissional."
+)
+
+
+def public_booking_open(session, prof_id: UUID) -> bool:
+    """O link público só aceita reservas depois que a profissional salva o horário.
+
+    Sem horário salvo, a grade cairia na janela padrão em todos os dias, domingo
+    incluído, e a paciente marcaria num dia sem atendimento.
+    """
+    return bool(WorkDayRepository(session, prof_id).list_all())
+
+
+def _ensure_booking_open(session, prof_id: UUID) -> None:
+    if not public_booking_open(session, prof_id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=PUBLIC_BOOKING_CLOSED_DETAIL,
+        )
+
+
 def _ensure_slot_available(
     session,
     prof_id: UUID,
@@ -273,6 +296,7 @@ def get_public_agenda_profile(
             address=prof.address if prof else None,
             clinic_name=clinic_name,
             procedures=proc_out,
+            booking_open=public_booking_open(session, prof_id),
         )
 
 
@@ -291,6 +315,8 @@ def get_public_slots(
         tz_name = prof.timezone if prof and prof.timezone else "America/Sao_Paulo"
         # I4: "hoje" é o dia da profissional, não o do servidor.
         if target_date < today_in_timezone(tz_name):
+            return []
+        if not public_booking_open(session, prof_id):
             return []
         agenda_svc = _build_agenda_service(session, prof_id)
         slots, _ = agenda_svc.get_free_slots(target_date, procedure_id=procedure_id)
@@ -348,6 +374,7 @@ def create_public_booking(
             select(Professional.id).where(Professional.id == prof_id).with_for_update()
         )
 
+        _ensure_booking_open(session, prof_id)
         _ensure_slot_available(session, prof_id, scheduled_utc, tz, procedure_id=proc.id)
 
         booking_svc = _build_booking_service(session, prof_id)
@@ -471,6 +498,7 @@ def reschedule_public_booking(
 
             new_time_utc = _normalize_to_utc(body.scheduled_at, tz) if body.scheduled_at else None
             if new_time_utc is not None:
+                _ensure_booking_open(session, prof_id)
                 current = booking_svc._bookings.get_by_id(booking_id)
                 _ensure_slot_available(
                     session,

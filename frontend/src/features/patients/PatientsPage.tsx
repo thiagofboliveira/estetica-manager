@@ -8,6 +8,8 @@ import type { Gender } from "./api";
 import { useDuplicateGroups, usePatientsPage } from "./hooks";
 import { usePageParam } from "@/lib/hooks/usePageParam";
 import { Pagination } from "@/ui/Pagination";
+import { isClinicAdmin } from "@/features/clinic-management/useClinicScope";
+import { useAuth } from "@/lib/auth/AuthContext";
 
 const PAGE_SIZE = 20;
 
@@ -60,6 +62,7 @@ export function PatientsPage() {
   );
   const navigate = useNavigate();
   const duplicates = useDuplicateGroups();
+  const { user } = useAuth();
 
   return (
     <div className="page">
@@ -74,6 +77,13 @@ export function PatientsPage() {
           </button>
         </div>
       </header>
+
+      {/* Início e Agenda podem mostrar a clínica inteira; o cadastro de pacientes é de cada conta. */}
+      {isClinicAdmin(user) && (
+        <p style={{ margin: "0 0 12px", fontSize: 13.5, color: "var(--text-muted)" }}>
+          Pacientes da sua conta. As de outras profissionais da clínica ficam na conta de cada uma.
+        </p>
+      )}
 
       {duplicates.data && duplicates.data.length > 0 && (
         <p

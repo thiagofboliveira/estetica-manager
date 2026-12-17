@@ -55,3 +55,6 @@ known-first-party = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "trava_link_sem_horario: mantém a regra real do link público fechado sem horário salvo",
+]

@@ -1,4 +1,6 @@
 import { useNavigate } from "react-router-dom";
+import { isClinicAdmin } from "@/features/clinic-management/useClinicScope";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { confirmDialog } from "@/ui/confirmDialog";
 import { toast } from "@/ui/ToastContext";
 import { IconAlertTriangle, IconCheck } from "@/ui/icons";
@@ -22,6 +24,7 @@ const when = (iso: string) =>
  */
 export function AwaitingOutcomeAlert() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { data } = useAwaitingOutcome();
   const updateSession = useScheduleSession();
   const updateBooking = useUpdateBooking();
@@ -54,7 +57,9 @@ export function AwaitingOutcomeAlert() {
         </div>
         <div>
           <strong>
-            {items.length} atendimento{items.length === 1 ? "" : "s"} sem desfecho
+            {items.length} atendimento{items.length === 1 ? "" : "s"}
+            {/* Na visão da clínica a lista abaixo é de todas; este aviso é só da conta dela. */}
+            {isClinicAdmin(user) ? (items.length === 1 ? " seu" : " seus") : ""} sem desfecho
           </strong>
           <div style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
             Diga o que aconteceu. Concluir um atendimento vendido gera o retorno da paciente; reserva sem
