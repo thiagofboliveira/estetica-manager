@@ -51,7 +51,7 @@ export function BotoxVialCard() {
           </div>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-              <h2 className={styles.title}>Estoque & Insumos Críticos</h2>
+              <h2 className={styles.title}>Insumos que pedem atenção</h2>
               {isDanger && (
                 <span className={`${styles.badge} ${styles.badgeDanger}`}>
                   {criticalVials.length} frasco(s) crítico(s)

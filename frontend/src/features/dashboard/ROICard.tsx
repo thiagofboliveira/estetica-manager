@@ -67,10 +67,10 @@ export function ROICard({ params }: Props) {
               cálculo estimado
             </span>
           )}
-          {roi.roi_ratio && (
+          {hasData && roi.roi_ratio && (
             <div className={styles.ratioBadge}>
               <IconSparkles width="14" height="14" />
-              <span>ROI: {roi.roi_ratio} sobre a mensalidade</span>
+              <span>ROI: {roi.roi_ratio.replace(".", ",")} sobre a mensalidade</span>
             </div>
           )}
         </div>
@@ -92,7 +92,7 @@ export function ROICard({ params }: Props) {
         <div className={styles.emptyState}>
           <p className={styles.emptyText}>Nenhuma venda de paciente contatada pelo sistema neste período ainda.</p>
           <Link to="/relacionamento?fila=retorno" className={styles.link}>
-            <span>Acessar "Quem chamar hoje" para iniciar disparos</span>
+            <span>Ver quem chamar hoje</span>
             <IconArrowRight width="14" height="14" />
           </Link>
         </div>

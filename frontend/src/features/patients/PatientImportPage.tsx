@@ -128,7 +128,7 @@ export function PatientImportPage() {
             <IconUsers width="20" height="20" />
           </div>
           <div>
-            <h1 className={styles.title}>Importação em Lote de Pacientes</h1>
+            <h1 className={styles.title}>Importar pacientes</h1>
             <p className={styles.subtitle}>Cole sua listagem do WhatsApp ou Excel (Nome e Telefone) para popular a base em segundos.</p>
           </div>
         </div>

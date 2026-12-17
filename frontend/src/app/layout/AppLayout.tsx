@@ -88,13 +88,16 @@ export function AppLayout() {
           <div className={styles.sidebarFooterInfo}>
             <span className={styles.sidebarFooterName}>{user?.name ?? "Usuária"}</span>
             <span className={styles.sidebarFooterClinic}>{user?.clinic_name || "Clínica Principal"}</span>
-            <Link
-              to="/assinatura"
-              className={styles.sidebarFooterPlan}
-              onClick={() => setDrawerOpen(false)}
-            >
-              Planos & Assinatura
-            </Link>
+            {/* A conta da plataforma não assina: o checkout dela daria erro. */}
+            {user?.role !== "superadmin" && (
+              <Link
+                to="/assinatura"
+                className={styles.sidebarFooterPlan}
+                onClick={() => setDrawerOpen(false)}
+              >
+                Planos e assinatura
+              </Link>
+            )}
           </div>
           <button
             type="button"

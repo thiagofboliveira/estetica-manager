@@ -80,7 +80,7 @@ export function EstoquePage() {
       <div className={styles.page}>
         <header className={styles.header}>
           <div className={styles.titleArea}>
-            <h1 className={styles.title}>Estoque & Insumos da Clínica</h1>
+            <h1 className={styles.title}>Estoque e insumos</h1>
           </div>
         </header>
         <p style={{ color: "var(--text-muted, #766d62)" }}>Carregando dados de estoque...</p>
@@ -93,7 +93,7 @@ export function EstoquePage() {
       {/* Header Superior */}
       <header className={styles.header}>
         <div className={styles.titleArea}>
-          <h1 className={styles.title}>Estoque & Insumos Clínicos</h1>
+          <h1 className={styles.title}>Estoque e insumos</h1>
           <p className={styles.subtitle}>
             Gestão completa de insumos: preenchedores, toxinas, fios de sustentação, descartáveis e controle de frascos abertos.
           </p>

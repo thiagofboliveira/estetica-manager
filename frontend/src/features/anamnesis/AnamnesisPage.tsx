@@ -133,7 +133,7 @@ export function AnamnesisPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <h1 className={styles.title}>Fichas de Anamnese</h1>
+          <h1 className={styles.title}>Anamnese</h1>
           <p className={styles.subtitle}>
             Questionários de saúde digitais para preenchimento ágil da paciente e prevenção de contraindicações
           </p>

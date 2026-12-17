@@ -37,7 +37,7 @@ export function FinancialSettingsPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <h1 className={styles.title}>Financeiro &amp; Metas</h1>
+          <h1 className={styles.title}>Financeiro</h1>
           <p className={styles.subtitle}>
             Gerencie seu modelo de comissões, taxas de maquininha e resumo semanal.
           </p>

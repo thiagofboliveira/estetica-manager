@@ -151,7 +151,7 @@ export function FixedExpensesList() {
     <div className={styles.root}>
       <div className={styles.header}>
         <div>
-          <h2>Despesas Fixas e Custos Operacionais</h2>
+          <h2>Despesas fixas</h2>
           <p className={styles.hint}>
             Custos recorrentes que compõem o cálculo do seu <strong>Lucro Real do Mês</strong> (ex: aluguel, luz, vigilância sanitária, contador).
           </p>
