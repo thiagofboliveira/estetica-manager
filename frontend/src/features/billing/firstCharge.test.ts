@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstChargeInfo } from "./firstCharge";
+import { firstChargeInfo, freeDaysPhrase } from "./firstCharge";
 import { TRIAL_DAYS } from "./trial";
 
 const NOW = new Date("2026-12-17T22:00:00Z");
@@ -34,5 +34,13 @@ describe("firstChargeInfo", () => {
     )!;
     expect(info.trialRunning).toBe(false);
     expect(info.firstCharge.toISOString().slice(0, 10)).toBe("2026-12-18");
+  });
+});
+
+describe("freeDaysPhrase", () => {
+  it("fala o número real de dias, nunca os 30 fixos", () => {
+    expect(freeDaysPhrase(5)).toBe("5 dias grátis");
+    expect(freeDaysPhrase(1)).toBe("1 dia grátis");
+    expect(freeDaysPhrase(0)).toBe("último dia grátis");
   });
 });

@@ -20,6 +20,9 @@ export function PublicPageChecklist({ slug, fields, onEdit }: Props) {
     enabled: Boolean(slug),
     ...CACHE.CATALOG,
   });
+  // Sem link não há página para completar (ex.: conta da plataforma, que não
+  // pode ter link): a checklist pedia foto e endereço para uma página inexistente.
+  if (!slug) return null;
   const servicesCount = publicInfo.data ? publicInfo.data.procedures.length : null;
   const gaps = publicPageGaps(fields, servicesCount);
   if (gaps.length === 0) return null;

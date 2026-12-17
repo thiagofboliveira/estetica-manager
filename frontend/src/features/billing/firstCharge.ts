@@ -30,3 +30,9 @@ export function firstChargeInfo(
   d.setUTCDate(d.getUTCDate() + 1);
   return { trialRunning: false, daysLeft: 0, firstCharge: d };
 }
+
+/** "5 dias grátis", "1 dia grátis", "último dia grátis". */
+export function freeDaysPhrase(daysLeft: number): string {
+  if (daysLeft <= 0) return "último dia grátis";
+  return `${daysLeft} ${daysLeft === 1 ? "dia grátis" : "dias grátis"}`;
+}
