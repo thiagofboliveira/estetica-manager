@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { Fragment, useState, useMemo, useEffect } from "react";
 import type { AgendaItem, SessionStatus } from "./api";
 import { formatLocalDate } from "@/lib/format/date";
 import { IconCalendar, IconCheck, IconPlus, IconSparkles, IconAlertTriangle } from "@/ui/icons";
@@ -29,6 +29,8 @@ interface Props {
   defaultViewType?: "timeline" | "month";
   /** Visão ao abrir (ex.: atalho do Início abre na lista); depois quem manda é ela. */
   initialViewType?: "timeline" | "list";
+  /** Texto da lista vazia (ex.: "Todos os próximos" não tem período fechado). */
+  listEmptyMessage?: string;
   monthCursor?: Date;
   onNavigateMonth?: (delta: number) => void;
   onUpdateSessionStatus: (item: AgendaItem, status: SessionStatus) => void;
@@ -50,6 +52,7 @@ export function VisualTimelineAgenda({
   onSelectDate,
   defaultViewType,
   initialViewType,
+  listEmptyMessage = "Nenhum agendamento encontrado no período.",
   monthCursor,
   onNavigateMonth,
   onUpdateSessionStatus,
@@ -283,7 +286,7 @@ export function VisualTimelineAgenda({
               →
             </button>
           </div>
-        ) : (
+        ) : viewType === "list" ? null : (
           <div className={styles.navigationBar}>
             <button
               type="button"
@@ -318,8 +321,8 @@ export function VisualTimelineAgenda({
         )}
       </div>
 
-      {/* Day Selector Strip with Occupancy badges */}
-      {viewType !== "month" && (
+      {/* Day Selector Strip with Occupancy badges (só na grade: a lista já mostra todos os dias) */}
+      {viewType === "timeline" && (
       <div className={styles.dayStrip}>
         {daysList.map((day) => {
           const isActive = day.dateStr === selectedDate;
@@ -350,8 +353,8 @@ export function VisualTimelineAgenda({
       </div>
       )}
 
-      {/* Occupancy Indicator Bar */}
-      {viewType !== "month" && (
+      {/* Occupancy Indicator Bar (ocupação do dia em foco: só faz sentido na grade) */}
+      {viewType === "timeline" && (
       <div className={styles.occupancyBar}>
         <div className={styles.occupancyInfo}>
           <span className={styles.occupancyLabel}>Ocupação em {selectedDateFormatted}:</span>
@@ -672,16 +675,34 @@ export function VisualTimelineAgenda({
         <ul className="list agenda-list">
           {items.length === 0 ? (
             <li className="list__item" style={{ padding: "32px", textAlign: "center", color: "var(--text-muted)" }}>
-              Nenhum agendamento encontrado no período.
+              {listEmptyMessage}
             </li>
           ) : (
-            items.map((item) => {
+            items.map((item, index) => {
               const dt = new Date(item.scheduled_at);
               const timeStr = dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
               const dateFormatted = dt.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" });
+              // Cabeçalho a cada dia novo: a lista pode cobrir meses, e o dia precisa saltar à vista.
+              const dayStr = formatLocalDate(dt);
+              const prevDayStr = index > 0 ? formatLocalDate(new Date(items[index - 1].scheduled_at)) : null;
+              const headingFormat: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
+              if (dt.getFullYear() !== new Date().getFullYear()) headingFormat.year = "numeric";
+              const dayHeading =
+                dayStr === prevDayStr
+                  ? null
+                  : `${dayStr === todayStr ? "Hoje, " : ""}${dt.toLocaleDateString("pt-BR", headingFormat)}`;
 
               return (
-                <li key={`${item.type}-${item.id}`} className="list__item agenda-item">
+                <Fragment key={`${item.type}-${item.id}`}>
+                {dayHeading && (
+                  <li
+                    className="agenda-list__day"
+                    style={{ padding: "16px 14px 6px", fontSize: "13px", fontWeight: 700, color: "var(--text-muted)", textTransform: "capitalize" }}
+                  >
+                    {dayHeading}
+                  </li>
+                )}
+                <li className="list__item agenda-item">
                   <div className="agenda-item__time-block" style={{ padding: "14px", display: "flex", flexDirection: "column", gap: "2px" }}>
                     <span style={{ fontSize: "16px", fontWeight: "700", color: "var(--text-h)" }}>{timeStr}</span>
                     <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>{dateFormatted}</span>
@@ -786,6 +807,7 @@ export function VisualTimelineAgenda({
                     )}
                   </div>
                 </li>
+                </Fragment>
               );
             })
           )}

@@ -10,16 +10,18 @@ import {
   type SessionUpdateInput,
 } from "./api";
 
+/** `to = null`: todos os atendimentos a partir de `from`, sem limite final.
+ *  `to = ""` (período personalizado ainda sem data) segue desabilitando a consulta. */
 export function useAgenda(
   from: string,
-  to: string,
+  to: string | null,
   options?: { scope?: "me" | "clinic"; professional_id?: string },
 ) {
   return useQuery({
     queryKey: qk.sessionsRange(from, to, options),
     queryFn: () => sessionsApi.getAgenda(from, to, options),
     ...CACHE.MONEY,
-    enabled: Boolean(from && to),
+    enabled: Boolean(from) && to !== "",
   });
 }
 

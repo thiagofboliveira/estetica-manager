@@ -284,13 +284,20 @@ class SessionService:
 
         sale.cost_realized = total_realized
 
-    def get_agenda(self, from_date: date, to_date: date) -> list[AgendaItemOut]:
+    def get_agenda(
+        self, from_date: date, to_date: date | None
+    ) -> list[AgendaItemOut]:
+        """Agenda do período. `to_date=None` = tudo a partir de `from_date`."""
         prof = self._professionals.get_by_id(self._sessions._professional_id)
         tz_name = prof.timezone if prof and prof.timezone else "America/Sao_Paulo"
         tz = ZoneInfo(tz_name)
 
         start_dt = datetime.combine(from_date, time.min).replace(tzinfo=tz)
-        end_dt = datetime.combine(to_date, time.max).replace(tzinfo=tz)
+        end_dt = (
+            datetime.combine(to_date, time.max).replace(tzinfo=tz)
+            if to_date is not None
+            else None
+        )
 
         scheduled_sessions = self._sessions.list_scheduled_in_range(start_dt, end_dt)
         scheduled_bookings = self._bookings.list_in_range(
@@ -449,7 +456,7 @@ class SessionService:
         *,
         professional_ids: list[UUID],
         from_date: date,
-        to_date: date,
+        to_date: date | None,
     ) -> list[AgendaItemOut]:
         from app.db.session import tenant_session
         from app.repositories.booking import BookingRepository

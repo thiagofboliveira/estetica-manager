@@ -42,7 +42,7 @@ export function AgendaPage() {
           className="tab-button tap-target"
           onClick={() => setTab("agenda")}
         >
-          Agenda do Dia / Semana
+          Agenda
         </button>
         <button
           type="button"

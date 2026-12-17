@@ -13,7 +13,7 @@ import { VisualTimelineAgenda } from "./VisualTimelineAgenda";
 import { NewBookingModal } from "./NewBookingModal";
 import { confirmDialog } from "@/ui/confirmDialog";
 
-type ViewMode = "today" | "week" | "month" | "custom";
+type ViewMode = "all" | "today" | "week" | "month" | "custom";
 
 // Grade do calendário mensal mostra semanas completas, então o range
 // consultado precisa incluir os dias de padding do mês anterior/seguinte
@@ -41,12 +41,13 @@ export function AgendaView() {
     scope: isAdmin && user?.clinic_id ? "clinic" : "me",
   }));
 
-  const [mode, setMode] = useState<ViewMode>("week");
   // A lista cronológica é a visão padrão: quem marca o horário costuma ser a cliente (página
   // pública), e a profissional quer ver "quem vem e quando", não montar a grade.
-  // ?visao=grade abre na grade de horários.
+  // Por isso a agenda abre em "Todos os próximos": tudo de hoje em diante, sem escolher
+  // semana ou mês. ?visao=grade abre na grade de horários dos próximos 7 dias.
   const [searchParams] = useSearchParams();
   const startInGrid = searchParams.get("visao") === "grade";
+  const [mode, setMode] = useState<ViewMode>(() => (startInGrid ? "week" : "all"));
   const [slotToBook, setSlotToBook] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState<AgendaItem | null>(null);
   const [monthCursor, setMonthCursor] = useState(() => new Date());
@@ -63,15 +64,22 @@ export function AgendaView() {
   const monthGridRange = getMonthGridRange(monthCursor);
 
   const dateFrom =
-    mode === "today" ? todayStr : mode === "week" ? todayStr : mode === "month" ? monthGridRange.from : customFrom;
+    mode === "all" || mode === "today" || mode === "week"
+      ? todayStr
+      : mode === "month"
+        ? monthGridRange.from
+        : customFrom;
+  // Fim da faixa exibida (faixa de dias da grade). Em "Todos os próximos" a consulta não tem
+  // fim (queryTo = null); a grade mostra os próximos 7 dias e navega além deles sem recarregar.
   const dateTo =
-    mode === "today" ? todayStr : mode === "week" ? next7DaysStr : mode === "month" ? monthGridRange.to : customTo;
+    mode === "today" ? todayStr : mode === "all" || mode === "week" ? next7DaysStr : mode === "month" ? monthGridRange.to : customTo;
+  const queryTo: string | null = mode === "all" ? null : dateTo;
 
   // Dia em foco na grade. Vive aqui (e não no componente da grade, que remonta a cada nova
   // consulta). Fora da faixa carregada não há dados: a grade mostraria um dia vazio e ainda
   // ofereceria agendar no passado, então navegar para fora AMPLIA o período (N3 da revisão).
   const [pickedDate, setPickedDate] = useState<string | null>(null);
-  const inRange = (d: string) => d >= dateFrom && d <= dateTo;
+  const inRange = (d: string) => d >= dateFrom && (queryTo === null || d <= queryTo);
   const selectedDate =
     pickedDate && inRange(pickedDate) ? pickedDate : inRange(todayStr) ? todayStr : dateFrom;
 
@@ -84,7 +92,7 @@ export function AgendaView() {
     setPickedDate(d);
   }
 
-  const query = useAgenda(dateFrom, dateTo, {
+  const query = useAgenda(dateFrom, queryTo, {
     scope: clinicScope.scope,
     professional_id: clinicScope.professional_id,
   });
@@ -128,6 +136,14 @@ export function AgendaView() {
     <div className="agenda-view">
       <div className="agenda-view__controls" style={{ marginBottom: "18px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
         <div className="tab-group" role="group" aria-label="Período da agenda">
+          <button
+            type="button"
+            className="tab-button tap-target"
+            aria-pressed={mode === "all"}
+            onClick={() => setMode("all")}
+          >
+            Todos os próximos
+          </button>
           <button
             type="button"
             className="tab-button tap-target"
@@ -199,6 +215,11 @@ export function AgendaView() {
             onSelectDate={handleSelectDate}
             defaultViewType={mode === "month" ? "month" : "timeline"}
             initialViewType={startInGrid ? "timeline" : "list"}
+            listEmptyMessage={
+              mode === "all"
+                ? "Nenhum agendamento de hoje em diante."
+                : "Nenhum agendamento encontrado no período."
+            }
             monthCursor={mode === "month" ? monthCursor : undefined}
             onNavigateMonth={(delta) => {
               setMonthCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));

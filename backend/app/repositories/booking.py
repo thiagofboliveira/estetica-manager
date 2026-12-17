@@ -21,12 +21,15 @@ class BookingRepository(TenantRepository[Booking]):
         return self._session.scalar(stmt)
 
     def list_in_range(
-        self, start_dt: datetime, end_dt: datetime, status: BookingStatus | None = None
+        self,
+        start_dt: datetime,
+        end_dt: datetime | None,
+        status: BookingStatus | None = None,
     ) -> list[Booking]:
-        stmt = self._scoped().where(
-            Booking.scheduled_at >= start_dt,
-            Booking.scheduled_at <= end_dt,
-        )
+        """`end_dt=None` = sem limite final (agenda "Todos os próximos")."""
+        stmt = self._scoped().where(Booking.scheduled_at >= start_dt)
+        if end_dt is not None:
+            stmt = stmt.where(Booking.scheduled_at <= end_dt)
         if status:
             stmt = stmt.where(Booking.status == status)
         stmt = stmt.order_by(Booking.scheduled_at.asc())

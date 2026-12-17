@@ -48,13 +48,20 @@ def get_sessions_agenda(
     user: CurrentUser,
     session: DbSession,
     date_from: date = Query(alias="from"),
-    date_to: date = Query(alias="to"),
+    date_to: date | None = Query(
+        default=None,
+        alias="to",
+        description="Sem `to`: todos os atendimentos a partir de `from`.",
+    ),
     scope: str = Query(default="me", description="me | clinic"),
     professional_id: UUID | None = Query(default=None),
 ) -> list[AgendaItemOut]:
     """Retorna a agenda do período (sessões agendadas + bookings provisórios),
-    convertidas no fuso horário da profissional (TASK-032, MVP v6 §16)."""
-    if date_to < date_from:
+    convertidas no fuso horário da profissional (TASK-032, MVP v6 §16).
+
+    Sem `to`, devolve tudo a partir de `from` em ordem cronológica: é a visão
+    padrão da agenda ("Todos os próximos")."""
+    if date_to is not None and date_to < date_from:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             "A data final deve ser maior ou igual à data inicial.",

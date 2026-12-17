@@ -19,7 +19,7 @@ export const qk = {
   sessions: () => [...qk.financial(), "sessions"] as const,
   sessionsRange: (
     from: string,
-    to: string,
+    to: string | null,
     options?: { scope?: string; professional_id?: string },
   ) => [...qk.sessions(), { from, to, ...(options ?? {}) }] as const,
   freeSlots: (date: string, procedureId?: string) =>
