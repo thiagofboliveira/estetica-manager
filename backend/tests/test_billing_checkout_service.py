@@ -31,6 +31,7 @@ def _sub(
         trial_ends_at=datetime.now(UTC) + timedelta(days=5),
         asaas_subscription_id=asaas_subscription_id,
         current_period_end=None,
+        last_payment_id=None,
         pix_qrcode_payload=None,
         invoice_url=None,
     )
