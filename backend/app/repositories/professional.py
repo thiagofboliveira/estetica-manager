@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.professional import Professional
+from app.models.user import PLATFORM_ROLE, User
 
 
 class ProfessionalRepository:
@@ -39,11 +40,19 @@ class ProfessionalRepository:
         return list(self._session.scalars(select(Professional)).all())
 
     def list_by_clinic(self, clinic_id: UUID) -> list[Professional]:
+        """Quem atende na clínica: alimenta "Toda a clínica" e o "Consolidado".
+
+        Fica de fora a conta da plataforma (não atende) e quem teve o login
+        inativado, mesmo que o perfil profissional continue ativo.
+        """
         return list(
             self._session.scalars(
                 select(Professional)
+                .join(User, User.id == Professional.user_id)
                 .where(Professional.clinic_id == clinic_id)
                 .where(Professional.is_active.is_(True))
+                .where(User.is_active.is_(True))
+                .where(User.role != PLATFORM_ROLE)
             ).all()
         )
 

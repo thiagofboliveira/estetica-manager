@@ -5,7 +5,7 @@ from app.core.config import settings
 from app.core.supabase_admin import SupabaseAdminClient, SupabaseAdminError
 from app.models.professional import Professional
 from app.models.terms_acceptance import TermsAcceptance
-from app.models.user import User
+from app.models.user import PLATFORM_ROLE, User
 from app.repositories.terms_acceptance import TermsAcceptanceRepository
 from app.repositories.user import UserRepository
 from app.schemas.user import CURRENT_TERMS_VERSION
@@ -14,6 +14,16 @@ from app.schemas.user import CURRENT_TERMS_VERSION
 class UserServiceError(Exception):
     """Falha ao provisionar o usuário no Supabase Auth — distinta de
     ValueError (dado inválido), para a rota devolver o HTTP certo."""
+
+
+PLATFORM_IN_CLINIC_ERROR = (
+    "A conta da plataforma não pode fazer parte de uma clínica. "
+    "Crie um usuário próprio para quem atende."
+)
+
+
+def _normalize_name(name: str) -> str:
+    return " ".join(name.split()).casefold()
 
 
 class UserService:
@@ -54,6 +64,10 @@ class UserService:
         existing = self._user_repo.get_by_email(email)
         if existing is not None:
             raise ValueError(f"E-mail {email} já está em uso")
+        if role == PLATFORM_ROLE and clinic_id is not None:
+            raise ValueError(PLATFORM_IN_CLINIC_ERROR)
+        if clinic_id is not None:
+            self._ensure_no_duplicate_person(name, clinic_id)
 
         admin = self._supabase_admin or SupabaseAdminClient()
         normalized_email = email.lower().strip()
@@ -110,6 +124,10 @@ class UserService:
     ) -> User:
         user = self.get_user(user_id)
 
+        final_role = role if role is not None else user.role
+        if final_role == PLATFORM_ROLE and clinic_id is not None:
+            raise ValueError(PLATFORM_IN_CLINIC_ERROR)
+
         if is_active is False and user_id == current_user_id:
             raise ValueError("Não é permitido inativar o próprio usuário logado")
 
@@ -130,6 +148,10 @@ class UserService:
             user.is_superuser = is_superuser
         if clinic_id is not None:
             user.clinic_id = clinic_id
+        if user.is_platform_account:
+            # Virou (ou já era) conta da plataforma: sai da clínica junto com o
+            # perfil profissional, senão continua na equipe e no link público.
+            user.clinic_id = None
 
         # Sincroniza entidade Professional
         prof = self._user_repo._session.get(Professional, user_id)
@@ -140,6 +162,8 @@ class UserService:
                 prof.is_active = is_active
             if clinic_id is not None:
                 prof.clinic_id = clinic_id
+            if user.is_platform_account:
+                prof.clinic_id = None
         else:
             prof = Professional(
                 id=user_id,
@@ -153,6 +177,19 @@ class UserService:
 
         self._user_repo.flush()
         return user
+
+    def _ensure_no_duplicate_person(self, name: str, clinic_id: UUID) -> None:
+        """Uma pessoa, um login. Administradora e profissional são papéis do
+        mesmo usuário: a segunda conta com o mesmo nome separava agenda e
+        pacientes da mesma pessoa em dois cadastros."""
+        wanted = _normalize_name(name)
+        for other in self._user_repo.list_by_clinic(clinic_id):
+            if other.is_active and _normalize_name(other.name) == wanted:
+                raise ValueError(
+                    f"{other.name.strip()} já tem acesso a esta clínica. "
+                    "Para dar acesso de administradora, mude o papel dela em vez "
+                    "de criar outro usuário."
+                )
 
     def deactivate_user(self, user_id: UUID, current_user_id: UUID) -> User:
         return self.update_user(

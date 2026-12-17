@@ -30,6 +30,7 @@ from app.domain.events import EventName
 from app.models.booking import Booking
 from app.models.procedure import Procedure, ProcedureType
 from app.models.professional import Professional
+from app.models.user import PLATFORM_ROLE, User
 from app.repositories.booking import BookingRepository
 from app.repositories.clinic import ClinicRepository
 from app.repositories.event import EventRepository
@@ -127,9 +128,12 @@ def _resolve_slug(slug: str) -> tuple[UUID, str, str | None, str, str | None, st
             Professional.slug,
             Professional.avatar_url,
             Professional.specialty,
-        ).where(
+        ).join(User, User.id == Professional.user_id).where(
             Professional.slug == clean_slug,
             Professional.is_active.is_(True),
+            # Conta da plataforma e login inativado não recebem agendamento.
+            User.is_active.is_(True),
+            User.role != PLATFORM_ROLE,
         )
         row = sys_sess.execute(stmt).first()
         if not row:
