@@ -3,6 +3,7 @@
 **Origem:** artefato "Lumina Manager — Mapa de melhorias e roadmap" (2026-12-11), revisado contra o código no mesmo dia.
 **Ritmo assumido:** sprints de 2 semanas, 1 dev. Sprint 1 começa em 2026-12-14.
 **Relação com outros backlogs:** este doc **ordena em sprints** tasks que já existem em [BACKLOG_ANALISE_UX_2026-12-10.md](BACKLOG_ANALISE_UX_2026-12-10.md) (`RW`, `RD`, `RP`, `RS`) e [BACKLOG_GO_LIVE.md](BACKLOG_GO_LIVE.md) (`B`, `G`, `S`). Onde a task já existe, o ID original é reusado e o status vale lá; IDs novos (`FX`, `WA`, `PIX`, `IAR`, `CLN`, `CRS`, `DEC`, `DSC`) só decompõem ou acrescentam.
+**Atualização 2026-12-17:** o WhatsApp automático e a Recepcionista IA foram reempacotados num plano superior em [BACKLOG_WHATSAPP_PLANO_SUPERIOR.md](BACKLOG_WHATSAPP_PLANO_SUPERIOR.md) (`DEC-03`). As tasks `WA`/`RW`/`IAR` continuam valendo aqui; aquele doc acrescenta pré-requisitos, campanhas e o escopo da v1 do agente.
 **Regra de ordem:** primeiro o que destrava receita (cliente consegue entrar, agendar e pagar); depois o que reduz perda (falta); por último o que diferencia (IA, clínico).
 
 ---

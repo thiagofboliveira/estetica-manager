@@ -83,6 +83,7 @@ Próximo passo do go-live: Fase 3 do [`BACKLOG_GO_LIVE.md`](pending/BACKLOG_GO_L
 | [`BACKLOG_PAGINACAO.md`](pending/BACKLOG_PAGINACAO.md) | Paginação compartilhada e tela de venda (PG-01..PG-12) | ✅ Entregue — PG-01..PG-12, conferido no Chrome com a API real |
 | [`BACKLOG_ANALISE_UX_2026-12-10.md`](pending/BACKLOG_ANALISE_UX_2026-12-10.md) | Análise de UX externa: 19 bugs (`RB`), agenda (`RA`), venda e caixa (`RV`), WhatsApp automático (`RW`), ficha (`RC`), relacionamento (`RR`), navegação (`RN`), página pública (`RP`), diferenciais (`RD`), SaaS (`RS`) | Auditado no código em 2026-12-10; 3 fases com portões |
 | [`BACKLOG_ROADMAP_2027.md`](pending/BACKLOG_ROADMAP_2027.md) | Roadmap em sprints a partir do mapa de melhorias de 2026-12-11: vitrine, cadastro público, sinal no Pix, WhatsApp oficial, Recepcionista IA, estética avançada. Reusa IDs de `RW`/`RD`/`RP`/`RS` e do go-live | 10 sprints (dez/2026 a abr/2027), 2 portões; auditado no código em 2026-12-11 |
+| [`BACKLOG_WHATSAPP_PLANO_SUPERIOR.md`](pending/BACKLOG_WHATSAPP_PLANO_SUPERIOR.md) | WhatsApp oficial (Cloud API) como plano superior: lembrete, retorno, aniversário e campanha em massa; depois o primeiro agente de autoatendimento. Reempacota `WA`/`RW`/`IAR` do roadmap | Bloqueado por CNPJ (`LGL-01`); 2 portões; fatos da Meta verificados em 2026-12-17 |
 
 **As 4 lacunas do `BACKLOG_VERSAO_COMPLETA.md`** — reauditadas em 2026-09-04:
 
