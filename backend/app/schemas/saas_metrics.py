@@ -38,7 +38,9 @@ class SaasMetricsOut(OutputSchema):
 class ImpersonationActionOut(OutputSchema):
     id: UUID
     actor_id: UUID
+    actor_name: str | None = None
     target_id: UUID
+    target_name: str | None = None
     method: str
     path: str
     status_code: int

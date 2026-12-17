@@ -299,12 +299,26 @@ def list_impersonation_actions(
 ) -> list[ImpersonationActionOut]:
     """O que o Super Admin alterou sob "Entrar como" (RS-02), mais recentes primeiro.
 
-    Só método, caminho (sem query string) e status: nunca corpo nem dado pessoal.
+    Método, caminho (sem query string), status e o nome de quem fez e de quem era a
+    conta, para a tela montar uma frase comum. Nunca corpo nem dado de paciente.
     """
     rows = PlatformMetricsRepository(session).list_impersonation_actions(
         limit=limit, offset=offset
     )
-    return [ImpersonationActionOut.model_validate(r) for r in rows]
+    return [
+        ImpersonationActionOut(
+            id=r.action.id,
+            actor_id=r.action.actor_id,
+            actor_name=r.actor_name,
+            target_id=r.action.target_id,
+            target_name=r.target_name,
+            method=r.action.method,
+            path=r.action.path,
+            status_code=r.action.status_code,
+            created_at=r.action.created_at,
+        )
+        for r in rows
+    ]
 
 
 # ==============================================================================
