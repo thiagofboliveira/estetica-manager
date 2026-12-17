@@ -23,11 +23,17 @@ vi.mock("react-router-dom", () => ({
   ),
 }));
 
+const plan = vi.hoisted(() => ({ off: [] as string[] }));
+vi.mock("@/features/plan-features/usePlanFeatures", () => ({
+  usePlanFeatures: () => ({ isEnabled: (k: string) => !plan.off.includes(k) }),
+}));
+
 let Sidebar: ComponentType;
 beforeAll(async () => {
   ({ Sidebar } = await import("./Sidebar"));
 });
 beforeEach(() => {
+  plan.off = [];
   localStorage.clear();
   route.pathname = "/agenda";
 });
@@ -63,5 +69,14 @@ describe("Sidebar agrupado", () => {
     expect(group("Gestão financeira").getAttribute("aria-expanded")).toBe("true");
     await userEvent.click(group("Gestão financeira"));
     expect(screen.queryByRole("link", { name: "Simulador de Preço" })).toBeNull();
+  });
+
+  it("esconde o que o plano da clínica não libera", async () => {
+    plan.off = ["stock", "vip_club"];
+    render(<Sidebar />);
+    expect(screen.queryByRole("button", { name: "Marketing e fidelidade" })).toBeNull();
+    await userEvent.click(group("Cadastros"));
+    expect(screen.getByRole("link", { name: "Procedimentos" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Estoque & Insumos" })).toBeNull();
   });
 });

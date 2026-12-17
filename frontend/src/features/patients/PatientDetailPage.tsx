@@ -13,6 +13,7 @@ import { PatientPhotosGallery } from "./PatientPhotosGallery";
 import { usePatientPhotos } from "./usePatientPhotos";
 import { PatientTimelineTab } from "./PatientTimelineTab";
 import { PatientLoyaltyTab } from "@/features/loyalty/PatientLoyaltyTab";
+import { useFeatureEnabled } from "@/features/plan-features/usePlanFeatures";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import { confirmDialog } from "@/ui/confirmDialog";
 
@@ -32,6 +33,7 @@ export function PatientDetailPage() {
 
   // ?aba=anamnese (vindo do botão "Ver anamnese" da agenda) abre direto na ficha.
   const [searchParams] = useSearchParams();
+  const vipEnabled = useFeatureEnabled("vip_club");
   const [tab, setTab] = useState<Tab>(searchParams.get("aba") === "anamnese" ? "anamnesis" : "data");
   const [exporting, setExporting] = useState(false);
   const [copiedAnamnesis, setCopiedAnamnesis] = useState(false);
@@ -131,6 +133,7 @@ export function PatientDetailPage() {
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                       <h1 className="patient-header__name" style={{ margin: 0 }}>{patient.name}</h1>
+                      {vipEnabled && (
                       <span
                         style={{
                           fontSize: "0.8rem",
@@ -164,11 +167,12 @@ export function PatientDetailPage() {
                           ? "🥈 Prata"
                           : "🥉 Bronze"}
                       </span>
+                      )}
                     </div>
                     <p className="patient-header__meta">
                       {patient.phone ? formatPhoneBR(patient.phone) : "Sem telefone"}
                       {patient.email ? ` • ${patient.email}` : ""}
-                      {patient.loyalty_points ? ` • 🏆 ${patient.loyalty_points} pontos` : ""}
+                      {vipEnabled && patient.loyalty_points ? ` • 🏆 ${patient.loyalty_points} pontos` : ""}
                     </p>
                   </div>
                 </div>
@@ -278,6 +282,7 @@ export function PatientDetailPage() {
                 >
                   🕑 Linha do tempo
                 </button>
+                {vipEnabled && (
                 <button
                   type="button"
                   role="tab"
@@ -287,6 +292,7 @@ export function PatientDetailPage() {
                 >
                   🏆 Clube VIP & Fidelidade {patient.loyalty_points ? `(${patient.loyalty_points} pts)` : ""}
                 </button>
+                )}
               </div>
 
               <div className="tab-content">
@@ -571,7 +577,7 @@ export function PatientDetailPage() {
 
                 {tab === "timeline" && <PatientTimelineTab patientId={patient.id} />}
 
-                {tab === "loyalty" && (
+                {tab === "loyalty" && vipEnabled && (
                   <PatientLoyaltyTab
                     patientId={patient.id}
                     patientPhone={patient.phone}

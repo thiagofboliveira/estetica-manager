@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useFeatureEnabled } from "@/features/plan-features/usePlanFeatures";
 import {
   getSupplies,
   createSupply,
@@ -19,10 +20,13 @@ export function useSupplies(params?: {
   search?: string;
   low_stock_only?: boolean;
 }) {
+  const stock = useFeatureEnabled("stock");
   return useQuery({
     queryKey: [...SUPPLIES_KEY, params],
     queryFn: () => getSupplies(params),
     staleTime: 1000 * 60, // 1 min
+    // Sem estoque no plano, nem pergunta ao servidor (ele responderia 403).
+    enabled: stock,
   });
 }
 

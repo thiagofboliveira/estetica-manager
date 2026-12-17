@@ -10,6 +10,7 @@ import type { Modality, Procedure, ProcedureSupplyItem, ProcedureType } from "./
 import { toast } from "@/ui/ToastContext";
 import { SUGGESTED_PROCEDURE_PHOTOS, getProcedurePhoto } from "@/features/public-booking/procedureImages";
 import { useSupplies } from "@/features/supplies/useSupplies";
+import { useFeatureEnabled } from "@/features/plan-features/usePlanFeatures";
 import { compressImage } from "@/features/patients/imageUtils";
 import { isUploadedImage, MAX_UPLOADED_IMAGE_CHARS } from "./procedureImage";
 
@@ -53,6 +54,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const { data: availableSupplies = [] } = useSupplies();
+  const stockEnabled = useFeatureEnabled("stock");
   const [suppliesList, setSuppliesList] = useState<ProcedureSupplyItem[]>(
     initial?.supplies ?? []
   );
@@ -390,7 +392,8 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
         </span>
       </label>
 
-      {/* SEÇÃO DA FICHA TÉCNICA DE INSUMOS */}
+      {/* SEÇÃO DA FICHA TÉCNICA DE INSUMOS (só com estoque no plano) */}
+      {stockEnabled && (
       <div
         style={{
           marginTop: "12px",
@@ -655,6 +658,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
           )}
         </div>
       </div>
+      )}
 
       <fieldset className="form__field">
         <legend>Sessões</legend>

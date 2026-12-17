@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/query/keys";
+import { useFeatureEnabled } from "@/features/plan-features/usePlanFeatures";
 import {
   getActiveVials,
   getAllVials,
@@ -11,18 +12,23 @@ import {
   type OpenVialConsumePayload,
 } from "./vialsApi";
 
+// Sem estoque no plano, nem pergunta ao servidor (ele responderia 403).
 export function useActiveVials() {
+  const stock = useFeatureEnabled("stock");
   return useQuery({
     queryKey: qk.vialsActive(),
     queryFn: getActiveVials,
     staleTime: 60_000,
+    enabled: stock,
   });
 }
 
 export function useAllVials() {
+  const stock = useFeatureEnabled("stock");
   return useQuery({
     queryKey: qk.vials(),
     queryFn: getAllVials,
+    enabled: stock,
   });
 }
 

@@ -18,10 +18,12 @@ import {
   IconEdit,
   IconChevronDown,
 } from "@/ui/icons";
+import type { FeatureKey } from "@/features/plan-features/planFeaturesApi";
+import { usePlanFeatures } from "@/features/plan-features/usePlanFeatures";
 import styles from "./Sidebar.module.css";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-type NavItem = { to: string; label: string; Icon: Icon; end?: boolean };
+type NavItem = { to: string; label: string; Icon: Icon; end?: boolean; feature?: FeatureKey };
 type NavGroup = { id: string; label: string; Icon: Icon; items: NavItem[] };
 
 // Uso diário fica solto (cada grupo é um toque a mais com o celular numa mão).
@@ -50,7 +52,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Marketing e fidelidade",
     Icon: IconTag,
     items: [
-      { to: "/catalogo-vip", label: "Clube VIP & Fidelidade", Icon: IconGift },
+      { to: "/catalogo-vip", label: "Clube VIP & Fidelidade", Icon: IconGift, feature: "vip_club" },
     ],
   },
   {
@@ -59,7 +61,7 @@ const NAV_GROUPS: NavGroup[] = [
     Icon: IconClipboard,
     items: [
       { to: "/procedimentos", label: "Procedimentos", Icon: IconSparkles },
-      { to: "/estoque", label: "Estoque & Insumos", Icon: IconDroplet },
+      { to: "/estoque", label: "Estoque & Insumos", Icon: IconDroplet, feature: "stock" },
       { to: "/anamnese", label: "Anamnese", Icon: IconEdit },
     ],
   },
@@ -96,6 +98,12 @@ type Props = {
  */
 export function Sidebar({ onNavigate }: Props) {
   const { pathname } = useLocation();
+  const { isEnabled } = usePlanFeatures();
+  // Some o que o plano da clínica não libera; grupo vazio some junto.
+  const groups = NAV_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((i) => !i.feature || isEnabled(i.feature)),
+  })).filter((g) => g.items.length > 0);
   const [open, setOpen] = useState<string[]>(() => {
     const saved = loadOpen();
     const active = groupOf(pathname);
@@ -149,7 +157,7 @@ export function Sidebar({ onNavigate }: Props) {
       <div className={styles.divider} role="presentation" />
 
       <ul className={styles.navList}>
-        {NAV_GROUPS.map((group) => {
+        {groups.map((group) => {
           const isOpen = open.includes(group.id);
           const hasActive = group.items.some((i) => isUnder(pathname, i.to));
           const listId = `nav-group-${group.id}`;
