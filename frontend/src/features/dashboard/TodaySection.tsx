@@ -115,7 +115,7 @@ export function TodaySection({
         </ul>
       )}
       <div className={styles.links}>
-        <Link to="/agenda?visao=lista">Próximos 7 dias →</Link>
+        <Link to="/agenda?visao=lista">Ver próximos agendamentos →</Link>
         <Link to="/anamnese?aba=fichas">Fichas de anamnese →</Link>
       </div>
     </section>

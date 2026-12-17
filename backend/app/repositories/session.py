@@ -28,14 +28,14 @@ class SessionRepository(TenantRepository[Session]):
         return list(self._session.scalars(stmt))
 
     def list_scheduled_in_range(
-        self, start_dt: datetime, end_dt: datetime
+        self, start_dt: datetime, end_dt: datetime | None
     ) -> list[Session]:
+        """`end_dt=None` = sem limite final (agenda "Todos os próximos")."""
         stmt = (
             self._scoped()
             .where(
                 Session.scheduled_at.is_not(None),
                 Session.scheduled_at >= start_dt,
-                Session.scheduled_at <= end_dt,
                 Session.status.in_(
                     [
                         SessionStatus.SCHEDULED,
@@ -47,6 +47,8 @@ class SessionRepository(TenantRepository[Session]):
             )
             .order_by(Session.scheduled_at.asc())
         )
+        if end_dt is not None:
+            stmt = stmt.where(Session.scheduled_at <= end_dt)
         return list(self._session.scalars(stmt))
 
     def list_unconfirmed_in_range(

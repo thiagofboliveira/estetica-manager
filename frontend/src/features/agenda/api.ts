@@ -103,8 +103,10 @@ export type UnconfirmedSession = {
 };
 
 export const sessionsApi = {
-  getAgenda: (from: string, to: string, options?: { scope?: "me" | "clinic"; professional_id?: string }) => {
-    const qs = new URLSearchParams({ from, to });
+  /** Sem `to`: todos os atendimentos a partir de `from` (visão "Todos os próximos"). */
+  getAgenda: (from: string, to: string | null, options?: { scope?: "me" | "clinic"; professional_id?: string }) => {
+    const qs = new URLSearchParams({ from });
+    if (to) qs.set("to", to);
     if (options?.scope) qs.set("scope", options.scope);
     if (options?.professional_id) qs.set("professional_id", options.professional_id);
     return api.get<AgendaItem[]>(`/sessions?${qs.toString()}`);
