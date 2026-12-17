@@ -63,6 +63,7 @@ from app.services.patient_photo_service import PatientPhotoService
 from app.services.patient_service import PatientService
 from app.services.patient_timeline_service import PatientTimelineService
 from app.services.payment_fee_rule_service import PaymentFeeRuleService
+from app.services.plan_service import PlanService
 from app.services.procedure_ranking_service import ProcedureRankingService
 from app.services.procedure_service import ProcedureService
 from app.services.retention_service import RetentionService
@@ -197,6 +198,7 @@ def require_active_subscription(user: CurrentUser, session: DbSession) -> None:
     if user.clinic_id is None or user.role == "superadmin" or user.is_superuser:
         return
     from app.repositories.coupon_repository import CouponRepository
+    from app.repositories.plan_repository import PlanRepository
     from app.repositories.subscription_repository import SubscriptionRepository
     from app.services.billing_service import BillingService
 
@@ -204,6 +206,7 @@ def require_active_subscription(user: CurrentUser, session: DbSession) -> None:
         subscription_repo=SubscriptionRepository(session),
         coupon_repo=CouponRepository(session),
         clinic_repo=ClinicRepository(session),
+        plan_repo=PlanRepository(session),
     ).get_status(user.clinic_id)
     if not status_out.is_subscription_active:
         raise HTTPException(
@@ -633,6 +636,7 @@ SupplySvc = Annotated[SupplyService, Depends(get_supply_service)]
 
 def get_billing_service(session: DbSession) -> "BillingService":
     from app.repositories.coupon_repository import CouponRepository
+    from app.repositories.plan_repository import PlanRepository
     from app.repositories.subscription_repository import SubscriptionRepository
     from app.services.billing_service import BillingService
 
@@ -640,6 +644,7 @@ def get_billing_service(session: DbSession) -> "BillingService":
         subscription_repo=SubscriptionRepository(session),
         coupon_repo=CouponRepository(session),
         clinic_repo=ClinicRepository(session),
+        plan_repo=PlanRepository(session),
     )
 
 
@@ -682,3 +687,46 @@ def get_loyalty_service(
 LoyaltySvc = Annotated["LoyaltyService", Depends(get_loyalty_service)]
 
 
+
+
+# ==============================================================================
+# Funcionalidades por plano (tela de Planos do Super Admin)
+# ==============================================================================
+
+
+def get_plan_service(session: DbSession) -> PlanService:
+    from app.repositories.plan_repository import PlanRepository
+    from app.repositories.subscription_repository import SubscriptionRepository
+
+    return PlanService(PlanRepository(session), SubscriptionRepository(session))
+
+
+PlanSvc = Annotated[PlanService, Depends(get_plan_service)]
+
+
+def get_system_plan_service(session: SystemDbSession) -> PlanService:
+    from app.repositories.plan_repository import PlanRepository
+    from app.repositories.subscription_repository import SubscriptionRepository
+
+    return PlanService(PlanRepository(session), SubscriptionRepository(session))
+
+
+SystemPlanSvc = Annotated[PlanService, Depends(get_system_plan_service)]
+
+
+def require_feature(feature_key: str):
+    """Bloqueia a rota quando o plano da clínica tem a funcionalidade desligada.
+
+    Super Admin passa (como no paywall). "Entrar como" usa o token da conta
+    da clínica, então vê exatamente o que o plano dela libera."""
+
+    def _check(user: CurrentUser, plans: PlanSvc) -> None:
+        if user.role == "superadmin" or user.is_superuser:
+            return
+        if not plans.is_enabled(user.clinic_id, feature_key):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Esta funcionalidade não faz parte do plano da sua clínica.",
+            )
+
+    return _check

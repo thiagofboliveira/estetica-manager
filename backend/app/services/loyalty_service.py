@@ -44,6 +44,17 @@ class InsufficientPointsError(Exception):
     pass
 
 
+
+def _vip_enabled_for_clinic(session, clinic_id) -> bool:
+    from app.domain.billing.plan_features import VIP_CLUB
+    from app.repositories.plan_repository import PlanRepository
+    from app.repositories.subscription_repository import SubscriptionRepository
+    from app.services.plan_service import PlanService
+
+    return PlanService(PlanRepository(session), SubscriptionRepository(session)).is_enabled(
+        clinic_id, VIP_CLUB
+    )
+
 class LoyaltyService:
     def __init__(
         self,
@@ -273,6 +284,9 @@ class LoyaltyService:
             booking_slug = None
             if patient.professional_id:
                 prof = session.get(Professional, patient.professional_id)
+                if prof and prof.clinic_id and not _vip_enabled_for_clinic(session, prof.clinic_id):
+                    # Plano da clínica sem Clube VIP: o cartão some como se não existisse.
+                    raise ValueError("Cartão VIP não encontrado com o código informado.")
                 if prof:
                     booking_slug = prof.slug
                     if prof.clinic_id:

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ImpersonationBanner } from "@/app/layout/ImpersonationBanner";
-import { IconSparkles, IconBuilding, IconUsers, IconTrendingUp, IconLogout, IconMenu, IconX } from "@/ui/icons";
+import { IconSparkles, IconBuilding, IconUsers, IconTrendingUp, IconLogout, IconMenu, IconX, IconTag } from "@/ui/icons";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import styles from "./SuperAdminLayout.module.css";
 
@@ -103,6 +103,16 @@ export function SuperAdminLayout() {
           >
             <IconTrendingUp width="18" height="18" />
             <span>Métricas do negócio</span>
+          </NavLink>
+          <NavLink
+            to="/super-admin/planos"
+            onClick={() => setDrawerOpen(false)}
+            className={({ isActive }) =>
+              isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+            }
+          >
+            <IconTag width="18" height="18" />
+            <span>Planos e funcionalidades</span>
           </NavLink>
           <NavLink
             to="/dashboard"

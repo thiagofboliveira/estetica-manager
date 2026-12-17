@@ -1,0 +1,90 @@
+.container { max-width: 1100px; margin: 0 auto; }
+.title { font-size: 22px; font-weight: 700; color: var(--text-h); margin: 0; letter-spacing: -0.02em; }
+.subtitle { color: var(--text-muted); margin: 4px 0 20px; font-size: 14px; line-height: 1.5; }
+.section { font-size: 17px; font-weight: 700; color: var(--text-h); margin: 28px 0 0; }
+.empty { padding: 20px; text-align: center; color: var(--text-muted); }
+.error { color: var(--danger); margin-bottom: 16px; }
+.muted { color: var(--text-muted); font-weight: 400; }
+
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.plan {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.planHeader { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.planName { font-size: 17px; font-weight: 700; color: var(--text-h); margin: 0; }
+.planMeta { font-size: 13px; color: var(--text-muted); margin: 4px 0 0; }
+.badge {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.features { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.feature:hover { background: var(--bg-subtle); }
+.switch { width: 22px; height: 22px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--accent); cursor: pointer; }
+.featureName { display: block; font-weight: 600; color: var(--text-h); font-size: 15px; }
+.featureDesc { display: block; color: var(--text-muted); font-size: 13px; margin-top: 2px; line-height: 1.4; }
+
+.clinics { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.clinic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.clinicName { font-weight: 600; color: var(--text-h); font-size: 15px; }
+.clinicActions { display: flex; gap: 8px; align-items: center; }
+.select {
+  min-height: 48px;
+  font-size: 16px;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+.warning {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--warning);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.primaryBtn { border: none; color: #fff; background: var(--accent); }
+.secondaryBtn { border: 1px solid var(--border-input); color: var(--text-h); background: transparent; }
+.primaryBtn:disabled,
+.secondaryBtn:disabled { opacity: 0.6; cursor: default; }

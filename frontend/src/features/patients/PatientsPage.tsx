@@ -10,6 +10,7 @@ import { usePageParam } from "@/lib/hooks/usePageParam";
 import { Pagination } from "@/ui/Pagination";
 import { isClinicAdmin } from "@/features/clinic-management/useClinicScope";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useFeatureEnabled } from "@/features/plan-features/usePlanFeatures";
 
 const PAGE_SIZE = 20;
 
@@ -33,6 +34,7 @@ export function PatientsPage() {
   const [search, setSearch] = useState("");
   const debounced = useDebouncedValue(search, 300);
   const [gender, setGender] = useState<Gender | "">("");
+  const vipEnabled = useFeatureEnabled("vip_club");
   const [vipTier, setVipTier] = useState<string>("");
   const [hasUpcomingBooking, setHasUpcomingBooking] = useState<TriState>(undefined);
   const [hasCompletedTreatment, setHasCompletedTreatment] = useState<TriState>(undefined);
@@ -118,6 +120,7 @@ export function PatientsPage() {
           ))}
         </select>
 
+        {vipEnabled && (
         <select
           value={vipTier}
           onChange={(e) => setVipTier(e.target.value)}
@@ -129,6 +132,7 @@ export function PatientsPage() {
           <option value="GOLD">Ouro</option>
           <option value="DIAMOND">Diamante VIP</option>
         </select>
+        )}
 
         <button
           type="button"
@@ -183,7 +187,7 @@ export function PatientsPage() {
                     <button className="list__item-btn tap-target" onClick={() => navigate(p.id)}>
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                         <span className="list__item-title">{p.name}</span>
-                        {p.vip_tier && (
+                        {vipEnabled && p.vip_tier && (
                           <span
                             style={{
                               fontSize: "0.72rem",
@@ -217,7 +221,7 @@ export function PatientsPage() {
                               : "Bronze"}
                           </span>
                         )}
-                        {p.loyalty_points ? (
+                        {vipEnabled && p.loyalty_points ? (
                           <span style={{ fontSize: "0.76rem", color: "#4a6b57", fontWeight: 700 }}>
                             {p.loyalty_points} pts
                           </span>

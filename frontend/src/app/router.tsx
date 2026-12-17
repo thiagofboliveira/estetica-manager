@@ -10,6 +10,7 @@ import { AuthRecoveryListener } from "@/app/layout/AuthRecoveryListener";
 
 import { AdminLayout } from "@/features/admin/AdminLayout";
 import { SuperAdminLayout } from "@/features/admin/SuperAdminLayout";
+import { FeatureGate } from "@/features/plan-features/FeatureGate";
 
 
 
@@ -41,6 +42,7 @@ const SetupWizardPage = lazy(() => import("@/features/admin/SetupWizardPage").th
 const AdminUsersPage = lazy(() => import("@/features/admin/AdminUsersPage").then((m) => ({ default: m.AdminUsersPage })));
 const SuperAdminClinicsPage = lazy(() => import("@/features/admin/SuperAdminClinicsPage").then((m) => ({ default: m.SuperAdminClinicsPage })));
 const SuperAdminMetricsPage = lazy(() => import("@/features/admin/SuperAdminMetricsPage").then((m) => ({ default: m.SuperAdminMetricsPage })));
+const SuperAdminPlansPage = lazy(() => import("@/features/admin/SuperAdminPlansPage").then((m) => ({ default: m.SuperAdminPlansPage })));
 const SuperAdminUsersPage = lazy(() => import("@/features/admin/SuperAdminUsersPage").then((m) => ({ default: m.SuperAdminUsersPage })));
 const TermsOfServicePage = lazy(() => import("@/features/legal/TermsOfServicePage").then((m) => ({ default: m.TermsOfServicePage })));
 const PrivacyPolicyPage = lazy(() => import("@/features/legal/PrivacyPolicyPage").then((m) => ({ default: m.PrivacyPolicyPage })));
@@ -89,6 +91,7 @@ export const router = createBrowserRouter([
               { path: "clinicas", element: <SuperAdminClinicsPage /> },
               { path: "usuarios", element: <SuperAdminUsersPage /> },
               { path: "metricas", element: <SuperAdminMetricsPage /> },
+              { path: "planos", element: <SuperAdminPlansPage /> },
               { index: true, element: <Navigate to="clinicas" replace /> },
             ]
           },
@@ -109,13 +112,13 @@ export const router = createBrowserRouter([
               { path: "/procedimentos", element: <ProceduresPage /> },
               { path: "/procedimentos/novo", element: <NewProcedurePage /> },
               { path: "/procedimentos/:id", element: <ProcedureDetailPage /> },
-              { path: "/estoque", element: <EstoquePage /> },
+              { path: "/estoque", element: <FeatureGate feature="stock"><EstoquePage /></FeatureGate> },
               { path: "/vendas/nova", element: <NewSalePage /> },
               { path: "/vendas/nova-pacote", element: <NewPackageSalePage /> },
               { path: "/agenda", element: <AgendaPage /> },
               { path: "/agenda/rapido", element: <ModoOcupadoPage /> },
               { path: "/agenda/horarios", element: <SchedulePage /> },
-              { path: "/catalogo-vip", element: <LoyaltyCatalogPage /> },
+              { path: "/catalogo-vip", element: <FeatureGate feature="vip_club"><LoyaltyCatalogPage /></FeatureGate> },
               { path: "/fidelidade", element: <Navigate to="/catalogo-vip" replace /> },
               { path: "/caixa", element: <CashPage /> },
               { path: "/financeiro", element: <FinancialSettingsPage /> },

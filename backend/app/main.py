@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from app.api.deps import require_active_subscription
+from app.api.deps import require_active_subscription, require_feature
 from app.api.v1 import (
     ai,
     anamnesis,
@@ -22,6 +22,7 @@ from app.api.v1 import (
     patient_photos,
     patients,
     payment_fee_rules,
+    plan_features,
     procedures,
     public_agenda,
     public_anamnesis,
@@ -33,6 +34,7 @@ from app.api.v1 import (
     schedule,
     sessions,
     super_admin,
+    super_admin_plans,
     supplies,
     system,
     users,
@@ -44,6 +46,7 @@ from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import settings
 from app.core.impersonation_actions import audit_impersonated_writes
 from app.db.session import unsafe_session_without_tenant
+from app.domain.billing.plan_features import STOCK
 from app.repositories.user import UserRepository
 
 # G-08: Observabilidade e telemetria de erros via Sentry em produção.
@@ -262,6 +265,8 @@ app.include_router(cash.router, prefix="/api/v1", dependencies=_PAID)
 app.include_router(variable_expenses.router, prefix="/api/v1", dependencies=_PAID)
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(super_admin.router, prefix="/api/v1")
+app.include_router(super_admin_plans.router, prefix="/api/v1")
+app.include_router(plan_features.router, prefix="/api/v1")
 app.include_router(public_agenda.router, prefix="/api/v1")
 app.include_router(public_confirmation.router, prefix="/api/v1")
 app.include_router(weekly_summary.router, prefix="/api/v1")
@@ -272,11 +277,13 @@ app.include_router(public_anamnesis.router, prefix="/api/v1")
 app.include_router(
     patient_photos.router, prefix="/api/v1", dependencies=_PAID
 )
+# Estoque só para planos que o liberam (tela de Planos do Super Admin).
+_STOCK = [*_PAID, Depends(require_feature(STOCK))]
 app.include_router(
-    vials.router, prefix="/api/v1", dependencies=_PAID
+    vials.router, prefix="/api/v1", dependencies=_STOCK
 )
 app.include_router(
-    supplies.router, prefix="/api/v1", dependencies=_PAID
+    supplies.router, prefix="/api/v1", dependencies=_STOCK
 )
 app.include_router(billing.router, prefix="/api/v1")
 app.include_router(

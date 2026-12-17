@@ -36,6 +36,7 @@ export const qk = {
   settings: () => [...qk.all, "settings"] as const,
   financialSettings: () => [...qk.settings(), "financial"] as const,
   paymentFeeRules: () => [...qk.settings(), "payment-fee-rules"] as const,
+  planFeatures: () => [...qk.settings(), "plan-features"] as const,
   fixedExpenses: () => [...qk.financial(), "fixed-expenses"] as const,
   procedureRanking: (params: {
     period: string;
@@ -54,4 +55,5 @@ export const qk = {
     [...qk.financial(), "roi", params] as const,
   vials: () => [...qk.all, "vials"] as const,
   vialsActive: () => [...qk.vials(), "active"] as const,
+  superAdminPlans: () => [...qk.all, "super-admin", "plans"] as const,
 } as const;

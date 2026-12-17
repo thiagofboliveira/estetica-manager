@@ -21,6 +21,7 @@ from app.models.clinic import Clinic
 from app.models.subscription import Subscription, SubscriptionStatus
 from app.repositories.clinic import ClinicRepository
 from app.repositories.coupon_repository import CouponRepository
+from app.repositories.plan_repository import PlanRepository
 from app.repositories.subscription_repository import SubscriptionRepository
 from app.schemas.billing import (
     CheckoutIn,
@@ -72,8 +73,10 @@ class BillingService:
         coupon_repo: CouponRepository,
         clinic_repo: ClinicRepository,
         asaas_client: AsaasClient | None = None,
+        plan_repo: PlanRepository | None = None,
     ) -> None:
         self._sub_repo = subscription_repo
+        self._plan_repo = plan_repo
         self._coupon_repo = coupon_repo
         self._clinic_repo = clinic_repo
         self._asaas = asaas_client or AsaasClient()
@@ -111,6 +114,16 @@ class BillingService:
             )
         return result
 
+    def _plan_for_new_subscription(self) -> str:
+        """Plano marcado como padrão na tela de Planos do Super Admin.
+
+        Sem repositório de planos (ex.: testes unitários), mantém o legado "pro".
+        """
+        if self._plan_repo is None:
+            return "pro"
+        default = self._plan_repo.get_default()
+        return default.id if default else "pro"
+
     def get_or_create_subscription(self, clinic_id: UUID) -> Subscription:
         """Garante que a clínica possua uma assinatura/trial ativa."""
         sub = self._sub_repo.get_by_clinic_id(clinic_id)
@@ -131,7 +144,7 @@ class BillingService:
         sub = Subscription(
             id=uuid4(),
             clinic_id=clinic_id,
-            plan_id="pro",
+            plan_id=self._plan_for_new_subscription(),
             cycle=BillingCycle.MONTHLY,
             status=status,
             amount=Decimal("80.00"),

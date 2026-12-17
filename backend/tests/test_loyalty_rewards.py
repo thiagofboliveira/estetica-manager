@@ -11,6 +11,7 @@ from app.models.clinic import Clinic
 from app.models.patient import Patient
 from app.models.professional import Professional
 from app.models.user import User
+from tests.plan_helpers import put_clinic_on_plan
 
 
 @pytest.fixture
@@ -28,6 +29,7 @@ def test_loyalty_rewards_crud_and_public_card_reflection(client: TestClient):
         clinic = Clinic(id=clinic_id, name="Clínica Glow VIP")
         session.add(clinic)
         session.flush()
+        put_clinic_on_plan(session, clinic_id, "pro")
 
         user = User(
             id=prof_id,

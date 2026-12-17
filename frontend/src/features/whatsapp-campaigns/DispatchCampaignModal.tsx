@@ -1,6 +1,7 @@
 import { useState, useMemo, type MouseEvent } from "react";
 import type { CampaignTemplate } from "./campaignsApi";
 import { usePatients } from "@/features/patients/hooks";
+import { useFeatureEnabled } from "@/features/plan-features/usePlanFeatures";
 import type { Patient } from "@/features/patients/api";
 import { IconWhatsApp, IconX } from "@/ui/icons";
 import { normalizeWhatsAppPhone, toWhatsAppUrl } from "@/lib/whatsapp";
@@ -15,6 +16,7 @@ export function DispatchCampaignModal({
   onClose: () => void;
 }) {
   const [search, setSearch] = useState("");
+  const vipEnabled = useFeatureEnabled("vip_club");
   const [selectedVipTier, setSelectedVipTier] = useState<string>("ALL");
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   // RR-02: quem já recebeu nesta rodada (só nesta tela; o WhatsApp não confirma o envio).
@@ -23,12 +25,12 @@ export function DispatchCampaignModal({
   const rawPatients = patientsQuery.data ?? [];
 
   const patients = useMemo(() => {
-    if (selectedVipTier === "ALL") return rawPatients;
+    if (!vipEnabled || selectedVipTier === "ALL") return rawPatients;
     if (selectedVipTier === "WITH_POINTS") {
       return rawPatients.filter((p) => (p.loyalty_points || 0) > 0);
     }
     return rawPatients.filter((p) => (p.vip_tier || "BRONZE") === selectedVipTier);
-  }, [rawPatients, selectedVipTier]);
+  }, [rawPatients, selectedVipTier, vipEnabled]);
 
   const firstName = selectedPatient
     ? selectedPatient.name.trim().split(" ")[0]
@@ -89,7 +91,8 @@ export function DispatchCampaignModal({
           </button>
         </div>
 
-        {/* Filtro de Categoria VIP */}
+        {/* Filtro de Categoria VIP (só com Clube VIP no plano) */}
+        {vipEnabled && (
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "4px" }}>
           <button
             type="button"
@@ -132,6 +135,7 @@ export function DispatchCampaignModal({
             Com Pontos &gt; 0
           </button>
         </div>
+        )}
 
         <div className={styles.formGroup}>
           <label className={styles.formLabel}>Buscar Paciente:</label>
@@ -161,7 +165,7 @@ export function DispatchCampaignModal({
                 <div>
                   <div style={{ fontWeight: 600, fontSize: "13.5px", color: "var(--text-h)", display: "flex", alignItems: "center", gap: "8px" }}>
                     <span>{p.name}</span>
-                    {p.vip_tier && (
+                    {vipEnabled && p.vip_tier && (
                       <span
                         style={{
                           fontSize: "10.5px",
@@ -195,7 +199,7 @@ export function DispatchCampaignModal({
                           : "Bronze"}
                       </span>
                     )}
-                    {p.loyalty_points ? (
+                    {vipEnabled && p.loyalty_points ? (
                       <span style={{ fontSize: "11px", color: "#4a6b57", fontWeight: 700 }}>
                         {p.loyalty_points} pts
                       </span>

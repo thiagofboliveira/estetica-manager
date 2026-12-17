@@ -1,0 +1,33 @@
+.box {
+  max-width: 520px;
+  margin: 48px auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  color: var(--text-h);
+}
+
+.text {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-bg);
+  text-decoration: none;
+}
