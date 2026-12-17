@@ -20,7 +20,7 @@ import {
   type CheckoutResponse,
 } from "./billingApi";
 import { CouponInput } from "./CouponInput";
-import { firstChargeInfo } from "./firstCharge";
+import { firstChargeInfo, freeDaysPhrase } from "./firstCharge";
 import { CancelSubscriptionCard } from "./CancelSubscriptionCard";
 import { ZERO, money } from "@/lib/money/money";
 import { formatBRL, formatPercentRounded } from "@/lib/money/format";
@@ -57,14 +57,14 @@ function formatDayMonth(d: Date): string {
 
 export function PlansPage() {
   const { user } = useAuth();
-  // Quem já usou ou superou o teste (expirada, ativa ou cancelada) não vê a promessa de dias grátis.
+  // Dias grátis e data da 1ª cobrança vêm do status real (firstChargeInfo);
+  // quem já usou o teste não vê promessa de dias grátis.
   const { data: billing } = useQuery({
     queryKey: ["billing-status"],
     queryFn: getSubscriptionStatus,
     enabled: Boolean(user),
     retry: false,
   });
-  const trialExpired = Boolean(billing) && !billing?.is_trial_active;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inactive = searchParams.get("inativa") === "1";
@@ -182,12 +182,12 @@ export function PlansPage() {
           </div>
           <h2 className={styles.successTitle}>Assinatura Registrada!</h2>
           <p className={styles.successDesc}>
-            Seu plano <strong>Lumina Pro ({selectedCycle})</strong> foi vinculado à sua conta com sucesso.
+            Seu plano <strong>Lumina Pro ({CYCLE_DETAILS[selectedCycle]?.name})</strong> foi vinculado à sua conta com sucesso.
             {checkoutSuccess.is_trial_included ? (
               <>
                 <br />
-                Você tem <strong>{TRIAL_DAYS} dias de teste grátis</strong>. Seu primeiro vencimento está
-                agendado para <strong>{new Date(checkoutSuccess.first_due_date).toLocaleDateString("pt-BR")}</strong>.
+                Até lá você não paga nada. Seu primeiro vencimento está agendado para{" "}
+                <strong>{formatDayMonth(new Date(`${checkoutSuccess.first_due_date}T00:00:00Z`))}</strong>.
               </>
             ) : null}
           </p>
@@ -263,10 +263,15 @@ export function PlansPage() {
         <p className={styles.subtitle}>
           Preço de inauguração garantido por 12 meses para as primeiras clínicas. Escolha o ciclo ideal para você.
         </p>
-        {!trialExpired && (
+        {chargeInfo?.trialRunning && (
           <div className={styles.trialBannerBox}>
             <IconClock width="18" height="18" />
-            <span>{TRIAL_DAYS} dias grátis, sem cobrança imediata. Sem fidelidade: cancele quando quiser.</span>
+            <span>
+              {user
+                ? `Você ainda tem ${freeDaysPhrase(chargeInfo.daysLeft)}: assinar agora não cobra nada hoje.`
+                : `${freeDaysPhrase(chargeInfo.daysLeft)}, sem cobrança imediata.`}{" "}
+              Sem fidelidade: cancele quando quiser.
+            </span>
           </div>
         )}
       </div>
@@ -503,11 +508,12 @@ export function PlansPage() {
             ) : (
               <>
                 <span>
-                  {billingType === "PIX"
-                    ? `Gerar Pix com ${TRIAL_DAYS} Dias Grátis`
+                  {(billingType === "PIX"
+                    ? "Gerar Pix"
                     : billingType === "CREDIT_CARD"
-                    ? `Cadastrar Cartão com ${TRIAL_DAYS} Dias Grátis`
-                    : `Gerar Boleto com ${TRIAL_DAYS} Dias Grátis`}
+                    ? "Cadastrar cartão"
+                    : "Gerar boleto") +
+                    (chargeInfo?.trialRunning ? " (sem cobrança hoje)" : "")}
                 </span>
                 <IconArrowRight width="18" height="18" />
               </>
