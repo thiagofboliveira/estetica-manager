@@ -11,6 +11,7 @@ import { money } from "@/lib/money/money";
 import { downloadIcs } from "@/lib/calendar";
 import { formatLocalDate, localDateAfter } from "@/lib/format/date";
 import styles from "./BookingManagementPage.module.css";
+import { CancellationPolicy } from "./CancellationPolicy";
 import { confirmDialog } from "@/ui/confirmDialog";
 
 export function BookingManagementPage() {
@@ -36,6 +37,7 @@ export function BookingManagementPage() {
   const [copied, setCopied] = useState(false);
   const [anamnesisToken, setAnamnesisToken] = useState<string | null>(null);
   const [anamnesisSubmitted, setAnamnesisSubmitted] = useState(false);
+  const [cancellationPolicy, setCancellationPolicy] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id || !token) {
@@ -60,6 +62,16 @@ export function BookingManagementPage() {
         // Ignora silenciosamente se o profissional não tiver anamnese
       });
   }, [id, token]);
+
+  // A política vem do perfil público da clínica; sem ela, a página fica como estava.
+  const professionalSlug = booking?.professional_slug;
+  useEffect(() => {
+    if (!professionalSlug) return;
+    publicBookingApi
+      .getAgendaInfo(professionalSlug)
+      .then((info) => setCancellationPolicy(info.cancellation_policy ?? null))
+      .catch(() => setCancellationPolicy(null));
+  }, [professionalSlug]);
 
   useEffect(() => {
     if (!isRescheduling || !booking?.professional_slug || !newDate) return;
@@ -437,6 +449,8 @@ export function BookingManagementPage() {
                 >
                   {cancelling ? "Cancelando..." : "Cancelar Agendamento"}
                 </button>
+
+                <CancellationPolicy text={cancellationPolicy} />
               </div>
             )}
 

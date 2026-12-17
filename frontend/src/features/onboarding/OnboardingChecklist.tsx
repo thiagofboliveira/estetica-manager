@@ -6,12 +6,7 @@ import { useFinancialSettings, useUpdateFinancialSettings } from "@/features/set
 import { GoalSuggestionChips } from "@/features/settings/GoalSuggestionChips";
 import { useCampaignTemplates } from "@/features/whatsapp-campaigns/useCampaignTemplates";
 import { toast } from "@/ui/ToastContext";
-import {
-  IconCheck,
-  IconArrowRight,
-  IconSparkles,
-  IconTarget,
-} from "@/ui/icons";
+import { IconCheck, IconArrowRight, IconSparkles, IconTarget } from "@/ui/icons";
 import styles from "./OnboardingChecklist.module.css";
 
 type Props = {
@@ -72,7 +67,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
     {
       id: "patients",
       label: "Cadastrar Pacientes",
-      desc: "Cadastre ou importe sua lista de clientes",
+      desc: "Cadastre ou importe sua lista de pacientes",
       done: hasPatients,
       link: "/pacientes/novo",
       actionText: "Adicionar",
@@ -149,13 +144,13 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
   }
 
   // Níveis de Maturidade
-  let levelName = "🌱 Nível 1: Clínica Inicial";
+  let levelName = "Nível 1: Clínica Inicial";
   let levelClass = styles.levelBadgeInicial;
   if (progressPct >= 100) {
-    levelName = "✅ Nível 3: Configuração completa";
+    levelName = "Nível 3: Configuração completa";
     levelClass = styles.levelBadgePerformance;
   } else if (progressPct >= 34) {
-    levelName = "⚡ Nível 2: Clínica Digital";
+    levelName = "Nível 2: Clínica Digital";
     levelClass = styles.levelBadgeDigital;
   }
 
@@ -168,7 +163,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
         <div className={styles.celebrationContent}>
           <div className={styles.celebrationHeader}>
             <div className={styles.trophyCircle}>
-              🏆
+              <IconCheck width="22" height="22" />
             </div>
             <div className={styles.celebrationTextGroup}>
               <div className={styles.badgeRow}>
@@ -247,7 +242,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
         <div className={styles.progressLabelsRow}>
           <span>Inicial (0%)</span>
           <span>Digital (34%)</span>
-          <span>Alta Performance (100% 👑)</span>
+          <span>Alta performance (100%)</span>
         </div>
       </div>
 
@@ -338,11 +333,10 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
           <div className={styles.modalDialog}>
             <header className={styles.modalHeader}>
               <h3 id="modal-meta-title" className={styles.modalTitle}>
-                <span>🎯</span>
-                <span>Definir Meta do Mês</span>
+                <span>Definir meta do mês</span>
               </h3>
               <p className={styles.modalDesc}>
-                Defina um objetivo financeiro para sua clínica faturar este mês e ative o termômetro de conquista do Dashboard.
+                Defina um objetivo financeiro para sua clínica faturar este mês e ative o acompanhamento em Relatórios.
               </p>
             </header>
 

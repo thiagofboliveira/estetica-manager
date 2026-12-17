@@ -76,7 +76,7 @@ export function WeeklySummarySection() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "12px" }}>
         <div>
           <h2 style={{ fontSize: "1.1rem", margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
-            📊 Resumo Semanal no WhatsApp
+            Resumo Semanal no WhatsApp
             <span style={{ fontSize: "0.75rem", background: "#eef3ef", color: "#2c4335", padding: "2px 8px", borderRadius: "12px", fontWeight: 500 }}>
               Retenção Automática
             </span>
@@ -182,10 +182,10 @@ export function WeeklySummarySection() {
               style={{ fontSize: "0.85rem", padding: "8px 16px" }}
               onClick={handleCopyOrOpen}
             >
-              📲 {summary.whatsapp_url ? "Abrir prévia no WhatsApp" : "Copiar mensagem para WhatsApp"}
+              {summary.whatsapp_url ? "Abrir prévia no WhatsApp" : "Copiar mensagem para WhatsApp"}
             </button>
             <span style={{ fontSize: "0.75rem", color: "#6a6157" }}>
-              🔒 Inclui link de descadastro com 1 clique no rodapé.
+              Inclui link de descadastro com 1 clique no rodapé.
             </span>
           </div>
         </div>

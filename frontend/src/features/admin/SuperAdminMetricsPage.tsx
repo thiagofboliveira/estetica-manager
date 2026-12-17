@@ -4,6 +4,8 @@ import { api } from "@/lib/http/client";
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import {
+  actionResult,
+  describeImpersonation,
   riskLabel,
   statusLabel,
   trialLabel,
@@ -114,7 +116,7 @@ export function SuperAdminMetricsPage() {
 
           <h2 className={styles.section}>Ações feitas ao usar &quot;Entrar como&quot;</h2>
           <p className={styles.subtitle}>
-            Só alterações (criar, editar, apagar): data, quem, método, endereço e resultado. Sem conteúdo.
+            Só alterações (criar, editar, apagar). O conteúdo do que foi mudado não fica guardado.
           </p>
           <div className={styles.tableWrap}>
             {actions.length === 0 ? (
@@ -124,9 +126,7 @@ export function SuperAdminMetricsPage() {
                 <thead>
                   <tr>
                     <th>Quando</th>
-                    <th>Super Admin</th>
-                    <th>Visto como</th>
-                    <th>Ação</th>
+                    <th>O que aconteceu</th>
                     <th>Resultado</th>
                   </tr>
                 </thead>
@@ -134,12 +134,8 @@ export function SuperAdminMetricsPage() {
                   {actions.map((a) => (
                     <tr key={a.id}>
                       <td>{dt(a.created_at)}</td>
-                      <td>{a.actor_id.slice(0, 8)}</td>
-                      <td>{a.target_id.slice(0, 8)}</td>
-                      <td>
-                        {a.method} {a.path}
-                      </td>
-                      <td>{a.status_code}</td>
+                      <td>{describeImpersonation(a)}</td>
+                      <td>{actionResult(a.status_code)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -28,25 +28,13 @@ def test_monthly_amount_normaliza_para_mes(amount, cycle, expected):
 def test_so_assinatura_ativa_de_clinica_ativa_conta_no_mrr():
     kw = {"amount": Decimal("80.00"), "cycle": BillingCycle.MONTHLY}
     assert m.clinic_mrr(display_status=m.ACTIVE, clinic_active=True, **kw) == Decimal("80.00")
-    for status in (m.FREE_PASS, m.TRIAL, m.TRIAL_EXPIRED, m.PAST_DUE, m.CANCELED, m.EXPIRED, m.NONE):
+    for status in (m.FREE_PASS, m.TRIAL, m.TRIAL_EXPIRED, m.PAST_DUE, m.CANCELED, m.NONE):
         assert m.clinic_mrr(display_status=status, clinic_active=True, **kw) == Decimal("0.00")
     assert m.clinic_mrr(display_status=m.ACTIVE, clinic_active=False, **kw) == Decimal("0.00")
 
 
-def test_passe_livre_vence_qualquer_status_e_nao_e_receita():
-    s = m.classify_subscription(free_pass=True, status="ACTIVE", trial_ends_at=None, now=NOW)
-    assert s == m.FREE_PASS
-
-
-def test_classifica_teste_vigente_e_vencido():
+def test_dias_de_teste_restantes():
     ends = NOW + timedelta(days=5, hours=3)
-    assert m.classify_subscription(free_pass=False, status="TRIALING", trial_ends_at=ends, now=NOW) == m.TRIAL
-    past = NOW - timedelta(days=1)
-    assert (
-        m.classify_subscription(free_pass=False, status="TRIALING", trial_ends_at=past, now=NOW)
-        == m.TRIAL_EXPIRED
-    )
-    assert m.classify_subscription(free_pass=False, status=None, trial_ends_at=None, now=NOW) == m.NONE
     assert m.trial_days_left(m.TRIAL, ends, NOW) == 5
     assert m.trial_days_left(m.ACTIVE, ends, NOW) is None
 

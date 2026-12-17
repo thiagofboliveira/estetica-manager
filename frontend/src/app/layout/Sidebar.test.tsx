@@ -55,20 +55,20 @@ describe("Sidebar agrupado", () => {
     route.pathname = "/estoque";
     render(<Sidebar />);
     expect(group("Cadastros").getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("link", { name: "Estoque & Insumos" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Estoque e insumos" })).toBeTruthy();
     expect(group("Gestão financeira").getAttribute("aria-expanded")).toBe("false");
   });
 
   it("abre e fecha no toque e lembra no aparelho", async () => {
     const { unmount } = render(<Sidebar />);
     await userEvent.click(group("Gestão financeira"));
-    expect(screen.getByRole("link", { name: "Simulador de Preço" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Simulador de preço" })).toBeTruthy();
     unmount();
 
     render(<Sidebar />);
     expect(group("Gestão financeira").getAttribute("aria-expanded")).toBe("true");
     await userEvent.click(group("Gestão financeira"));
-    expect(screen.queryByRole("link", { name: "Simulador de Preço" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Simulador de preço" })).toBeNull();
   });
 
   it("esconde o que o plano da clínica não libera", async () => {

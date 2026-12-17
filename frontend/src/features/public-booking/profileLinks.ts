@@ -18,3 +18,10 @@ export function mapsUrl(address: string | null | undefined): string | null {
   if (!text) return null;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(text)}`;
 }
+
+/** Mapa embutido do Google (sem chave de API). O endereço vai sempre codificado. */
+export function mapsEmbedUrl(address: string | null | undefined): string | null {
+  const text = (address ?? "").trim();
+  if (!text) return null;
+  return `https://www.google.com/maps?q=${encodeURIComponent(text)}&output=embed`;
+}

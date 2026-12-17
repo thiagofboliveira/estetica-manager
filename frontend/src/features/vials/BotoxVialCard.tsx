@@ -98,7 +98,7 @@ export function BotoxVialCard() {
             className={styles.actionBtnSmall}
             style={{ borderColor: "#b7791f", color: "#8a5a14", background: "rgba(183, 121, 31, 0.1)" }}
           >
-            <span>Chamar Clientes para Retoque</span>
+            <span>Chamar Pacientes para Retoque</span>
             <IconArrowRight width="12" height="12" />
           </Link>
         </div>

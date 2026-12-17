@@ -42,7 +42,7 @@ export function LinkPatientModal({ submission, onClose }: { submission: Anamnesi
         <p className={styles.text}>
           Preenchida como <strong>{submission.patient_name}</strong>
           {submission.patient_phone ? ` (${submission.patient_phone})` : ", sem telefone"}. Confira o nome antes de
-          vincular: os alertas clínicos e o termo assinado vão para a ficha da cliente escolhida.
+          vincular: os alertas clínicos e o termo assinado vão para a ficha da paciente escolhida.
         </p>
         <PatientPicker selected={patient} onSelect={setPatient} onClear={() => setPatient(null)} />
         <div className={styles.actions}>

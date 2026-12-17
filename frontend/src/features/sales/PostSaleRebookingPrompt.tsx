@@ -58,7 +58,7 @@ export function PostSaleRebookingPrompt({
           Garantir o próximo agendamento de {patient.name}?
         </h3>
         <p className={styles.bodyText}>
-          A cliente ainda está na recepção ou finalizando o atendimento. Aproveite este momento para garantir a continuidade do tratamento de <strong>{procedureName}</strong> antes que a rotina tome conta!
+          A paciente ainda está na recepção ou finalizando o atendimento. Aproveite este momento para garantir a continuidade do tratamento de <strong>{procedureName}</strong> antes que a rotina tome conta!
         </p>
       </div>
 
@@ -72,7 +72,7 @@ export function PostSaleRebookingPrompt({
       <div className={styles.actions}>
         {booked ? (
           <span style={{ color: "#4a6b57", fontWeight: 600, fontSize: "13.5px" }}>
-            ✅ Próxima sessão agendada com sucesso!
+            Próxima sessão agendada com sucesso!
           </span>
         ) : (
           <button

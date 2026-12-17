@@ -42,9 +42,9 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/caixa", label: "Caixa do dia", Icon: IconWallet },
       { to: "/financeiro", label: "Financeiro", Icon: IconCreditCard },
-      { to: "/despesas-fixas", label: "Despesas Fixas", Icon: IconReceipt },
+      { to: "/despesas-fixas", label: "Despesas fixas", Icon: IconReceipt },
       { to: "/relatorios", label: "Relatórios", Icon: IconBarChart },
-      { to: "/simulador", label: "Simulador de Preço", Icon: IconTrendingUp },
+      { to: "/simulador", label: "Simulador de preço", Icon: IconTrendingUp },
     ],
   },
   {
@@ -52,7 +52,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Marketing e fidelidade",
     Icon: IconTag,
     items: [
-      { to: "/catalogo-vip", label: "Clube VIP & Fidelidade", Icon: IconGift, feature: "vip_club" },
+      { to: "/catalogo-vip", label: "Clube VIP", Icon: IconGift, feature: "vip_club" },
     ],
   },
   {
@@ -61,7 +61,7 @@ const NAV_GROUPS: NavGroup[] = [
     Icon: IconClipboard,
     items: [
       { to: "/procedimentos", label: "Procedimentos", Icon: IconSparkles },
-      { to: "/estoque", label: "Estoque & Insumos", Icon: IconDroplet, feature: "stock" },
+      { to: "/estoque", label: "Estoque e insumos", Icon: IconDroplet, feature: "stock" },
       { to: "/anamnese", label: "Anamnese", Icon: IconEdit },
     ],
   },

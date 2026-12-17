@@ -160,19 +160,19 @@ export function PatientDetailPage() {
                         }}
                       >
                         {patient.vip_tier === "DIAMOND"
-                          ? "💎 Diamante VIP"
+                          ? "Diamante VIP"
                           : patient.vip_tier === "GOLD"
-                          ? "🥇 Ouro"
+                          ? "Ouro"
                           : patient.vip_tier === "SILVER"
-                          ? "🥈 Prata"
-                          : "🥉 Bronze"}
+                          ? "Prata"
+                          : "Bronze"}
                       </span>
                       )}
                     </div>
                     <p className="patient-header__meta">
                       {patient.phone ? formatPhoneBR(patient.phone) : "Sem telefone"}
                       {patient.email ? ` • ${patient.email}` : ""}
-                      {vipEnabled && patient.loyalty_points ? ` • 🏆 ${patient.loyalty_points} pontos` : ""}
+                      {vipEnabled && patient.loyalty_points ? ` • ${patient.loyalty_points} pontos` : ""}
                     </p>
                   </div>
                 </div>
@@ -185,7 +185,7 @@ export function PatientDetailPage() {
                       rel="noreferrer"
                       className="button button--whatsapp tap-target"
                     >
-                      💬 Chamar no WhatsApp
+                      Chamar no WhatsApp
                     </a>
                   ) : (
                     <button
@@ -198,7 +198,7 @@ export function PatientDetailPage() {
                           : "Paciente não autorizou contato por WhatsApp"
                       }
                     >
-                      💬 WhatsApp desabilitado {!patient.consent_whatsapp ? "(sem consentimento)" : ""}
+                      WhatsApp desabilitado {!patient.consent_whatsapp ? "(sem consentimento)" : ""}
                     </button>
                   )}
 
@@ -262,7 +262,7 @@ export function PatientDetailPage() {
                   onClick={() => setTab("anamnesis")}
                 >
                   Ficha de Anamnese {anamnesisList.length > 0 ? `(${anamnesisList.length})` : ""}
-                  {allRiskAlerts.length > 0 && " ⚠️"}
+                  {allRiskAlerts.length > 0 && " (com alerta)"}
                 </button>
                 <button
                   type="button"
@@ -271,7 +271,7 @@ export function PatientDetailPage() {
                   className="tab-button tap-target"
                   onClick={() => setTab("photos")}
                 >
-                  📷 Fotos & Evolução {photosQuery.data && photosQuery.data.length > 0 ? `(${photosQuery.data.length})` : ""}
+                  Fotos & Evolução {photosQuery.data && photosQuery.data.length > 0 ? `(${photosQuery.data.length})` : ""}
                 </button>
                 <button
                   type="button"
@@ -280,7 +280,7 @@ export function PatientDetailPage() {
                   className="tab-button tap-target"
                   onClick={() => setTab("timeline")}
                 >
-                  🕑 Linha do tempo
+                  Linha do tempo
                 </button>
                 {vipEnabled && (
                 <button
@@ -290,7 +290,7 @@ export function PatientDetailPage() {
                   className="tab-button tap-target"
                   onClick={() => setTab("loyalty")}
                 >
-                  🏆 Clube VIP & Fidelidade {patient.loyalty_points ? `(${patient.loyalty_points} pts)` : ""}
+                  Clube VIP & Fidelidade {patient.loyalty_points ? `(${patient.loyalty_points} pts)` : ""}
                 </button>
                 )}
               </div>
@@ -347,7 +347,7 @@ export function PatientDetailPage() {
                           className="button button--secondary tap-target"
                           style={{ fontSize: "13px" }}
                         >
-                          📦 {exporting ? "Exportando..." : "Exportar Dados (JSON)"}
+                          {exporting ? "Exportando..." : "Exportar Dados (JSON)"}
                         </button>
 
                         {patient.consent_whatsapp && (
@@ -358,7 +358,7 @@ export function PatientDetailPage() {
                             className="button button--secondary tap-target"
                             style={{ fontSize: "13px", color: "#8a5a14" }}
                           >
-                            🚫 Registrar Opt-Out
+                            Registrar Opt-Out
                           </button>
                         )}
 
@@ -369,7 +369,7 @@ export function PatientDetailPage() {
                           className="button tap-target"
                           style={{ fontSize: "13px", background: "#b4473c", color: "#fff" }}
                         >
-                          🗑️ Anonimizar Paciente
+                          Anonimizar Paciente
                         </button>
                       </div>
                     </div>
@@ -510,7 +510,7 @@ export function PatientDetailPage() {
                                       fontWeight: 600,
                                     }}
                                   >
-                                    🛡️ TCLE Aceito e Assinado
+                                    TCLE Aceito e Assinado
                                   </span>
                                 ) : (
                                   <span

@@ -145,7 +145,7 @@ export function RelationshipPage() {
         <div className={styles.titleArea}>
           <h1 className={styles.title}>Relacionamento</h1>
           <p className={styles.subtitle}>
-            Quem devo chamar hoje? Retornos, aniversários, clientes paradas e pacotes sem horário, em filas.
+            Quem devo chamar hoje? Retornos, aniversários, pacientes inativas e pacotes sem horário, em filas.
           </p>
         </div>
       </header>
@@ -160,7 +160,7 @@ export function RelationshipPage() {
             className={`${styles.tabBtn} ${activeTab === queue.id ? styles.tabBtnActive : ""}`}
             onClick={() => selectQueue(queue.id)}
           >
-            {queue.emoji} {queue.label}
+            {queue.label}
             {counts[queue.id] !== null ? ` (${counts[queue.id]})` : ""}
           </button>
         ))}
@@ -170,7 +170,7 @@ export function RelationshipPage() {
       {activeTab === "retorno" && (
         <section style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <p className="page__subtitle" style={{ margin: 0 }}>
-            Clientes na janela de retorno, da maior receita prevista para a menor.
+            Pacientes na janela de retorno, da maior receita prevista para a menor.
             {retentionCards && retentionCards.length > 0 && (
               <> Receita prevista (estimada): <strong>{formatBRL(totalPotentialReturns)}</strong>.</>
             )}
@@ -182,7 +182,7 @@ export function RelationshipPage() {
               <EmptyState
                 tone="good"
                 title="Ninguém para chamar hoje!"
-                body="Todos os retornos estão em dia ou as clientes já têm agendamentos futuros."
+                body="Todos os retornos estão em dia ou as pacientes já têm agendamentos futuros."
               />
             }
             isEmpty={(cards) => cards.length === 0}
@@ -204,7 +204,7 @@ export function RelationshipPage() {
                     pageSize={PAGE_SIZE}
                     totalCount={sorted.length}
                     onPageChange={setPage}
-                    noun={["cliente", "clientes"]}
+                    noun={["paciente", "pacientes"]}
                     ariaLabel="Páginas de retornos"
                   />
                 </>
@@ -242,7 +242,7 @@ export function RelationshipPage() {
               <IconSparkles width="36" height="36" color="var(--accent)" />
               <h3 className={styles.emptyTitle}>Nenhum aniversariante neste mês</h3>
               <p className={styles.emptyDesc}>
-                Conforme você cadastrar as datas de nascimento no prontuário das clientes, elas aparecerão aqui automaticamente para envio de parabéns e mimos.
+                Conforme você cadastrar as datas de nascimento no prontuário das pacientes, elas aparecerão aqui automaticamente para envio de parabéns e mimos.
               </p>
             </div>
           ) : (
@@ -259,7 +259,7 @@ export function RelationshipPage() {
         </section>
       )}
 
-      {/* FILA: CLIENTES PARADAS */}
+      {/* FILA: PACIENTES INATIVAS */}
       {activeTab === "inativas" && <ReengagementSection />}
 
       {/* FILA: PACOTES PARADOS */}
@@ -390,7 +390,7 @@ export function RelationshipPage() {
                       {copiedId === tpl.id ? (
                         <>
                           <IconCheck width="15" height="15" />
-                          <span>Copiado! ✨</span>
+                          <span>Copiado!</span>
                         </>
                       ) : (
                         <>

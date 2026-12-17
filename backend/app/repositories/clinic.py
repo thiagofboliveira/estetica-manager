@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.clinic import Clinic
-from app.models.user import User
+from app.models.user import PLATFORM_ROLE, User
 
 
 class ClinicRepository:
@@ -43,7 +43,9 @@ class ClinicRepository:
         if self._clinic_id is not None and self._clinic_id != clinic_id:
             return 0
         count_val = self._session.scalar(
-            select(func.count(User.id)).where(User.clinic_id == clinic_id)
+            select(func.count(User.id))
+            .where(User.clinic_id == clinic_id)
+            .where(User.role != PLATFORM_ROLE)
         )
         return count_val or 0
 

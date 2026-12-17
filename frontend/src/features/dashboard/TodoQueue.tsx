@@ -1,6 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useConfirmSession, usePendingBookings, useUnconfirmedSessions } from "@/features/agenda/hooks";
+import {
+  useAwaitingOutcome,
+  useConfirmSession,
+  usePendingBookings,
+  useUnconfirmedSessions,
+} from "@/features/agenda/hooks";
+import { useWorkHours } from "@/features/schedule/hooks";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { useRetentionCards, useUpdateRetentionOpportunity } from "@/features/retention/hooks";
 import { useActiveVials } from "@/features/vials/useVials";
 import { fillTemplate, firstName, MESSAGES } from "@/lib/constants/messages";
@@ -8,7 +15,7 @@ import { formatBRL } from "@/lib/money/format";
 import { money, sum } from "@/lib/money/money";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import { toast } from "@/ui/ToastContext";
-import { IconCalendar, IconDroplet, IconTarget, IconWhatsApp } from "@/ui/icons";
+import { IconAlertTriangle, IconCalendar, IconClock, IconDroplet, IconTarget, IconWhatsApp } from "@/ui/icons";
 import { buildTodoQueue, firstOfQueue, returnsToCall, type TodoItem } from "./todoQueue";
 import { useDeferredAction } from "./useDeferredAction";
 import styles from "./Home.module.css";
@@ -57,9 +64,19 @@ function Row(props: {
   );
 }
 
-export function TodoQueue({ hideValues }: { hideValues: boolean }) {
+export function TodoQueue({
+  hideValues,
+  onlyMine = false,
+}: {
+  hideValues: boolean;
+  /** A tela ao lado mostra outra pessoa ou a clínica: deixa claro que as pendências são dela. */
+  onlyMine?: boolean;
+}) {
+  const { user } = useAuth();
   const bookingsQuery = usePendingBookings();
   const unconfirmedQuery = useUnconfirmedSessions();
+  const awaitingQuery = useAwaitingOutcome();
+  const hoursQuery = useWorkHours();
   const cardsQuery = useRetentionCards();
   const vialsQuery = useActiveVials();
   const confirm = useConfirmSession();
@@ -69,7 +86,7 @@ export function TodoQueue({ hideValues }: { hideValues: boolean }) {
   const [asking, setAsking] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  const queries = [bookingsQuery, unconfirmedQuery, cardsQuery, vialsQuery];
+  const queries = [bookingsQuery, unconfirmedQuery, awaitingQuery, cardsQuery, vialsQuery];
   const isLoading = queries.some((q) => q.isLoading);
   const hasError = queries.some((q) => q.isError);
 
@@ -79,6 +96,9 @@ export function TodoQueue({ hideValues }: { hideValues: boolean }) {
     unconfirmed: unconfirmedQuery.data ?? [],
     vials: vialsQuery.data ?? [],
     cards,
+    awaitingOutcome: awaitingQuery.data ?? [],
+    // Recepção não tem link próprio de agendamento.
+    hoursConfigured: user?.role === "receptionist" ? undefined : hoursQuery.data?.configured,
   }).filter((i) => !done.includes(i.key) && i.key !== deferred.pending?.key);
   const visible = showAll ? items : firstOfQueue(items, LIMIT);
   const waiting = sum(
@@ -98,6 +118,27 @@ export function TodoQueue({ hideValues }: { hideValues: boolean }) {
 
   function renderItem(item: TodoItem) {
     switch (item.kind) {
+      case "hours":
+        return (
+          <Row key={item.key} icon={<IconClock width="18" height="18" />} tone={styles.bad}
+            tag="Link de agendamento fechado" title="Defina seu horário de funcionamento"
+            detail="Sem ele, as pacientes não conseguem marcar pelo seu link." to="/agenda/horarios">
+            <Link to="/agenda/horarios" className={styles.primaryBtn}>Definir</Link>
+          </Row>
+        );
+      case "outcome": {
+        const s = item.session;
+        return (
+          <Row key={item.key} icon={<IconAlertTriangle width="18" height="18" />} tone={styles.warn}
+            tag="Sem desfecho" title={s.patient_name} to="/agenda"
+            detail={`${s.procedure_name} · ${when(s.scheduled_at)}`}>
+            <Link to="/agenda" className={styles.softBtn}
+              aria-label={`Registrar o que aconteceu no atendimento de ${s.patient_name}`}>
+              Resolver
+            </Link>
+          </Row>
+        );
+      }
       case "booking": {
         const b = item.booking;
         const name = b.patient_name ?? b.patient_name_hint ?? "Contato novo";
@@ -207,6 +248,7 @@ export function TodoQueue({ hideValues }: { hideValues: boolean }) {
         {!isLoading && items.length > 0 && (
           <span className={styles.muted}>
             {items.length} {items.length === 1 ? "pendência" : "pendências"}
+            {onlyMine ? " · só as suas" : ""}
           </span>
         )}
       </div>
@@ -221,7 +263,7 @@ export function TodoQueue({ hideValues }: { hideValues: boolean }) {
       ) : items.length > 0 ? (
         <ul className={styles.list}>{visible.map(renderItem)}</ul>
       ) : (
-        !hasError && <p className={styles.muted}>Nada pendente. Bom atendimento! 🎉</p>
+        !hasError && <p className={styles.muted}>Nada pendente. Bom atendimento!</p>
       )}
 
       {!isLoading && items.length > LIMIT && (

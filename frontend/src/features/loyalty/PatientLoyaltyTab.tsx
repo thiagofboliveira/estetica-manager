@@ -172,7 +172,7 @@ export function PatientLoyaltyTab({
                 rel="noopener noreferrer"
                 className={styles.whatsappButton}
               >
-                💬 Enviar Saldo por WhatsApp
+                Enviar Saldo por WhatsApp
               </a>
             ) : (
               <button
@@ -182,7 +182,7 @@ export function PatientLoyaltyTab({
                 style={{ opacity: 0.6, cursor: "not-allowed" }}
                 title="Paciente sem WhatsApp cadastrado ou sem consentimento LGPD"
               >
-                💬 WhatsApp desabilitado
+                WhatsApp desabilitado
               </button>
             )}
 
@@ -193,7 +193,7 @@ export function PatientLoyaltyTab({
               disabled={sendEmailMutation.isPending}
               title="Disparar Cartão VIP Digital por e-mail para a paciente"
             >
-              {sendEmailMutation.isPending ? "📧 Enviando E-mail..." : "📧 Disparar Cartão VIP por E-mail"}
+              {sendEmailMutation.isPending ? "Enviando E-mail..." : "Disparar Cartão VIP por E-mail"}
             </button>
           </div>
 
@@ -205,7 +205,7 @@ export function PatientLoyaltyTab({
               className={styles.vipLinkButton}
               title="Abrir página pública do Cartão VIP desta paciente"
             >
-              💳 Abrir Cartão VIP ↗
+              Abrir Cartão VIP ↗
             </a>
 
             <button
@@ -214,7 +214,7 @@ export function PatientLoyaltyTab({
               onClick={handleCopyVipLink}
               title="Copiar link seguro do Cartão VIP"
             >
-              {copiedVipUrl ? "✓ Link Copiado!" : "🔗 Copiar Link do Cartão"}
+              {copiedVipUrl ? "✓ Link Copiado!" : "Copiar Link do Cartão"}
             </button>
 
             <button
@@ -222,7 +222,7 @@ export function PatientLoyaltyTab({
               className={styles.adjustButton}
               onClick={() => setIsModalOpen(true)}
             >
-              ⚖️ Resgatar / Ajustar Pontos
+              Resgatar / Ajustar Pontos
             </button>
 
             <Link
@@ -230,7 +230,7 @@ export function PatientLoyaltyTab({
               className={styles.vipLinkButton}
               title="Configurar catálogo de pontos e recompensas VIP"
             >
-              🎁 Catálogo VIP
+              Catálogo VIP
             </Link>
           </div>
 
@@ -249,7 +249,7 @@ export function PatientLoyaltyTab({
         <section className={styles.referralSection}>
           <div className={styles.referralHeader}>
             <div>
-              <h3 className={styles.referralTitle}>🎁 Motor de Indicação: "Traga uma Amiga"</h3>
+              <h3 className={styles.referralTitle}>Motor de Indicação: "Traga uma Amiga"</h3>
               <p style={{ margin: "4px 0 0", fontSize: "0.88rem", color: "#6a6157" }}>
                 Cada amiga que utilizar o código desta paciente ganha benefício na 1ª sessão, e a
                 paciente recebe <strong>+{referral.reward_points_per_friend} pontos</strong>!
@@ -264,7 +264,7 @@ export function PatientLoyaltyTab({
                 onClick={handleCopyReferralMessage}
                 className={styles.copyCodeBtn}
               >
-                {copiedCode ? "✓ Copiado!" : "📋 Copiar Convite"}
+                {copiedCode ? "✓ Copiado!" : "Copiar Convite"}
               </button>
             </div>
           </div>
@@ -312,7 +312,7 @@ export function PatientLoyaltyTab({
 
       {/* Extrato de Transações */}
       <section className={styles.historySection}>
-        <h3 className={styles.historyTitle}>📜 Extrato de Pontos de Fidelidade</h3>
+        <h3 className={styles.historyTitle}>Extrato de Pontos de Fidelidade</h3>
 
         {loyalty.transactions.length === 0 ? (
           <p style={{ color: "#6a6157", fontSize: "0.9rem", margin: 0 }}>
@@ -392,7 +392,7 @@ export function PatientLoyaltyTab({
       {isModalOpen && (
         <div className={styles.modalOverlay} onClick={() => setIsModalOpen(false)} ref={focusModal} tabIndex={-1} onKeyDown={escapeToClose(() => setIsModalOpen(false))}>
           <div className={styles.modalContent} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.modalTitle}>⚖️ Resgate ou Crédito de Pontos</h3>
+            <h3 className={styles.modalTitle}>Resgate ou Crédito de Pontos</h3>
 
             <form onSubmit={handleAdjustSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
               <div className={styles.formGroup}>
@@ -401,8 +401,8 @@ export function PatientLoyaltyTab({
                   value={adjustType}
                   onChange={(e) => setAdjustType(e.target.value as "BONUS" | "REDEEMED")}
                 >
-                  <option value="BONUS">🎁 Creditar Bônus / Cortesia</option>
-                  <option value="REDEEMED">🏷️ Resgatar Pontos (Desconto em Procedimento)</option>
+                  <option value="BONUS">Creditar Bônus / Cortesia</option>
+                  <option value="REDEEMED">Resgatar Pontos (Desconto em Procedimento)</option>
                 </select>
               </div>
 

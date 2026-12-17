@@ -389,3 +389,4 @@
   line-height: 1.4;
 }
 
+.goalHint { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--text-muted); }

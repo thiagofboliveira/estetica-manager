@@ -4,7 +4,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { formatLocalDate } from "@/lib/format/date";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-management/ClinicScopeSelector";
+import { ClinicScopeSelector } from "@/features/clinic-management/ClinicScopeSelector";
+import { useClinicScope } from "@/features/clinic-management/useClinicScope";
 import type { AgendaItem, SessionStatus } from "./api";
 import { useAgenda, useScheduleSession, useUpdateBooking } from "./hooks";
 import { saleNavStateForBooking, saleUrlForBooking } from "./saleLink";
@@ -36,10 +37,8 @@ export function AgendaView() {
   const scheduleSession = useScheduleSession();
   const updateBooking = useUpdateBooking();
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin" || user?.role === "superadmin" || Boolean(user?.is_superuser);
-  const [clinicScope, setClinicScope] = useState<ClinicScopeValue>(() => ({
-    scope: isAdmin && user?.clinic_id ? "clinic" : "me",
-  }));
+  // Mesmo filtro do Início: trocar aqui troca lá.
+  const [clinicScope, setClinicScope] = useClinicScope();
 
   // A lista cronológica é a visão padrão: quem marca o horário costuma ser a cliente (página
   // pública), e a profissional quer ver "quem vem e quando", não montar a grade.

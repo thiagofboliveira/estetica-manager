@@ -4,6 +4,7 @@ import { usePublicVipCard } from "./useLoyalty";
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import styles from "./PublicVipCardPage.module.css";
+import { IconGift } from "@/ui/icons";
 
 export function PublicVipCardPage() {
   const { code } = useParams<{ code: string }>();
@@ -74,7 +75,7 @@ export function PublicVipCardPage() {
             className={styles.copyCodeBtn}
             style={{ marginTop: "16px", padding: "8px 16px" }}
           >
-            🔄 Tentar Novamente
+            Tentar Novamente
           </button>
         </div>
       </div>
@@ -109,7 +110,7 @@ export function PublicVipCardPage() {
         {/* Header Institucional */}
         <header className={styles.header}>
           <div className={styles.clinicBadge}>
-            <span>✨</span> {card.clinic_name}
+            {card.clinic_name}
           </div>
           <h1 className={styles.title}>Cartão Fidelidade VIP</h1>
           <p className={styles.subtitle}>
@@ -160,7 +161,7 @@ export function PublicVipCardPage() {
                 Próximo: {card.next_tier}
               </span>
             ) : (
-              <span style={{ color: "#8fb59c", fontWeight: 700 }}>Nível Máximo ✨</span>
+              <span style={{ color: "#8fb59c", fontWeight: 700 }}>Nível máximo</span>
             )}
           </div>
 
@@ -189,7 +190,7 @@ export function PublicVipCardPage() {
         {/* Motor Traga uma Amiga */}
         <section className={styles.referralCard}>
           <div className={styles.referralHeader}>
-            <div className={styles.referralIcon}>🎁</div>
+            <div className={styles.referralIcon}><IconGift width="22" height="22" /></div>
             <div>
               <h3 className={styles.referralTitle}>Traga uma Amiga e Ganhe Pontos</h3>
               <p className={styles.referralSub}>
@@ -223,7 +224,7 @@ export function PublicVipCardPage() {
               rel="noopener noreferrer"
               className={styles.whatsappShareBtn}
             >
-              <span>💬 Convidar Amiga no WhatsApp</span>
+              <span>Convidar Amiga no WhatsApp</span>
             </a>
 
             <button
@@ -299,7 +300,7 @@ export function PublicVipCardPage() {
               to={`/agendar/${card.public_booking_slug}`}
               className={styles.bookingBtn}
             >
-              📅 Agendar meu Horário
+              Agendar meu Horário
             </Link>
           </div>
         )}
@@ -307,7 +308,7 @@ export function PublicVipCardPage() {
         {/* Rodapé Seguro */}
         <footer className={styles.footer}>
           <p>
-            🔒 Cartão pessoal e intransferível • {card.clinic_name}
+            Cartão pessoal e intransferível • {card.clinic_name}
             <br />
             Para resgatar pontos ou tirar dúvidas, informe seu código na recepção.
           </p>

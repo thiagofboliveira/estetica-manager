@@ -35,6 +35,7 @@ _PORTFOLIO_FIELDS = {
     "reviews_url",
     "instagram_handle",
     "address",
+    "cancellation_policy",
 }
 
 
@@ -51,7 +52,8 @@ def get_current_user_profile(
     prof = ProfessionalRepository(session, professional_id).get_by_id(professional_id)
 
     if prof:
-        if not prof.slug:
+        # A conta da plataforma não atende: não ganha link público.
+        if not prof.slug and not user.is_platform_account:
             from uuid import uuid4
 
             from app.core.slug import generate_slug
@@ -155,6 +157,13 @@ def _is_platform_admin(user) -> bool:
     return user.role == "superadmin" or user.is_superuser
 
 
+def _outside_admin_team(admin, target) -> bool:
+    """A conta da plataforma não é da equipe: a admin da clínica não a edita."""
+    if target.is_platform_account and not _is_platform_admin(admin):
+        return True
+    return admin.clinic_id is not None and target.clinic_id != admin.clinic_id
+
+
 def _guard_role_assignment(admin, role: str | None, target_id=None) -> None:
     """Só super admin concede o papel `superadmin`; ninguém altera o próprio papel."""
     if role is None:
@@ -221,7 +230,7 @@ def update_user(
     _guard_role_assignment(admin, body.role, user_id)
     try:
         target = service.get_user(user_id)
-        if admin.clinic_id is not None and target.clinic_id != admin.clinic_id:
+        if _outside_admin_team(admin, target):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Usuário não encontrado na clínica",
@@ -258,7 +267,7 @@ def deactivate_user(
     """Inativa o acesso de um usuário. Não permite inativar a própria conta autenticada."""
     try:
         target = service.get_user(user_id)
-        if admin.clinic_id is not None and target.clinic_id != admin.clinic_id:
+        if _outside_admin_team(admin, target):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Usuário não encontrado na clínica",

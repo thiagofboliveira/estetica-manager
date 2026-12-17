@@ -255,7 +255,7 @@ def resolve_clinic_scope(
     clinic_professionals = prof_repo.list_by_clinic(user.clinic_id)
     clinic_pids = [p.id for p in clinic_professionals]
 
-    if user.id not in clinic_pids:
+    if user.id not in clinic_pids and not user.is_platform_account:
         clinic_pids.append(user.id)
 
     if target_professional_id is not None:

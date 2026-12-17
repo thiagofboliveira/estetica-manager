@@ -10,7 +10,8 @@ import { formatBRL } from "@/lib/money/format";
 import { formatDuration } from "@/lib/format/duration";
 import { formatLocalDate, localDateAfter } from "@/lib/format/date";
 import { money } from "@/lib/money/money";
-import { instagramUrl, mapsUrl } from "./profileLinks";
+import { instagramUrl, mapsEmbedUrl, mapsUrl } from "./profileLinks";
+import { CancellationPolicy } from "./CancellationPolicy";
 import styles from "./PublicBookingPage.module.css";
 
 type Step = 1 | 2 | 3;
@@ -242,6 +243,8 @@ export function PublicBookingPage() {
   }
 
   const stepLabels = ["Procedimento", "Data e Hora", "Seus Dados"];
+  // Ausente (API antiga) conta como aberto.
+  const bookingOpen = profile.booking_open !== false;
 
   return (
     <div className={styles.wrapper}>
@@ -269,18 +272,19 @@ export function PublicBookingPage() {
                 {profile.clinic_name?.trim() && profile.clinic_name.trim() !== profile.name && (
                   <div className={styles.profileOwner}>com {profile.name}</div>
                 )}
-                <div className={styles.specialtyBadge}>
-                  {profile.specialty || "Especialista em Estética Avançada"}
-                </div>
+                {profile.specialty?.trim() && (
+                  <div className={styles.specialtyBadge}>{profile.specialty.trim()}</div>
+                )}
                 {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
                 <ProfilePortfolio profile={profile} />
               </div>
             </div>
 
             {/* Resumo do Agendamento */}
+            {bookingOpen && (
             <div className={styles.summaryCard}>
               <h3 className={styles.summaryTitle}>
-                📋 Resumo da Reserva
+                Resumo da reserva
               </h3>
 
               <div className={styles.summaryItem}>
@@ -300,18 +304,25 @@ export function PublicBookingPage() {
               </div>
 
               <div className={styles.summaryItem}>
-                <span className={styles.summaryLabel}>Investimento</span>
-                <span className={styles.summaryPrice}>
-                  {selectedProcedure
-                    ? formatBRL(money(selectedProcedure.price))
-                    : "R$ --"}
-                </span>
+                <span className={styles.summaryLabel}>Valor</span>
+                {selectedProcedure ? (
+                  <span className={styles.summaryPrice}>
+                    {formatBRL(money(selectedProcedure.price))}
+                  </span>
+                ) : (
+                  <span className={styles.summaryHint}>Escolha um procedimento</span>
+                )}
               </div>
             </div>
+            )}
           </aside>
 
           {/* COLUNA DIREITA: Wizard de 3 Etapas */}
           <main className={styles.contentCol}>
+            {!bookingOpen ? (
+              <BookingClosed profile={profile} />
+            ) : (
+            <>
             {/* Barra de Progresso */}
             <div className={styles.stepperBar}>
               <div className={styles.stepperTrack}>
@@ -365,7 +376,12 @@ export function PublicBookingPage() {
                 {profile.procedures.length > ITEMS_PER_PAGE && (
                 <div className={styles.procedureFilterBar}>
                   <div className={styles.searchBox}>
-                    <span className={styles.searchIcon}>🔍</span>
+                    <span className={styles.searchIcon} aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
+                      </svg>
+                    </span>
                     <input
                       type="text"
                       className={styles.searchInput}
@@ -455,7 +471,7 @@ export function PublicBookingPage() {
                             <h3 className={styles.procName}>{proc.name}</h3>
                             {proc.duration_minutes ? (
                               <span style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
-                                ⏱ {formatDuration(proc.duration_minutes)}
+                                {formatDuration(proc.duration_minutes)}
                               </span>
                             ) : null}
                             <div className={styles.procFooter}>
@@ -470,6 +486,13 @@ export function PublicBookingPage() {
                         </div>
                       );
                     })}
+                  </div>
+                ) : profile.procedures.length === 0 ? (
+                  <div className={styles.emptySearch}>
+                    <p>
+                      Ainda não há procedimentos para marcar online. Para agendar, fale direto com{" "}
+                      {displayName ?? "a clínica"}.
+                    </p>
                   </div>
                 ) : (
                   <div className={styles.emptySearch}>
@@ -708,6 +731,8 @@ export function PublicBookingPage() {
                   </span>
                 </label>
 
+                <CancellationPolicy text={profile.cancellation_policy} />
+
                 {submitError && <div className={styles.errorBanner}>{submitError}</div>}
 
                 <div className={styles.stepNavRow}>
@@ -715,7 +740,7 @@ export function PublicBookingPage() {
                     ← Voltar
                   </button>
                   <button type="submit" className={styles.submitBtn} disabled={submitting}>
-                    {submitting ? "Reservando horário..." : "✓ Confirmar Agendamento Agora"}
+                    {submitting ? "Reservando horário..." : "Confirmar agendamento"}
                   </button>
                 </div>
 
@@ -724,10 +749,33 @@ export function PublicBookingPage() {
                 </div>
               </form>
             )}
+            </>
+            )}
           </main>
         </div>
       </div>
     </div>
+  );
+}
+
+/** Sem horário salvo pela profissional o link não oferece horários (o backend também recusa). */
+function BookingClosed({ profile }: { profile: PublicProfessionalInfo }) {
+  const instagram = profile.instagram_handle ? instagramUrl(profile.instagram_handle) : null;
+  return (
+    <section className={styles.sectionCard} role="status">
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>A agenda online ainda não está aberta</h2>
+      </div>
+      <p style={{ margin: 0, color: "var(--text-muted)" }}>
+        {profile.name} ainda está definindo os dias e horários de atendimento. Para marcar agora, entre em
+        contato direto{instagram ? " pelo Instagram" : ""}.
+      </p>
+      {instagram && (
+        <a className={styles.reviewsLink} href={instagram} target="_blank" rel="noopener noreferrer">
+          @{profile.instagram_handle} no Instagram ↗
+        </a>
+      )}
+    </section>
   );
 }
 
@@ -743,10 +791,23 @@ function ProfilePortfolio({ profile }: { profile: PublicProfessionalInfo }) {
   const area = profile.service_area?.trim();
   // O backend só aceita https; a checagem repetida aqui impede um javascript: de virar link.
   const instagram = profile.instagram_handle ? instagramUrl(profile.instagram_handle) : null;
-  const map = mapsUrl(profile.address);
+  const address = profile.address?.trim();
+  const map = mapsUrl(address);
+  const mapEmbed = mapsEmbedUrl(address);
   const reviews = profile.reviews_url?.startsWith("https://") ? profile.reviews_url : null;
+  const policy = profile.cancellation_policy?.trim();
 
-  if (years === null && credentials.length === 0 && !area && !reviews && !instagram && !map) return null;
+  if (
+    years === null &&
+    credentials.length === 0 &&
+    !area &&
+    !reviews &&
+    !instagram &&
+    !address &&
+    !policy
+  ) {
+    return null;
+  }
 
   return (
     <div className={styles.portfolio}>
@@ -759,7 +820,7 @@ function ProfilePortfolio({ profile }: { profile: PublicProfessionalInfo }) {
                 : `Atua desde ${since}`}
             </span>
           )}
-          {area && <span className={styles.portfolioFact}>📍 {area}</span>}
+          {area && <span className={styles.portfolioFact}>{area}</span>}
         </div>
       )}
 
@@ -774,32 +835,34 @@ function ProfilePortfolio({ profile }: { profile: PublicProfessionalInfo }) {
         </div>
       )}
 
-      {profile.address?.trim() && (
-        <div className={styles.portfolioFacts}>
-          <span className={styles.portfolioFact}>🏠 {profile.address.trim()}</span>
-        </div>
-      )}
-
-      {(map || instagram) && (
-        <div className={styles.portfolioFacts}>
+      {address && (
+        <div className={styles.mapBlock}>
+          <h2 className={styles.portfolioTitle}>Onde fica</h2>
+          <p className={styles.addressText}>{address}</p>
+          {mapEmbed && (
+            <iframe
+              className={styles.mapFrame}
+              src={mapEmbed}
+              title={`Mapa: ${address}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          )}
           {map && (
             <a className={styles.reviewsLink} href={map} target="_blank" rel="noopener noreferrer">
-              📍 Ver no mapa ↗
-            </a>
-          )}
-          {instagram && (
-            <a
-              className={styles.reviewsLink}
-              href={instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @{profile.instagram_handle} no Instagram ↗
+              Como chegar ↗
             </a>
           )}
         </div>
       )}
 
+      {instagram && (
+        <a className={styles.reviewsLink} href={instagram} target="_blank" rel="noopener noreferrer">
+          @{profile.instagram_handle} no Instagram ↗
+        </a>
+      )}
+
+      {/* Só o link para as avaliações reais no Google: a página não exibe avaliação própria. */}
       {reviews && (
         <a
           className={styles.reviewsLink}
@@ -807,9 +870,11 @@ function ProfilePortfolio({ profile }: { profile: PublicProfessionalInfo }) {
           target="_blank"
           rel="noopener noreferrer nofollow"
         >
-          ⭐ Ver avaliações no Google ↗
+          ★ Ver avaliações no Google ↗
         </a>
       )}
+
+      <CancellationPolicy text={policy} />
     </div>
   );
 }

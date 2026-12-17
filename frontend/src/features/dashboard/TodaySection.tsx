@@ -57,7 +57,7 @@ export function NextAppointmentCard({ sessions }: { sessions: AgendaItem[] }) {
           {next.confirmed_at ? " · presença confirmada" : ""}
         </span>
         {next.risk_alerts?.map((alert) => (
-          <span key={alert} className={styles.risk}>⚠ {alert}</span>
+          <span key={alert} className={styles.risk}>Atenção: {alert}</span>
         ))}
       </div>
       <div className={styles.nextActions}>
@@ -77,10 +77,13 @@ export function TodaySection({
   sessions,
   isLoading,
   isError,
+  whose,
 }: {
   sessions: AgendaItem[];
   isLoading: boolean;
   isError: boolean;
+  /** De quem são os atendimentos ("toda a clínica", "só você"); null para quem atende sozinha. */
+  whose?: string | null;
 }) {
   return (
     <section className={styles.card} aria-label="Hoje">
@@ -89,6 +92,7 @@ export function TodaySection({
         {!isLoading && !isError && (
           <span className={styles.muted}>
             {sessions.length} {sessions.length === 1 ? "atendimento" : "atendimentos"}
+            {whose ? ` · ${whose}` : ""}
           </span>
         )}
       </div>

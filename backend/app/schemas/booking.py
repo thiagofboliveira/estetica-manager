@@ -91,8 +91,13 @@ class PublicProfessionalInfo(OutputSchema):
     reviews_url: str | None = None
     instagram_handle: str | None = None
     address: str | None = None
+    # Texto livre da profissional; a página mostra antes da paciente confirmar.
+    cancellation_policy: str | None = None
     clinic_name: str | None = None
     procedures: list[PublicProcedureOut]
+    # False enquanto a profissional não salvou o horário: a página mostra o perfil,
+    # mas não oferece horários nem aceita reserva.
+    booking_open: bool = True
 
 
 class PublicBookingOut(OutputSchema):

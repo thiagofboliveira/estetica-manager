@@ -13,7 +13,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.domain.bookings.enums import BookingStatus
 from app.models.booking import Booking
@@ -24,6 +24,14 @@ from app.models.sale import Sale, SaleStatus
 from app.models.session import Session as SessionModel
 from app.models.session import SessionStatus
 from app.models.subscription import Subscription
+from app.models.user import User
+
+
+@dataclass(frozen=True)
+class ImpersonationActionRow:
+    action: ImpersonationAction
+    actor_name: str | None
+    target_name: str | None
 
 
 @dataclass(frozen=True)
@@ -36,6 +44,8 @@ class ClinicSubscriptionRow:
     sub_amount: Decimal | None
     sub_cycle: str | None
     trial_ends_at: datetime | None
+    current_period_end: datetime | None = None
+    clinic_created_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -60,6 +70,8 @@ class PlatformMetricsRepository:
                 Subscription.amount,
                 Subscription.cycle,
                 Subscription.trial_ends_at,
+                Subscription.current_period_end,
+                Clinic.created_at,
             )
             .outerjoin(Subscription, Subscription.clinic_id == Clinic.id)
             .order_by(Clinic.created_at.asc())
@@ -78,6 +90,8 @@ class PlatformMetricsRepository:
                     sub_amount=r[5],
                     sub_cycle=getattr(cycle, "value", cycle),
                     trial_ends_at=r[7],
+                    current_period_end=r[8],
+                    clinic_created_at=r[9],
                 )
             )
         return rows
@@ -91,14 +105,27 @@ class PlatformMetricsRepository:
             out.setdefault(clinic_id, []).append(pid)
         return out
 
-    def list_impersonation_actions(self, *, limit: int, offset: int) -> list[ImpersonationAction]:
+    def list_impersonation_actions(
+        self, *, limit: int, offset: int
+    ) -> list[ImpersonationActionRow]:
+        """Ações mais recentes primeiro, com o nome de quem fez e de quem foi a conta.
+
+        Outer join: um usuário apagado não some do log, só fica sem nome.
+        """
+        actor = aliased(User)
+        target = aliased(User)
         stmt = (
-            select(ImpersonationAction)
+            select(ImpersonationAction, actor.name, target.name)
+            .outerjoin(actor, actor.id == ImpersonationAction.actor_id)
+            .outerjoin(target, target.id == ImpersonationAction.target_id)
             .order_by(ImpersonationAction.created_at.desc())
             .limit(limit)
             .offset(offset)
         )
-        return list(self._session.scalars(stmt).all())
+        return [
+            ImpersonationActionRow(action=a, actor_name=an, target_name=tn)
+            for a, an, tn in self._session.execute(stmt).all()
+        ]
 
     def add_impersonation_action(
         self, *, actor_id: UUID, target_id: UUID, method: str, path: str, status_code: int

@@ -13,6 +13,7 @@ import { useSupplies } from "@/features/supplies/useSupplies";
 import { useFeatureEnabled } from "@/features/plan-features/usePlanFeatures";
 import { compressImage } from "@/features/patients/imageUtils";
 import { isUploadedImage, MAX_UPLOADED_IMAGE_CHARS } from "./procedureImage";
+import { IconTrash } from "@/ui/icons";
 
 const schema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
@@ -233,9 +234,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
       </fieldset>
 
       <div className="form__field" style={{ marginTop: "8px", marginBottom: "8px" }}>
-        <span style={{ fontWeight: 600, fontSize: "0.95rem" }}>🖼️ Foto do Procedimento (Vitrine & Agendamento)</span>
+        <span style={{ fontWeight: 600, fontSize: "0.95rem" }}>Foto do Procedimento (Vitrine & Agendamento)</span>
         <p style={{ margin: "2px 0 8px", fontSize: "0.82rem", color: "#6a6157" }}>
-          Foto exibida para os clientes na agenda pública e catálogo.
+          Foto exibida para os pacientes na agenda pública e catálogo.
         </p>
 
         <div style={{ display: "flex", gap: "14px", alignItems: "flex-start" }}>
@@ -295,7 +296,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               disabled={uploading}
               style={{ marginBottom: "8px" }}
             >
-              {uploading ? "Preparando a foto…" : uploaded ? "📷 Trocar foto" : "📷 Enviar foto"}
+              {uploading ? "Preparando a foto…" : uploaded ? "Trocar foto" : "Enviar foto"}
             </button>
             {uploaded ? (
               <p style={{ margin: "0 0 4px", fontSize: "0.82rem", color: "#6a6157" }}>
@@ -373,7 +374,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
               toast.show(`Custo estimado em 20% (${defaultCost}).`, "info");
             }}
           >
-            💡 Não sei agora (estimar 20% do preço)
+            Não sei agora (estimar 20% do preço)
           </button>
         </div>
         <Controller
@@ -425,7 +426,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 gap: "6px",
               }}
             >
-              🧪 Ficha Técnica do Procedimento (Baixa Automática)
+              Ficha Técnica do Procedimento (Baixa Automática)
             </h3>
             <p style={{ margin: "3px 0 0", fontSize: "0.82rem", color: "#6a6157" }}>
               Insumos e doses que este procedimento consome. O sistema dará baixa no estoque automaticamente a cada sessão realizada ou venda.
@@ -449,7 +450,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                 cursor: "pointer",
               }}
             >
-              ✨ Usar custo da ficha ({formatBRL(totalSuppliesCost)})
+              Usar custo da ficha ({formatBRL(totalSuppliesCost)})
             </button>
           )}
         </div>
@@ -612,8 +613,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                           fontSize: "1rem",
                         }}
                         title="Remover da ficha técnica"
+                        aria-label="Remover da ficha técnica"
                       >
-                        🗑️
+                        <IconTrash width="16" height="16" />
                       </button>
                     </div>
                   </div>
@@ -672,7 +674,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
 
       <label className="form__field" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
         <input type="checkbox" {...register("is_invasive")} />
-        <span>⚠️ Procedimento invasivo</span>
+        <span>Procedimento invasivo</span>
       </label>
 
       {type === "SERVICE" && (
@@ -680,10 +682,10 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
           <fieldset className="form__field">
             <legend>Modalidade padrão</legend>
             <label>
-              <input type="radio" value="IN_PERSON" {...register("default_modality")} /> 📍 Presencial (consultório)
+              <input type="radio" value="IN_PERSON" {...register("default_modality")} /> Presencial (consultório)
             </label>
             <label>
-              <input type="radio" value="REMOTE" {...register("default_modality")} /> 💻 Remoto / Videochamada
+              <input type="radio" value="REMOTE" {...register("default_modality")} /> Remoto / Videochamada
             </label>
           </fieldset>
 
@@ -719,7 +721,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
                   toast.show("Retorno sugerido para 30 dias.", "info");
                 }}
               >
-                💡 Não sei agora (usar 30 dias)
+                Não sei agora (usar 30 dias)
               </button>
             </div>
             <input

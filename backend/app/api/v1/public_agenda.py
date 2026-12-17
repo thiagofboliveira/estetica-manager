@@ -30,6 +30,7 @@ from app.domain.events import EventName
 from app.models.booking import Booking
 from app.models.procedure import Procedure, ProcedureType
 from app.models.professional import Professional
+from app.models.user import PLATFORM_ROLE, User
 from app.repositories.booking import BookingRepository
 from app.repositories.clinic import ClinicRepository
 from app.repositories.event import EventRepository
@@ -127,9 +128,12 @@ def _resolve_slug(slug: str) -> tuple[UUID, str, str | None, str, str | None, st
             Professional.slug,
             Professional.avatar_url,
             Professional.specialty,
-        ).where(
+        ).join(User, User.id == Professional.user_id).where(
             Professional.slug == clean_slug,
             Professional.is_active.is_(True),
+            # Conta da plataforma e login inativado não recebem agendamento.
+            User.is_active.is_(True),
+            User.role != PLATFORM_ROLE,
         )
         row = sys_sess.execute(stmt).first()
         if not row:
@@ -194,6 +198,29 @@ def _build_agenda_service(session, professional_id: UUID) -> AgendaService:
         work_day_repo=WorkDayRepository(session, professional_id),
         block_repo=ScheduleBlockRepository(session, professional_id),
     )
+
+
+PUBLIC_BOOKING_CLOSED_DETAIL = (
+    "A agenda online desta profissional ainda não está aberta. "
+    "Para marcar, entre em contato direto com a profissional."
+)
+
+
+def public_booking_open(session, prof_id: UUID) -> bool:
+    """O link público só aceita reservas depois que a profissional salva o horário.
+
+    Sem horário salvo, a grade cairia na janela padrão em todos os dias, domingo
+    incluído, e a paciente marcaria num dia sem atendimento.
+    """
+    return bool(WorkDayRepository(session, prof_id).list_all())
+
+
+def _ensure_booking_open(session, prof_id: UUID) -> None:
+    if not public_booking_open(session, prof_id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=PUBLIC_BOOKING_CLOSED_DETAIL,
+        )
 
 
 def _ensure_slot_available(
@@ -271,8 +298,10 @@ def get_public_agenda_profile(
             reviews_url=prof.reviews_url if prof else None,
             instagram_handle=prof.instagram_handle if prof else None,
             address=prof.address if prof else None,
+            cancellation_policy=prof.cancellation_policy if prof else None,
             clinic_name=clinic_name,
             procedures=proc_out,
+            booking_open=public_booking_open(session, prof_id),
         )
 
 
@@ -291,6 +320,8 @@ def get_public_slots(
         tz_name = prof.timezone if prof and prof.timezone else "America/Sao_Paulo"
         # I4: "hoje" é o dia da profissional, não o do servidor.
         if target_date < today_in_timezone(tz_name):
+            return []
+        if not public_booking_open(session, prof_id):
             return []
         agenda_svc = _build_agenda_service(session, prof_id)
         slots, _ = agenda_svc.get_free_slots(target_date, procedure_id=procedure_id)
@@ -348,6 +379,7 @@ def create_public_booking(
             select(Professional.id).where(Professional.id == prof_id).with_for_update()
         )
 
+        _ensure_booking_open(session, prof_id)
         _ensure_slot_available(session, prof_id, scheduled_utc, tz, procedure_id=proc.id)
 
         booking_svc = _build_booking_service(session, prof_id)
@@ -471,6 +503,7 @@ def reschedule_public_booking(
 
             new_time_utc = _normalize_to_utc(body.scheduled_at, tz) if body.scheduled_at else None
             if new_time_utc is not None:
+                _ensure_booking_open(session, prof_id)
                 current = booking_svc._bookings.get_by_id(booking_id)
                 _ensure_slot_available(
                     session,

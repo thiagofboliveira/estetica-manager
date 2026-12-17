@@ -32,7 +32,7 @@ export function SchedulePage() {
       <header className="page__header">
         <h1 className="page__title">Horários e folgas</h1>
         <p className="page__subtitle">
-          Define quando você atende. O link público e o Modo Ocupado só oferecem horários dentro disso.
+          Define quando você atende. O link público e a tela de horários livres só oferecem horários dentro disso.
         </p>
         <Link to="/agenda" className="button button--ghost tap-target">
           ← Voltar à agenda
@@ -75,8 +75,8 @@ function HoursSection() {
           <>
             {!data.configured && (
               <p className={styles.notice}>
-                Você ainda não definiu o horário por dia: hoje vale o horário padrão da agenda em todos os dias,
-                inclusive domingo. Ajuste abaixo e salve.
+                Seu link de agendamento está fechado até você salvar o horário. Confira os dias e horários
+                sugeridos abaixo e salve.
               </p>
             )}
             <div className={styles.days}>

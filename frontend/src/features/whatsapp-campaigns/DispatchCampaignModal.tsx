@@ -108,7 +108,7 @@ export function DispatchCampaignModal({
             onClick={() => setSelectedVipTier("DIAMOND")}
             style={{ fontSize: "11px", padding: "4px 8px" }}
           >
-            💎 Diamante
+            Diamante
           </button>
           <button
             type="button"
@@ -116,7 +116,7 @@ export function DispatchCampaignModal({
             onClick={() => setSelectedVipTier("GOLD")}
             style={{ fontSize: "11px", padding: "4px 8px" }}
           >
-            🥇 Ouro
+            Ouro
           </button>
           <button
             type="button"
@@ -124,7 +124,7 @@ export function DispatchCampaignModal({
             onClick={() => setSelectedVipTier("SILVER")}
             style={{ fontSize: "11px", padding: "4px 8px" }}
           >
-            🥈 Prata
+            Prata
           </button>
           <button
             type="button"
@@ -132,7 +132,7 @@ export function DispatchCampaignModal({
             onClick={() => setSelectedVipTier("WITH_POINTS")}
             style={{ fontSize: "11px", padding: "4px 8px" }}
           >
-            ⭐ Com Pontos &gt; 0
+            Com Pontos &gt; 0
           </button>
         </div>
         )}
@@ -191,12 +191,12 @@ export function DispatchCampaignModal({
                         }}
                       >
                         {p.vip_tier === "DIAMOND"
-                          ? "💎 Diamante"
+                          ? "Diamante"
                           : p.vip_tier === "GOLD"
-                          ? "🥇 Ouro"
+                          ? "Ouro"
                           : p.vip_tier === "SILVER"
-                          ? "🥈 Prata"
-                          : "🥉 Bronze"}
+                          ? "Prata"
+                          : "Bronze"}
                       </span>
                     )}
                     {vipEnabled && p.loyalty_points ? (
@@ -270,10 +270,10 @@ export function DispatchCampaignModal({
               <IconWhatsApp width="16" height="16" />
               <span>
                 {!selectedPatient
-                  ? "Selecione uma cliente"
+                  ? "Selecione uma paciente"
                   : !selectedPatient.consent_whatsapp
                     ? "Sem consentimento de WhatsApp"
-                    : "Cliente sem telefone válido"}
+                    : "Paciente sem telefone válido"}
               </span>
             </button>
           )}
