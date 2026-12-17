@@ -286,7 +286,7 @@ export function PublicAnamnesisPage() {
           {/* Termo de Consentimento Livre e Esclarecido (TCLE) & Cuidados Pós */}
           <div className={styles.tcleCard}>
             <h4 className={styles.tcleTitle}>
-              📜 Termo de Consentimento Livre e Esclarecido (TCLE) & Cuidados Pós
+              Termo de Consentimento Livre e Esclarecido (TCLE) & Cuidados Pós
             </h4>
             <div className={styles.tcleTextBox}>
               {form.tcle_content ||

@@ -39,8 +39,8 @@ export function AgendaContactActions({ item, buttonClass }: { item: AgendaItem; 
         <button
           type="button"
           className={buttonClass}
-          onClick={() => void copy(confirm.message, "Mensagem copiada! Cole no WhatsApp da cliente.")}
-          title="A cliente não autorizou WhatsApp ou não tem telefone: copie e envie como preferir"
+          onClick={() => void copy(confirm.message, "Mensagem copiada! Cole no WhatsApp da paciente.")}
+          title="A paciente não autorizou WhatsApp ou não tem telefone: copie e envie como preferir"
         >
           <IconWhatsApp width="14" height="14" />
           <span>{confirm.label}</span>
@@ -114,7 +114,7 @@ function AnamnesisLinkModal({ item, onClose }: { item: AgendaItem; onClose: () =
         ) : (
           <div className={styles.actions}>
             <a href={url} target="_blank" rel="noopener noreferrer" className="button tap-target">
-              📝 Preencher agora neste aparelho
+              Preencher agora neste aparelho
             </a>
             {waUrl ? (
               <a href={waUrl} target="_blank" rel="noopener noreferrer" className="button button--secondary tap-target">

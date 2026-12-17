@@ -68,20 +68,20 @@ export function ClinicScopeSelector({
           type="button"
           className={`${styles.scopeBtn} ${isAllClinic ? styles.scopeBtnActive : ""}`}
           onClick={() => onChange({ scope: "clinic", professional_id: undefined })}
-          title="Visualizar dados agregados de toda a clínica"
+          title="Ver os números de toda a equipe somados"
         >
           <IconBuilding width="15" height="15" />
-          <span>Toda a Clínica</span>
+          <span>Toda a clínica</span>
         </button>
 
         <button
           type="button"
           className={`${styles.scopeBtn} ${isOnlyMe ? styles.scopeBtnActive : ""}`}
           onClick={() => onChange({ scope: "me", professional_id: undefined })}
-          title="Visualizar apenas meus atendimentos e finanças"
+          title="Ver só os seus atendimentos e valores"
         >
           <IconUsers width="15" height="15" />
-          <span>Meu Atendimento</span>
+          <span>Só eu</span>
         </button>
       </div>
 
@@ -101,14 +101,14 @@ export function ClinicScopeSelector({
           }}
           aria-label="Filtrar por profissional da equipe"
         >
-          <option value="all">🏢 Toda a equipe ({users.length})</option>
-          <option value="me">👤 Meu atendimento (você)</option>
+          <option value="all">Toda a equipe ({users.length})</option>
+          <option value="me">Só eu</option>
           <optgroup label="Profissionais da equipe">
             {users
               .filter((u) => u.id !== user?.id)
               .map((u) => (
                 <option key={u.id} value={u.id}>
-                  👤 {optionLabel(u, users)}
+                  {optionLabel(u, users)}
                 </option>
               ))}
           </optgroup>
@@ -118,7 +118,7 @@ export function ClinicScopeSelector({
       {isAllClinic && (
         <span className={styles.consolidatedBadge}>
           <IconBuilding width="13" height="13" />
-          Consolidado ({professionalsCount ?? Math.max(users.length, 1)} { (professionalsCount ?? Math.max(users.length, 1)) === 1 ? "profissional" : "profissionais" })
+          Somando {professionalsCount ?? Math.max(users.length, 1)} { (professionalsCount ?? Math.max(users.length, 1)) === 1 ? "profissional" : "profissionais" }
         </span>
       )}
     </div>

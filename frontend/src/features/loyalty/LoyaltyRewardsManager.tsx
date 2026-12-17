@@ -12,6 +12,7 @@ import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
 import { confirmDialog } from "@/ui/confirmDialog";
 import { escapeToClose, focusModal } from "@/ui/modalA11y";
+import { IconInfo, IconGift, IconTag } from "@/ui/icons";
 
 export function LoyaltyRewardsManager() {
   const { data: rewards, isLoading, isError } = useLoyaltyRewards();
@@ -151,7 +152,7 @@ export function LoyaltyRewardsManager() {
         <div className={styles.titleGroup}>
           <h3>Catálogo VIP &amp; Benefícios por Pontos</h3>
           <p>
-            Defina quais procedimentos, mimos ou descontos em reais suas clientes podem resgatar
+            Defina quais procedimentos, mimos ou descontos em reais suas pacientes podem resgatar
             ao acumular pontos de fidelidade no Clube VIP.
           </p>
         </div>
@@ -161,13 +162,13 @@ export function LoyaltyRewardsManager() {
       </header>
 
       <div className={styles.infoNotice}>
-        <span className={styles.infoNoticeIcon}>💡</span>
+        <span className={styles.infoNoticeIcon}><IconInfo width="18" height="18" /></span>
         <div>
-          <strong>Exibição em tempo real no Cartão VIP da Cliente:</strong>
+          <strong>Exibição em tempo real no Cartão VIP da Paciente:</strong>
           {rewards && rewards.length > 0 ? (
             <span>
               {" "}Suas {rewards.filter((r) => r.is_active).length} recompensas ativas estão
-              sendo exibidas no Cartão VIP digital e link de indicação das suas clientes.
+              sendo exibidas no Cartão VIP digital e link de indicação das suas pacientes.
             </span>
           ) : (
             <span>
@@ -181,10 +182,10 @@ export function LoyaltyRewardsManager() {
 
       {(!rewards || rewards.length === 0) ? (
         <div className={styles.emptyState}>
-          <div className={styles.emptyIcon}>🎁</div>
+          <div className={styles.emptyIcon}><IconGift width="28" height="28" /></div>
           <h4>Nenhuma recompensa personalizada cadastrada</h4>
           <p>
-            Crie benefícios exclusivos para suas clientes, como descontos diretos, sessões cortesia
+            Crie benefícios exclusivos para suas pacientes, como descontos diretos, sessões cortesia
             ou massagens relaxantes para estimular indicações e fidelização!
           </p>
           <button type="button" className="button button--primary" onClick={openCreateModal}>
@@ -225,7 +226,7 @@ export function LoyaltyRewardsManager() {
 
                   {formattedVal && (
                     <div className={styles.cardDiscount}>
-                      <span>🏷️</span>
+                      <IconTag width="14" height="14" />
                       <span>Equivale a {formattedVal} de desconto</span>
                     </div>
                   )}
@@ -323,7 +324,7 @@ export function LoyaltyRewardsManager() {
                 <textarea
                   id="reward-desc"
                   rows={3}
-                  placeholder="Explique como a cliente resgata ou os benefícios do procedimento..."
+                  placeholder="Explique como a paciente resgata ou os benefícios do procedimento..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   maxLength={255}

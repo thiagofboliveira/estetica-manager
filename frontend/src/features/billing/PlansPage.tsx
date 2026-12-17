@@ -225,7 +225,7 @@ export function PlansPage() {
                 navigate("/dashboard");
               }}
             >
-              Ir para o Dashboard
+              Ir para o Início
             </button>
           </div>
         </div>

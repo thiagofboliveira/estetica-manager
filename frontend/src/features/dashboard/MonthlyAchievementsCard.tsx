@@ -106,7 +106,7 @@ export function MonthlyAchievementsCard({
   const periodLabel = period === "this_month" ? "Deste Mês" : "Do Mês Anterior";
 
   const motivationalMessage = isGoalBeaten
-    ? `Incrível! 🏆 Você já atingiu 100% da sua meta de faturamento e colocou ${formatBRL(
+    ? `Incrível! Você já atingiu 100% da sua meta de faturamento e colocou ${formatBRL(
         money(netProfitInPocket)
       )} líquidos no bolso!`
     : isBreakevenAchieved
@@ -136,7 +136,7 @@ ${
       ? `Faltam ${formatBRL(money(data.breakeven_remaining_amount))}`
       : "Em dia"
   }
-💆‍♀️ *Atendimentos:* ${data.session_count} clientes atendidas
+💆‍♀️ *Atendimentos:* ${data.session_count} pacientes atendidas
 ${
   championProcedure
     ? `⭐ *Procedimento Campeão:* ${championProcedure.procedure_name} (${championProcedure.session_count} sessões)`
@@ -277,7 +277,7 @@ ${
               <span>25%</span>
               <span>50%</span>
               <span>75%</span>
-              <span>100% 🏁</span>
+              <span>100%</span>
             </div>
 
             <div className={styles.goalSummaryRow}>
@@ -287,7 +287,7 @@ ${
               </span>
               <span>
                 {isGoalBeaten
-                  ? "✨ Parabéns pelo resultado extraordinário!"
+                  ? "Parabéns pelo resultado extraordinário!"
                   : `Faltam ${formatBRL(money(String(remainingToGoal)))} para a meta`}
               </span>
             </div>

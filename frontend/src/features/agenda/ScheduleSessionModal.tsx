@@ -185,7 +185,7 @@ export function ScheduleSessionModal({ pkg, onClose }: Props) {
                   <ul aria-label="Datas das sessões" style={{ margin: 0, paddingLeft: "18px", fontSize: "14px" }}>
                     {previewDates.map((d, i) => (
                       <li key={d} style={conflicts.has(d) ? { color: "var(--danger)", fontWeight: 600 } : undefined}>
-                        {conflicts.has(d) ? "⚠ " : ""}Sessão {pkg.used_sessions + i + 1}:{" "}
+                        Sessão {pkg.used_sessions + i + 1}:{" "}
                         {new Date(d).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })} às{" "}
                         {new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                         {conflicts.has(d) ? " — já tem atendimento neste horário" : ""}

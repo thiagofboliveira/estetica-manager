@@ -67,7 +67,7 @@ export function PatientsPage() {
         <h1>Pacientes</h1>
         <div style={{ display: 'flex', gap: '8px' }}>
           <button className="tap-target button--ghost" onClick={() => navigate("importar")}>
-            📥 Importar
+            Importar
           </button>
           <button className="tap-target" onClick={() => navigate("novo")}>
             + Nova
@@ -114,10 +114,10 @@ export function PatientsPage() {
           aria-label="Filtrar por Categoria VIP"
         >
           <option value="">Categoria VIP: todas</option>
-          <option value="BRONZE">🥉 Bronze</option>
-          <option value="SILVER">🥈 Prata</option>
-          <option value="GOLD">🥇 Ouro</option>
-          <option value="DIAMOND">💎 Diamante VIP</option>
+          <option value="BRONZE">Bronze</option>
+          <option value="SILVER">Prata</option>
+          <option value="GOLD">Ouro</option>
+          <option value="DIAMOND">Diamante VIP</option>
         </select>
 
         <button
@@ -130,7 +130,7 @@ export function PatientsPage() {
           onClick={() => setHasUpcomingBooking((v) => nextTriState(v))}
           aria-pressed={hasUpcomingBooking !== undefined}
         >
-          📅 Tem agendamento{hasUpcomingBooking === true ? ": sim" : hasUpcomingBooking === false ? ": não" : ""}
+          Tem agendamento{hasUpcomingBooking === true ? ": sim" : hasUpcomingBooking === false ? ": não" : ""}
         </button>
 
         <button
@@ -199,12 +199,12 @@ export function PatientsPage() {
                             }}
                           >
                             {p.vip_tier === "DIAMOND"
-                              ? "💎 Diamante"
+                              ? "Diamante"
                               : p.vip_tier === "GOLD"
-                              ? "🥇 Ouro"
+                              ? "Ouro"
                               : p.vip_tier === "SILVER"
-                              ? "🥈 Prata"
-                              : "🥉 Bronze"}
+                              ? "Prata"
+                              : "Bronze"}
                           </span>
                         )}
                         {p.loyalty_points ? (

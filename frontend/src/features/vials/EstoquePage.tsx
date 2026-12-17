@@ -164,21 +164,21 @@ export function EstoquePage() {
           className={`${styles.tabBtn} ${activeTab === "inventory" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("inventory")}
         >
-          📦 Inventário Geral (Armário) ({supplies.length})
+          Inventário Geral (Armário) ({supplies.length})
         </button>
         <button
           type="button"
           className={`${styles.tabBtn} ${activeTab === "vials" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("vials")}
         >
-          💧 Frascos Abertos ({activeVials.length})
+          Frascos Abertos ({activeVials.length})
         </button>
         <button
           type="button"
           className={`${styles.tabBtn} ${activeTab === "movements" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("movements")}
         >
-          📋 Histórico de Movimentações
+          Histórico de Movimentações
         </button>
       </div>
 

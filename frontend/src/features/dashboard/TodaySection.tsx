@@ -57,7 +57,7 @@ export function NextAppointmentCard({ sessions }: { sessions: AgendaItem[] }) {
           {next.confirmed_at ? " · presença confirmada" : ""}
         </span>
         {next.risk_alerts?.map((alert) => (
-          <span key={alert} className={styles.risk}>⚠ {alert}</span>
+          <span key={alert} className={styles.risk}>Atenção: {alert}</span>
         ))}
       </div>
       <div className={styles.nextActions}>

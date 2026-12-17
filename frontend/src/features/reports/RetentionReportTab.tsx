@@ -137,7 +137,7 @@ export function RetentionReportTab({ params }: Props) {
                 <span className={styles.kpiLabel}>Pacientes Inativos (+60 dias)</span>
                 <strong className={styles.kpiValue}>{inactiveCount}</strong>
                 <span className={styles.kpiNote}>
-                  Clientes sem nenhum atendimento recente
+                  Pacientes sem nenhum atendimento recente
                 </span>
               </div>
 
@@ -155,7 +155,7 @@ export function RetentionReportTab({ params }: Props) {
               <div className={styles.actionBannerText}>
                 <strong>Pronta para transformar essas oportunidades em faturamento?</strong>
                 <span>
-                  O motor de retorno seleciona as clientes ideais para contato hoje, já com sugestão de mensagem no WhatsApp.
+                  O motor de retorno seleciona as pacientes ideais para contato hoje, já com sugestão de mensagem no WhatsApp.
                 </span>
               </div>
               <Link to="/relacionamento?fila=retorno" className={styles.actionBannerBtn}>
@@ -168,7 +168,7 @@ export function RetentionReportTab({ params }: Props) {
             <div className={styles.sectionCard}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <h3 className={styles.sectionTitle}>Pipeline da Carteira de Clientes</h3>
+                  <h3 className={styles.sectionTitle}>Pipeline da Carteira de Pacientes</h3>
                   <p className={styles.sectionSubtitle}>
                     Status das oportunidades monitoradas pelo motor de retenção inteligente
                   </p>

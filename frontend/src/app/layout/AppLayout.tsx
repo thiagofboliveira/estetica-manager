@@ -126,7 +126,7 @@ export function AppLayout() {
               title="Ver horários livres e responder rápido no WhatsApp"
             >
               <IconWhatsApp width="16" height="16" />
-              <span>Modo Ocupado</span>
+              <span>Horários livres</span>
             </Link>
 
             <PushToggle />

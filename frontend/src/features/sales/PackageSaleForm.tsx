@@ -200,7 +200,7 @@ export function PackageSaleForm() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
           <h2 style={{ margin: 0, color: "#2a2622" }}>Venda de pacote registrada com sucesso!</h2>
           <span className="badge badge--accent" style={{ backgroundColor: "#f6ecd5", color: "#8a5a14", padding: "6px 12px", borderRadius: "20px", fontWeight: "600" }} title="Sessões futuras ainda a serem realizadas">
-            🟡 Lucro Provisório
+            Lucro provisório
           </span>
         </div>
         {selectedPatient && (
@@ -264,10 +264,10 @@ export function PackageSaleForm() {
             + Registrar outro pacote
           </button>
           <Link to="/agenda" className="button button--secondary tap-target">
-            📅 Agendar Sessões na Agenda
+            Agendar sessões
           </Link>
           <Link to="/dashboard" className="button button--secondary tap-target">
-            📊 Ir para o Dashboard
+            Ir para o Início
           </Link>
         </div>
       </div>

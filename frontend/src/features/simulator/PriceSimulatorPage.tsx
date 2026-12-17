@@ -6,6 +6,7 @@ import { CurrencyInput } from "@/ui/CurrencyInput";
 import { formatBRL, formatRate } from "@/lib/money/format";
 import { money, rate, ZERO, type Money } from "@/lib/money/money";
 import styles from "./PriceSimulatorPage.module.css";
+import { IconAlertTriangle } from "@/ui/icons";
 
 
 export function PriceSimulatorPage() {
@@ -160,10 +161,10 @@ export function PriceSimulatorPage() {
                   onClick={() => setPaymentMethod(method)}
                   className={`${styles.paymentBtn} ${paymentMethod === method ? styles.paymentBtnActive : ""}`}
                 >
-                  {method === "PIX" && "⚡ PIX"}
-                  {method === "DEBIT" && "💳 Débito"}
-                  {method === "CREDIT" && "💳 Crédito"}
-                  {method === "CASH" && "💵 Dinheiro"}
+                  {method === "PIX" && "PIX"}
+                  {method === "DEBIT" && "Débito"}
+                  {method === "CREDIT" && "Crédito"}
+                  {method === "CASH" && "Dinheiro"}
                 </button>
               ))}
             </div>
@@ -193,12 +194,12 @@ export function PriceSimulatorPage() {
         <section className={styles.resultsWrapper}>
           {simulation?.is_negative_margin && (
             <div className={styles.alertNegative} role="alert">
-              <div className={styles.alertIcon}>⚠️</div>
+              <div className={styles.alertIcon}><IconAlertTriangle width="20" height="20" /></div>
               <div>
                 <strong>Alerta de Margem Negativa:</strong>
                 <p>{simulation.negative_margin_alert}</p>
                 <span className={styles.alertAdvice}>
-                  💡 Para não pagar para trabalhar, ajuste o preço cobrado ou renegocie o custo do produto com fornecedores.
+                  Para não pagar para trabalhar, ajuste o preço cobrado ou renegocie o custo do produto com fornecedores.
                 </span>
               </div>
             </div>
@@ -292,7 +293,7 @@ export function PriceSimulatorPage() {
             )}
 
             <div className={styles.auditFooter}>
-              <span>🔒 Cálculo de precisão contábil considerando taxas, comissões e custos cadastrados.</span>
+              <span>Cálculo de precisão contábil considerando taxas, comissões e custos cadastrados.</span>
             </div>
           </div>
         </section>

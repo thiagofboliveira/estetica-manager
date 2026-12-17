@@ -80,7 +80,7 @@ export function PWAInstallBanner() {
           <p className={styles.subtitle}>
             {isIOS
               ? "Toque no botão Compartilhar e selecione 'Adicionar à Tela de Início'."
-              : "Acesse sua agenda e clientes num toque direto da tela inicial."}
+              : "Acesse sua agenda e pacientes num toque direto da tela inicial."}
           </p>
         </div>
       </div>

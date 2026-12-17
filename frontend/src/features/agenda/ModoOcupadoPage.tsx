@@ -40,7 +40,7 @@ export function ModoOcupadoPage() {
   return (
     <div className="page">
       <header className="page__header">
-        <h1 className="page__title">Modo Ocupado</h1>
+        <h1 className="page__title">Horários livres</h1>
         <p className="page__subtitle">
           Veja seus horários livres e responda rápido no WhatsApp, sem abrir a agenda completa.
         </p>

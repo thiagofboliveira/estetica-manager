@@ -152,7 +152,7 @@ export function SignatureCanvas({
               fontSize: "0.875rem",
             }}
           >
-            ✍️ Assine com o dedo ou caneta aqui
+            Assine com o dedo ou caneta aqui
           </div>
         )}
       </div>

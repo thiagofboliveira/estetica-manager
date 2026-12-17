@@ -3,7 +3,7 @@ import { disablePush, enablePush, getPushStatus, type PushStatus } from "@/lib/p
 import { toast } from "@/ui/ToastContext";
 import styles from "./PushToggle.module.css";
 
-/** Liga/desliga o aviso de agendamento novo neste aparelho (fica no topo, junto do Modo Ocupado). */
+/** Liga/desliga o aviso de agendamento novo neste aparelho (fica no topo, junto de Horários livres). */
 export function PushToggle() {
   const [status, setStatus] = useState<PushStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ export function PushToggle() {
       <span className={styles.track} aria-hidden>
         <span className={styles.knob} />
       </span>
-      <span className={styles.state} aria-hidden>{denied ? "" : on ? "Lig." : "Desl."}</span>
+      <span className={styles.state} aria-hidden>{denied ? "" : on ? "ligados" : "desligados"}</span>
     </button>
   );
 }

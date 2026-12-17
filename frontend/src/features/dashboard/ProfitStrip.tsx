@@ -41,7 +41,7 @@ export function ProfitStrip({
           )}
           <span className={styles.muted}>
             {covered
-              ? "Despesas fixas cobertas 🎉"
+              ? "Despesas fixas cobertas"
               : `Faltam ${show(remaining)} para as despesas fixas${estimate != null ? ` (~${estimate} atendimentos, estimado)` : ""}`}
           </span>
         </div>

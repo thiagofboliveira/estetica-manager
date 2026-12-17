@@ -93,7 +93,7 @@ export function AppointmentsByServiceChart({ params }: Props) {
           <>
             {mostOffered && (
               <p className={styles.highlight}>
-                🏆 Serviço mais oferecido: <strong>{mostOffered.procedure_name}</strong> (
+                Serviço mais oferecido: <strong>{mostOffered.procedure_name}</strong> (
                 {mostOffered.session_count}{" "}
                 {mostOffered.session_count === 1 ? "atendimento" : "atendimentos"})
               </p>

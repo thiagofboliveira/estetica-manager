@@ -240,7 +240,7 @@ export function SuperAdminClinicsPage() {
                         </span>
                         {c.free_pass && (
                           <span className={styles.freePassBadge} title="Usa sem pagar: concedido pelo Super Admin">
-                            🎟️ Passe livre
+                            Passe livre
                           </span>
                         )}
                       </td>
@@ -269,7 +269,7 @@ export function SuperAdminClinicsPage() {
                               onClick={() => handleImpersonateClinic(c)}
                               title={`Visualizar sistema como gerente de ${c.name}`}
                             >
-                              {impersonatingId === c.id ? "Entrando…" : "👁 Entrar como"}
+                              {impersonatingId === c.id ? "Entrando…" : "Entrar como"}
                             </button>
                           )}
                         </div>
@@ -300,7 +300,7 @@ export function SuperAdminClinicsPage() {
                       <span className={styles.planBadge}>{c.plan}</span>
                       {c.free_pass && (
                         <span className={styles.freePassBadge} title="Usa sem pagar: concedido pelo Super Admin">
-                          🎟️ Passe livre
+                          Passe livre
                         </span>
                       )}
                     </div>
@@ -333,7 +333,7 @@ export function SuperAdminClinicsPage() {
                         onClick={() => handleImpersonateClinic(c)}
                         title={`Visualizar sistema como gerente de ${c.name}`}
                       >
-                        {impersonatingId === c.id ? "Entrando…" : "👁 Entrar como"}
+                        {impersonatingId === c.id ? "Entrando…" : "Entrar como"}
                       </button>
                     )}
                   </div>

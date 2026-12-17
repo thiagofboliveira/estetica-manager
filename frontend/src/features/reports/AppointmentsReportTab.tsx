@@ -256,7 +256,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
             <div className={styles.sectionCard}>
               <h3 className={styles.sectionTitle}>Eficiência e Taxa de Comparecimento</h3>
               <p className={styles.sectionSubtitle}>
-                Indicador de assiduidade das clientes no período analisado
+                Indicador de assiduidade das pacientes no período analisado
               </p>
 
               <div className={styles.rateBars}>
