@@ -36,6 +36,8 @@ class ClinicSubscriptionRow:
     sub_amount: Decimal | None
     sub_cycle: str | None
     trial_ends_at: datetime | None
+    current_period_end: datetime | None = None
+    clinic_created_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,8 @@ class PlatformMetricsRepository:
                 Subscription.amount,
                 Subscription.cycle,
                 Subscription.trial_ends_at,
+                Subscription.current_period_end,
+                Clinic.created_at,
             )
             .outerjoin(Subscription, Subscription.clinic_id == Clinic.id)
             .order_by(Clinic.created_at.asc())
@@ -78,6 +82,8 @@ class PlatformMetricsRepository:
                     sub_amount=r[5],
                     sub_cycle=getattr(cycle, "value", cycle),
                     trial_ends_at=r[7],
+                    current_period_end=r[8],
+                    clinic_created_at=r[9],
                 )
             )
         return rows

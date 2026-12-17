@@ -5,7 +5,9 @@ describe("saasMetrics labels", () => {
   it("traduz status e risco, e devolve o código desconhecido sem inventar", () => {
     expect(statusLabel("FREE_PASS")).toBe("Passe livre");
     expect(statusLabel("PAST_DUE")).toBe("Inadimplente");
+    expect(statusLabel("TRIAL_EXPIRED")).toBe("Teste vencido");
     expect(statusLabel("OUTRO")).toBe("OUTRO");
+    expect(statusLabel(null)).toBe("—");
     expect(riskLabel("NO_RECENT_ACTIVITY")).toContain("14 dias");
   });
 

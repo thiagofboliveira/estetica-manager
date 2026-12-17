@@ -29,7 +29,7 @@ def _login(client: TestClient, email: str | None = None) -> dict[str, str]:
 
 def _make_clinic(
     *, sub_status: str | None, cycle: str = "MONTHLY", amount: str = "80.00",
-    free_pass: bool = False, with_booking: bool = False,
+    free_pass: bool = False, with_booking: bool = False, trial_ends_in_days: int = 20,
 ) -> dict:
     cid, uid = str(uuid4()), str(uuid4())
     email = f"saas-{uid[:8]}@dev.local"
@@ -69,7 +69,7 @@ def _make_clinic(
                 ),
                 {
                     "i": str(uuid4()), "c": cid, "cy": cycle, "st": sub_status, "am": amount,
-                    "ts": now - timedelta(days=10), "te": now + timedelta(days=20),
+                    "ts": now - timedelta(days=10), "te": now + timedelta(days=trial_ends_in_days),
                 },
             )
     if with_booking:
@@ -198,3 +198,41 @@ def test_acao_recusada_sob_impersonacao_registra_o_status(client, clinics):
     assert bad.status_code == 422
     rows = client.get("/api/v1/super-admin/impersonation-actions?limit=200", headers=h).json()
     assert [a["status_code"] for a in rows if a["target_id"] == target] == [422]
+
+
+@pytest.fixture
+def expired_clinics():
+    made = {
+        # O caso da Clínica Fabiana: teste vencido, gravado como EXPIRED.
+        "expired": _make_clinic(sub_status="EXPIRED", trial_ends_in_days=-30),
+        "expired_free": _make_clinic(sub_status="EXPIRED", trial_ends_in_days=-30, free_pass=True),
+    }
+    yield made
+    for c in made.values():
+        _cleanup(c)
+
+
+@pytest.mark.parametrize(
+    ("key", "code", "has_access"),
+    [("expired", "TRIAL_EXPIRED", False), ("expired_free", "FREE_PASS", True)],
+)
+def test_todas_as_telas_mostram_o_mesmo_estado(client, expired_clinics, key, code, has_access):
+    """Métricas, Clínicas e o painel da clínica (que alimenta o paywall) concordam."""
+    target = expired_clinics[key]
+    admin = _login(client)
+
+    metrics = _by_id(client.get("/api/v1/super-admin/saas-metrics", headers=admin).json())
+    row = metrics[target["clinic_id"]]
+    assert (row["subscription_status"], row["has_access"]) == (code, has_access)
+    assert row["mrr"] == "0.00"
+
+    listed = {
+        c["id"]: c for c in client.get("/api/v1/super-admin/clinics", headers=admin).json()
+    }
+    clinic = listed[target["clinic_id"]]
+    assert (clinic["subscription_status"], clinic["has_access"]) == (code, has_access)
+
+    own = client.get("/api/v1/billing/status", headers=_login(client, target["email"]))
+    assert own.status_code == 200, own.text
+    body = own.json()
+    assert (body["display_status"], body["is_subscription_active"]) == (code, has_access)

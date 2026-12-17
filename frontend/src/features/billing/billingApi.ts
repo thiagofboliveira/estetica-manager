@@ -66,6 +66,8 @@ export type SubscriptionStatus = {
   is_subscription_active: boolean;
   /** Passe livre do Super Admin: não paga e não vê o aviso de teste. */
   is_free_pass?: boolean;
+  /** Estado pela regra única do backend (o mesmo das telas do Super Admin). */
+  display_status?: string;
   current_period_start?: string | null;
   current_period_end?: string | null;
   invoice_url?: string | null;

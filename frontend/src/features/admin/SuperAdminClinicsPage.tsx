@@ -5,6 +5,7 @@ import { api } from "@/lib/http/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { startImpersonation } from "@/lib/auth/impersonation";
 import { toast } from "@/ui/ToastContext";
+import { statusLabel } from "./saasMetrics";
 
 interface ClinicUser {
   id: string;
@@ -31,6 +32,9 @@ interface ClinicItem {
   is_active: boolean;
   free_pass: boolean;
   users_count: number;
+  /** Estado da assinatura pela regra única (o mesmo das Métricas). */
+  subscription_status: string | null;
+  has_access: boolean | null;
   created_at: string;
 }
 
@@ -50,7 +54,6 @@ export function SuperAdminClinicsPage() {
   const [formDoc, setFormDoc] = useState("");
   const [formPhone, setFormPhone] = useState("");
   const [formEmail, setFormEmail] = useState("");
-  const [formPlan, setFormPlan] = useState("standard");
   const [formFreePass, setFormFreePass] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
@@ -78,7 +81,6 @@ export function SuperAdminClinicsPage() {
     setFormDoc("");
     setFormPhone("");
     setFormEmail("");
-    setFormPlan("standard");
     setFormFreePass(false);
     setModalError(null);
     setIsModalOpen(true);
@@ -90,7 +92,6 @@ export function SuperAdminClinicsPage() {
     setFormDoc(clinic.document || "");
     setFormPhone(clinic.phone || "");
     setFormEmail(clinic.email || "");
-    setFormPlan(clinic.plan || "standard");
     setFormFreePass(clinic.free_pass);
     setModalError(null);
     setIsModalOpen(true);
@@ -111,7 +112,6 @@ export function SuperAdminClinicsPage() {
       document: formDoc.trim() || null,
       phone: formPhone.trim() || null,
       email: formEmail.trim() || null,
-      plan: formPlan,
       free_pass: formFreePass,
     };
 
@@ -220,8 +220,8 @@ export function SuperAdminClinicsPage() {
                 <thead>
                   <tr>
                     <th>Clínica</th>
-                    <th>Plano</th>
-                    <th>Status</th>
+                    <th>Assinatura</th>
+                    <th>Conta</th>
                     <th>Usuários</th>
                     <th>Cadastro</th>
                     <th>Ações</th>
@@ -235,18 +235,13 @@ export function SuperAdminClinicsPage() {
                         {c.document && <div className={styles.clinicDoc}>{c.document}</div>}
                       </td>
                       <td>
-                        <span style={{ textTransform: "capitalize", fontWeight: 600, fontSize: "13px" }}>
-                          {c.plan}
+                        <span style={{ fontWeight: 600, fontSize: "13px" }}>
+                          {statusLabel(c.subscription_status)}
                         </span>
-                        {c.free_pass && (
-                          <span className={styles.freePassBadge} title="Usa sem pagar: concedido pelo Super Admin">
-                            🎟️ Passe livre
-                          </span>
-                        )}
                       </td>
                       <td>
                         <span className={c.is_active ? styles.statusActive : styles.statusInactive}>
-                          {c.is_active ? "● Ativa" : "○ Inativa"}
+                          {c.is_active ? "● Conta ativa" : "○ Conta desativada"}
                         </span>
                       </td>
                       <td>{c.users_count}</td>
@@ -290,19 +285,14 @@ export function SuperAdminClinicsPage() {
                       {c.document && <div className={styles.clinicDoc}>{c.document}</div>}
                     </div>
                     <span className={c.is_active ? styles.statusActive : styles.statusInactive}>
-                      {c.is_active ? "● Ativa" : "○ Inativa"}
+                      {c.is_active ? "● Conta ativa" : "○ Conta desativada"}
                     </span>
                   </div>
 
                   <div className={styles.clinicCardDetails}>
                     <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Plano:</span>
-                      <span className={styles.planBadge}>{c.plan}</span>
-                      {c.free_pass && (
-                        <span className={styles.freePassBadge} title="Usa sem pagar: concedido pelo Super Admin">
-                          🎟️ Passe livre
-                        </span>
-                      )}
+                      <span className={styles.detailLabel}>Assinatura:</span>
+                      <span className={styles.planBadge}>{statusLabel(c.subscription_status)}</span>
                     </div>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>Usuários:</span>
@@ -445,21 +435,6 @@ export function SuperAdminClinicsPage() {
                   className={styles.input}
                   placeholder="contato@clinica.com"
                 />
-              </div>
-
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>
-                  Plano SaaS
-                </label>
-                <select
-                  value={formPlan}
-                  onChange={(e) => setFormPlan(e.target.value)}
-                  className={styles.select}
-                >
-                  <option value="standard">Standard</option>
-                  <option value="pro">Pro</option>
-                  <option value="enterprise">Enterprise</option>
-                </select>
               </div>
 
               <div className={styles.formGroup}>

@@ -31,10 +31,26 @@ router = APIRouter(prefix="/super-admin", tags=["super-admin"])
 def list_all_clinics(
     _superadmin: GlobalSuperAdminUser,
     service: SystemClinicSvc,
+    session: SystemDbSession,
 ) -> list[ClinicOutput]:
-    """Lista todas as clínicas cadastradas na plataforma SaaS com total de usuários."""
-    clinics_data = service.list_clinics()
-    return [ClinicOutput(**c) for c in clinics_data]
+    """Lista as clínicas com total de usuários e o estado da assinatura.
+
+    O estado vem da mesma regra das Métricas e do painel da clínica
+    (`subscription_state`), não do campo livre `clinics.plan`."""
+    states = SaasMetricsService(PlatformMetricsRepository(session)).states_by_clinic(
+        datetime.now(UTC)
+    )
+    out = []
+    for c in service.list_clinics():
+        state = states.get(c["id"])
+        out.append(
+            ClinicOutput(
+                **c,
+                subscription_status=state.code if state else None,
+                has_access=state.has_access if state else None,
+            )
+        )
+    return out
 
 
 @router.post(
