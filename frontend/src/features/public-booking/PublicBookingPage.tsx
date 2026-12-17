@@ -242,6 +242,8 @@ export function PublicBookingPage() {
   }
 
   const stepLabels = ["Procedimento", "Data e Hora", "Seus Dados"];
+  // Ausente (API antiga) conta como aberto.
+  const bookingOpen = profile.booking_open !== false;
 
   return (
     <div className={styles.wrapper}>
@@ -278,6 +280,7 @@ export function PublicBookingPage() {
             </div>
 
             {/* Resumo do Agendamento */}
+            {bookingOpen && (
             <div className={styles.summaryCard}>
               <h3 className={styles.summaryTitle}>
                 📋 Resumo da Reserva
@@ -308,10 +311,15 @@ export function PublicBookingPage() {
                 </span>
               </div>
             </div>
+            )}
           </aside>
 
           {/* COLUNA DIREITA: Wizard de 3 Etapas */}
           <main className={styles.contentCol}>
+            {!bookingOpen ? (
+              <BookingClosed profile={profile} />
+            ) : (
+            <>
             {/* Barra de Progresso */}
             <div className={styles.stepperBar}>
               <div className={styles.stepperTrack}>
@@ -724,10 +732,33 @@ export function PublicBookingPage() {
                 </div>
               </form>
             )}
+            </>
+            )}
           </main>
         </div>
       </div>
     </div>
+  );
+}
+
+/** Sem horário salvo pela profissional o link não oferece horários (o backend também recusa). */
+function BookingClosed({ profile }: { profile: PublicProfessionalInfo }) {
+  const instagram = profile.instagram_handle ? instagramUrl(profile.instagram_handle) : null;
+  return (
+    <section className={styles.sectionCard} role="status">
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>A agenda online ainda não está aberta</h2>
+      </div>
+      <p style={{ margin: 0, color: "var(--text-muted)" }}>
+        {profile.name} ainda está definindo os dias e horários de atendimento. Para marcar agora, entre em
+        contato direto{instagram ? " pelo Instagram" : ""}.
+      </p>
+      {instagram && (
+        <a className={styles.reviewsLink} href={instagram} target="_blank" rel="noopener noreferrer">
+          @{profile.instagram_handle} no Instagram ↗
+        </a>
+      )}
+    </section>
   );
 }
 

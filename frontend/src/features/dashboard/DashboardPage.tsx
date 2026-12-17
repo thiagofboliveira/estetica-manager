@@ -1,7 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAgenda, useOpenPackages } from "@/features/agenda/hooks";
-import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-management/ClinicScopeSelector";
+import { ClinicScopeSelector } from "@/features/clinic-management/ClinicScopeSelector";
+import {
+  isClinicAdmin,
+  scopeLabel,
+  useClinicScope,
+  useClinicUsers,
+} from "@/features/clinic-management/useClinicScope";
 import { OnboardingChecklist } from "@/features/onboarding/OnboardingChecklist";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { formatLocalDate } from "@/lib/format/date";
@@ -20,10 +26,11 @@ const HIDE_KEY = "estetica_hide_values";
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin" || user?.role === "superadmin" || Boolean(user?.is_superuser);
-  const [clinicScope, setClinicScope] = useState<ClinicScopeValue>(() => ({
-    scope: isAdmin && user?.clinic_id ? "clinic" : "me",
-  }));
+  // Mesmo filtro da Agenda: as duas telas mostram sempre os mesmos atendimentos.
+  const [clinicScope, setClinicScope] = useClinicScope();
+  const clinicUsers = useClinicUsers();
+  const clinicAdmin = isClinicAdmin(user);
+  const whose = clinicAdmin ? scopeLabel(clinicScope, clinicUsers.data ?? [], user?.id) : null;
   const [hideValues, setHideValues] = useState(() => localStorage.getItem(HIDE_KEY) === "true");
   // No celular "Seu mês" começa fechado; no desktop sobra espaço.
   const [monthOpen, setMonthOpen] = useState(
@@ -101,8 +108,14 @@ export function DashboardPage() {
       </AsyncBoundary>
 
       <div className={styles.columns}>
-        <TodoQueue hideValues={hideValues} />
-        <TodaySection sessions={sessions} isLoading={agendaQuery.isLoading} isError={agendaQuery.isError} />
+        {/* Pendências são sempre da própria conta: é ela quem aceita, confirma e conclui. */}
+        <TodoQueue hideValues={hideValues} onlyMine={clinicAdmin && whose !== "só você"} />
+        <TodaySection
+          sessions={sessions}
+          isLoading={agendaQuery.isLoading}
+          isError={agendaQuery.isError}
+          whose={whose}
+        />
       </div>
 
       {dashboardQuery.data?.has_any_data && (
