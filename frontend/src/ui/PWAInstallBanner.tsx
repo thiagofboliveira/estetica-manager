@@ -76,7 +76,7 @@ export function PWAInstallBanner() {
           <IconSparkles width="22" height="22" />
         </div>
         <div className={styles.textGroup}>
-          <h4 className={styles.title}>Instalar Estética Manager</h4>
+          <h4 className={styles.title}>Instalar Lumina Manager</h4>
           <p className={styles.subtitle}>
             {isIOS
               ? "Toque no botão Compartilhar e selecione 'Adicionar à Tela de Início'."

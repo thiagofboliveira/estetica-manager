@@ -14,6 +14,9 @@ import { FinancialReportTab } from "./FinancialReportTab";
 import { AppointmentsReportTab } from "./AppointmentsReportTab";
 import { RetentionReportTab } from "./RetentionReportTab";
 import { ProceduresReportTab } from "./ProceduresReportTab";
+import { LossAlertsCard } from "@/features/dashboard/LossAlertsCard";
+import { MonthlyAchievementsCard } from "@/features/dashboard/MonthlyAchievementsCard";
+import { ROICard } from "@/features/dashboard/ROICard";
 import styles from "./ReportsPage.module.css";
 
 const CATEGORIES: { id: ReportCategory; label: string; icon: typeof IconWallet }[] = [
@@ -64,7 +67,7 @@ export function ReportsPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <h1 className={styles.title}>Relatórios & Análises</h1>
+          <h1 className={styles.title}>Relatórios</h1>
           <p className={styles.subtitle}>
             Visão integrada da saúde financeira, ocupação da agenda, fidelização e desempenho do catálogo
           </p>
@@ -148,6 +151,16 @@ export function ReportsPage() {
         </p>
       ) : (
         <main>
+          {category === "financial" && (
+            <section className={styles.monthHighlights} aria-label="Resumo do mês">
+              <MonthlyAchievementsCard scope={clinicScope.scope} professionalId={clinicScope.professional_id} />
+              <ROICard
+                params={{ period: "this_month", scope: clinicScope.scope, professional_id: clinicScope.professional_id }}
+              />
+              {/* AI-04: só do próprio profissional (a regra do backend é por conta) */}
+              {clinicScope.scope === "me" && <LossAlertsCard />}
+            </section>
+          )}
           {category === "financial" && <FinancialReportTab scope={params.scope} professional_id={params.professional_id} />}
           {category === "appointments" && (
             <AppointmentsReportTab dateRange={dateRange} />

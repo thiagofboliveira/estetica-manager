@@ -68,7 +68,7 @@ export function AppLayout() {
             </div>
             <div className={styles.brandText}>
               <span className={styles.brandName}>Lumina</span>
-              <span className={styles.brandSub}>Estética Manager</span>
+              <span className={styles.brandSub}>Manager</span>
             </div>
           </Link>
           <button
