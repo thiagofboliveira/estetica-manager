@@ -91,6 +91,9 @@ class SubscriptionStatusOut(OutputSchema):
     is_subscription_active: bool
     # Passe livre do Super Admin: usa sem assinatura paga e sem aviso de teste vencido.
     is_free_pass: bool = False
+    # Código do estado exibido, o mesmo das telas do Super Admin
+    # (TRIAL, TRIAL_EXPIRED, ACTIVE, PAST_DUE, CANCELED, FREE_PASS, NONE).
+    display_status: str = "NONE"
     current_period_start: datetime | None = None
     current_period_end: datetime | None = None
     invoice_url: str | None = None

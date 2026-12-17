@@ -8,8 +8,11 @@ class ClinicMetricsOut(OutputSchema):
     clinic_id: UUID
     name: str
     is_active: bool
-    # TRIAL | TRIAL_EXPIRED | ACTIVE | PAST_DUE | CANCELED | EXPIRED | FREE_PASS | NONE
+    # TRIAL | TRIAL_EXPIRED | ACTIVE | PAST_DUE | CANCELED | FREE_PASS | NONE
+    # (regra única em app/domain/billing/subscription_state.py)
     subscription_status: str
+    # Se a clínica passa pelo paywall hoje (mesma regra de /billing/status).
+    has_access: bool
     trial_days_left: int | None
     mrr: str  # Decimal como string (I1)
     appointments_30d: int
@@ -38,7 +41,9 @@ class SaasMetricsOut(OutputSchema):
 class ImpersonationActionOut(OutputSchema):
     id: UUID
     actor_id: UUID
+    actor_name: str | None = None
     target_id: UUID
+    target_name: str | None = None
     method: str
     path: str
     status_code: int

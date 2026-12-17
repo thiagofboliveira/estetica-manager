@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { stopImpersonation, getImpersonationState } from "@/lib/auth/impersonation";
 import { useAuth } from "@/lib/auth/AuthContext";
 import styles from "./ImpersonationBanner.module.css";
+import { IconEye } from "@/ui/icons";
 
 export function ImpersonationBanner() {
   const state = getImpersonationState();
@@ -21,7 +22,7 @@ export function ImpersonationBanner() {
 
   return (
     <div className={styles.banner}>
-      <span className={styles.icon}>👁</span>
+      <span className={styles.icon}><IconEye width="16" height="16" /></span>
       <span className={styles.text}>
         Você está visualizando como{" "}
         <strong>{state.targetUserName ?? "Usuário"}</strong>

@@ -109,7 +109,7 @@ export function SuperAdminUsersPage() {
       name: formName.trim(),
       email: formEmail.trim().toLowerCase(),
       role: formRole,
-      clinic_id: formClinicId || null,
+      clinic_id: formRole === "superadmin" ? null : formClinicId || null,
       is_superuser: formRole === "superadmin",
     };
 
@@ -231,7 +231,7 @@ export function SuperAdminUsersPage() {
                               onClick={() => handleImpersonate(u)}
                               title={`Visualizar sistema como ${u.name}`}
                             >
-                              {impersonatingId === u.id ? "Entrando…" : "👁 Entrar como"}
+                              {impersonatingId === u.id ? "Entrando…" : "Entrar como"}
                             </button>
                           )}
                         </div>
@@ -289,7 +289,7 @@ export function SuperAdminUsersPage() {
                         onClick={() => handleImpersonate(u)}
                         title={`Visualizar sistema como ${u.name}`}
                       >
-                        {impersonatingId === u.id ? "Entrando…" : "👁 Entrar como"}
+                        {impersonatingId === u.id ? "Entrando…" : "Entrar como"}
                       </button>
                     )}
                   </div>
@@ -360,7 +360,11 @@ export function SuperAdminUsersPage() {
                   </label>
                   <select
                     value={formRole}
-                    onChange={(e) => setFormRole(e.target.value)}
+                    onChange={(e) => {
+                      setFormRole(e.target.value);
+                      // A conta da plataforma não faz parte de nenhuma clínica.
+                      if (e.target.value === "superadmin") setFormClinicId("");
+                    }}
                     className={styles.select}
                   >
                     <option value="admin">Administrador de Clínica</option>
@@ -376,9 +380,10 @@ export function SuperAdminUsersPage() {
                     Clínica Alvo
                   </label>
                   <select
-                    value={formClinicId}
+                    value={formRole === "superadmin" ? "" : formClinicId}
                     onChange={(e) => setFormClinicId(e.target.value)}
                     className={styles.select}
+                    disabled={formRole === "superadmin"}
                   >
                     <option value="">Nenhuma / Plataforma Global</option>
                     {clinics.map((c) => (

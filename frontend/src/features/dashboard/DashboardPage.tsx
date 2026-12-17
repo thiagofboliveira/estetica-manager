@@ -1,17 +1,19 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { useAgenda, useOpenPackages } from "@/features/agenda/hooks";
-import { ClinicScopeSelector, type ClinicScopeValue } from "@/features/clinic-management/ClinicScopeSelector";
+import { useAgenda } from "@/features/agenda/hooks";
+import { ClinicScopeSelector } from "@/features/clinic-management/ClinicScopeSelector";
+import {
+  isClinicAdmin,
+  scopeLabel,
+  useClinicScope,
+  useClinicUsers,
+} from "@/features/clinic-management/useClinicScope";
 import { OnboardingChecklist } from "@/features/onboarding/OnboardingChecklist";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { formatLocalDate } from "@/lib/format/date";
 import { AsyncBoundary } from "@/ui/AsyncBoundary";
 import { DashboardSkeleton } from "./DashboardSkeleton";
 import { useDashboard } from "./hooks";
-import { LossAlertsCard } from "./LossAlertsCard";
-import { MonthlyAchievementsCard } from "./MonthlyAchievementsCard";
 import { ProfitStrip } from "./ProfitStrip";
-import { ROICard } from "./ROICard";
 import { NextAppointmentCard, TodaySection } from "./TodaySection";
 import { TodoQueue } from "./TodoQueue";
 import styles from "./Home.module.css";
@@ -20,15 +22,12 @@ const HIDE_KEY = "estetica_hide_values";
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin" || user?.role === "superadmin" || Boolean(user?.is_superuser);
-  const [clinicScope, setClinicScope] = useState<ClinicScopeValue>(() => ({
-    scope: isAdmin && user?.clinic_id ? "clinic" : "me",
-  }));
+  // Mesmo filtro da Agenda: as duas telas mostram sempre os mesmos atendimentos.
+  const [clinicScope, setClinicScope] = useClinicScope();
+  const clinicUsers = useClinicUsers();
+  const clinicAdmin = isClinicAdmin(user);
+  const whose = clinicAdmin ? scopeLabel(clinicScope, clinicUsers.data ?? [], user?.id) : null;
   const [hideValues, setHideValues] = useState(() => localStorage.getItem(HIDE_KEY) === "true");
-  // No celular "Seu mês" começa fechado; no desktop sobra espaço.
-  const [monthOpen, setMonthOpen] = useState(
-    () => window.matchMedia?.("(min-width: 901px)").matches ?? true,
-  );
 
   const today = useMemo(() => formatLocalDate(new Date()), []);
   const todayLabel = useMemo(
@@ -49,9 +48,7 @@ export function DashboardPage() {
     scope: clinicScope.scope,
     professional_id: clinicScope.professional_id,
   });
-  const openPackagesQuery = useOpenPackages();
   const sessions = agendaQuery.data ?? [];
-  const openPackages = openPackagesQuery.data ?? [];
 
   // Espera o dado principal antes de decidir entre primeiro acesso e painel.
   if (dashboardQuery.isLoading) {
@@ -83,7 +80,20 @@ export function DashboardPage() {
 
       {firstAccess && <OnboardingChecklist hasAnySale={false} />}
 
+      {/* Três perguntas, nesta ordem: quem atendo hoje, o que preciso fazer, quanto ganhei.
+          O resto do mês (meta, campeão, retorno, alertas de margem) mora em Relatórios. */}
       <NextAppointmentCard sessions={sessions} />
+
+      <div className={styles.columns}>
+        <TodaySection
+          sessions={sessions}
+          isLoading={agendaQuery.isLoading}
+          isError={agendaQuery.isError}
+          whose={whose}
+        />
+        {/* Pendências são sempre da própria conta: é ela quem aceita, confirma e conclui. */}
+        <TodoQueue hideValues={hideValues} onlyMine={clinicAdmin && whose !== "só você"} />
+      </div>
 
       <AsyncBoundary query={dashboardQuery} skeleton={<p>Carregando resumo do mês…</p>} empty={null}>
         {(dashboard) =>
@@ -99,44 +109,6 @@ export function DashboardPage() {
           )
         }
       </AsyncBoundary>
-
-      <div className={styles.columns}>
-        <TodoQueue hideValues={hideValues} />
-        <TodaySection sessions={sessions} isLoading={agendaQuery.isLoading} isError={agendaQuery.isError} />
-      </div>
-
-      {dashboardQuery.data?.has_any_data && (
-        <details
-          className={styles.month}
-          open={monthOpen}
-          onToggle={(e) => setMonthOpen(e.currentTarget.open)}
-        >
-          <summary className={styles.title}>Seu mês</summary>
-          {openPackages.length > 0 && (
-            <Link to="/agenda" className={styles.packages}>
-              <span>
-                Pacotes com sessões em aberto: <b>{openPackages.length}</b>
-              </span>
-              <span>Agendar →</span>
-            </Link>
-          )}
-          {hideValues ? (
-            <p className={styles.muted}>Valores ocultos. Toque no olho para ver o resumo do mês.</p>
-          ) : (
-            monthOpen && (
-              <>
-                <MonthlyAchievementsCard
-                  scope={clinicScope.scope}
-                  professionalId={clinicScope.professional_id}
-                />
-                <ROICard params={dashboardParams} />
-                {/* AI-04: só do próprio profissional (a regra do backend é por conta) */}
-                {clinicScope.scope === "me" && <LossAlertsCard />}
-              </>
-            )
-          )}
-        </details>
-      )}
 
       {!firstAccess && <OnboardingChecklist hasAnySale={Boolean(dashboardQuery.data?.has_any_data)} />}
     </div>

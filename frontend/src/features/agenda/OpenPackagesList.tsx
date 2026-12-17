@@ -72,7 +72,7 @@ export function OpenPackagesList() {
                       className="button tap-target"
                       disabled={pkg.pending_sessions === 0}
                     >
-                      🗓️ Agendar próxima sessão
+                      Agendar próxima sessão
                     </button>
                   </div>
                 </article>

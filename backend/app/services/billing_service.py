@@ -16,6 +16,7 @@ from app.domain.billing.pricing import (
     get_all_plans,
     get_cycle_pricing,
 )
+from app.domain.billing.subscription_state import resolve_subscription_state
 from app.models.clinic import Clinic
 from app.models.subscription import Subscription, SubscriptionStatus
 from app.repositories.clinic import ClinicRepository
@@ -32,7 +33,6 @@ from app.schemas.billing import (
 
 logger = logging.getLogger(__name__)
 
-PAST_DUE_GRACE_DAYS = 2
 _REVERSAL_EVENTS = (
     "PAYMENT_REFUNDED",
     "PAYMENT_CHARGEBACK_REQUESTED",
@@ -146,30 +146,15 @@ class BillingService:
         now = datetime.now(UTC)
 
         days_left = max(0, (sub.trial_ends_at - now).days)
-        is_trial_active = (
-            sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.TRIALING.value)
-            and now <= sub.trial_ends_at
-        )
-        # Cancelou, mas já pagou o período: o acesso vai até o fim dele.
-        has_paid_period_left = (
-            sub.status in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value)
-            and sub.current_period_end is not None
-            and now <= sub.current_period_end
-        )
-        # Inadimplente recente: 2 dias de tolerância a partir do vencimento.
-        grace_base = sub.current_period_end or sub.trial_ends_at
-        in_grace = (
-            sub.status in (SubscriptionStatus.PAST_DUE, SubscriptionStatus.PAST_DUE.value)
-            and now <= grace_base + timedelta(days=PAST_DUE_GRACE_DAYS)
-        )
         clinic = self._clinic_repo.get_by_id(clinic_id)
         is_free_pass = clinic is not None and clinic.free_pass is True
-        is_subscription_active = (
-            is_free_pass
-            or sub.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE.value)
-            or is_trial_active
-            or has_paid_period_left
-            or in_grace
+        # Mesma regra das telas do Super Admin e do paywall (fonte única).
+        state = resolve_subscription_state(
+            free_pass=is_free_pass,
+            status=_enum_str(sub.status),
+            trial_ends_at=sub.trial_ends_at,
+            current_period_end=sub.current_period_end,
+            now=now,
         )
 
         status_str = sub.status.value if hasattr(sub.status, "value") else str(sub.status)
@@ -183,9 +168,10 @@ class BillingService:
             trial_started_at=sub.trial_started_at,
             trial_ends_at=sub.trial_ends_at,
             days_left_in_trial=days_left,
-            is_trial_active=is_trial_active,
-            is_subscription_active=is_subscription_active,
+            is_trial_active=state.is_trial_active,
+            is_subscription_active=state.has_access,
             is_free_pass=is_free_pass,
+            display_status=state.code,
             current_period_start=sub.current_period_start,
             current_period_end=sub.current_period_end,
             invoice_url=sub.invoice_url,

@@ -30,7 +30,7 @@ export function ProfitStrip({
       <div className={styles.profitMain}>
         <span className={styles.muted}>Lucro real em {month}</span>
         <strong>{show(dashboard.net_profit_after_fixed_expenses ?? dashboard.net_profit)}</strong>
-        <Link to="/relatorios" className={styles.reportsLink}>Relatórios →</Link>
+        <Link to="/relatorios" className={styles.reportsLink}>Ver o mês completo →</Link>
       </div>
       {remaining != null && fixed != null && (
         <div className={styles.breakeven}>
@@ -41,7 +41,7 @@ export function ProfitStrip({
           )}
           <span className={styles.muted}>
             {covered
-              ? "Despesas fixas cobertas 🎉"
+              ? "Despesas fixas cobertas"
               : `Faltam ${show(remaining)} para as despesas fixas${estimate != null ? ` (~${estimate} atendimentos, estimado)` : ""}`}
           </span>
         </div>

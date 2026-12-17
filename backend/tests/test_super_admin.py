@@ -2,7 +2,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -242,6 +242,10 @@ def test_system_and_users_api_endpoints(db_session):
     assert superadmin_data["role"] == "superadmin"
     assert superadmin_data["is_superuser"] is True
     superadmin_id = superadmin_data["id"]
+    # A conta da plataforma fica fora da clínica criada no setup.
+    assert superadmin_data["clinic_id"] is None
+    setup_clinic = db_session.scalars(select(Clinic)).one()
+    assert setup_clinic.name == "Lumière Estética"
 
     # 3. GET /api/v1/system/status agora é true
     res2 = client.get("/api/v1/system/status")
@@ -252,7 +256,7 @@ def test_system_and_users_api_endpoints(db_session):
     user_id = uuid4()
     regular_user = User(
         id=user_id,
-        clinic_id=UUID(superadmin_data["clinic_id"]),
+        clinic_id=setup_clinic.id,
         name="Atendente",
         email="atendente@lumiere.com",
         role="user",

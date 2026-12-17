@@ -8,6 +8,8 @@ from app.repositories.schedule import ScheduleBlockRepository, WorkDayRepository
 from app.schemas.schedule import BlockCreate, WorkDayOut, WorkHoursIn, WorkHoursOut
 from app.services.financial_settings_service import FinancialSettingsService
 
+SUNDAY = 6  # date.weekday(): segunda = 0
+
 
 class BlockNotFoundError(Exception):
     pass
@@ -31,8 +33,9 @@ class ScheduleService:
                 configured=True,
                 days=[WorkDayOut.model_validate(r, from_attributes=True) for r in rows],
             )
-        # Ainda não configurado: mostra a janela padrão da agenda nos 7 dias, para a tela
-        # abrir já preenchida (e salvar vira a configuração real).
+        # Ainda não configurado: sugere a janela padrão de segunda a sábado, para a tela
+        # abrir já preenchida (e salvar vira a configuração real). Domingo vem fechado:
+        # quem só confirma a sugestão não abre o link num dia em que não atende.
         cfg = self._settings.get_or_create_default()
         default_start: time = cfg.work_start_time
         default_end: time = cfg.work_end_time
@@ -40,7 +43,10 @@ class ScheduleService:
             configured=False,
             days=[
                 WorkDayOut(
-                    weekday=d, is_open=True, start_time=default_start, end_time=default_end
+                    weekday=d,
+                    is_open=d != SUNDAY,
+                    start_time=default_start,
+                    end_time=default_end,
                 )
                 for d in range(7)
             ],

@@ -95,6 +95,9 @@ class PublicProfessionalInfo(OutputSchema):
     cancellation_policy: str | None = None
     clinic_name: str | None = None
     procedures: list[PublicProcedureOut]
+    # False enquanto a profissional não salvou o horário: a página mostra o perfil,
+    # mas não oferece horários nem aceita reserva.
+    booking_open: bool = True
 
 
 class PublicBookingOut(OutputSchema):

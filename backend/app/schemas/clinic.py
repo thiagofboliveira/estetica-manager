@@ -50,5 +50,8 @@ class ClinicOutput(OutputSchema):
     is_active: bool
     free_pass: bool = False
     users_count: int = 0
+    # Estado da assinatura pela regra única (o mesmo das Métricas e do painel da clínica).
+    subscription_status: str | None = None
+    has_access: bool | None = None
     created_at: datetime
     updated_at: datetime

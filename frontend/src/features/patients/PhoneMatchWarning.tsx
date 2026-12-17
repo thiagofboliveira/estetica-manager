@@ -24,7 +24,7 @@ export function PhoneMatchWarning({ phone, ignoreId }: { phone: string; ignoreId
         fontSize: 13.5,
       }}
     >
-      Já existe cliente com este telefone:{" "}
+      Já existe paciente com este telefone:{" "}
       {matches.map((m, i) => (
         <span key={m.id}>
           {i > 0 && ", "}

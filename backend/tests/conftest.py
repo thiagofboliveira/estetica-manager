@@ -130,6 +130,19 @@ def _limpa_limitadores_publicos() -> None:
     public_agenda._query_rate_limiter._calls.clear()
 
 
+@pytest.fixture(autouse=True)
+def _agenda_publica_aberta(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """O link público só abre depois que a profissional salva o horário. A profissional de
+    teste é compartilhada e o horário dela muda conforme a ordem dos testes, então a suíte
+    trata o link como aberto. Os testes da trava em si usam o marcador
+    `trava_link_sem_horario`, que mantém a regra real."""
+    if request.node.get_closest_marker("trava_link_sem_horario"):
+        return
+    from app.api.v1 import public_agenda
+
+    monkeypatch.setattr(public_agenda, "public_booking_open", lambda *_: True)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def baseline_dev_tenant() -> None:
     if settings.ENV != "development" or not settings.DEV_AUTH_SECRET:

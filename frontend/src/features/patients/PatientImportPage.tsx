@@ -241,7 +241,7 @@ export function PatientImportPage() {
                     checked={generateOpportunities}
                     onChange={(e) => setGenerateOpportunities(e.target.checked)}
                   />
-                  <span>🎯 Gerar oportunidades de retorno imediatas no "Quem chamar hoje?"</span>
+                  <span>Gerar oportunidades de retorno imediatas no "Quem chamar hoje?"</span>
                 </label>
                 <p style={{ margin: "6px 0 12px 24px", fontSize: "0.875rem", color: "var(--text-muted, #766d62)" }}>
                   Cria a fila de contato para chamar essas pacientes de volta logo no 1º dia de uso.

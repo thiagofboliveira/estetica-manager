@@ -38,8 +38,8 @@ export default defineConfig({
       },
       devOptions: { enabled: false },
       manifest: {
-        name: "Estética Manager",
-        short_name: "Estética",
+        name: "Lumina Manager",
+        short_name: "Lumina",
         start_url: "/",
         display: "standalone",
         background_color: "#ffffff",

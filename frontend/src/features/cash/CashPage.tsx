@@ -65,7 +65,7 @@ export function CashPage() {
           </button>
         )}
         <button type="button" className="button tap-target" onClick={() => window.print()}>
-          🖨️ Imprimir fechamento
+          Imprimir fechamento
         </button>
       </div>
 

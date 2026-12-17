@@ -27,6 +27,8 @@ export type PublicProfessionalInfo = {
   cancellation_policy?: string | null;
   clinic_name?: string | null;
   procedures: PublicProcedure[];
+  /** false enquanto a profissional não salvou o horário: a página não oferece horários. */
+  booking_open?: boolean;
 };
 
 export type PublicBookingCreateInput = {

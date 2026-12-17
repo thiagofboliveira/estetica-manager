@@ -31,10 +31,26 @@ router = APIRouter(prefix="/super-admin", tags=["super-admin"])
 def list_all_clinics(
     _superadmin: GlobalSuperAdminUser,
     service: SystemClinicSvc,
+    session: SystemDbSession,
 ) -> list[ClinicOutput]:
-    """Lista todas as clínicas cadastradas na plataforma SaaS com total de usuários."""
-    clinics_data = service.list_clinics()
-    return [ClinicOutput(**c) for c in clinics_data]
+    """Lista as clínicas com total de usuários e o estado da assinatura.
+
+    O estado vem da mesma regra das Métricas e do painel da clínica
+    (`subscription_state`), não do campo livre `clinics.plan`."""
+    states = SaasMetricsService(PlatformMetricsRepository(session)).states_by_clinic(
+        datetime.now(UTC)
+    )
+    out = []
+    for c in service.list_clinics():
+        state = states.get(c["id"])
+        out.append(
+            ClinicOutput(
+                **c,
+                subscription_status=state.code if state else None,
+                has_access=state.has_access if state else None,
+            )
+        )
+    return out
 
 
 @router.post(
@@ -299,12 +315,26 @@ def list_impersonation_actions(
 ) -> list[ImpersonationActionOut]:
     """O que o Super Admin alterou sob "Entrar como" (RS-02), mais recentes primeiro.
 
-    Só método, caminho (sem query string) e status: nunca corpo nem dado pessoal.
+    Método, caminho (sem query string), status e o nome de quem fez e de quem era a
+    conta, para a tela montar uma frase comum. Nunca corpo nem dado de paciente.
     """
     rows = PlatformMetricsRepository(session).list_impersonation_actions(
         limit=limit, offset=offset
     )
-    return [ImpersonationActionOut.model_validate(r) for r in rows]
+    return [
+        ImpersonationActionOut(
+            id=r.action.id,
+            actor_id=r.action.actor_id,
+            actor_name=r.actor_name,
+            target_id=r.action.target_id,
+            target_name=r.target_name,
+            method=r.action.method,
+            path=r.action.path,
+            status_code=r.action.status_code,
+            created_at=r.action.created_at,
+        )
+        for r in rows
+    ]
 
 
 # ==============================================================================
