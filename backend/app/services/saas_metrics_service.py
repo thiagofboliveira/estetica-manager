@@ -1,7 +1,7 @@
 """Orquestra as métricas do painel Super Admin (RS-01). Regras vivem em domain/billing/saas_metrics."""
 
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
@@ -33,8 +33,11 @@ def state_of(row: ClinicSubscriptionRow, now: datetime) -> SubscriptionState:
     status = row.sub_status
     trial_ends_at = row.trial_ends_at
     if status is None and row.clinic_created_at is not None:
+        created = row.clinic_created_at
+        if created.tzinfo is None:  # banco sem fuso (SQLite nos testes): a coluna é UTC
+            created = created.replace(tzinfo=UTC)
         status = "TRIALING"
-        trial_ends_at = row.clinic_created_at + timedelta(days=TRIAL_DAYS_DEFAULT)
+        trial_ends_at = created + timedelta(days=TRIAL_DAYS_DEFAULT)
     return resolve_subscription_state(
         free_pass=row.free_pass,
         status=status,
