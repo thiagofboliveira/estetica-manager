@@ -27,6 +27,7 @@ export interface UserSession {
   reviews_url?: string | null;
   instagram_handle?: string | null;
   address?: string | null;
+  cancellation_policy?: string | null;
 }
 
 export type UpdatePublicProfileParams = {
@@ -40,6 +41,7 @@ export type UpdatePublicProfileParams = {
   reviews_url?: string | null;
   instagram_handle?: string | null;
   address?: string | null;
+  cancellation_policy?: string | null;
 };
 
 interface AuthContextValue {

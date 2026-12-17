@@ -1011,3 +1011,49 @@
   color: var(--text-muted);
   margin-top: 2px;
 }
+
+/* Onde fica: mapa embutido + botão para abrir no app de mapas */
+.mapBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+  text-align: left;
+}
+
+.addressText {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-h);
+  line-height: 1.5;
+}
+
+.mapFrame {
+  width: 100%;
+  height: 180px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg-subtle);
+}
+
+/* Política de cancelamento (perfil, etapa de confirmação e página da reserva) */
+.policyBox {
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  background: var(--bg-subtle);
+}
+
+.policyText {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.summaryHint {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}

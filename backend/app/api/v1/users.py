@@ -35,6 +35,7 @@ _PORTFOLIO_FIELDS = {
     "reviews_url",
     "instagram_handle",
     "address",
+    "cancellation_policy",
 }
 
 

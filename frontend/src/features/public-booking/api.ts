@@ -23,6 +23,8 @@ export type PublicProfessionalInfo = {
   reviews_url?: string | null;
   instagram_handle?: string | null;
   address?: string | null;
+  /** Texto livre da profissional; null = a seção não aparece. */
+  cancellation_policy?: string | null;
   clinic_name?: string | null;
   procedures: PublicProcedure[];
 };

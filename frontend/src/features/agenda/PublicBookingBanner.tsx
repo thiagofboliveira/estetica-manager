@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { PublicPageChecklist } from "./PublicPageChecklist";
 import { compressImage } from "@/features/patients/imageUtils";
 import { toast } from "@/ui/ToastContext";
 import { normalizeInstagramHandle } from "@/features/public-booking/profileLinks";
@@ -22,6 +23,7 @@ export function PublicBookingBanner() {
   const [reviewsInput, setReviewsInput] = useState(user?.reviews_url || "");
   const [instagramInput, setInstagramInput] = useState(user?.instagram_handle || "");
   const [addressInput, setAddressInput] = useState(user?.address || "");
+  const [policyInput, setPolicyInput] = useState(user?.cancellation_policy || "");
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
@@ -48,6 +50,28 @@ export function PublicBookingBanner() {
     } finally {
       setAvatarProcessing(false);
     }
+  };
+
+  // Recarrega o formulário com o que está salvo (descarta edição cancelada).
+  const openEditor = () => {
+    const suggested = (user.name || "minha-agenda")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    setSlugInput(user.slug || suggested || "minha-agenda");
+    setBioInput(user.bio || "");
+    setAvatarUrlInput(user.avatar_url || "");
+    setSpecialtyInput(user.specialty || "");
+    setSinceInput(user.practicing_since?.toString() || "");
+    setCredentialsInput(user.credentials || "");
+    setAreaInput(user.service_area || "");
+    setReviewsInput(user.reviews_url || "");
+    setInstagramInput(user.instagram_handle || "");
+    setAddressInput(user.address || "");
+    setPolicyInput(user.cancellation_policy || "");
+    setShowModal(true);
   };
 
   const handleCopy = () => {
@@ -110,6 +134,7 @@ export function PublicBookingBanner() {
         reviews_url: reviews,
         instagram_handle: instagram ?? "",
         address: addressInput.trim(),
+        cancellation_policy: policyInput.trim(),
       });
       setShowModal(false);
     } catch (err: unknown) {
@@ -148,30 +173,14 @@ export function PublicBookingBanner() {
           <button
             type="button"
             className={styles.btnSecondary}
-            onClick={() => {
-              const suggested = (user.name || "minha-agenda")
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^a-z0-9]+/g, "-")
-                .replace(/^-|-$/g, "");
-              setSlugInput(user.slug || suggested || "minha-agenda");
-              setBioInput(user.bio || "");
-              setAvatarUrlInput(user.avatar_url || "");
-              setSpecialtyInput(user.specialty || "");
-              setSinceInput(user.practicing_since?.toString() || "");
-              setCredentialsInput(user.credentials || "");
-              setAreaInput(user.service_area || "");
-              setReviewsInput(user.reviews_url || "");
-              setInstagramInput(user.instagram_handle || "");
-              setAddressInput(user.address || "");
-              setShowModal(true);
-            }}
+            onClick={openEditor}
           >
             Personalizar
           </button>
         </div>
       </div>
+
+      <PublicPageChecklist slug={user.slug} fields={user} onEdit={openEditor} />
 
       {showModal && (
         <div className={styles.modalBackdrop}>
@@ -375,7 +384,23 @@ export function PublicBookingBanner() {
                 onChange={(e) => setAddressInput(e.target.value)}
               />
               <p className={styles.hint}>
-                A paciente vê o botão &quot;Ver no mapa&quot; com este endereço.
+                A paciente vê o mapa e o botão &quot;Como chegar&quot; com este endereço.
+              </p>
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-policy">Política de cancelamento</label>
+              <textarea
+                id="pf-policy"
+                className={styles.input}
+                rows={3}
+                maxLength={600}
+                placeholder="Ex: Remarcações e cancelamentos com até 24 horas de antecedência. Atrasos acima de 15 minutos podem reduzir o tempo do atendimento."
+                value={policyInput}
+                onChange={(e) => setPolicyInput(e.target.value)}
+              />
+              <p className={styles.hint}>
+                A paciente lê antes de confirmar e também no link para remarcar ou cancelar.
               </p>
             </div>
 
