@@ -75,8 +75,8 @@ function HoursSection() {
           <>
             {!data.configured && (
               <p className={styles.notice}>
-                Você ainda não definiu o horário por dia: hoje vale o horário padrão da agenda em todos os dias,
-                inclusive domingo. Ajuste abaixo e salve.
+                Seu link de agendamento está fechado até você salvar o horário. Confira os dias e horários
+                sugeridos abaixo e salve.
               </p>
             )}
             <div className={styles.days}>

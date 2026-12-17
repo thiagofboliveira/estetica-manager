@@ -16,6 +16,7 @@ from app.api.deps import (
 from app.main import app
 from app.models.clinic import Clinic
 from app.models.professional import Professional
+from app.models.subscription import Subscription
 from app.models.user import User
 from app.repositories.clinic import ClinicRepository
 from app.repositories.user import UserRepository
@@ -59,8 +60,11 @@ def setup_db():
     Clinic.__table__.create(bind=TEST_ENGINE, checkfirst=True)
     User.__table__.create(bind=TEST_ENGINE, checkfirst=True)
     Professional.__table__.create(bind=TEST_ENGINE, checkfirst=True)
+    # A lista de clínicas lê o estado da assinatura (regra única).
+    Subscription.__table__.create(bind=TEST_ENGINE, checkfirst=True)
     yield
     app.dependency_overrides.clear()
+    Subscription.__table__.drop(bind=TEST_ENGINE, checkfirst=True)
     Professional.__table__.drop(bind=TEST_ENGINE, checkfirst=True)
     User.__table__.drop(bind=TEST_ENGINE, checkfirst=True)
     Clinic.__table__.drop(bind=TEST_ENGINE, checkfirst=True)
@@ -280,6 +284,9 @@ def test_super_admin_saas_platform_endpoints(db_session):
     res_list_clinics = client.get("/api/v1/super-admin/clinics")
     assert res_list_clinics.status_code == 200
     assert len(res_list_clinics.json()) == 2
+    # Sem assinatura gravada: teste a partir do cadastro, como no primeiro acesso.
+    assert {c["subscription_status"] for c in res_list_clinics.json()} == {"TRIAL"}
+    assert all(c["has_access"] for c in res_list_clinics.json())
 
     # 3. PUT & DELETE /api/v1/super-admin/clinics/{id}
     res_put = client.put(

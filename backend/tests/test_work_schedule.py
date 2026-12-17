@@ -2,12 +2,15 @@
 
 import random
 from datetime import UTC, date, datetime, timedelta
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.db.session import tenant_session
 from app.main import app
+from app.repositories.schedule import WorkDayRepository
 from tests.test_public_booking_concurrency import _setup_public_agenda
 
 SP = ZoneInfo("America/Sao_Paulo")
@@ -20,9 +23,15 @@ def _restaura_horario_e_bloqueios():
     horário e apaga os bloqueios ao final de cada teste."""
     client = TestClient(app)
     h = {"Authorization": f"Bearer {client.post('/dev/login').json()['access_token']}"}
-    antes = client.get("/api/v1/schedule/hours", headers=h).json()["days"]
+    antes = client.get("/api/v1/schedule/hours", headers=h).json()
     yield
-    client.put("/api/v1/schedule/hours", json={"days": antes}, headers=h)
+    if antes["configured"]:
+        client.put("/api/v1/schedule/hours", json={"days": antes["days"]}, headers=h)
+    else:
+        # Volta a "nunca salvo" (salvar a sugestão fecharia o domingo para os outros testes).
+        prof_id = UUID(client.get("/api/v1/users/me", headers=h).json()["id"])
+        with tenant_session(prof_id) as session:
+            WorkDayRepository(session, prof_id).delete_all()
     for b in client.get("/api/v1/schedule/blocks", headers=h).json():
         client.delete(f"/api/v1/schedule/blocks/{b['id']}", headers=h)
 

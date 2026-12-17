@@ -23,11 +23,10 @@ const ROLE_LABEL: Record<string, string> = {
   superadmin: "Super Admin",
 };
 
-/** Mesmo nome duas vezes (ex.: conta admin e conta profissional) precisa de algo que as distinga. */
-function optionLabel(u: ClinicUserItem, all: ClinicUserItem[]): string {
+/** Nome e papel. E-mail é dado de login, não aparece no filtro da equipe. */
+function optionLabel(u: ClinicUserItem): string {
   const role = ROLE_LABEL[u.role] ?? u.role;
-  const duplicated = all.filter((o) => o.name === u.name).length > 1;
-  return duplicated ? `${u.name} · ${role} (${u.email})` : `${u.name} · ${role}`;
+  return `${u.name} · ${role}`;
 }
 
 export type ClinicScopeSelectorProps = {
@@ -108,7 +107,7 @@ export function ClinicScopeSelector({
               .filter((u) => u.id !== user?.id)
               .map((u) => (
                 <option key={u.id} value={u.id}>
-                  {optionLabel(u, users)}
+                  {optionLabel(u)}
                 </option>
               ))}
           </optgroup>

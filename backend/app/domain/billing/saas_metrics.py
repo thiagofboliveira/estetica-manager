@@ -15,6 +15,15 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from app.domain.billing.pricing import BillingCycle
 
+# Status exibido: a regra mora em subscription_state (fonte única para todas as telas).
+from app.domain.billing.subscription_state import ACTIVE as ACTIVE
+from app.domain.billing.subscription_state import CANCELED as CANCELED
+from app.domain.billing.subscription_state import FREE_PASS as FREE_PASS
+from app.domain.billing.subscription_state import NONE as NONE
+from app.domain.billing.subscription_state import PAST_DUE as PAST_DUE
+from app.domain.billing.subscription_state import TRIAL as TRIAL
+from app.domain.billing.subscription_state import TRIAL_EXPIRED as TRIAL_EXPIRED
+
 CENT = Decimal("0.01")
 INACTIVITY_RISK_DAYS = 14
 ACTIVITY_WINDOW_DAYS = 30
@@ -25,16 +34,6 @@ _CYCLE_MONTHS = {
     BillingCycle.YEARLY: 12,
 }
 
-# Status exibido da assinatura (ver classify_subscription).
-FREE_PASS = "FREE_PASS"
-TRIAL = "TRIAL"
-TRIAL_EXPIRED = "TRIAL_EXPIRED"
-ACTIVE = "ACTIVE"
-PAST_DUE = "PAST_DUE"
-CANCELED = "CANCELED"
-EXPIRED = "EXPIRED"
-NONE = "NONE"
-
 RISK_PAST_DUE = "PAST_DUE"
 RISK_NO_RECENT_ACTIVITY = "NO_RECENT_ACTIVITY"
 
@@ -43,27 +42,6 @@ def monthly_amount(amount: Decimal, cycle: BillingCycle | str) -> Decimal:
     """Valor da cobrança do ciclo normalizado para um mês (2 casas, ROUND_HALF_UP)."""
     months = _CYCLE_MONTHS[BillingCycle(cycle)]
     return (amount / Decimal(months)).quantize(CENT, rounding=ROUND_HALF_UP)
-
-
-def classify_subscription(
-    *,
-    free_pass: bool,
-    status: str | None,
-    trial_ends_at: datetime | None,
-    now: datetime,
-) -> str:
-    """Status exibido: passe livre vence qualquer coisa; teste vencido é separado."""
-    if free_pass:
-        return FREE_PASS
-    if status is None:
-        return NONE
-    if status == "TRIALING":
-        if trial_ends_at is not None and now <= trial_ends_at:
-            return TRIAL
-        return TRIAL_EXPIRED
-    if status in (ACTIVE, PAST_DUE, CANCELED, EXPIRED):
-        return status
-    return NONE
 
 
 def trial_days_left(display_status: str, trial_ends_at: datetime | None, now: datetime) -> int | None:

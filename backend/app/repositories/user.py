@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.user import User
+from app.models.user import PLATFORM_ROLE, User
 
 
 class UserRepository:
@@ -42,9 +42,11 @@ class UserRepository:
     ) -> list[User]:
         if self._clinic_id is not None and self._clinic_id != clinic_id:
             return []
+        # A conta da plataforma não é da equipe, mesmo se um dado antigo a ligar à clínica.
         stmt = (
             select(User)
             .where(User.clinic_id == clinic_id)
+            .where(User.role != PLATFORM_ROLE)
             .order_by(User.created_at.asc())
             .limit(limit)
             .offset(offset)

@@ -54,4 +54,34 @@ describe("fila do Início", () => {
     });
     expect(firstOfQueue(queue, 3).map((i) => i.key)).toEqual(["booking:1", "booking:2", "return:c"]);
   });
+
+  it("cobra o atendimento sem desfecho que a Agenda mostra, logo após as reservas", () => {
+    const queue = buildTodoQueue({
+      bookings: [{ id: "r1", scheduled_at: "2027-01-01" } as never],
+      unconfirmed: [{ session_id: "s2", confirmed_at: null } as never],
+      vials: [],
+      cards: [card("c", {})],
+      awaitingOutcome: [
+        { id: "s9", type: "SESSION", scheduled_at: "2026-12-10T13:00:00Z" } as never,
+        { id: "s8", type: "SESSION", scheduled_at: "2026-12-09T13:00:00Z" } as never,
+        // A reserva sem resposta não entra duas vezes.
+        { id: "r1", type: "BOOKING", scheduled_at: "2026-12-08T13:00:00Z" } as never,
+      ],
+    });
+    expect(queue.map((i) => i.key)).toEqual([
+      "booking:r1",
+      "outcome:SESSION:s8",
+      "outcome:SESSION:s9",
+      "confirm:s2",
+      "return:c",
+    ]);
+  });
+
+  it("avisa primeiro que o link está fechado quando o horário nunca foi salvo", () => {
+    const base = { bookings: [], unconfirmed: [], vials: [], cards: [card("c", {})] };
+    expect(buildTodoQueue({ ...base, hoursConfigured: false }).map((i) => i.key)).toEqual(["hours", "return:c"]);
+    expect(buildTodoQueue({ ...base, hoursConfigured: true }).map((i) => i.key)).toEqual(["return:c"]);
+    // Enquanto o horário carrega, não acusa link fechado.
+    expect(buildTodoQueue(base).map((i) => i.key)).toEqual(["return:c"]);
+  });
 });

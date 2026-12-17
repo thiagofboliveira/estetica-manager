@@ -5,6 +5,8 @@ export interface ClinicMetrics {
   name: string;
   is_active: boolean;
   subscription_status: string;
+  /** Passa pelo paywall hoje (mesma regra de /billing/status). */
+  has_access: boolean;
   trial_days_left: number | null;
   mrr: string;
   appointments_30d: number;
@@ -38,13 +40,14 @@ export interface ImpersonationAction {
   created_at: string;
 }
 
+/** Rótulos do estado da assinatura. O backend tem uma regra só
+ * (app/domain/billing/subscription_state.py) e todas as telas usam estes rótulos. */
 const STATUS_LABELS: Record<string, string> = {
   TRIAL: "Em teste",
   TRIAL_EXPIRED: "Teste vencido",
   ACTIVE: "Ativa",
   PAST_DUE: "Inadimplente",
   CANCELED: "Cancelada",
-  EXPIRED: "Expirada",
   FREE_PASS: "Passe livre",
   NONE: "Sem assinatura",
 };
@@ -54,7 +57,8 @@ const RISK_LABELS: Record<string, string> = {
   NO_RECENT_ACTIVITY: "Sem venda nem agendamento há 14 dias",
 };
 
-export const statusLabel = (code: string): string => STATUS_LABELS[code] ?? code;
+export const statusLabel = (code: string | null | undefined): string =>
+  code ? (STATUS_LABELS[code] ?? code) : "—";
 export const riskLabel = (code: string): string => RISK_LABELS[code] ?? code;
 
 export function trialLabel(daysLeft: number | null): string {

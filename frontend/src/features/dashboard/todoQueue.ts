@@ -1,10 +1,12 @@
-import type { PendingBooking, UnconfirmedSession } from "@/features/agenda/api";
+import type { AgendaItem, PendingBooking, UnconfirmedSession } from "@/features/agenda/api";
 import type { PatientRetentionCard } from "@/features/retention/api";
 import type { OpenVial } from "@/features/vials/vialsApi";
 import { cmp, money } from "@/lib/money/money";
 
 export type TodoItem =
+  | { kind: "hours"; key: string }
   | { kind: "booking"; key: string; booking: PendingBooking }
+  | { kind: "outcome"; key: string; session: AgendaItem }
   | { kind: "confirm"; key: string; session: UnconfirmedSession }
   | { kind: "vial"; key: string; vial: OpenVial }
   | { kind: "return"; key: string; card: PatientRetentionCard };
@@ -25,21 +27,35 @@ export function returnsToCall(cards: PatientRetentionCard[]): PatientRetentionCa
 }
 
 /**
- * Fila única do Início, na ordem de urgência: quem agendou e espera resposta,
- * presença de amanhã, frasco vencendo e, por último, retornos (a lista mais longa,
- * que não pode empurrar o resto para fora dos primeiros itens).
+ * Fila única do Início, na ordem de urgência: link de agendamento fechado por falta de
+ * horário, quem agendou e espera resposta, atendimento passado sem desfecho, presença de
+ * amanhã, frasco vencendo e, por último, retornos (a lista mais longa, que não pode
+ * empurrar o resto para fora dos primeiros itens).
+ *
+ * Usa as mesmas fontes dos avisos da Agenda: o Início não pode dizer "nada pendente"
+ * enquanto a Agenda cobra um desfecho.
  */
 export function buildTodoQueue(input: {
   bookings: PendingBooking[];
   unconfirmed: UnconfirmedSession[];
   vials: OpenVial[];
   cards: PatientRetentionCard[];
+  /** Atendimentos passados sem desfecho (os mesmos do aviso da Agenda). */
+  awaitingOutcome?: AgendaItem[];
+  /** false = horário nunca salvo: o link público está fechado. */
+  hoursConfigured?: boolean;
 }): TodoItem[] {
   const bookingIds = new Set(input.bookings.map((b) => b.id));
   return [
+    ...(input.hoursConfigured === false ? [{ kind: "hours", key: "hours" } as TodoItem] : []),
     ...[...input.bookings]
       .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
       .map((booking): TodoItem => ({ kind: "booking", key: `booking:${booking.id}`, booking })),
+    ...(input.awaitingOutcome ?? [])
+      // Reserva ainda sem resposta já aparece como "Agendou pela página".
+      .filter((s) => !bookingIds.has(s.id))
+      .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
+      .map((session): TodoItem => ({ kind: "outcome", key: `outcome:${session.type}:${session.id}`, session })),
     ...input.unconfirmed
       // A mesma reserva não aparece duas vezes (aceitar já confirma).
       .filter((s) => !s.confirmed_at && !bookingIds.has(s.session_id))
