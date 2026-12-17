@@ -244,9 +244,9 @@ export function LandingPage() {
       {/* Pricing Section (Promoção de Inauguração) */}
       <section id="precos" className={styles.pricingSection}>
         <div className={styles.pricingHeader}>
-          <h2>Promoção Especial de Inauguração — Preço Travado</h2>
+          <h2>Promoção de inauguração — preço garantido por 12 meses</h2>
           <p>
-            Garanta sua vaga como clínica pioneira com preço promocional vitalício.
+            Garanta o preço de inauguração por 12 meses sendo uma das primeiras clínicas.
             Sem taxa de adesão, sem fidelidade e cancele quando quiser.
           </p>
           <div className={styles.pricingTrialPill}>
@@ -283,8 +283,7 @@ export function LandingPage() {
           </div>
 
           {/* Card Trimestral (Destaque) */}
-          <div className={`${styles.pricingCardItem} ${styles.featuredCard}`}>
-            <div className={styles.cardTopBadge}>Mais Escolhido</div>
+          <div className={styles.pricingCardItem}>
             <div>
               <h3 className={styles.cardTitle}>Plano Trimestral</h3>
               <p className={styles.cardDesc}>Mais tranquilidade e economia para o planejamento da sua clínica.</p>
@@ -294,14 +293,14 @@ export function LandingPage() {
                 <span className={styles.pricingPeriod}>/mês</span>
               </div>
               <div className={styles.pricingBillingSub}>Cobrado R$ 195 a cada 3 meses</div>
-              <div className={styles.savingsTag}>Economize 18,75%</div>
+              <div className={styles.savingsTag}>Economize 18%</div>
             </div>
 
             <ul className={styles.pricingFeaturesMini}>
               <li><span>✓</span><span>Todos os recursos do Lumina Pro</span></li>
-              <li><span>✓</span><span>Preço congelado de inauguração</span></li>
-              <li><span>✓</span><span>Disparos WhatsApp com 1 clique</span></li>
-              <li><span>✓</span><span>Suporte prioritário</span></li>
+              <li><span>✓</span><span>Preço de inauguração por 12 meses</span></li>
+              <li><span>✓</span><span>Mensagens prontas para o WhatsApp</span></li>
+              <li><span>✓</span><span>Confirmação de presença pelo WhatsApp</span></li>
               <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
             </ul>
 
@@ -312,10 +311,10 @@ export function LandingPage() {
 
           {/* Card Anual */}
           <div className={`${styles.pricingCardItem} ${styles.annualCard}`}>
-            <div className={`${styles.cardTopBadge} ${styles.annualBadge}`}>Maior Economia 37% OFF</div>
+            <div className={`${styles.cardTopBadge} ${styles.annualBadge}`}>Maior economia: 37% OFF</div>
             <div>
               <h3 className={styles.cardTitle}>Plano Anual</h3>
-              <p className={styles.cardDesc}>O melhor custo-benefício. Garanta o menor valor da história da plataforma.</p>
+              <p className={styles.cardDesc}>O melhor custo-benefício para quem já decidiu usar o Lumina.</p>
               <div className={styles.pricingPriceRow}>
                 <span className={styles.pricingCurrency}>R$</span>
                 <span className={styles.pricingAmount}>50</span>
@@ -327,8 +326,8 @@ export function LandingPage() {
 
             <ul className={styles.pricingFeaturesMini}>
               <li><span>✓</span><span>Todos os recursos liberados</span></li>
-              <li><span>✓</span><span>Maior desconto vitalício</span></li>
-              <li><span>✓</span><span>Cálculo contábil de 5 modelos</span></li>
+              <li><span>✓</span><span>Maior desconto, pago uma vez por ano</span></li>
+              <li><span>✓</span><span>Custos fixos e ponto de equilíbrio</span></li>
               <li><span>✓</span><span>Anamnese digital com assinatura</span></li>
               <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
             </ul>

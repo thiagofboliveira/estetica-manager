@@ -36,8 +36,9 @@ def test_pricing_cycles_amounts_and_savings():
     assert quarterly.monthly_equivalent == Decimal("65.00")
     assert quarterly.total_amount == Decimal("195.00")
     assert quarterly.savings_percentage == Decimal("18.75")
-    assert quarterly.badge == "Mais Escolhido"
-    assert quarterly.is_featured is True
+    # Sem prova social inventada: nenhum ciclo se diz "mais escolhido".
+    assert quarterly.badge is None
+    assert quarterly.is_featured is False
 
     # Anual: R$ 50,00/mês -> R$ 600,00
     yearly = plan.cycles[BillingCycle.YEARLY]
@@ -45,7 +46,7 @@ def test_pricing_cycles_amounts_and_savings():
     assert yearly.monthly_equivalent == Decimal("50.00")
     assert yearly.total_amount == Decimal("600.00")
     assert yearly.savings_percentage == Decimal("37.50")
-    assert "37%" in (yearly.badge or "")
+    assert yearly.badge == "Maior economia"
 
 
 def test_get_cycle_pricing_helper():
@@ -62,3 +63,12 @@ def test_get_all_plans_returns_launch_plans():
     plans = get_all_plans()
     assert len(plans) == 1
     assert plans[0].id == "pro"
+
+
+def test_textos_de_venda_nao_prometem_o_que_nao_existe():
+    """Revisão de produto: nada de promessa vitalícia, marca registrada de
+    terceiro, nome de tela antigo ou jargão contábil na página de planos."""
+    plan = get_plan("pro")
+    texto = " ".join((plan.promo_headline, plan.promo_badge, *plan.features)).lower()
+    for proibido in ("vitalíci", "botox", "modo ocupado", "modelos contábeis", "mais escolhido"):
+        assert proibido not in texto, proibido
