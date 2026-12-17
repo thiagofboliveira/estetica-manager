@@ -30,8 +30,11 @@ export function PublicBookingBanner() {
 
   if (!user || user.role === "receptionist") return null;
 
-  const currentSlug = user.slug || "minha-agenda";
-  const publicUrl = `${window.location.origin}/agendar/${currentSlug}`;
+  // Sem slug não existe página pública (ex.: conta da plataforma). Mostrar um
+  // link inventado ("minha-agenda") levava a uma página "não encontrada".
+  const currentSlug = user.slug || null;
+  const isPlatformAccount = user.role === "superadmin";
+  const publicUrl = currentSlug ? `${window.location.origin}/agendar/${currentSlug}` : null;
 
   // A foto vira um quadrado de 256px no próprio navegador (~15 KB): vai no perfil
   // sem precisar de link nem de serviço de arquivos.
@@ -55,13 +58,13 @@ export function PublicBookingBanner() {
 
   // Recarrega o formulário com o que está salvo (descarta edição cancelada).
   const openEditor = () => {
-    const suggested = (user.name || "minha-agenda")
+    const suggested = (user.name || "")
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-    setSlugInput(user.slug || suggested || "minha-agenda");
+    setSlugInput(user.slug || suggested);
     setBioInput(user.bio || "");
     setAvatarUrlInput(user.avatar_url || "");
     setSpecialtyInput(user.specialty || "");
@@ -76,6 +79,7 @@ export function PublicBookingBanner() {
   };
 
   const handleCopy = () => {
+    if (!publicUrl) return;
     navigator.clipboard.writeText(publicUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -153,31 +157,47 @@ export function PublicBookingBanner() {
           <div className={styles.icon}><IconCalendar width="20" height="20" /></div>
           <div className={styles.textGroup}>
             <span className={styles.title}>Seu Link de Agendamento (Bio & WhatsApp)</span>
-            <span className={styles.linkPreview}>{publicUrl}</span>
+            {publicUrl ? (
+              <span className={styles.linkPreview}>{publicUrl}</span>
+            ) : (
+              <span className={styles.linkPreview}>
+                {isPlatformAccount
+                  ? "A conta da plataforma não tem página de agendamento."
+                  : "Você ainda não tem um link. Toque em \"Criar meu link\" para escolher o endereço."}
+              </span>
+            )}
           </div>
         </div>
 
         <div className={styles.actions}>
-          <button type="button" className={styles.btnCopy} onClick={handleCopy}>
-            {copied ? "✓ Link Copiado!" : "Copiar Link da Bio"}
-          </button>
+          {currentSlug ? (
+            <>
+              <button type="button" className={styles.btnCopy} onClick={handleCopy}>
+                {copied ? "✓ Link Copiado!" : "Copiar Link da Bio"}
+              </button>
 
-          <a
-            href={`/agendar/${currentSlug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.btnSecondary}
-          >
-            Visualizar Página ↗
-          </a>
+              <a
+                href={`/agendar/${currentSlug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.btnSecondary}
+              >
+                Visualizar Página ↗
+              </a>
 
-          <button
-            type="button"
-            className={styles.btnSecondary}
-            onClick={openEditor}
-          >
-            Personalizar
-          </button>
+              <button
+                type="button"
+                className={styles.btnSecondary}
+                onClick={openEditor}
+              >
+                Personalizar
+              </button>
+            </>
+          ) : isPlatformAccount ? null : (
+            <button type="button" className={styles.btnCopy} onClick={openEditor}>
+              Criar meu link
+            </button>
+          )}
         </div>
       </div>
 

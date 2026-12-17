@@ -202,3 +202,24 @@ def test_admin_da_clinica_nao_edita_a_conta_da_plataforma(ctx):
     assert [u["id"] for u in client.get("/api/v1/users").json()].count(
         str(platform)
     ) == 0
+
+
+def test_conta_da_plataforma_nao_cria_link_publico(ctx):
+    """A tela de Agenda oferecia um link ("minha-agenda") para a conta da
+    plataforma; salvar um slug recriaria o perfil falso na página pública."""
+    db, _, platform, admin, _ = ctx
+    app.dependency_overrides[get_current_professional_id] = lambda: platform
+    app.dependency_overrides[_db] = lambda: db
+    client = TestClient(app)
+
+    resp = client.patch("/api/v1/users/me/public-profile", json={"slug": "minha-agenda"})
+
+    assert resp.status_code == 400
+    assert "plataforma" in resp.json()["detail"]
+    assert db.get(Professional, platform).slug == "plataforma-lumina"
+
+    # Profissional de verdade continua escolhendo o próprio link.
+    app.dependency_overrides[get_current_professional_id] = lambda: admin
+    resp = client.patch("/api/v1/users/me/public-profile", json={"slug": "fabiana-estetica"})
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["slug"] == "fabiana-estetica"
