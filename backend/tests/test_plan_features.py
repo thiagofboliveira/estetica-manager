@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app.api import deps
+from app.core.config import settings
 from app.db.session import unsafe_session_without_tenant
 from app.domain.billing.plan_features import (
     FEATURE_KEYS,
@@ -249,3 +250,41 @@ def test_super_admin_erros_de_plano_e_funcionalidade(client: TestClient):
         ).status_code
         == 404
     )
+
+
+def test_clinica_que_paga_sai_do_essencial_e_ganha_estoque_e_clube_vip(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    clinic_id, user_id = _clinic_with_admin(None)
+    _login(user_id)
+    assert client.get("/api/v1/billing/status").json()["plan_id"] == "essencial"
+
+    asaas_sub_id = f"sub_teste_{uuid4().hex[:10]}"
+    with unsafe_session_without_tenant("checkout simulado") as session:
+        sub = session.scalars(
+            select(Subscription).where(Subscription.clinic_id == clinic_id)
+        ).one()
+        sub.asaas_subscription_id = asaas_sub_id
+
+    secret = "segredo_webhook_teste"
+    monkeypatch.setattr(settings, "ASAAS_WEBHOOK_SECRET", secret)
+    app.dependency_overrides.clear()
+    resp = client.post(
+        "/api/v1/billing/webhooks/asaas",
+        json={
+            "event": "PAYMENT_CONFIRMED",
+            "payment": {
+                "id": f"pay_{uuid4().hex[:10]}",
+                "subscription": asaas_sub_id,
+                "paymentDate": datetime.now(UTC).date().isoformat(),
+            },
+        },
+        headers={"asaas-access-token": secret},
+    )
+    assert resp.status_code == 200, resp.text
+
+    _login(user_id)
+    me = client.get("/api/v1/plan-features/me").json()
+    assert me["plan_id"] == "pro"
+    assert me["features"] == {STOCK: True, VIP_CLUB: True}
+    assert client.get("/api/v1/supplies").status_code == 200
