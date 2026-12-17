@@ -20,6 +20,7 @@ import {
   type CheckoutResponse,
 } from "./billingApi";
 import { CouponInput } from "./CouponInput";
+import { firstChargeInfo } from "./firstCharge";
 import { CancelSubscriptionCard } from "./CancelSubscriptionCard";
 import { ZERO, money } from "@/lib/money/money";
 import { formatBRL, formatPercentRounded } from "@/lib/money/format";
@@ -51,7 +52,7 @@ const renewalPhrase: Record<BillingCycle, string> = {
 };
 
 function formatDayMonth(d: Date): string {
-  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" });
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 }
 
 export function PlansPage() {
@@ -86,15 +87,7 @@ export function PlansPage() {
 
   const plan = plans?.[0];
 
-  // Mesma regra do backend (billing_service._checkout_with_asaas): em teste, a
-  // primeira cobrança cai no fim do teste; teste encerrado, vence amanhã.
-  const trialDaysLeft = billing ? billing.days_left_in_trial : TRIAL_DAYS;
-  const firstChargeDate = (() => {
-    if (billing && billing.is_trial_active) return new Date(billing.trial_ends_at);
-    const d = new Date();
-    d.setDate(d.getDate() + (billing ? 1 : TRIAL_DAYS));
-    return d;
-  })();
+  const chargeInfo = firstChargeInfo(Boolean(user), billing);
 
   // Restaura ciclo e cupom se o usuário acabou de voltar do login
   useEffect(() => {
@@ -442,23 +435,31 @@ export function PlansPage() {
               </div>
             )}
 
-            {!trialExpired && (
+            {chargeInfo?.trialRunning && (
               <div className={styles.summaryRow}>
                 <span>Dias grátis restantes</span>
                 <span style={{ color: "#4a6b57", fontWeight: 600 }}>
-                  {trialDaysLeft} {trialDaysLeft === 1 ? "dia" : "dias"}
+                  {chargeInfo.daysLeft === 0
+                    ? "último dia"
+                    : `${chargeInfo.daysLeft} ${chargeInfo.daysLeft === 1 ? "dia" : "dias"}`}
                 </span>
               </div>
             )}
 
-            <div className={styles.summaryTotal}>
-              <span>Você paga hoje:</span>
-              <span>{formatBRL(trialExpired ? finalTotal : ZERO)}</span>
-            </div>
-            <p className={styles.summaryNote}>
-              Primeira cobrança de {formatBRL(finalTotal)} em {formatDayMonth(firstChargeDate)}.
-              Depois, {renewalPhrase[selectedCycle]}.
-            </p>
+            {chargeInfo && (
+              <>
+                <div className={styles.summaryTotal}>
+                  <span>{chargeInfo.trialRunning ? "Você paga hoje:" : "Primeira cobrança:"}</span>
+                  <span>{formatBRL(chargeInfo.trialRunning ? ZERO : finalTotal)}</span>
+                </div>
+                <p className={styles.summaryNote}>
+                  {chargeInfo.trialRunning
+                    ? `Primeira cobrança de ${formatBRL(finalTotal)} em ${formatDayMonth(chargeInfo.firstCharge)}.`
+                    : `Vence em ${formatDayMonth(chargeInfo.firstCharge)}.`}{" "}
+                  Depois, {renewalPhrase[selectedCycle]}.
+                </p>
+              </>
+            )}
           </div>
 
           {/* Aviso se o usuário ainda não está logado */}
