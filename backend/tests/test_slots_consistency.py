@@ -29,14 +29,28 @@ def _public_slots(client: TestClient, slug: str, day: date) -> list[str]:
     return r.json()
 
 
+def _day_with_slots(client: TestClient, slug: str, first_offset: int, minimum: int) -> tuple[date, list[str]]:
+    """Primeiro dia (a partir de um sorteio) com pelo menos `minimum` horários livres.
+
+    A conta de teste (/dev/login) é compartilhada pela suíte inteira: outros
+    testes mudam o horário de trabalho dela e marcam sessões em datas sorteadas.
+    Um único sorteio às vezes caía num dia já cheio ou restrito e o teste
+    quebrava por IndexError (visto no CI em 2026-12-17), sem bug no produto.
+    """
+    start = date.today() + timedelta(days=first_offset + random.randint(1, 800))
+    for i in range(60):
+        day = start + timedelta(days=i)
+        slots = _public_slots(client, slug, day)
+        if len(slots) >= minimum:
+            return day, slots
+    raise AssertionError(f"nenhum dia com {minimum} horários livres em 60 dias a partir de {start}")
+
+
 def test_reserva_interna_some_dos_horarios_publicos() -> None:
     client = TestClient(app)
     slug = f"dra-consistencia-{random.randint(10000, 99999)}"
     headers, _, _ = _setup_public_agenda(client, slug)
-    day = date.today() + timedelta(days=1500 + random.randint(1, 800))
-
-    before = _public_slots(client, slug, day)
-    assert len(before) >= 2
+    day, before = _day_with_slots(client, slug, 1500, minimum=2)
     taken = before[1]
 
     r = client.post(
@@ -54,8 +68,7 @@ def test_sessao_agendada_some_dos_horarios_publicos() -> None:
     client = TestClient(app)
     slug = f"dra-consistencia-{random.randint(10000, 99999)}"
     headers, procedure_id, _ = _setup_public_agenda(client, slug)
-    day = date.today() + timedelta(days=2400 + random.randint(1, 800))
-    before = _public_slots(client, slug, day)
+    day, before = _day_with_slots(client, slug, 2400, minimum=3)
     taken = before[2]
 
     m = uuid.uuid4().hex[:8]
