@@ -1,15 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { formatLocalDate, localDateAfter } from "./date";
 
 // Reproduz o bug do relatório em qualquer máquina: noite no Brasil, quando UTC já virou o dia.
-const originalTz = process.env.TZ;
-beforeAll(() => {
-  process.env.TZ = "America/Sao_Paulo";
-});
-afterAll(() => {
-  if (originalTz === undefined) delete process.env.TZ;
-  else process.env.TZ = originalTz;
-});
+// O fuso America/Sao_Paulo vem de src/test/globalSetup.ts (mudar process.env.TZ aqui dentro
+// não vale: o worker do Vitest já fixou o fuso ao iniciar).
 
 describe("localDateAfter (RB: sexta virava sábado à noite)", () => {
   // 10/12/2026 às 23h30 em São Paulo = 11/12 02h30 em UTC.

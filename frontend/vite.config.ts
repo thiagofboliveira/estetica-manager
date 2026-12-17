@@ -74,6 +74,9 @@ export default defineConfig({
   },
   test: {
     environment: 'happy-dom',
+    globalSetup: ['./src/test/globalSetup.ts'],
+    // O cliente HTTP lê VITE_API_URL ao carregar; sem .env.local (CI) o import quebrava.
+    env: { VITE_API_URL: 'http://localhost:8000/api/v1' },
     globals: false,
     pool: 'vmThreads',
     // react-router-dom: o entry CJS faz require de um .mjs e quebra no vmThreads.
