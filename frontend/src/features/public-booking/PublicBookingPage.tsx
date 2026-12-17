@@ -12,6 +12,8 @@ import { formatLocalDate, localDateAfter } from "@/lib/format/date";
 import { money } from "@/lib/money/money";
 import { instagramUrl, mapsEmbedUrl, mapsUrl } from "./profileLinks";
 import { CancellationPolicy } from "./CancellationPolicy";
+import { AgendaUnavailable } from "./AgendaUnavailable";
+import { ApiError } from "@/lib/http/client";
 import styles from "./PublicBookingPage.module.css";
 
 type Step = 1 | 2 | 3;
@@ -50,19 +52,24 @@ export function PublicBookingPage() {
   const ITEMS_PER_PAGE = 6;
 
   // Carrega informações públicas da profissional
+  const [profileNotFound, setProfileNotFound] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     if (!slug) return;
     setLoadingProfile(true);
+    setProfileError(null);
+    setProfileNotFound(false);
     publicBookingApi
       .getAgendaInfo(slug)
       .then((data) => {
         setProfile(data);
       })
       .catch((err) => {
+        setProfileNotFound(err instanceof ApiError && err.status === 404);
         setProfileError(err.message || "Agenda não encontrada.");
       })
       .finally(() => setLoadingProfile(false));
-  }, [slug]);
+  }, [slug, reloadKey]);
 
   // A aba mostra a clínica, não a plataforma.
   const displayName = profile?.clinic_name?.trim() || profile?.name;
@@ -232,13 +239,10 @@ export function PublicBookingPage() {
 
   if (profileError || !profile) {
     return (
-      <div className={styles.wrapper}>
-        <div style={{ textAlign: "center", paddingTop: "100px", maxWidth: "480px" }}>
-          <div className={styles.errorBanner}>
-            {profileError || "Esta agenda não está disponível no momento."}
-          </div>
-        </div>
-      </div>
+      <AgendaUnavailable
+        notFound={profileNotFound || !profileError}
+        onRetry={() => setReloadKey((k) => k + 1)}
+      />
     );
   }
 

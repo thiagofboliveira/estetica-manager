@@ -80,3 +80,14 @@ export function formatPercentPoints(raw: string): string {
   const trimmed = frac.replace(/0+$/, "").padEnd(2, "0");
   return `${int},${trimmed}%`;
 }
+
+/**
+ * Percentual em pontos ("18.75") arredondado PARA BAIXO, sem casas: "18%".
+ * Usado em "Economize X%": arredondar para baixo nunca promete mais desconto
+ * do que a cliente realmente tem.
+ */
+export function formatPercentRounded(raw: string): string {
+  if (!/^-?\d+(\.\d+)?$/.test(raw)) return raw;
+  const [int] = raw.split(".");
+  return `${int}%`;
+}

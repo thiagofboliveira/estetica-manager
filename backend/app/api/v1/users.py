@@ -93,6 +93,13 @@ def update_public_profile(
         )
 
     if body.slug is not None:
+        # A conta da plataforma não atende: um link público dela aparecia para
+        # pacientes reais como um perfil falso dentro da clínica.
+        if user.is_platform_account:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="A conta da plataforma não tem página de agendamento.",
+            )
         clean_slug = body.slug.strip().lower()
         # Valida se slug já está em uso por outro profissional
         stmt = select(Professional).where(

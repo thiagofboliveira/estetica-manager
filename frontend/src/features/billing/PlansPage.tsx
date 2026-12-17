@@ -20,9 +20,10 @@ import {
   type CheckoutResponse,
 } from "./billingApi";
 import { CouponInput } from "./CouponInput";
+import { firstChargeInfo } from "./firstCharge";
 import { CancelSubscriptionCard } from "./CancelSubscriptionCard";
 import { ZERO, money } from "@/lib/money/money";
-import { formatBRL, formatPercentPoints } from "@/lib/money/format";
+import { formatBRL, formatPercentRounded } from "@/lib/money/format";
 import styles from "./PlansPage.module.css";
 
 const CYCLE_DETAILS: Record<
@@ -36,15 +37,23 @@ const CYCLE_DETAILS: Record<
   QUARTERLY: {
     name: "Trimestral",
     desc: "Cobrado a cada 3 meses. Mais tranquilidade.",
-    badge: "Mais Escolhido",
-    isBest: true,
   },
   YEARLY: {
     name: "Anual",
     desc: "Cobrança anual com o melhor custo-benefício.",
-    badge: "Maior Economia 37% OFF",
+    badge: "Maior economia",
   },
 };
+
+const renewalPhrase: Record<BillingCycle, string> = {
+  MONTHLY: "renova todo mês",
+  QUARTERLY: "renova a cada 3 meses",
+  YEARLY: "renova a cada 12 meses",
+};
+
+function formatDayMonth(d: Date): string {
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+}
 
 export function PlansPage() {
   const { user } = useAuth();
@@ -77,6 +86,8 @@ export function PlansPage() {
   });
 
   const plan = plans?.[0];
+
+  const chargeInfo = firstChargeInfo(Boolean(user), billing);
 
   // Restaura ciclo e cupom se o usuário acabou de voltar do login
   useEffect(() => {
@@ -250,7 +261,7 @@ export function PlansPage() {
         </div>
         <h1 className={styles.title}>Garanta sua vaga com preço travado</h1>
         <p className={styles.subtitle}>
-          Preço promocional vitalício garantido para as clínicas pioneiras. Escolha o ciclo ideal para você.
+          Preço de inauguração garantido por 12 meses para as primeiras clínicas. Escolha o ciclo ideal para você.
         </p>
         {!trialExpired && (
           <div className={styles.trialBannerBox}>
@@ -307,14 +318,14 @@ export function PlansPage() {
                 </div>
 
                 <div className={styles.billingDetail}>
-                  {cycleItem.cycle === "MONTHLY" && "Cobrado R$ 80 todo mês"}
-                  {cycleItem.cycle === "QUARTERLY" && "Cobrado R$ 195 a cada 3 meses"}
-                  {cycleItem.cycle === "YEARLY" && "Cobrado R$ 600 anualmente"}
+                  {cycleItem.cycle === "MONTHLY" && `Cobrado ${formatBRL(money(cycleItem.total_amount))} todo mês`}
+                  {cycleItem.cycle === "QUARTERLY" && `Cobrado ${formatBRL(money(cycleItem.total_amount))} a cada 3 meses`}
+                  {cycleItem.cycle === "YEARLY" && `Cobrado ${formatBRL(money(cycleItem.total_amount))} por ano`}
                 </div>
 
                 {hasDiscount && (
                   <div className={styles.savingsPill}>
-                    Economize {formatPercentPoints(cycleItem.savings_percentage)}
+                    Economize {formatPercentRounded(cycleItem.savings_percentage)}
                   </div>
                 )}
               </div>
@@ -374,7 +385,7 @@ export function PlansPage() {
           <div className={styles.formGrid}>
             <div className={styles.fieldGroup}>
               <label className={styles.label} htmlFor="cpf-cnpj">
-                CPF ou CNPJ (para emissão de NF)
+                CPF ou CNPJ (exigido pelo meio de pagamento)
               </label>
               <input
                 id="cpf-cnpj"
@@ -424,17 +435,31 @@ export function PlansPage() {
               </div>
             )}
 
-            {!trialExpired && (
+            {chargeInfo?.trialRunning && (
               <div className={styles.summaryRow}>
-                <span>Período de Degustação</span>
-                <span style={{ color: "#4a6b57", fontWeight: 600 }}>{TRIAL_DAYS} dias grátis</span>
+                <span>Dias grátis restantes</span>
+                <span style={{ color: "#4a6b57", fontWeight: 600 }}>
+                  {chargeInfo.daysLeft === 0
+                    ? "último dia"
+                    : `${chargeInfo.daysLeft} ${chargeInfo.daysLeft === 1 ? "dia" : "dias"}`}
+                </span>
               </div>
             )}
 
-            <div className={styles.summaryTotal}>
-              <span>Total no primeiro ciclo:</span>
-              <span>{formatBRL(finalTotal)}</span>
-            </div>
+            {chargeInfo && (
+              <>
+                <div className={styles.summaryTotal}>
+                  <span>{chargeInfo.trialRunning ? "Você paga hoje:" : "Primeira cobrança:"}</span>
+                  <span>{formatBRL(chargeInfo.trialRunning ? ZERO : finalTotal)}</span>
+                </div>
+                <p className={styles.summaryNote}>
+                  {chargeInfo.trialRunning
+                    ? `Primeira cobrança de ${formatBRL(finalTotal)} em ${formatDayMonth(chargeInfo.firstCharge)}.`
+                    : `Vence em ${formatDayMonth(chargeInfo.firstCharge)}.`}{" "}
+                  Depois, {renewalPhrase[selectedCycle]}.
+                </p>
+              </>
+            )}
           </div>
 
           {/* Aviso se o usuário ainda não está logado */}
