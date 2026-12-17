@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
+from app.core.tz import today_in_timezone
 from app.db.session import tenant_session, unsafe_session_without_tenant
 from app.main import app
 from app.models.clinic import Clinic
@@ -52,6 +53,9 @@ def test_clinic_aggregated_reports_and_security(client: TestClient):
     admin_id = uuid4()
     staff_id = uuid4()
     other_clinic_prof_id = uuid4()
+    # "Hoje" no fuso das profissionais, como o dashboard calcula. date.today() é o dia do
+    # servidor (UTC no CI): entre 21h e meia-noite em Brasília já é amanhã e a venda sai do mês.
+    today_sp = today_in_timezone("America/Sao_Paulo")
 
     # 1. Provisiona clínicas e profissionais
     with unsafe_session_without_tenant("setup clinic test") as session:
@@ -136,7 +140,7 @@ def test_clinic_aggregated_reports_and_security(client: TestClient):
             professional_id=admin_id,
             patient_id=p1.id,
             type=SaleType.SINGLE,
-            sold_at=date.today(),
+            sold_at=today_sp,
             items_total=Decimal("100.00"),
             discount_amount=Decimal("0.00"),
             gross_amount=Decimal("100.00"),
@@ -199,7 +203,7 @@ def test_clinic_aggregated_reports_and_security(client: TestClient):
             professional_id=staff_id,
             patient_id=p2.id,
             type=SaleType.SINGLE,
-            sold_at=date.today(),
+            sold_at=today_sp,
             items_total=Decimal("200.00"),
             discount_amount=Decimal("0.00"),
             gross_amount=Decimal("200.00"),
