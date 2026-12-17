@@ -19,9 +19,11 @@ def _sub(
     asaas_subscription_id=None,
     cycle=BillingCycle.QUARTERLY,
     payment_method="UNDEFINED",
+    plan_id="pro",
 ):
     return SimpleNamespace(
         id=uuid4(),
+        plan_id=plan_id,
         status=status,
         cycle=cycle,
         payment_method=payment_method,
@@ -29,6 +31,7 @@ def _sub(
         trial_ends_at=datetime.now(UTC) + timedelta(days=5),
         asaas_subscription_id=asaas_subscription_id,
         current_period_end=None,
+        last_payment_id=None,
         pix_qrcode_payload=None,
         invoice_url=None,
     )
@@ -392,3 +395,41 @@ def test_clinica_nova_ganha_30_dias_de_teste():
     sub = svc.get_or_create_subscription(uuid4())
     assert sub.trial_ends_at - sub.trial_started_at == timedelta(days=30)
     assert sub.status == SubscriptionStatus.TRIALING
+
+
+# --- Plano depois do pagamento ---------------------------------------------------
+# Clínica nova começa o teste no plano padrão (Essencial), mas o checkout cobra o
+# preço do Pro: o pagamento confirmado tem de deixá-la no Pro.
+
+
+@pytest.mark.parametrize("event", ["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"])
+def test_pagamento_confirmado_leva_a_clinica_para_o_plano_pago(event):
+    sub = _sub(asaas_subscription_id="sub_1", plan_id="essencial", cycle=BillingCycle.MONTHLY)
+    _webhook(sub, event, {"id": "pay_1", "paymentDate": "2026-12-01"})
+    assert sub.plan_id == "pro"
+    assert sub.status == "ACTIVE"
+
+
+def test_pagamento_de_quem_ja_esta_no_pro_nao_muda_nada_alem_do_periodo():
+    sub = _sub(asaas_subscription_id="sub_1", plan_id="pro", cycle=BillingCycle.MONTHLY)
+    _webhook(sub, "PAYMENT_CONFIRMED", {"id": "pay_1", "paymentDate": "2026-12-01"})
+    assert sub.plan_id == "pro"
+
+
+@pytest.mark.parametrize(
+    "event", ["PAYMENT_OVERDUE", "PAYMENT_DELETED", "SUBSCRIPTION_DELETED", "PAYMENT_REFUNDED"]
+)
+def test_eventos_sem_pagamento_nao_mudam_o_plano(event):
+    sub = _sub(asaas_subscription_id="sub_1", plan_id="essencial")
+    _webhook(sub, event)
+    assert sub.plan_id == "essencial"
+
+
+def test_checkout_cobra_o_pro_mas_nao_troca_o_plano_antes_de_pagar():
+    sub = _sub(plan_id="essencial")
+    svc, _, asaas = _service(sub)
+    _checkout(svc)
+    kwargs = asaas.create_subscription.call_args.kwargs
+    assert kwargs["value"] == Decimal("80.00")
+    assert kwargs["description"].startswith("Lumina Pro")
+    assert sub.plan_id == "essencial"

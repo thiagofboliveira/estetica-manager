@@ -11,6 +11,7 @@ from app.domain.billing.coupons import (
     apply_coupon,
 )
 from app.domain.billing.pricing import (
+    LUMINA_PRO_PLAN,
     TRIAL_DAYS_DEFAULT,
     BillingCycle,
     get_all_plans,
@@ -33,6 +34,11 @@ from app.schemas.billing import (
 )
 
 logger = logging.getLogger(__name__)
+
+# O checkout vende um único plano: é o preço dele que vai para o Asaas e é nele
+# que a clínica fica quando o pagamento é confirmado. Clínica nova começa no
+# plano padrão da tela de Planos (hoje o Essencial) só durante o teste.
+CHECKOUT_PLAN_ID = LUMINA_PRO_PLAN.id
 
 _REVERSAL_EVENTS = (
     "PAYMENT_REFUNDED",
@@ -294,7 +300,7 @@ class BillingService:
                 is_trial_included=datetime.now(UTC) < sub.trial_ends_at,
             )
 
-        pricing = get_cycle_pricing(payload.cycle)
+        pricing = get_cycle_pricing(payload.cycle, CHECKOUT_PLAN_ID)
         final_amount = pricing.total_amount
         coupon_id = None
 
@@ -355,7 +361,7 @@ class BillingService:
             self._asaas.cancel_subscription(sub.asaas_subscription_id)
 
         # 3. Cria a assinatura no Asaas
-        description = f"Lumina Pro — Plano {payload.cycle.value}"
+        description = f"{LUMINA_PRO_PLAN.name} — Plano {payload.cycle.value}"
         asaas_sub = self._asaas.create_subscription(
             customer_id=asaas_customer_id,
             value=final_amount,
@@ -438,6 +444,13 @@ class BillingService:
                 return
             if payment_id:
                 sub.last_payment_id = str(payment_id)
+            # Pagou o preço do plano vendido no checkout: fica nesse plano, mesmo
+            # tendo começado o teste no plano padrão (Essencial).
+            if sub.plan_id != CHECKOUT_PLAN_ID:
+                logger.info(
+                    "Assinatura %s paga: plano %s -> %s", sub.id, sub.plan_id, CHECKOUT_PLAN_ID
+                )
+                sub.plan_id = CHECKOUT_PLAN_ID
             paid_at = _payment_moment(payment_data, now)
             months_to_add = 1
             if sub.cycle in (BillingCycle.QUARTERLY, BillingCycle.QUARTERLY.value):
