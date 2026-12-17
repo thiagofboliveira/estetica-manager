@@ -58,6 +58,7 @@ class PublicProfileUpdate(InputSchema):
     reviews_url: str | None = Field(default=None, max_length=500)
     instagram_handle: str | None = Field(default=None, max_length=31)
     address: str | None = Field(default=None, max_length=200)
+    cancellation_policy: str | None = Field(default=None, max_length=600)
 
     @field_validator("instagram_handle")
     @classmethod
@@ -129,6 +130,7 @@ class UserOutput(OutputSchema):
     reviews_url: str | None = None
     instagram_handle: str | None = None
     address: str | None = None
+    cancellation_policy: str | None = None
     terms_accepted_at: datetime | None = None
     terms_version: str | None = None
     created_at: datetime

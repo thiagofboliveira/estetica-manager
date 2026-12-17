@@ -178,3 +178,33 @@
   color: var(--danger);
   font-size: 0.85rem;
 }
+
+/* O que falta na página pública (some quando está completa). */
+.checklist {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg-card);
+  padding: var(--space-4, 16px);
+  margin: calc(-1 * var(--space-2, 8px)) 0 var(--space-5, 20px);
+}
+
+.checklistTitle {
+  margin: 0 0 var(--space-2, 8px);
+  font-size: var(--text-sm, 13px);
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.checklistItems {
+  margin: 0 0 var(--space-3, 12px);
+  padding-left: var(--space-5, 20px);
+  font-size: var(--text-sm, 13px);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.checklistActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+}

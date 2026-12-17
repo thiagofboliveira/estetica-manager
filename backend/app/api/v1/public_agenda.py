@@ -298,6 +298,7 @@ def get_public_agenda_profile(
             reviews_url=prof.reviews_url if prof else None,
             instagram_handle=prof.instagram_handle if prof else None,
             address=prof.address if prof else None,
+            cancellation_policy=prof.cancellation_policy if prof else None,
             clinic_name=clinic_name,
             procedures=proc_out,
             booking_open=public_booking_open(session, prof_id),
