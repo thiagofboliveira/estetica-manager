@@ -57,7 +57,7 @@ export function LandingPage() {
           <Link to="/login" className={styles.btnSecondary}>
             Entrar
           </Link>
-          <Link to="/planos" className={styles.btnPrimary}>
+          <Link to="/cadastro" className={styles.btnPrimary}>
             Começar {TRIAL_DAYS} Dias Grátis →
           </Link>
         </div>
@@ -82,7 +82,7 @@ export function LandingPage() {
         </p>
 
         <div className={styles.heroCtaGroup}>
-          <Link to="/planos" className={styles.heroBtnMain}>
+          <Link to="/cadastro" className={styles.heroBtnMain}>
             Começar {TRIAL_DAYS} Dias Grátis
           </Link>
           <Link to="/dashboard" className={styles.heroBtnDemo}>
@@ -277,7 +277,7 @@ export function LandingPage() {
               <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
             </ul>
 
-            <Link to="/planos" className={styles.pricingBtn}>
+            <Link to="/cadastro" className={styles.pricingBtn}>
               Começar {TRIAL_DAYS} Dias Grátis
             </Link>
           </div>
@@ -304,7 +304,7 @@ export function LandingPage() {
               <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
             </ul>
 
-            <Link to="/planos" className={`${styles.pricingBtn} ${styles.featuredBtn}`}>
+            <Link to="/cadastro" className={`${styles.pricingBtn} ${styles.featuredBtn}`}>
               Garantir Vaga Trimestral
             </Link>
           </div>
@@ -332,7 +332,7 @@ export function LandingPage() {
               <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
             </ul>
 
-            <Link to="/planos" className={styles.pricingBtn}>
+            <Link to="/cadastro" className={styles.pricingBtn}>
               Garantir Vaga Anual
             </Link>
           </div>
@@ -348,7 +348,7 @@ export function LandingPage() {
             e garanta seu preço promocional de inauguração travado.
           </p>
           <div className={styles.ctaButtons}>
-            <Link to="/planos" className={styles.ctaBtnInverse}>
+            <Link to="/cadastro" className={styles.ctaBtnInverse}>
               Começar {TRIAL_DAYS} Dias Grátis Agora →
             </Link>
           </div>

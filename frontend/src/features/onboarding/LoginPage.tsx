@@ -4,6 +4,7 @@ import { devLogin, getSessionToken } from "@/lib/auth/session";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { IconSparkles, IconCheck, IconShield, IconAlertTriangle } from "@/ui/icons";
 import { ThemeToggle } from "@/ui/ThemeToggle";
+import { TRIAL_DAYS } from "@/features/billing/trial";
 import styles from "./LoginPage.module.css";
 
 const DEV_AUTH = import.meta.env.VITE_DEV_AUTH === "true";
@@ -338,6 +339,10 @@ export function LoginPage() {
               </button>
             </div>
           )}
+
+          <p className={styles.signupPrompt}>
+            Ainda não tem conta? <Link to="/cadastro">Teste grátis por {TRIAL_DAYS} dias</Link>
+          </p>
 
           <div className={styles.termsNote}>
             Ao acessar, você concorda com nossos{" "}

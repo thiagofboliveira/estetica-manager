@@ -361,3 +361,46 @@
   text-align: center;
   line-height: 1.5;
 }
+
+/* B-02a: link para o cadastro público, abaixo do formulário de login. */
+.signupPrompt {
+  margin: 20px 0 0;
+  font-size: 15px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.signupPrompt a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Caixa de aceite dos termos no cadastro. */
+.checkboxRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.checkboxRow input {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+.checkboxRow a {
+  color: var(--accent);
+}
+
+.fieldHint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-placeholder);
+}

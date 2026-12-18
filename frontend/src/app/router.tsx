@@ -6,6 +6,7 @@ import { GlobalErrorBoundary } from "@/app/layout/GlobalErrorBoundary";
 import { RequireAuth } from "@/app/layout/RequireAuth";
 import { LandingPage } from "@/features/landing/LandingPage";
 import { LoginPage } from "@/features/onboarding/LoginPage";
+import { SignupPage } from "@/features/onboarding/SignupPage";
 import { AuthRecoveryListener } from "@/app/layout/AuthRecoveryListener";
 
 import { AdminLayout } from "@/features/admin/AdminLayout";
@@ -73,6 +74,7 @@ export const router = createBrowserRouter([
           { path: "/privacidade", element: <PrivacyPolicyPage /> },
           { path: "/planos", element: <PlansPage /> },
           { path: "/login", element: <LoginPage /> },
+          { path: "/cadastro", element: <SignupPage /> },
           { path: "/redefinir-senha", element: <ResetPasswordPage /> },
           { path: "/reset-password", element: <Navigate to="/redefinir-senha" replace /> },
           { path: "/setup", element: <SetupWizardPage /> },
