@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { startImpersonation } from "@/lib/auth/impersonation";
 import { toast } from "@/ui/ToastContext";
 import { statusLabel } from "./saasMetrics";
+import { ClinicAssistantAi } from "./ClinicAssistantAi";
 
 interface ClinicUser {
   id: string;
@@ -452,6 +453,8 @@ export function SuperAdminClinicsPage() {
                   </span>
                 </label>
               </div>
+
+              {editingClinic && <ClinicAssistantAi clinicId={editingClinic.id} />}
 
               <div className={styles.modalFooter}>
                 <button

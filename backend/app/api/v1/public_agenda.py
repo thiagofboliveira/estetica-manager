@@ -23,10 +23,12 @@ from fastapi import (
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from app.core.config import settings
 from app.core.phone import InvalidPhoneError, normalize_br_phone
 from app.core.rate_limit import InMemoryRateLimiter
 from app.core.tz import today_in_timezone
 from app.db.session import tenant_session, unsafe_session_without_tenant
+from app.domain.assistant.agent import ClinicCtx, FaqCtx, ProcedureCtx
 from app.domain.assistant.privacy import mask_personal_data
 from app.domain.events import EventName
 from app.models.assistant import AssistantQuestion
@@ -37,6 +39,7 @@ from app.models.user import PLATFORM_ROLE, User
 from app.repositories.assistant import (
     AssistantFaqRepository,
     AssistantQuestionRepository,
+    clinic_ai_usage,
 )
 from app.repositories.booking import BookingRepository
 from app.repositories.clinic import ClinicRepository
@@ -50,7 +53,12 @@ from app.repositories.sale import SaleRepository
 from app.repositories.sale_item import SaleItemRepository
 from app.repositories.schedule import ScheduleBlockRepository, WorkDayRepository
 from app.repositories.session import SessionRepository
-from app.schemas.assistant import PublicEventIn, PublicQuestionIn
+from app.schemas.assistant import (
+    PublicAiAnswerOut,
+    PublicEventIn,
+    PublicQuestionIn,
+    PublicQuestionOut,
+)
 from app.schemas.booking import (
     BookingCreate,
     PublicBookingCreate,
@@ -61,6 +69,12 @@ from app.schemas.booking import (
     PublicProfessionalInfo,
 )
 from app.services.agenda_service import AgendaService
+from app.services.ai_providers import JsonChatProvider, build_assistant_provider
+from app.services.assistant_ai_service import (
+    AiOutcome,
+    answer_question,
+    month_start_utc,
+)
 from app.services.booking_service import (
     BookingConflictError,
     BookingInvalidStateError,
@@ -685,20 +699,65 @@ def cancel_public_booking(
 # ---------------------------------------------------------------------------
 
 
+# Retenção das dúvidas do chat (AST-S4, LGPD): apagadas ao gravar uma nova.
+ASSISTANT_RETENTION = timedelta(days=90)
+
+
+def _assistant_provider() -> JsonChatProvider | None:
+    """Ponto único para o provedor do assistente (os testes trocam por um falso)."""
+    return build_assistant_provider(settings)
+
+
+def _clinic_ctx(info: PublicProfessionalInfo) -> ClinicCtx:
+    """O que a IA lê é exatamente o que a paciente vê na página pública."""
+    return ClinicCtx(
+        name=info.clinic_name or info.name,
+        procedures=[
+            ProcedureCtx(
+                id=str(p.id),
+                name=p.name,
+                price=p.price,
+                duration_minutes=p.duration_minutes,
+                multiple_sessions=p.session_plan == "MULTIPLE",
+                description=p.description,
+                preparation=p.preparation,
+                aftercare=p.aftercare,
+            )
+            for p in info.procedures
+        ],
+        faqs=[
+            FaqCtx(
+                id=str(f.id),
+                question=f.question,
+                answer=f.answer,
+                procedure_id=str(f.procedure_id) if f.procedure_id else None,
+            )
+            for f in info.faqs
+        ],
+        address=info.address,
+        payment_methods=info.payment_methods,
+        cancellation_policy=info.cancellation_policy,
+        booking_open=info.booking_open,
+    )
+
+
 @router.post(
     "/agenda/{slug}/assistant/questions",
     status_code=status.HTTP_201_CREATED,
+    response_model=PublicQuestionOut,
 )
 def create_assistant_question(
     slug: str,
     body: PublicQuestionIn,
     _rate_limit: PublicQuestionRateLimit,
     background: BackgroundTasks,
-) -> dict[str, bool]:
+) -> PublicQuestionOut:
     """Dúvida escrita no campo livre do chat (AST-G3).
 
-    Fase 1: só registra e avisa a profissional; quem responde é ela. O texto é
-    mascarado (telefone, CPF, e-mail) antes de gravar (AST-S2).
+    O texto é mascarado (telefone, CPF, e-mail) antes de tudo (AST-S2). Se a
+    clínica tem a IA ligada no super-admin (DEC-08), a IA tenta responder com o
+    conteúdo da página; senão, ou se ela não souber, a dúvida fica registrada e
+    a profissional é avisada, como na fase 1.
     """
     prof_id, *_ = _resolve_slug(slug)
     _limit_professional(
@@ -710,19 +769,69 @@ def create_assistant_question(
 
     with tenant_session(prof_id) as session:
         prof = ProfessionalRepository(session, prof_id).get_by_id(prof_id)
-        AssistantQuestionRepository(session, prof_id).add(
+        clinic_id = prof.clinic_id if prof else None
+        tz_name = prof.timezone if prof else "America/Sao_Paulo"
+        clinic = ClinicRepository(session).get_by_id(clinic_id) if clinic_id else None
+        enabled = bool(clinic and clinic.assistant_ai_enabled)
+        monthly_cap = clinic.assistant_ai_monthly_cap if clinic else 0
+
+    outcome = AiOutcome(status="off")
+    if enabled and clinic_id is not None:
+        with unsafe_session_without_tenant("assistant ai monthly cap") as sys_sess:
+            used = clinic_ai_usage(sys_sess, clinic_id, month_start_utc(tz_name))["answered"]
+        # Chamada à IA fora de qualquer transação: pode levar segundos.
+        info = get_public_agenda_profile(slug, None)
+        outcome = answer_question(
+            text,
+            _clinic_ctx(info),
+            enabled=True,
+            monthly_cap=monthly_cap,
+            used_this_month=used,
+            provider=_assistant_provider(),
+        )
+        can_book = info.booking_open
+    else:
+        can_book = True
+
+    answer = outcome.answer if outcome.answered else None
+    with tenant_session(prof_id) as session:
+        repo = AssistantQuestionRepository(session, prof_id)
+        repo.add(
             AssistantQuestion(
-                clinic_id=prof.clinic_id if prof else None,
+                clinic_id=clinic_id,
                 text=text,
                 origin=body.origin,
+                status=None if outcome.status == "off" else outcome.status,
+                answer=answer.text if answer else None,
+                answer_category=outcome.answer.category if outcome.answer else None,
+                answer_procedure_id=(
+                    UUID(answer.procedure_id) if answer and answer.procedure_id else None
+                ),
+                reject_reason=outcome.reject_reason,
+                tokens_in=outcome.tokens_in or None,
+                tokens_out=outcome.tokens_out or None,
             )
         )
+        repo.purge_older_than(datetime.now(UTC) - ASSISTANT_RETENTION)
+        payload = {"origin": body.origin}
+        if outcome.status != "off":
+            payload["ai_status"] = outcome.status
         EventService(EventRepository(session, prof_id)).track(
-            EventName.ASSISTANT_QUESTION_SENT, payload={"origin": body.origin}
+            EventName.ASSISTANT_QUESTION_SENT, payload=payload
         )
 
-    background.add_task(notify_new_question, prof_id, text)
-    return {"ok": True}
+    if answer is None:
+        # Só avisa quando a IA não respondeu: se respondeu, não precisa tirar a
+        # profissional do atendimento (a resposta fica no painel para revisão).
+        background.add_task(notify_new_question, prof_id, text)
+        return PublicQuestionOut()
+    return PublicQuestionOut(
+        answer=PublicAiAnswerOut(
+            text=answer.text,
+            procedure_id=UUID(answer.procedure_id) if answer.procedure_id else None,
+            can_book=can_book,
+        )
+    )
 
 
 @router.post(

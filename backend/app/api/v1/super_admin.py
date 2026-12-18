@@ -10,12 +10,18 @@ from app.api.deps import (
     SystemDbSession,
     SystemUserSvc,
 )
+from app.core.config import settings
 from app.models.impersonation_audit import ImpersonationAudit
+from app.repositories.assistant import clinic_ai_usage
+from app.repositories.clinic import ClinicRepository
 from app.repositories.saas_metrics_repository import PlatformMetricsRepository
 from app.repositories.user import UserRepository
+from app.schemas.assistant import AssistantAiSettingsIn, AssistantAiSettingsOut
 from app.schemas.clinic import ClinicCreateInput, ClinicOutput, ClinicUpdateInput
 from app.schemas.saas_metrics import ImpersonationActionOut, SaasMetricsOut
 from app.schemas.user import UserCreateInput, UserOutput, UserUpdateInput
+from app.services.ai_providers import build_assistant_provider
+from app.services.assistant_ai_service import month_start_utc
 from app.services.saas_metrics_service import SaasMetricsService
 from app.services.user_service import UserServiceError
 
@@ -183,6 +189,60 @@ def deactivate_clinic(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         ) from exc
+
+
+# ==============================================================================
+# Assistente da página pública com IA, por clínica (DEC-08)
+# ==============================================================================
+
+_PLATFORM_TZ = "America/Sao_Paulo"
+
+
+def _assistant_ai_out(session: SystemDbSession, clinic_id: UUID) -> AssistantAiSettingsOut:
+    clinic = ClinicRepository(session).get_by_id(clinic_id)
+    if clinic is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Clínica não encontrada.")
+    usage = clinic_ai_usage(session, clinic_id, month_start_utc(_PLATFORM_TZ))
+    return AssistantAiSettingsOut(
+        clinic_id=clinic.id,
+        enabled=clinic.assistant_ai_enabled,
+        monthly_cap=clinic.assistant_ai_monthly_cap,
+        month_answered=usage["answered"],
+        month_not_answered=usage["not_answered"],
+        month_sensitive=usage["sensitive"],
+        month_tokens_in=usage["tokens_in"],
+        month_tokens_out=usage["tokens_out"],
+        provider_configured=build_assistant_provider(settings) is not None,
+    )
+
+
+@router.get("/clinics/{clinic_id}/assistant-ai", response_model=AssistantAiSettingsOut)
+def get_clinic_assistant_ai(
+    clinic_id: UUID,
+    _superadmin: GlobalSuperAdminUser,
+    session: SystemDbSession,
+) -> AssistantAiSettingsOut:
+    """Estado da IA do assistente da clínica e o uso do mês."""
+    return _assistant_ai_out(session, clinic_id)
+
+
+@router.put("/clinics/{clinic_id}/assistant-ai", response_model=AssistantAiSettingsOut)
+def update_clinic_assistant_ai(
+    clinic_id: UUID,
+    body: AssistantAiSettingsIn,
+    _superadmin: GlobalSuperAdminUser,
+    session: SystemDbSession,
+) -> AssistantAiSettingsOut:
+    """Liga/desliga a IA do assistente e ajusta o teto mensal de respostas."""
+    clinic = ClinicRepository(session).get_by_id(clinic_id)
+    if clinic is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Clínica não encontrada.")
+    if body.enabled is not None:
+        clinic.assistant_ai_enabled = body.enabled
+    if body.monthly_cap is not None:
+        clinic.assistant_ai_monthly_cap = body.monthly_cap
+    session.flush()
+    return _assistant_ai_out(session, clinic_id)
 
 
 # ==============================================================================

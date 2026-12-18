@@ -12,6 +12,15 @@ import styles from "./AssistantSettingsPage.module.css";
 
 type Draft = { id?: string; question: string; answer: string; procedure_id: string };
 
+/** Por que a IA não respondeu (DEC-08): a dúvida ficou para a profissional. */
+const AI_STATUS_LABEL: Record<string, string> = {
+  sensitive: "Assunto de saúde ou reclamação: a IA não responde, ficou para você.",
+  not_found: "A IA não achou no seu cadastro: ficou para você.",
+  rejected: "A IA não respondeu (resposta descartada por segurança): ficou para você.",
+  error: "A IA estava fora do ar: ficou para você.",
+  cap_reached: "Limite de respostas do mês atingido: ficou para você.",
+};
+
 const EMPTY: Draft = { question: "", answer: "", procedure_id: "" };
 
 const ORIGIN_LABEL: Record<string, string> = {
@@ -209,8 +218,8 @@ export function AssistantSettingsPage() {
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>Dúvidas que as pacientes escreveram</h2>
         <p className={styles.muted}>
-          O que o chat ainda não respondeu, nos últimos 30 dias. Transforme em dúvida frequente para o chat responder
-          da próxima vez.
+          Últimos 30 dias. Se a IA estiver ligada, você vê aqui o que ela respondeu. Transforme em dúvida frequente
+          para o chat responder certo da próxima vez.
         </p>
         {questions.isPending ? (
           <p className={styles.muted}>Carregando…</p>
@@ -228,11 +237,20 @@ export function AssistantSettingsPage() {
                     {new Date(q.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
                     {q.origin && ORIGIN_LABEL[q.origin] ? ` · ${ORIGIN_LABEL[q.origin]}` : ""}
                   </small>
+                  {q.status === "answered" && q.answer ? (
+                    <small className={styles.aiAnswer}>
+                      <strong>Respondida pela IA:</strong> {q.answer}
+                    </small>
+                  ) : q.status && AI_STATUS_LABEL[q.status] ? (
+                    <small className={styles.muted}>{AI_STATUS_LABEL[q.status]}</small>
+                  ) : null}
                 </div>
                 <button
                   type="button"
                   className="button button--secondary tap-target"
-                  onClick={() => openDraft({ ...EMPTY, question: questionDraftFrom(q.text) })}
+                  onClick={() =>
+                    openDraft({ ...EMPTY, question: questionDraftFrom(q.text), answer: q.answer ?? "" })
+                  }
                 >
                   Virar dúvida frequente
                 </button>

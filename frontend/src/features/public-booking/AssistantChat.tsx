@@ -6,7 +6,8 @@ import { publicBookingApi, type PublicProfessionalInfo } from "./api";
 import { greeting, reply, whatsAppLink, type ChatAction, type ChatOption } from "./chatFlow";
 import styles from "./AssistantChat.module.css";
 
-type Bubble = { from: "assistant" | "patient"; text: string };
+/** `automatic`: texto gerado pela IA, exibido com o rótulo "Resposta automática". */
+type Bubble = { from: "assistant" | "patient"; text: string; automatic?: boolean };
 
 type Props = {
   slug: string;
@@ -106,8 +107,27 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
     setBubbles((b) => [...b, { from: "patient", text: question }]);
     setText("");
     try {
-      await publicBookingApi.sendQuestion(slug, question, origin);
+      const result = await publicBookingApi.sendQuestion(slug, question, origin);
       setLastQuestion(question);
+      if (result?.answer) {
+        // Resposta da IA (DEC-08): rotulada como automática, termina em agendar.
+        const ai = result.answer;
+        setBubbles((b) => [...b, { from: "assistant", text: ai.text, automatic: true }]);
+        setOptions([
+          ...(ai.can_book
+            ? [
+                {
+                  label: "Ver horários e agendar",
+                  action: ai.procedure_id ? { type: "book", procedureId: ai.procedure_id } : { type: "book" },
+                  primary: true,
+                } as ChatOption,
+              ]
+            : []),
+          { label: "Ainda tenho dúvida", action: { type: "other" } },
+          { label: "Ver outros assuntos", action: { type: "menu" } },
+        ]);
+        return;
+      }
       setBubbles((b) => [
         ...b,
         {
@@ -166,6 +186,7 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
       <div className={styles.messages} aria-live="polite">
         {bubbles.map((b, i) => (
           <p key={i} className={b.from === "assistant" ? styles.fromAssistant : styles.fromPatient}>
+            {b.automatic && <small className={styles.automatic}>Resposta automática</small>}
             {b.text}
           </p>
         ))}

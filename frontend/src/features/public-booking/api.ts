@@ -83,13 +83,18 @@ function tokenHeader(token: string): Record<string, string> {
   return { "X-Booking-Token": token };
 }
 
+/** Resposta da IA: texto puro; as ações (agendar) são decididas pelo backend. */
+export type PublicAiAnswer = { text: string; procedure_id: string | null; can_book: boolean };
+export type PublicQuestionResult = { ok: boolean; answer: PublicAiAnswer | null };
+
 export const publicBookingApi = {
   getAgendaInfo: (slug: string) =>
     api.get<PublicProfessionalInfo>(`/public/agenda/${encodeURIComponent(slug)}`),
 
   /** Dúvida escrita no chat (AST-G3). O backend mascara telefone, CPF e e-mail. */
+  /** Com a IA ligada na clínica (DEC-08), pode voltar a resposta; senão `answer` é null. */
   sendQuestion: (slug: string, text: string, origin: string | null) =>
-    api.post<{ ok: boolean }>(`/public/agenda/${encodeURIComponent(slug)}/assistant/questions`, {
+    api.post<PublicQuestionResult>(`/public/agenda/${encodeURIComponent(slug)}/assistant/questions`, {
       text,
       origin,
     }),

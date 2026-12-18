@@ -97,6 +97,17 @@ export function PrivacyPolicyPage() {
           O sistema não coleta nem exige dados biométricos, fotos íntimas, nem prontuários médicos estruturados. O sistema limita-se aos dados necessários para agendamento, comunicação e conciliação financeira.
         </p>
 
+        <h3>3.3. Assistente com Inteligência Artificial na Página de Agendamento</h3>
+        <p>
+          Quando a Controladora ativa a IA do assistente, a dúvida que a paciente escreve no chat da página pública é
+          enviada à <strong>Groq, Inc.</strong> (suboperadora, que pode processar os dados fora do Brasil, inclusive nos Estados Unidos) para gerar uma resposta
+          a partir do conteúdo que a própria Controladora cadastrou (serviços, preços, preparo, cuidados e dúvidas
+          frequentes). Antes do envio, telefone, CPF e e-mail digitados são substituídos por marcadores, e nenhum
+          outro dado de paciente (cadastro, histórico, anamnese, fotos) é enviado. Dúvidas sobre saúde do caso da
+          paciente não são enviadas à IA: vão direto para a profissional. As dúvidas e respostas ficam guardadas por
+          até <strong>90 dias</strong> para revisão da Controladora e depois são apagadas.
+        </p>
+
         <h2>4. Gestão de Incidentes e Resposta a Titulares</h2>
         <p>
           A Operadora compromete-se a notificar a Controladora e a Autoridade Nacional de Proteção de Dados (ANPD)

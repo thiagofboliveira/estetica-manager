@@ -29,3 +29,11 @@ class Clinic(Base, TimestampMixin):
     free_pass: Mapped[bool] = mapped_column(
         default=False, server_default="false", nullable=False
     )
+    # Assistente da página pública com IA (DEC-08): ligado à mão no super-admin,
+    # com teto de respostas por mês. Desligado = chat só com botões.
+    assistant_ai_enabled: Mapped[bool] = mapped_column(
+        default=False, server_default="false", nullable=False
+    )
+    assistant_ai_monthly_cap: Mapped[int] = mapped_column(
+        default=300, server_default="300", nullable=False
+    )

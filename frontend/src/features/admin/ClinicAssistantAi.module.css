@@ -1,0 +1,108 @@
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border, #e5e0d8);
+  border-radius: 12px;
+  background: var(--surface-muted, #faf8f5);
+}
+
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.toggle input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.hint {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.warning {
+  margin: 0;
+  font-size: 13px;
+  color: var(--danger, #b3261e);
+}
+
+.capRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.capRow label {
+  flex: 1 1 100%;
+}
+
+.capRow input {
+  width: 120px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--border, #e5e0d8);
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.capRow button {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--accent, #4a6b57);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--accent, #4a6b57);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.capRow button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.usage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.usage div {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface, #fff);
+}
+
+.usage dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.usage dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.muted {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--danger, #b3261e);
+}
