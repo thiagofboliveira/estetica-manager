@@ -7,6 +7,8 @@ import {
   useUnconfirmedSessions,
 } from "@/features/agenda/hooks";
 import { useWorkHours } from "@/features/schedule/hooks";
+import type { AgendaItem } from "@/features/agenda/api";
+import { RescheduleModal } from "@/features/agenda/RescheduleModal";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useRetentionCards, useUpdateRetentionOpportunity } from "@/features/retention/hooks";
 import { useActiveVials } from "@/features/vials/useVials";
@@ -85,6 +87,8 @@ export function TodoQueue({
   const [done, setDone] = useState<string[]>([]);
   const [asking, setAsking] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  // Pendência que foi remarcada por conversa: reagenda daqui mesmo (e avisa no WhatsApp).
+  const [rescheduling, setRescheduling] = useState<AgendaItem | null>(null);
 
   const queries = [bookingsQuery, unconfirmedQuery, awaitingQuery, cardsQuery, vialsQuery];
   const isLoading = queries.some((q) => q.isLoading);
@@ -130,8 +134,12 @@ export function TodoQueue({
         const s = item.session;
         return (
           <Row key={item.key} icon={<IconAlertTriangle width="18" height="18" />} tone={styles.warn}
-            tag="Sem desfecho" title={s.patient_name} to="/agenda"
+            tag="Sem desfecho" title={s.patient_name} to="/agenda" wrap
             detail={`${s.procedure_name} · ${when(s.scheduled_at)}`}>
+            <button type="button" className={styles.primaryBtn} onClick={() => setRescheduling(s)}
+              aria-label={`Reagendar o atendimento de ${s.patient_name}`}>
+              Reagendar
+            </button>
             <Link to="/agenda" className={styles.softBtn}
               aria-label={`Registrar o que aconteceu no atendimento de ${s.patient_name}`}>
               Resolver
@@ -281,6 +289,8 @@ export function TodoQueue({
           <button type="button" onClick={deferred.undo}>Desfazer</button>
         </div>
       )}
+
+      {rescheduling && <RescheduleModal item={rescheduling} onClose={() => setRescheduling(null)} />}
     </section>
   );
 }

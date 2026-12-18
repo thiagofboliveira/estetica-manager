@@ -11,6 +11,7 @@ from app.domain.bookings.enums import BookingStatus
 from app.domain.messaging.templates import (
     build_confirmation_message,
     build_reminder_message,
+    build_reschedule_message,
     build_whatsapp_link,
     day_label,
 )
@@ -431,6 +432,34 @@ class SessionService:
                 _confirm_url(kind, professional_id, item.id),
                 day=day,
             )
+
+    def reschedule_message(self, item_id: UUID) -> str:
+        """Mensagem de remarcação de uma sessão ou reserva, com o link de confirmação.
+
+        Usa a própria agenda do dia novo para nome, procedimento e tipo: a mensagem
+        sai igual à que a agenda mostraria. Dia e hora no fuso dela (I4)."""
+        prof = self._professionals.get_by_id(self._sessions._professional_id)
+        tz_name = prof.timezone if prof and prof.timezone else "America/Sao_Paulo"
+        session = self._sessions.get_by_id(item_id)
+        booking = None if session else self._bookings.get_by_id(item_id)
+        when = session.scheduled_at if session else (booking.scheduled_at if booking else None)
+        if when is None:
+            raise SessionNotFoundError("Atendimento não encontrado.")
+        local = when.astimezone(ZoneInfo(tz_name))
+        item = next(
+            (i for i in self.get_agenda(local.date(), local.date()) if i.id == item_id), None
+        )
+        if item is None:
+            # Cancelado, concluído ou sem dados para montar a mensagem.
+            raise SessionNotFoundError("Atendimento não está mais agendado.")
+        kind = "B" if item.type == "BOOKING" else "S"
+        return build_reschedule_message(
+            item.patient_name,
+            item.procedure_name,
+            local.strftime("%H:%M"),
+            day_label(local.date(), today_in_timezone(tz_name)),
+            _confirm_url(kind, self._sessions._professional_id, item.id),
+        )
 
     def list_awaiting_outcome(self, days_back: int = 30) -> list[AgendaItemOut]:
         """Atendimentos que já passaram e seguem "agendados": sem desfecho (concluído,
