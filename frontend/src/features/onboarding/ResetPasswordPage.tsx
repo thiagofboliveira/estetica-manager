@@ -53,7 +53,34 @@ export function ResetPasswordPage() {
           return;
         }
 
-        // 2. Link PKCE (?code=): o próprio cliente troca o código pela sessão ao
+        // 2. Link com token_hash (?token_hash=…&type=recovery|invite): é o formato
+        //    dos e-mails do Supabase (templates "Reset password" e "Invite user").
+        //    Funciona em QUALQUER navegador, inclusive o do app do Gmail: não
+        //    depende do code verifier do PKCE, que fica só no navegador que pediu
+        //    o link. O token continua valendo uma vez só e por tempo limitado.
+        const tokenHash = searchParams.get("token_hash");
+        const otpType = searchParams.get("type");
+        if (tokenHash && (otpType === "recovery" || otpType === "invite")) {
+          const { error: verifyError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: otpType,
+          });
+          // Tira o token da barra de endereço: recarregar a página não deve
+          // tentar usar o mesmo token de novo.
+          window.history.replaceState(null, "", window.location.pathname);
+          if (!isMounted) return;
+          if (verifyError) {
+            setErrorMessage(
+              "Este link expirou ou já foi usado. Peça um novo link em “Esqueceu a senha?”, na tela de login."
+            );
+            setStatus("error");
+          } else {
+            setStatus("ready");
+          }
+          return;
+        }
+
+        // 3. Link PKCE (?code=): o próprio cliente troca o código pela sessão ao
         //    inicializar (detectSessionInUrl) e apaga o code verifier. NÃO chamar
         //    exchangeCodeForSession aqui: seria a segunda troca do mesmo código e
         //    falharia sempre com "PKCE code verifier not found".
@@ -76,14 +103,14 @@ export function ResetPasswordPage() {
           return;
         }
 
-        // 3. Verifica se já temos sessão ativa (oriunda do hash ou de exchange)
+        // 4. Verifica se já temos sessão ativa (oriunda do hash ou de exchange)
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
           if (isMounted) setStatus("ready");
           return;
         }
 
-        // 4. Aguarda listener caso o Supabase ainda esteja processando o hash
+        // 5. Aguarda listener caso o Supabase ainda esteja processando o hash
         const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
           if (!isMounted) return;
           if (event === "PASSWORD_RECOVERY" || session) {
