@@ -10,11 +10,11 @@ const itemClass = ({ isActive }: { isActive: boolean }) =>
 export function BottomNav({ onMore }: { onMore: () => void }) {
   return (
     <nav className={styles.bar} aria-label="Atalhos">
-      <NavLink to="/dashboard" end className={itemClass}>
+      <NavLink to="/dashboard" end className={itemClass} data-tour="inicio">
         <IconDashboard width="22" height="22" />
         <span>Início</span>
       </NavLink>
-      <NavLink to="/agenda" className={itemClass}>
+      <NavLink to="/agenda" className={itemClass} data-tour="agenda">
         <IconCalendar width="22" height="22" />
         <span>Agenda</span>
       </NavLink>
@@ -23,7 +23,7 @@ export function BottomNav({ onMore }: { onMore: () => void }) {
         <IconUsers width="22" height="22" />
         <span>Pacientes</span>
       </NavLink>
-      <button type="button" className={styles.item} onClick={onMore} aria-label="Abrir menu">
+      <button type="button" className={styles.item} onClick={onMore} aria-label="Abrir menu" data-tour="mais">
         <IconMenu width="22" height="22" />
         <span>Mais</span>
       </button>

@@ -19,6 +19,7 @@ import { ThemeToggle } from "@/ui/ThemeToggle";
 import { PushToggle } from "@/features/agenda/PushToggle";
 import { useNewBookingAlerts } from "@/features/agenda/useNewBookingAlerts";
 import { PWAInstallBanner } from "@/ui/PWAInstallBanner";
+import { ProductTour } from "@/features/onboarding/ProductTour";
 import styles from "./AppLayout.module.css";
 
 export function AppLayout() {
@@ -166,6 +167,7 @@ export function AppLayout() {
         </main>
         <PWAInstallBanner />
         <BottomNav onMore={() => setDrawerOpen(true)} />
+        <ProductTour />
       </div>
     </div>
   );

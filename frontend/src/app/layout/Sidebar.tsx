@@ -2,6 +2,7 @@ import { useState, type ComponentType, type SVGProps } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   IconDashboard,
+  IconInfo,
   IconBarChart,
   IconTarget,
   IconCalendar,
@@ -19,17 +20,19 @@ import {
   IconChevronDown, IconChat } from "@/ui/icons";
 import type { FeatureKey } from "@/features/plan-features/planFeaturesApi";
 import { usePlanFeatures } from "@/features/plan-features/usePlanFeatures";
+import { requestTour } from "@/features/onboarding/tour";
 import styles from "./Sidebar.module.css";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-type NavItem = { to: string; label: string; Icon: Icon; end?: boolean; feature?: FeatureKey };
+/** `tour`: destino do tutorial do primeiro acesso (features/onboarding/tour.ts). */
+type NavItem = { to: string; label: string; Icon: Icon; end?: boolean; feature?: FeatureKey; tour?: string };
 type NavGroup = { id: string; label: string; Icon: Icon; items: NavItem[] };
 
 // Uso diário fica solto (cada grupo é um toque a mais com o celular numa mão).
 const PRIMARY: NavItem[] = [
-  { to: "/dashboard", label: "Início", Icon: IconDashboard, end: true },
-  { to: "/agenda", label: "Agenda", Icon: IconCalendar },
-  { to: "/relacionamento", label: "Relacionamento", Icon: IconTarget },
+  { to: "/dashboard", label: "Início", Icon: IconDashboard, end: true, tour: "inicio" },
+  { to: "/agenda", label: "Agenda", Icon: IconCalendar, tour: "agenda" },
+  { to: "/relacionamento", label: "Relacionamento", Icon: IconTarget, tour: "relacionamento" },
   { to: "/pacientes", label: "Pacientes", Icon: IconUsers },
 ];
 
@@ -136,6 +139,7 @@ export function Sidebar({ onNavigate }: Props) {
         to={item.to}
         end={item.end}
         onClick={onNavigate}
+        data-tour={item.tour}
         className={({ isActive }) =>
           [styles.navItem, nested && styles.navItemNested, isActive && styles.navItemActive]
             .filter(Boolean)
@@ -191,6 +195,25 @@ export function Sidebar({ onNavigate }: Props) {
             </li>
           );
         })}
+      </ul>
+
+      <div className={styles.divider} role="presentation" />
+      <ul className={styles.navList}>
+        <li>
+          <button
+            type="button"
+            className={styles.groupBtn}
+            onClick={() => {
+              onNavigate?.();
+              requestTour();
+            }}
+          >
+            <span className={styles.navIcon}>
+              <IconInfo width="18" height="18" />
+            </span>
+            <span className={styles.groupLabel}>Ver tutorial</span>
+          </button>
+        </li>
       </ul>
     </nav>
   );
