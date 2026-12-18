@@ -28,7 +28,7 @@ export function NewMenu({ placement = "top" }: { placement?: "top" | "bottom" })
 
   return (
     <div className={placement === "bottom" ? styles.newMenuBottom : styles.newMenu} ref={ref}>
-      <button type="button" className={styles.btnNovaVenda} aria-label="Novo" aria-expanded={open}
+      <button type="button" className={styles.btnNovaVenda} aria-label="Novo" aria-expanded={open} data-tour="novo"
         onClick={() => setOpen((v) => !v)}>
         <IconPlus width={placement === "bottom" ? "24" : "16"} height={placement === "bottom" ? "24" : "16"} />
         <span>Novo</span>

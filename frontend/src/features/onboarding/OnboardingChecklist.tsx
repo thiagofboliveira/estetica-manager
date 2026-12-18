@@ -157,6 +157,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
   if (allDone) {
     return (
       <section
+        data-tour="checklist"
         className={`${styles.onboardingCard} ${styles.onboardingCardSuccess}`}
         aria-label="Certificado de Ativação da Clínica"
       >
@@ -199,7 +200,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
   }
 
   return (
-    <section className={styles.onboardingCard} aria-label="Maturidade e Primeiros Passos da Clínica">
+    <section className={styles.onboardingCard} aria-label="Maturidade e Primeiros Passos da Clínica" data-tour="checklist">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
           <div className={styles.badgeRow}>
