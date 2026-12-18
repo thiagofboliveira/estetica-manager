@@ -37,6 +37,26 @@ def build_confirmation_message(
     return f"{lead} Posso confirmar? 💜"
 
 
+def build_reschedule_message(
+    patient_name: str,
+    procedure_name: str,
+    scheduled_time: str,
+    day: str,
+    confirm_url: str | None = None,
+) -> str:
+    """Aviso de remarcação: diz o novo dia e horário e já pede a confirmação.
+
+    Com `confirm_url` a paciente confirma num toque; sem ele, responde no WhatsApp.
+    """
+    lead = (
+        f"{_greeting(patient_name)} 😊 Sua sessão de {procedure_name} foi remarcada "
+        f"para {day} às {scheduled_time}."
+    )
+    if confirm_url:
+        return f"{lead} Confirme sua presença por aqui: {confirm_url} 💜"
+    return f"{lead} Pode confirmar pra mim? 💜"
+
+
 def build_reminder_message(
     patient_name: str, procedure_name: str, scheduled_time: str, day: str
 ) -> str:

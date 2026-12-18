@@ -116,6 +116,9 @@ export const sessionsApi = {
     api.patch<void>(`/sessions/${id}`, payload),
   /** Atendimentos que já passaram e seguem "agendados" (últimos 30 dias). */
   getAwaitingOutcome: () => api.get<AgendaItem[]>("/sessions/awaiting-outcome"),
+  /** Mensagem de remarcação (sessão ou reserva) com o link de confirmação do novo horário. */
+  getRescheduleMessage: (id: string) =>
+    api.get<{ message: string }>(`/sessions/${encodeURIComponent(id)}/reschedule-message`),
   getUnconfirmed: () => api.get<UnconfirmedSession[]>("/sessions/unconfirmed"),
   confirmSession: (id: string) => api.post<void>(`/sessions/${id}/confirm`, {}),
   confirmBooking: (id: string) => api.post<void>(`/bookings/${id}/confirm`, {}),

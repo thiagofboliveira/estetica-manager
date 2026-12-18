@@ -90,6 +90,16 @@ def list_awaiting_outcome(svc: SessionSvc) -> list[AgendaItemOut]:
     return svc.list_awaiting_outcome()
 
 
+@router.get("/sessions/{item_id}/reschedule-message")
+def get_reschedule_message(item_id: UUID, svc: SessionSvc) -> dict[str, str]:
+    """Mensagem de WhatsApp avisando a remarcação (sessão ou reserva), com o link
+    para a paciente confirmar o novo horário."""
+    try:
+        return {"message": svc.reschedule_message(item_id)}
+    except SessionNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
 @router.get("/sessions/unconfirmed", response_model=list[UnconfirmedSessionOut])
 def list_unconfirmed_sessions(svc: SessionSvc) -> list[UnconfirmedSessionOut]:
     """Lista sessões e reservas agendadas para amanhã que ainda não foram confirmadas (EPIC-S2-02, TASK-BACK-S2-06)."""
