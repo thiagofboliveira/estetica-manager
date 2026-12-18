@@ -27,6 +27,10 @@ export function toProcedurePayload(values: ProcedureFormValues) {
     is_invasive: values.is_invasive,
     session_plan: values.session_plan,
     image_url: values.image_url?.trim() ? values.image_url.trim() : null,
+    // "" apaga no backend; o assistente então diz que a profissional responde.
+    description: values.description?.trim() ?? "",
+    preparation: values.preparation?.trim() ?? "",
+    aftercare: values.aftercare?.trim() ?? "",
     supplies: (values.supplies ?? []).map((s) => ({
       supply_id: s.supply_id,
       quantity: Number(s.quantity) > 0 ? Number(s.quantity) : 1,

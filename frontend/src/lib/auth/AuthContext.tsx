@@ -28,6 +28,9 @@ export interface UserSession {
   instagram_handle?: string | null;
   address?: string | null;
   cancellation_policy?: string | null;
+  payment_methods?: string | null;
+  /** WhatsApp das pacientes (+55...); "" apaga. */
+  phone?: string | null;
 }
 
 export type UpdatePublicProfileParams = {
@@ -42,6 +45,9 @@ export type UpdatePublicProfileParams = {
   instagram_handle?: string | null;
   address?: string | null;
   cancellation_policy?: string | null;
+  payment_methods?: string | null;
+  /** WhatsApp das pacientes (+55...); "" apaga. */
+  phone?: string | null;
 };
 
 interface AuthContextValue {

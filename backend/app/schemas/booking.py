@@ -77,6 +77,17 @@ class PublicProcedureOut(OutputSchema):
     duration_minutes: int | None = None
     session_plan: str
     image_url: str | None = None
+    description: str | None = None
+    preparation: str | None = None
+    aftercare: str | None = None
+
+
+class PublicFaqOut(OutputSchema):
+    id: UUID
+    question: str
+    answer: str
+    # NULL = dúvida geral da clínica.
+    procedure_id: UUID | None = None
 
 
 class PublicProfessionalInfo(OutputSchema):
@@ -93,8 +104,12 @@ class PublicProfessionalInfo(OutputSchema):
     address: str | None = None
     # Texto livre da profissional; a página mostra antes da paciente confirmar.
     cancellation_policy: str | None = None
+    payment_methods: str | None = None
+    # WhatsApp da profissional, só dígitos, para o "Falar com a profissional" do chat.
+    whatsapp: str | None = None
     clinic_name: str | None = None
     procedures: list[PublicProcedureOut]
+    faqs: list[PublicFaqOut] = []
     # False enquanto a profissional não salvou o horário: a página mostra o perfil,
     # mas não oferece horários nem aceita reserva.
     booking_open: bool = True

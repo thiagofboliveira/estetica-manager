@@ -74,7 +74,10 @@ describe("Sidebar agrupado", () => {
   it("esconde o que o plano da clínica não libera", async () => {
     plan.off = ["stock", "vip_club"];
     render(<Sidebar />);
-    expect(screen.queryByRole("button", { name: "Marketing e fidelidade" })).toBeNull();
+    // O grupo continua por causa do "Assistente do link", que não depende de plano.
+    await userEvent.click(group("Marketing e fidelidade"));
+    expect(screen.getByRole("link", { name: "Assistente do link" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Clube VIP" })).toBeNull();
     await userEvent.click(group("Cadastros"));
     expect(screen.getByRole("link", { name: "Procedimentos" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Estoque & Insumos" })).toBeNull();

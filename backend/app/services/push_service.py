@@ -107,3 +107,28 @@ def notify_new_booking(
                     session.delete(sub)
     except Exception:
         logger.exception("web push: falha ao notificar agendamento novo")
+
+
+def notify_new_question(professional_id: UUID, text: str) -> None:
+    """Dúvida nova no chat da página pública (AST-G5). Em background; nunca levanta.
+
+    O texto já chega mascarado (sem telefone, CPF ou e-mail).
+    """
+    if not push_enabled():
+        return
+    try:
+        with tenant_session(professional_id) as session:
+            preview = text if len(text) <= 90 else text[:87] + "..."
+            payload = json.dumps(
+                {
+                    "title": "Dúvida nova no seu link",
+                    "body": preview,
+                    "url": "/assistente",
+                }
+            )
+            repo = PushSubscriptionRepository(session, professional_id)
+            for sub in repo.list_all():
+                if not _send(sub, payload):
+                    session.delete(sub)
+    except Exception:
+        logger.exception("web push: falha ao notificar dúvida nova")

@@ -1,6 +1,6 @@
 # Backlog — WhatsApp oficial como plano superior e o primeiro agente de autoatendimento
 
-> **Status: adiado (2026-12-17).** A primeira versão do agente vai para a página pública, com botões e IA só no texto livre: ver [BACKLOG_ASSISTENTE_HIBRIDO.md](BACKLOG_ASSISTENTE_HIBRIDO.md). Este plano continua válido para quando o canal for o WhatsApp oficial; o pré-requisito `LGL-01` (CNPJ) segue valendo para a empresa de qualquer forma.
+> **Status: adiado (2026-12-17).** A primeira versão do agente vai para a página pública, com botões e IA só no texto livre: ver [BACKLOG_ASSISTENTE_HIBRIDO.md](../in_progress/BACKLOG_ASSISTENTE_HIBRIDO.md). Este plano continua válido para quando o canal for o WhatsApp oficial; o pré-requisito `LGL-01` (CNPJ) segue valendo para a empresa de qualquer forma.
 
 **Origem:** pedido do Thiago em 2026-12-17: integração com a API da Meta como funcionalidade de um plano acima do Lumina Pro, com disparo em massa de promoções, lembrete de retorno e de aniversário. Depois, o primeiro agente de autoatendimento.
 **Relação com outros backlogs:** detalha e reempacota as tasks `WA-*`, `RW-*` e `IAR-*` de [BACKLOG_ROADMAP_2027.md](BACKLOG_ROADMAP_2027.md). Onde a task já existe, o ID é reusado e o status vale lá. IDs novos deste doc: `DEC-03`, `LGL-*`, `PLN-*`, `WAM-*`, `MED-*`.

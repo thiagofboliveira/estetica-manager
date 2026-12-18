@@ -13,6 +13,7 @@ import { money } from "@/lib/money/money";
 import { instagramUrl, mapsEmbedUrl, mapsUrl } from "./profileLinks";
 import { CancellationPolicy } from "./CancellationPolicy";
 import { AgendaUnavailable } from "./AgendaUnavailable";
+import { AssistantChat } from "./AssistantChat";
 import { ApiError } from "@/lib/http/client";
 import styles from "./PublicBookingPage.module.css";
 
@@ -322,7 +323,7 @@ export function PublicBookingPage() {
           </aside>
 
           {/* COLUNA DIREITA: Wizard de 3 Etapas */}
-          <main className={styles.contentCol}>
+          <main id="agendamento" className={styles.contentCol}>
             {!bookingOpen ? (
               <BookingClosed profile={profile} />
             ) : (
@@ -758,6 +759,27 @@ export function PublicBookingPage() {
           </main>
         </div>
       </div>
+      {slug && (
+        <AssistantChat
+          slug={slug}
+          profile={profile}
+          onBook={(procedureId) => {
+            const found = procedureId ? profile.procedures.find((p) => p.id === procedureId) : undefined;
+            if (found && bookingOpen) {
+              setSelectedProcedure(found);
+              setSelectedSlot(null);
+              setStep(2);
+            } else {
+              setStep(1);
+            }
+            // No celular o cartão da clínica vem antes: rolar até os passos do agendamento,
+            // senão a paciente volta ao topo e não vê a data e hora.
+            requestAnimationFrame(() =>
+              document.getElementById("agendamento")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

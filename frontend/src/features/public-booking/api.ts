@@ -9,6 +9,18 @@ export type PublicProcedure = {
   duration_minutes?: number | null;
   session_plan: string;
   image_url?: string | null;
+  /** Conteúdo do assistente (AST-C1); null = a profissional não cadastrou. */
+  description?: string | null;
+  preparation?: string | null;
+  aftercare?: string | null;
+};
+
+export type PublicFaq = {
+  id: string;
+  question: string;
+  answer: string;
+  /** null = dúvida geral da clínica. */
+  procedure_id?: string | null;
 };
 
 export type PublicProfessionalInfo = {
@@ -25,8 +37,12 @@ export type PublicProfessionalInfo = {
   address?: string | null;
   /** Texto livre da profissional; null = a seção não aparece. */
   cancellation_policy?: string | null;
+  payment_methods?: string | null;
+  /** WhatsApp da profissional, só dígitos (wa.me). */
+  whatsapp?: string | null;
   clinic_name?: string | null;
   procedures: PublicProcedure[];
+  faqs?: PublicFaq[];
   /** false enquanto a profissional não salvou o horário: a página não oferece horários. */
   booking_open?: boolean;
 };
@@ -70,6 +86,22 @@ function tokenHeader(token: string): Record<string, string> {
 export const publicBookingApi = {
   getAgendaInfo: (slug: string) =>
     api.get<PublicProfessionalInfo>(`/public/agenda/${encodeURIComponent(slug)}`),
+
+  /** Dúvida escrita no chat (AST-G3). O backend mascara telefone, CPF e e-mail. */
+  sendQuestion: (slug: string, text: string, origin: string | null) =>
+    api.post<{ ok: boolean }>(`/public/agenda/${encodeURIComponent(slug)}/assistant/questions`, {
+      text,
+      origin,
+    }),
+
+  /** Telemetria do chat (AST-M1). Melhor esforço: falha não atrapalha a paciente. */
+  trackChatEvent: (
+    slug: string,
+    event: { name: string; origin: string | null; detail?: string; procedure_id?: string },
+  ) =>
+    api
+      .post<void>(`/public/agenda/${encodeURIComponent(slug)}/assistant/events`, event)
+      .catch(() => undefined),
 
   getSlots: (slug: string, date: string, procedureId?: string) => {
     const qs = new URLSearchParams({ date });

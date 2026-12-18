@@ -10,7 +10,7 @@ mudar o procedimento depois não altera vendas passadas.
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import Enum, Numeric, Text
+from sqlalchemy import Enum, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import TenantModel
@@ -79,6 +79,11 @@ class Procedure(TenantModel):
     )
     # Link (https://...) ou foto enviada pela plataforma, comprimida no navegador (data URL).
     image_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Conteúdo que o assistente da página pública mostra (0063, AST-C1).
+    # NULL = não cadastrado; o chat diz que a profissional responde.
+    description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    preparation: Mapped[str | None] = mapped_column(String(1500), nullable=True)
+    aftercare: Mapped[str | None] = mapped_column(String(1500), nullable=True)
 
     supplies = relationship(
         "ProcedureSupply",

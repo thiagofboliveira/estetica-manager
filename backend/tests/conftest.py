@@ -128,6 +128,8 @@ def _limpa_limitadores_publicos() -> None:
 
     public_agenda._booking_rate_limiter._calls.clear()
     public_agenda._query_rate_limiter._calls.clear()
+    public_agenda._question_rate_limiter._calls.clear()
+    public_agenda._assistant_event_rate_limiter._calls.clear()
 
 
 @pytest.fixture(autouse=True)

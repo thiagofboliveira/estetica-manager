@@ -56,6 +56,8 @@ class Professional(Base, TimestampMixin):
     address: Mapped[str | None] = mapped_column(String(200), nullable=True)
     # Política de cancelamento escrita pela profissional (0060). NULL = não aparece.
     cancellation_policy: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    # Formas de pagamento aceitas, texto livre (0063, AST-C3). Ex.: "Pix, cartão em até 3x".
+    payment_methods: Mapped[str | None] = mapped_column(String(300), nullable=True)
     # Chave Pix para receber das clientes (RV-04). Só gera o "copia e cola" estático.
     pix_key: Mapped[str | None] = mapped_column(String(77), nullable=True)
     weekly_summary_enabled: Mapped[bool] = mapped_column(default=True, nullable=False)

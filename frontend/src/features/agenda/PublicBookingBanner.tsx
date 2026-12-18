@@ -25,6 +25,8 @@ export function PublicBookingBanner() {
   const [instagramInput, setInstagramInput] = useState(user?.instagram_handle || "");
   const [addressInput, setAddressInput] = useState(user?.address || "");
   const [policyInput, setPolicyInput] = useState(user?.cancellation_policy || "");
+  const [paymentInput, setPaymentInput] = useState(user?.payment_methods || "");
+  const [phoneInput, setPhoneInput] = useState(user?.phone || "");
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
@@ -75,6 +77,8 @@ export function PublicBookingBanner() {
     setInstagramInput(user.instagram_handle || "");
     setAddressInput(user.address || "");
     setPolicyInput(user.cancellation_policy || "");
+    setPaymentInput(user.payment_methods || "");
+    setPhoneInput(user.phone || "");
     setShowModal(true);
   };
 
@@ -140,6 +144,8 @@ export function PublicBookingBanner() {
         instagram_handle: instagram ?? "",
         address: addressInput.trim(),
         cancellation_policy: policyInput.trim(),
+        payment_methods: paymentInput.trim(),
+        phone: phoneInput.trim(),
       });
       setShowModal(false);
     } catch (err: unknown) {
@@ -423,6 +429,38 @@ export function PublicBookingBanner() {
               <p className={styles.hint}>
                 A paciente lê antes de confirmar e também no link para remarcar ou cancelar.
               </p>
+            </div>
+
+            <h3 className={styles.sectionLabel}>Para o chat do seu link</h3>
+            <p className={styles.hint}>
+              O chat da página responde com isto e, quando a paciente pede, leva a conversa para o seu WhatsApp.
+            </p>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-phone">WhatsApp para as pacientes</label>
+              <input
+                id="pf-phone"
+                type="tel"
+                inputMode="tel"
+                maxLength={25}
+                className={styles.input}
+                placeholder="(31) 98765-4321"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+              />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label className={styles.label} htmlFor="pf-payment">Formas de pagamento</label>
+              <input
+                id="pf-payment"
+                type="text"
+                maxLength={300}
+                className={styles.input}
+                placeholder="Ex: Pix, cartão de crédito em até 3x, dinheiro"
+                value={paymentInput}
+                onChange={(e) => setPaymentInput(e.target.value)}
+              />
             </div>
 
             {modalError && <div className={styles.error}>{modalError}</div>}

@@ -1,0 +1,170 @@
+.spacer {
+  height: 84px;
+}
+
+.launcher {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent, #4a6b57);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(20, 18, 16, 0.2);
+  cursor: pointer;
+}
+
+.panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  height: min(600px, calc(100vh - 32px));
+  border: 1px solid var(--border, #e7e1d8);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  box-shadow: 0 12px 40px rgba(20, 18, 16, 0.25);
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .panel {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 14px 12px 16px;
+  border-bottom: 1px solid var(--border, #e7e1d8);
+  background: var(--accent-bg, #eef3ef);
+}
+
+.header div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header small {
+  color: var(--text-muted, #6a6157);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.fromAssistant,
+.fromPatient {
+  margin: 0;
+  max-width: 85%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.fromAssistant {
+  align-self: flex-start;
+  background: var(--bg, #f4f1ec);
+  border-bottom-left-radius: 4px;
+}
+
+.fromPatient {
+  align-self: flex-end;
+  background: var(--accent, #4a6b57);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.option {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent, #4a6b57);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--accent, #4a6b57);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inputRow {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--border, #e7e1d8);
+}
+
+.inputRow input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--border, #e7e1d8);
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.inputRow button {
+  min-width: 72px;
+  min-height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent, #4a6b57);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inputRow button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

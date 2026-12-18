@@ -39,6 +39,10 @@ const schema = z.object({
       (v) => !v || (isUploadedImage(v) ? v.length <= MAX_UPLOADED_IMAGE_CHARS : v.length <= 500),
       "URL da foto deve ter no máximo 500 caracteres",
     ),
+  // Conteúdo do assistente da página pública (AST-C1).
+  description: z.string().max(500, "Até 500 caracteres").optional(),
+  preparation: z.string().max(1500, "Até 1.500 caracteres").optional(),
+  aftercare: z.string().max(1500, "Até 1.500 caracteres").optional(),
 });
 
 export type ProcedureFormValues = z.infer<typeof schema> & {
@@ -82,6 +86,9 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
       is_invasive: initial?.is_invasive ?? false,
       session_plan: initial?.session_plan ?? "SINGLE",
       image_url: initial?.image_url ?? "",
+      description: initial?.description ?? "",
+      preparation: initial?.preparation ?? "",
+      aftercare: initial?.aftercare ?? "",
     },
   });
 
@@ -660,6 +667,32 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
           )}
         </div>
       </div>
+      )}
+
+      {type === "SERVICE" && (
+        <fieldset className="form__field">
+          <legend>O que as pacientes perguntam</legend>
+          <span style={{ fontSize: "0.8rem", color: "#6a6157" }}>
+            Aparece no chat do seu link de agendamento. Deixe em branco o que preferir responder você mesma.
+          </span>
+          {(
+            [
+              ["description", "Como funciona (curto)", "Ex: Limpeza profunda com extração e máscara calmante.", 500, 2],
+              ["preparation", "Preparo antes", "Ex: Vir sem maquiagem; suspender ácidos 3 dias antes.", 1500, 3],
+              ["aftercare", "Cuidados depois", "Ex: Evitar sol e maquiagem por 48 horas; usar protetor.", 1500, 3],
+            ] as const
+          ).map(([field, label, placeholder, max, rows]) => (
+            <label key={field} className="form__field">
+              <span>{label}</span>
+              <textarea {...register(field)} rows={rows} maxLength={max} placeholder={placeholder} />
+              {errors[field] && (
+                <span role="alert" className="form__error">
+                  {errors[field]?.message}
+                </span>
+              )}
+            </label>
+          ))}
+        </fieldset>
       )}
 
       <fieldset className="form__field">

@@ -73,6 +73,10 @@ class ProcedureCreate(InputSchema):
     session_plan: SessionPlan = SessionPlan.SINGLE
     image_url: str | None = Field(default=None, max_length=MAX_UPLOADED_IMAGE_CHARS)
     supplies: list[ProcedureSupplyItem] | None = None
+    # Conteúdo que o assistente da página pública mostra (AST-C1). "" ou espaços = apaga.
+    description: str | None = Field(default=None, max_length=500)
+    preparation: str | None = Field(default=None, max_length=1500)
+    aftercare: str | None = Field(default=None, max_length=1500)
 
     @field_validator("return_interval_days", mode="before")
     @classmethod
@@ -89,6 +93,14 @@ class ProcedureCreate(InputSchema):
     @classmethod
     def _sanitize_image_url(cls, v: object) -> str | None:
         return _clean_image_url(v)
+
+    @field_validator("description", "preparation", "aftercare", mode="before")
+    @classmethod
+    def _clean_content(cls, v: object) -> str | None:
+        if v is None:
+            return None
+        text = str(v).strip()
+        return text or None
 
     @field_validator("price", "estimated_cost", "split_override", mode="before")
     @classmethod
@@ -119,6 +131,10 @@ class ProcedureUpdate(InputSchema):
     session_plan: SessionPlan | None = None
     image_url: str | None = Field(default=None, max_length=MAX_UPLOADED_IMAGE_CHARS)
     supplies: list[ProcedureSupplyItem] | None = None
+    # Conteúdo que o assistente da página pública mostra (AST-C1). "" ou espaços = apaga.
+    description: str | None = Field(default=None, max_length=500)
+    preparation: str | None = Field(default=None, max_length=1500)
+    aftercare: str | None = Field(default=None, max_length=1500)
 
     @field_validator("return_interval_days", mode="before")
     @classmethod
@@ -135,6 +151,14 @@ class ProcedureUpdate(InputSchema):
     @classmethod
     def _sanitize_image_url(cls, v: object) -> str | None:
         return _clean_image_url(v)
+
+    @field_validator("description", "preparation", "aftercare", mode="before")
+    @classmethod
+    def _clean_content(cls, v: object) -> str | None:
+        if v is None:
+            return None
+        text = str(v).strip()
+        return text or None
 
     @field_validator("price", "estimated_cost", "split_override", mode="before")
     @classmethod
@@ -164,6 +188,9 @@ class ProcedureOut(OutputSchema):
     is_invasive: bool
     session_plan: SessionPlan
     image_url: str | None = None
+    description: str | None = None
+    preparation: str | None = None
+    aftercare: str | None = None
     supplies: list[ProcedureSupplyItem] = []
     created_at: datetime
     updated_at: datetime
