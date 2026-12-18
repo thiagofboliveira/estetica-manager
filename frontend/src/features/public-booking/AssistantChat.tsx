@@ -31,6 +31,7 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
   const [lastQuestion, setLastQuestion] = useState<string | undefined>();
   const openedRef = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const origin = parseOrigin(new URLSearchParams(window.location.search).get("origem"));
   const who = profile.clinic_name?.trim() || profile.name;
 
@@ -48,7 +49,7 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const start = () => {
+  function start() {
     setOpen(true);
     if (openedRef.current) return;
     openedRef.current = true;
@@ -56,7 +57,15 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
     setBubbles([{ from: "assistant", text: g.text }]);
     setOptions(g.options);
     track("assistant_opened");
-  };
+  }
+
+  // Quem chega pelo link do WhatsApp veio tirar dúvida: o chat já abre na
+  // saudação. Pelos outros caminhos fica só o botão, para não atrapalhar quem
+  // já sabe o que quer agendar.
+  useEffect(() => {
+    if (origin === "whatsapp") start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao montar
+  }, []);
 
   const say = (patientText: string, action: ChatAction) => {
     const r = reply(action, profile);
@@ -71,6 +80,11 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
       track("assistant_booking_clicked", action.procedureId ? { procedure_id: action.procedureId } : {});
       onBook(action.procedureId);
       setOpen(false);
+      return;
+    }
+    if (action.type === "other") {
+      track("assistant_button_used", { detail: "other" });
+      inputRef.current?.focus();
       return;
     }
     if (action.type === "handoff") {
@@ -105,7 +119,7 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
       ]);
       setOptions([
         ...(profile.whatsapp ? [{ label: "Mandar no WhatsApp", action: { type: "handoff" } } as ChatOption] : []),
-        { label: "Outra dúvida", action: { type: "menu" } },
+        { label: "Ver outros assuntos", action: { type: "menu" } },
       ]);
     } catch (err) {
       const limited = err instanceof ApiError && err.status === 429;
@@ -158,7 +172,12 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
         {options.length > 0 && (
           <div className={styles.options}>
             {options.map((o) => (
-              <button key={`${o.label}-${o.action.type}`} type="button" className={styles.option} onClick={() => choose(o)}>
+              <button
+                key={`${o.label}-${o.action.type}`}
+                type="button"
+                className={o.primary ? `${styles.option} ${styles.optionPrimary}` : styles.option}
+                onClick={() => choose(o)}
+              >
                 {o.label}
               </button>
             ))}
@@ -169,6 +188,7 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
 
       <form className={styles.inputRow} onSubmit={send}>
         <input
+          ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={MAX_QUESTION}

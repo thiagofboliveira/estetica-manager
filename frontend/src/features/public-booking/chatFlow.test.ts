@@ -47,7 +47,7 @@ describe("chat guiado", () => {
       "Remarcar ou cancelar",
       "Outras dúvidas",
       "Ver horários e agendar",
-      "Falar com a profissional",
+      "Nenhuma dessas opções",
     ]);
   });
 
@@ -57,7 +57,7 @@ describe("chat guiado", () => {
       "Preços e serviços",
       "Preparo e cuidados",
       "Ver horários e agendar",
-      "Falar com a profissional",
+      "Nenhuma dessas opções",
     ]);
   });
 
@@ -65,14 +65,39 @@ describe("chat guiado", () => {
     const r = reply({ type: "procedure", id: "p1" }, info);
     expect(r.text).toContain(formatBRL(money("250.00")));
     expect(r.text).toContain("Limpeza profunda.");
-    expect(r.options[0]).toEqual({ label: "Ver horários e agendar", action: { type: "book", procedureId: "p1" } });
+    expect(r.options[0]).toEqual({
+      label: "Ver horários e agendar",
+      action: { type: "book", procedureId: "p1" },
+      primary: true,
+    });
     expect(labels(r.options)).toContain("Dói?");
   });
 
-  it("serviço sem preparo e cuidados manda para a profissional, sem inventar", () => {
+  it("serviço sem preparo e cuidados não inventa e oferece a caixa de dúvida", () => {
     const r = reply({ type: "care", id: "p2" }, info);
     expect(r.text).toBe("A profissional explica o preparo e os cuidados de Peeling pessoalmente.");
-    expect(labels(r.options)[0]).toBe("Falar com a profissional");
+    expect(labels(r.options)).toContain("Ainda tenho dúvida");
+  });
+
+  it("o WhatsApp não é atalho do menu: aparece depois de \"Nenhuma dessas opções\"", () => {
+    expect(labels(menuOptions(info)).some((l) => l.includes("WhatsApp"))).toBe(false);
+    const r = reply({ type: "other" }, info);
+    expect(r.text).toContain("Me conta sua dúvida");
+    expect(labels(r.options)).toContain("Falar com a profissional no WhatsApp");
+    expect(labels(reply({ type: "other" }, { ...info, whatsapp: null }).options).some((l) => l.includes("WhatsApp"))).toBe(false);
+  });
+
+  it("toda resposta oferece \"Ainda tenho dúvida\" e nenhuma oferece o WhatsApp direto", () => {
+    const answers = [
+      reply({ type: "procedure", id: "p1" }, info),
+      reply({ type: "care", id: "p1" }, info),
+      reply({ type: "logistics" }, info),
+      reply({ type: "policy" }, info),
+    ];
+    for (const r of answers) {
+      expect(labels(r.options)).toContain("Ainda tenho dúvida");
+      expect(labels(r.options).some((l) => l.includes("WhatsApp"))).toBe(false);
+    }
   });
 
   it("agenda fechada não oferece agendar", () => {

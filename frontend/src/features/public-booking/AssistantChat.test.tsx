@@ -64,4 +64,24 @@ describe("AssistantChat", () => {
     expect(await screen.findByText(/Anotei e avisei a profissional/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Mandar no WhatsApp" })).toBeTruthy();
   });
+
+  it("quem chega pelo link do WhatsApp já encontra o chat aberto", () => {
+    window.history.pushState({}, "", "/agenda/dra-ana?origem=whatsapp");
+    render(<AssistantChat slug="dra-ana" profile={profile} onBook={() => {}} />);
+    expect(screen.getByRole("dialog", { name: "Chat de dúvidas" })).toBeTruthy();
+    expect(trackChatEvent).toHaveBeenCalledWith("dra-ana", expect.objectContaining({ name: "assistant_opened", origin: "whatsapp" }));
+    window.history.pushState({}, "", "/");
+  });
+
+  it("\"Nenhuma dessas opções\" leva à caixa de dúvida e só então oferece o WhatsApp", async () => {
+    window.history.pushState({}, "", "/agenda/dra-ana");
+    const user = userEvent.setup();
+    render(<AssistantChat slug="dra-ana" profile={profile} onBook={() => {}} />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Abrir o chat de dúvidas" }));
+    expect(screen.queryByRole("button", { name: /WhatsApp/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Nenhuma dessas opções" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Escreva sua dúvida" }));
+    expect(screen.getByRole("button", { name: "Falar com a profissional no WhatsApp" })).toBeTruthy();
+  });
 });

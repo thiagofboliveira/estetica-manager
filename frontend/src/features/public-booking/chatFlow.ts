@@ -21,9 +21,11 @@ export type ChatAction =
   | { type: "faqs" }
   | { type: "faq"; id: string }
   | { type: "book"; procedureId?: string }
+  | { type: "other" }
   | { type: "handoff" };
 
-export type ChatOption = { label: string; action: ChatAction };
+/** `primary`: a ação principal da resposta (agendar), em destaque. */
+export type ChatOption = { label: string; action: ChatAction; primary?: boolean };
 
 export type ChatReply = { text: string; options: ChatOption[] };
 
@@ -32,9 +34,17 @@ export function actionKey(action: ChatAction): string {
   return action.type;
 }
 
-const BOOK_ANY: ChatOption = { label: "Ver horários e agendar", action: { type: "book" } };
-const HANDOFF: ChatOption = { label: "Falar com a profissional", action: { type: "handoff" } };
-const BACK: ChatOption = { label: "Outra dúvida", action: { type: "menu" } };
+const BOOK_ANY: ChatOption = { label: "Ver horários e agendar", action: { type: "book" }, primary: true };
+const HANDOFF: ChatOption = { label: "Falar com a profissional no WhatsApp", action: { type: "handoff" } };
+/**
+ * O WhatsApp não é atalho do menu: quem não se encaixa nos assuntos (ou ainda
+ * tem dúvida depois de uma resposta) passa pela caixa de dúvida, que registra
+ * a pergunta, e só então vê o WhatsApp. Sem isso o chat vira um desvio até o
+ * WhatsApp e a profissional continua respondendo tudo na mão.
+ */
+const NONE: ChatOption = { label: "Nenhuma dessas opções", action: { type: "other" } };
+const STILL: ChatOption = { label: "Ainda tenho dúvida", action: { type: "other" } };
+const BACK: ChatOption = { label: "Ver outros assuntos", action: { type: "menu" } };
 
 function price(p: PublicProcedure): string {
   return formatBRL(money(p.price));
@@ -60,7 +70,7 @@ export function menuOptions(info: PublicProfessionalInfo): ChatOption[] {
     options.push({ label: "Outras dúvidas", action: { type: "faqs" } });
   }
   if (info.booking_open !== false && info.procedures.length > 0) options.push(BOOK_ANY);
-  options.push(HANDOFF);
+  options.push(NONE);
   return options;
 }
 
@@ -80,7 +90,9 @@ function procedureOptions(info: PublicProfessionalInfo, kind: "procedure" | "car
 }
 
 function bookOption(info: PublicProfessionalInfo, procedureId: string): ChatOption[] {
-  return info.booking_open !== false ? [{ label: "Ver horários e agendar", action: { type: "book", procedureId } }] : [];
+  return info.booking_open !== false
+    ? [{ label: "Ver horários e agendar", action: { type: "book", procedureId }, primary: true }]
+    : [];
 }
 
 export function reply(action: ChatAction, info: PublicProfessionalInfo): ChatReply {
@@ -105,6 +117,7 @@ export function reply(action: ChatAction, info: PublicProfessionalInfo): ChatRep
           ...bookOption(info, p.id),
           ...(hasCare ? [{ label: "Preparo e cuidados", action: { type: "care", id: p.id } } as ChatOption] : []),
           ...faqOptionsFor(info, p.id),
+          STILL,
           BACK,
         ],
       };
@@ -122,23 +135,23 @@ export function reply(action: ChatAction, info: PublicProfessionalInfo): ChatRep
       if (parts.length === 0) {
         return {
           text: `A profissional explica o preparo e os cuidados de ${p.name} pessoalmente.`,
-          options: [HANDOFF, ...bookOption(info, p.id), BACK],
+          options: [...bookOption(info, p.id), STILL, BACK],
         };
       }
-      return { text: `${p.name}\n${parts.join("\n")}`, options: [...bookOption(info, p.id), BACK] };
+      return { text: `${p.name}\n${parts.join("\n")}`, options: [...bookOption(info, p.id), STILL, BACK] };
     }
 
     case "logistics": {
       const lines: string[] = [];
       if (info.address) lines.push(`Endereço: ${info.address}`);
       if (info.payment_methods) lines.push(`Pagamento: ${info.payment_methods}`);
-      return { text: lines.join("\n") || "A profissional passa essas informações pelo WhatsApp.", options: [BACK, HANDOFF] };
+      return { text: lines.join("\n") || "A profissional passa essas informações pelo WhatsApp.", options: [STILL, BACK] };
     }
 
     case "policy":
       return {
         text: info.cancellation_policy?.trim() || "A profissional passa a política pelo WhatsApp.",
-        options: [BACK, HANDOFF],
+        options: [STILL, BACK],
       };
 
     case "faqs":
@@ -152,9 +165,17 @@ export function reply(action: ChatAction, info: PublicProfessionalInfo): ChatRep
       if (!f) return { text: "Não encontrei essa dúvida.", options: menuOptions(info) };
       return {
         text: f.answer,
-        options: [...(f.procedure_id ? bookOption(info, f.procedure_id) : []), BACK],
+        options: [...(f.procedure_id ? bookOption(info, f.procedure_id) : []), STILL, BACK],
       };
     }
+
+    case "other":
+      return {
+        text: info.whatsapp
+          ? "Me conta sua dúvida aqui embaixo que eu aviso a profissional. Se preferir, fale direto com ela no WhatsApp."
+          : "Me conta sua dúvida aqui embaixo que eu aviso a profissional.",
+        options: [...(info.whatsapp ? [HANDOFF] : []), BACK],
+      };
 
     case "book":
       return { text: "Vou te levar para os horários livres.", options: [] };

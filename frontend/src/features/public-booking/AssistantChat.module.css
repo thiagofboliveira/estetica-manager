@@ -125,7 +125,7 @@
 }
 
 .option {
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 14px;
   border: 1px solid var(--accent, #4a6b57);
   border-radius: 999px;
@@ -167,4 +167,10 @@
 .inputRow button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.optionPrimary {
+  background: var(--accent, #4a6b57);
+  color: #fff;
+  font-weight: 600;
 }
