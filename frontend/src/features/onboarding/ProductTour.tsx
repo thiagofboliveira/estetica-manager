@@ -142,7 +142,9 @@ export function ProductTour() {
   }
 
   const last = index === TOUR_STEPS.length - 1;
-  const text = targetKey === "mais" && step.textInMenu ? step.textInMenu : step.text;
+  const variant = targetKey ? step.textByTarget?.[targetKey] : undefined;
+  const text = variant?.text ?? step.text;
+  const title = variant?.title ?? step.title;
   const placement = cardPlacement(rect, window.innerHeight);
   const pad = 6;
 
@@ -171,7 +173,7 @@ export function ProductTour() {
         <p className={styles.counter}>
           {index + 1} de {TOUR_STEPS.length}
         </p>
-        <h2 className={styles.title}>{step.title}</h2>
+        <h2 className={styles.title}>{title}</h2>
         <p className={styles.text}>{text}</p>
         <div className={styles.actions}>
           <button type="button" className={styles.link} onClick={() => finish("skipped")}>
@@ -188,7 +190,7 @@ export function ProductTour() {
             className={styles.primary}
             onClick={() => (last ? finish("done") : setIndex((i) => i + 1))}
           >
-            {last ? "Começar a configurar" : "Próximo"}
+            {!last ? "Próximo" : targetKey === "checklist-done" ? "Entendi" : "Começar a configurar"}
           </button>
         </div>
       </div>

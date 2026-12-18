@@ -157,7 +157,7 @@ export function OnboardingChecklist({ hasAnySale }: Props) {
   if (allDone) {
     return (
       <section
-        data-tour="checklist"
+        data-tour="checklist-done"
         className={`${styles.onboardingCard} ${styles.onboardingCardSuccess}`}
         aria-label="Certificado de Ativação da Clínica"
       >

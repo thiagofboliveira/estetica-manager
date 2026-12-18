@@ -18,7 +18,7 @@ afterEach(() => {
 describe("tour do primeiro acesso", () => {
   it("tem 5 passos e termina na checklist de configuração", () => {
     expect(TOUR_STEPS).toHaveLength(5);
-    expect(TOUR_STEPS.at(-1)?.targets).toEqual(["checklist"]);
+    expect(TOUR_STEPS.at(-1)?.targets).toEqual(["checklist", "checklist-done"]);
   });
 
   it("usa o destino visível: barra de baixo no celular, não o menu lateral escondido", () => {

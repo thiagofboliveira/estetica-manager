@@ -97,4 +97,23 @@ describe("ProductTour", () => {
     act(() => requestTour());
     expect(await screen.findByText("1 de 5")).toBeTruthy();
   });
+
+  it("com a configuração concluída, o último passo diz que já está configurada", async () => {
+    const done = document.createElement("section");
+    done.setAttribute("data-tour", "checklist-done");
+    done.getBoundingClientRect = () =>
+      ({ top: 400, left: 20, width: 300, height: 120, right: 320, bottom: 520, x: 20, y: 400, toJSON: () => ({}) }) as DOMRect;
+    document.body.appendChild(done);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    mount();
+    act(() => requestTour());
+    await screen.findByText("1 de 5");
+    for (let i = 1; i < 5; i++) await user.click(screen.getByRole("button", { name: "Próximo" }));
+    await wait();
+    expect(screen.getByText("Sua clínica já está configurada")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Entendi" }));
+    expect(tourStatus("u1")).toBe("done");
+    done.remove();
+  });
 });
+
