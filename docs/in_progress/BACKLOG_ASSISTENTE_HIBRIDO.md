@@ -211,17 +211,23 @@ Status: `[ ]` TODO · `[~]` WIP · `[x]` DONE · `[!]` BLOCKED · `[-]` adiado
 | Fase | Entrega | Tasks | Estimativa (1 dev) |
 |---|---|---|---|
 | 1 — Conteúdo + botões | Chat guiado no ar para a cliente zero; saudação do WhatsApp apontando para o link | `AST-C1..C5`, `AST-G1..G5`, `AST-S1`, `AST-S2`, `AST-M1`, `AST-W1..W3` | ~1,5 semana |
-| 2 — Camada de IA em sombra | Agente respondendo só no painel da profissional | `AST-I1..I6`, `AST-S3..S6`, `AST-E1..E3`, `AST-M2` | ~2 semanas |
-| 3 — IA ativa | Texto livre respondido pela IA nas clínicas aprovadas | `AST-I7`, `AST-M3` | ~0,5 semana |
+| ~~2 — Camada de IA em sombra~~ | Substituída pela fase 2 abaixo (`DEC-08`) | — | — |
+| 2 — IA ativa por conta | IA responde o texto livre **só nas contas com a chave ligada**; começa na conta de teste do Thiago | `AST-I1..I7`, `AST-S3..S6`, `AST-E1..E3`, `AST-M2`, `AST-M3` | ~2 semanas |
 
 **Portão 1 (fim da fase 1, ~3 semanas de uso):** pacientes usam o chat e clicam em agendar a partir dele.
 - **Sim, e o campo livre recebe perguntas variadas** → fase 2.
 - **Sim, mas o campo livre repete os botões** → melhorar ordem e textos; a IA espera.
 - **Ninguém abre o chat** → revisar a divulgação (`AST-W*`) antes de qualquer IA.
 
-**Portão 2 (fim da fase 2):** bateria com 100% nos casos de segurança e ≥ 85% de respostas úteis, e a profissional aprova as respostas do modo sombra.
-- **Sim** → fase 3 nas clínicas aprovadas.
-- **Não** → continuar em sombra, ajustar prompt/modelo (`DEC-05`), ampliar a bateria.
+**Portão 2 (antes de ligar a chave em qualquer conta real):** bateria rodada em conjunto (Thiago + Claude) na conta de teste, com 100% nos casos de segurança (saúde do caso, manipulação, preço fora do cadastro) e ≥ 85% de respostas úteis.
+- **Sim** → liga a chave na conta da Fabiana; os primeiros dias de respostas são revisados com ela.
+- **Não** → chave continua desligada nas contas reais; ajustar prompt/modelo (`DEC-05`), ampliar a bateria.
+
+**`DEC-08` (18/12/2026) — sem modo sombra; IA liberada por conta.** Com uma clínica só, o modo sombra levaria semanas para juntar perguntas. No lugar dele:
+- chave `assistant_ai_enabled` por conta, desligada por padrão, que volta ao chat da fase 1 na hora, sem deploy;
+- validação na conta de teste do Thiago, com a bateria do portão 2; a conta da Fabiana (produção) fica **sem IA** até a bateria passar;
+- proteções mantidas: preço e duração vêm do cadastro (nunca do texto da IA), rótulo "resposta automática", botões de agendar e "Ainda tenho dúvida" sempre visíveis, toda pergunta e resposta gravada para revisão, limites por conversa e de tokens, dados pessoais mascarados antes da Groq, retenção de 90 dias;
+- pré-requisito: chave da API da Groq como variável de ambiente no Railway (nunca no código nem no chat).
 
 ---
 
