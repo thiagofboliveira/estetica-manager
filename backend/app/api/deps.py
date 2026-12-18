@@ -76,6 +76,7 @@ from app.services.vial_service import VialService
 from app.services.weekly_summary_service import WeeklySummaryService
 
 if TYPE_CHECKING:
+    from app.services.assistant_service import AssistantService
     from app.services.billing_service import BillingService
     from app.services.campaign_service import CampaignService
     from app.services.loyalty_service import LoyaltyService
@@ -730,3 +731,23 @@ def require_feature(feature_key: str):
             )
 
     return _check
+
+
+def get_assistant_service(
+    session: DbSession, professional_id: CurrentProfessional
+) -> "AssistantService":
+    from app.repositories.assistant import (
+        AssistantFaqRepository,
+        AssistantQuestionRepository,
+    )
+    from app.repositories.procedure import ProcedureRepository
+    from app.services.assistant_service import AssistantService
+
+    return AssistantService(
+        AssistantFaqRepository(session, professional_id),
+        AssistantQuestionRepository(session, professional_id),
+        ProcedureRepository(session, professional_id),
+    )
+
+
+AssistantSvc = Annotated["AssistantService", Depends(get_assistant_service)]

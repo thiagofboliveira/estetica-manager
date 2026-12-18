@@ -10,6 +10,7 @@ from app.api.deps import require_active_subscription, require_feature
 from app.api.v1 import (
     ai,
     anamnesis,
+    assistant,
     billing,
     bookings,
     campaigns,
@@ -288,6 +289,9 @@ app.include_router(
 app.include_router(billing.router, prefix="/api/v1")
 app.include_router(
     campaigns.router, prefix="/api/v1", dependencies=_PAID
+)
+app.include_router(
+    assistant.router, prefix="/api/v1", dependencies=_PAID
 )
 app.include_router(loyalty.router, prefix="/api/v1")
 

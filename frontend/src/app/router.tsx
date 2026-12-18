@@ -17,6 +17,7 @@ import { FeatureGate } from "@/features/plan-features/FeatureGate";
 // UX-03: páginas carregadas sob demanda (Suspense em GlobalErrorBoundary).
 const HowWeCalculatePage = lazy(() => import("@/features/landing/HowWeCalculatePage").then((m) => ({ default: m.HowWeCalculatePage })));
 const ResetPasswordPage = lazy(() => import("@/features/onboarding/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })));
+const AssistantSettingsPage = lazy(() => import("@/features/assistant/AssistantSettingsPage").then((m) => ({ default: m.AssistantSettingsPage })));
 const PatientsPage = lazy(() => import("@/features/patients/PatientsPage").then((m) => ({ default: m.PatientsPage })));
 const NewPatientPage = lazy(() => import("@/features/patients/NewPatientPage").then((m) => ({ default: m.NewPatientPage })));
 const DuplicatePatientsPage = lazy(() => import("@/features/patients/DuplicatePatientsPage").then((m) => ({ default: m.DuplicatePatientsPage })));
@@ -118,6 +119,7 @@ export const router = createBrowserRouter([
               { path: "/agenda", element: <AgendaPage /> },
               { path: "/agenda/rapido", element: <ModoOcupadoPage /> },
               { path: "/agenda/horarios", element: <SchedulePage /> },
+              { path: "/assistente", element: <AssistantSettingsPage /> },
               { path: "/catalogo-vip", element: <FeatureGate feature="vip_club"><LoyaltyCatalogPage /></FeatureGate> },
               { path: "/fidelidade", element: <Navigate to="/catalogo-vip" replace /> },
               { path: "/caixa", element: <CashPage /> },

@@ -20,4 +20,10 @@ class EventName(StrEnum):
     FIRST_REACTIVATION_CONVERTED = "first_reactivation_converted"
     FIRST_PUBLIC_BOOKING_RECEIVED = "first_public_booking_received"
     PUBLIC_BOOKING_CREATED = "public_booking_created"
+    # Assistente da página pública (AST-M1). Enviados pelo chat, por lista fixa.
+    ASSISTANT_OPENED = "assistant_opened"
+    ASSISTANT_BUTTON_USED = "assistant_button_used"
+    ASSISTANT_QUESTION_SENT = "assistant_question_sent"
+    ASSISTANT_HANDOFF = "assistant_handoff"
+    ASSISTANT_BOOKING_CLICKED = "assistant_booking_clicked"
 

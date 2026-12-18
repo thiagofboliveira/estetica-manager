@@ -16,8 +16,7 @@ import {
   IconCreditCard,
   IconTag,
   IconEdit,
-  IconChevronDown,
-} from "@/ui/icons";
+  IconChevronDown, IconChat } from "@/ui/icons";
 import type { FeatureKey } from "@/features/plan-features/planFeaturesApi";
 import { usePlanFeatures } from "@/features/plan-features/usePlanFeatures";
 import styles from "./Sidebar.module.css";
@@ -52,6 +51,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Marketing e fidelidade",
     Icon: IconTag,
     items: [
+      { to: "/assistente", label: "Assistente do link", Icon: IconChat },
       { to: "/catalogo-vip", label: "Clube VIP", Icon: IconGift, feature: "vip_club" },
     ],
   },

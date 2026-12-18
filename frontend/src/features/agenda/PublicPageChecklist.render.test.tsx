@@ -1,8 +1,15 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { PublicPageChecklist } from "./PublicPageChecklist";
+
+// Sem isto o teste fazia uma chamada real à API (localhost:8000). A conexão
+// recusada ficava pendurada e, às vezes, o vitest não terminava no CI.
+vi.mock("@/features/public-booking/api", () => ({
+  publicBookingApi: { getAgendaInfo: () => new Promise(() => {}) },
+}));
+
+const { PublicPageChecklist } = await import("./PublicPageChecklist");
 
 afterEach(cleanup);
 

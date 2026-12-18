@@ -59,6 +59,9 @@ class PublicProfileUpdate(InputSchema):
     instagram_handle: str | None = Field(default=None, max_length=31)
     address: str | None = Field(default=None, max_length=200)
     cancellation_policy: str | None = Field(default=None, max_length=600)
+    payment_methods: str | None = Field(default=None, max_length=300)
+    # WhatsApp que as pacientes usam para falar com ela (Professional.phone). "" apaga.
+    phone: str | None = Field(default=None, max_length=25)
 
     @field_validator("instagram_handle")
     @classmethod
@@ -131,6 +134,8 @@ class UserOutput(OutputSchema):
     instagram_handle: str | None = None
     address: str | None = None
     cancellation_policy: str | None = None
+    payment_methods: str | None = None
+    phone: str | None = None
     terms_accepted_at: datetime | None = None
     terms_version: str | None = None
     created_at: datetime

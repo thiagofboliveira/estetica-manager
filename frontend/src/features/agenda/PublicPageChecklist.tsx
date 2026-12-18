@@ -24,11 +24,14 @@ export function PublicPageChecklist({ slug, fields, onEdit }: Props) {
   // pode ter link): a checklist pedia foto e endereço para uma página inexistente.
   if (!slug) return null;
   const servicesCount = publicInfo.data ? publicInfo.data.procedures.length : null;
-  const gaps = publicPageGaps(fields, servicesCount);
+  const servicesWithoutContent = publicInfo.data
+    ? publicInfo.data.procedures.filter((p) => !p.description?.trim() && !p.aftercare?.trim()).length
+    : null;
+  const gaps = publicPageGaps(fields, servicesCount, servicesWithoutContent);
   if (gaps.length === 0) return null;
 
   const editorGaps = gaps.filter((g) => g.where === "editor");
-  const noServices = gaps.some((g) => g.key === "services");
+  const noServices = gaps.some((g) => g.where === "procedures");
 
   return (
     <section className={styles.checklist} aria-label="O que falta na sua página de agendamento">

@@ -27,6 +27,10 @@ export type Procedure = {
   is_invasive: boolean;
   session_plan: SessionPlan;
   image_url?: string | null;
+  /** Conteúdo que o assistente da página pública mostra (AST-C1). */
+  description?: string | null;
+  preparation?: string | null;
+  aftercare?: string | null;
   supplies?: ProcedureSupplyItem[];
   created_at: string;
   updated_at: string;
@@ -43,6 +47,9 @@ export type ProcedureCreateInput = {
   is_invasive?: boolean;
   session_plan?: SessionPlan;
   image_url?: string | null;
+  description?: string | null;
+  preparation?: string | null;
+  aftercare?: string | null;
   supplies?: ProcedureSupplyItem[];
 };
 
@@ -59,6 +66,9 @@ export type ProcedureUpdateInput = Partial<
     | "is_invasive"
     | "session_plan"
     | "image_url"
+    | "description"
+    | "preparation"
+    | "aftercare"
     | "supplies"
   >
 > & {

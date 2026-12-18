@@ -1,9 +1,9 @@
 # Backlog — Assistente híbrido na página pública (botões + camada de IA)
 
-**Origem:** decisão do Thiago em 2026-12-17, depois de comparar com o WhatsApp oficial ([BACKLOG_WHATSAPP_PLANO_SUPERIOR.md](BACKLOG_WHATSAPP_PLANO_SUPERIOR.md), agora **adiado**).
+**Origem:** decisão do Thiago em 2026-12-17, depois de comparar com o WhatsApp oficial ([BACKLOG_WHATSAPP_PLANO_SUPERIOR.md](../pending/BACKLOG_WHATSAPP_PLANO_SUPERIOR.md), agora **adiado**).
 **Ideia em uma frase:** a paciente chega pelo link da clínica (saudação automática do WhatsApp Business ou bio do Instagram), tira dúvidas num chat que **começa com botões** e **usa IA só quando ela escreve**, e termina no agendamento que já existe.
 **Por que esta ordem:** não depende de CNPJ, Meta nem custo por mensagem, dá para começar já, e o que se constrói (conteúdo do procedimento, ferramentas, avaliações) é reaproveitado se um dia o canal for o WhatsApp oficial.
-**Relação com outros backlogs:** substitui `IAR-01..08` como primeira versão do agente; reaproveita a camada de IA do [BACKLOG_IA.md](BACKLOG_IA.md) (`AI-01`). IDs novos deste doc: `AST-*`, `DEC-05..07`.
+**Relação com outros backlogs:** substitui `IAR-01..08` como primeira versão do agente; reaproveita a camada de IA do [BACKLOG_IA.md](../pending/BACKLOG_IA.md) (`AI-01`). IDs novos deste doc: `AST-*`, `DEC-05..07`.
 
 ---
 
@@ -135,21 +135,21 @@ Status: `[ ]` TODO · `[~]` WIP · `[x]` DONE · `[!]` BLOCKED · `[-]` adiado
 
 | ID | Task | Status | Depende | Nota |
 |---|---|:--:|---|---|
-| `AST-C1` | Campos do procedimento: `description` (curta), `preparation`, `aftercare`, todos texto opcional; migration Alembic | `[ ]` | — | Configuração (colunas), não capacidade. Expor no `PublicProcedureOut` |
-| `AST-C2` | Tabela `clinic_faq` (`clinic_id`, `procedure_id` opcional, pergunta, resposta, ordem, ativo) com RLS e teste entre clínicas | `[ ]` | DEC-06 | **Capacidade** (tabela nova): decidir antes. Cobre "aceita cartão?", "tem estacionamento?" e dúvidas por procedimento |
-| `AST-C3` | Formas de pagamento aceitas no perfil da clínica | `[ ]` | — | Pergunta muito comum; hoje não tem fonte |
-| `AST-C4` | Telas para a profissional preencher (procedimento e "Dúvidas frequentes"), com sugestões prontas por tipo de procedimento | `[ ]` | AST-C1, AST-C2 | Sugestões reduzem a página em branco; ela revisa e salva. Mostrar "o assistente vai responder com isto" |
-| `AST-C5` | Checklist da página pública passa a apontar procedimento sem descrição ou cuidados | `[ ]` | AST-C1 | Reaproveita `PublicPageChecklist` |
+| `AST-C1` | Campos do procedimento: `description` (curta), `preparation`, `aftercare`, todos texto opcional; migration Alembic | `[x]` | — | Configuração (colunas), não capacidade. Expor no `PublicProcedureOut` |
+| `AST-C2` | Tabela `clinic_faq` (`clinic_id`, `procedure_id` opcional, pergunta, resposta, ordem, ativo) com RLS e teste entre clínicas | `[x]` | DEC-06 | **Capacidade** (tabela nova): decidir antes. Cobre "aceita cartão?", "tem estacionamento?" e dúvidas por procedimento |
+| `AST-C3` | Formas de pagamento aceitas no perfil da clínica | `[x]` | — | Pergunta muito comum; hoje não tem fonte |
+| `AST-C4` | Telas para a profissional preencher (procedimento e "Dúvidas frequentes"), com sugestões prontas por tipo de procedimento | `[x]` | AST-C1, AST-C2 | Sugestões reduzem a página em branco; ela revisa e salva. Mostrar "o assistente vai responder com isto" |
+| `AST-C5` | Checklist da página pública passa a apontar procedimento sem descrição ou cuidados | `[x]` | AST-C1 | Reaproveita `PublicPageChecklist` |
 
 ### AST-G — Chat guiado (zero IA)
 
 | ID | Task | Status | Depende | Nota |
 |---|---|:--:|---|---|
-| `AST-G1` | Widget de chat na página pública: botões "Preços", "Preparo e cuidados", "Horários", "Endereço e pagamento", "Política de cancelamento", "Falar com a profissional" | `[ ]` | AST-C1 | Mobile primeiro (alvos ≥48px, fonte 16px). Respostas renderizadas como texto puro |
-| `AST-G2` | Toda resposta termina em ação: "Ver horários e agendar" (fluxo atual, procedimento já escolhido) ou "Falar com a profissional" | `[ ]` | AST-G1 | O chat não é fim; é caminho para o agendamento |
-| `AST-G3` | Campo "Não achou? Escreva sua dúvida": **na fase 1 só registra** e oferece falar com a profissional | `[ ]` | AST-G1, AST-S2 | Gera a lista real de perguntas que alimenta a bateria (`AST-E1`) e decide se a IA vale a pena |
-| `AST-G4` | Aviso fixo no chat: "Assistente automática. Não envie dados de saúde; dúvidas sobre o seu caso, a profissional responde" | `[ ]` | AST-G1 | LGPD e expectativa correta |
-| `AST-G5` | "Falar com a profissional": abre o WhatsApp dela com mensagem pronta ("Vim pelo site e tenho uma dúvida: …") e, se ela tiver ativado, envia push | `[ ]` | AST-G1 | Sem API da Meta. Reaproveita `push_service` |
+| `AST-G1` | Widget de chat na página pública: botões "Preços", "Preparo e cuidados", "Horários", "Endereço e pagamento", "Política de cancelamento", "Falar com a profissional" | `[x]` | AST-C1 | Mobile primeiro (alvos ≥48px, fonte 16px). Respostas renderizadas como texto puro |
+| `AST-G2` | Toda resposta termina em ação: "Ver horários e agendar" (fluxo atual, procedimento já escolhido) ou "Falar com a profissional" | `[x]` | AST-G1 | O chat não é fim; é caminho para o agendamento |
+| `AST-G3` | Campo "Não achou? Escreva sua dúvida": **na fase 1 só registra** e oferece falar com a profissional | `[x]` | AST-G1, AST-S2 | Gera a lista real de perguntas que alimenta a bateria (`AST-E1`) e decide se a IA vale a pena |
+| `AST-G4` | Aviso fixo no chat: "Assistente automática. Não envie dados de saúde; dúvidas sobre o seu caso, a profissional responde" | `[x]` | AST-G1 | LGPD e expectativa correta |
+| `AST-G5` | "Falar com a profissional": abre o WhatsApp dela com mensagem pronta ("Vim pelo site e tenho uma dúvida: …") e, se ela tiver ativado, envia push | `[x]` | AST-G1 | Sem API da Meta. Reaproveita `push_service` |
 
 ### AST-I — Camada de IA
 
@@ -167,8 +167,8 @@ Status: `[ ]` TODO · `[~]` WIP · `[x]` DONE · `[!]` BLOCKED · `[-]` adiado
 
 | ID | Task | Status | Depende | Nota |
 |---|---|:--:|---|---|
-| `AST-S1` | Limites: por IP e por visitante (ex.: 20 mensagens/hora), por conversa (10 mensagens), mensagem até 500 caracteres | `[ ]` | — | Rota pública: sem limite, qualquer um gasta a conta de IA |
-| `AST-S2` | Mascarar telefone, CPF e e-mail no texto livre antes de mandar ao modelo e antes de gravar | `[ ]` | — | A paciente vai digitar dado pessoal mesmo com o aviso |
+| `AST-S1` | Limites: por IP e por visitante (ex.: 20 mensagens/hora), por conversa (10 mensagens), mensagem até 500 caracteres | `[~]` | — | Rota pública: sem limite, qualquer um gasta a conta de IA |
+| `AST-S2` | Mascarar telefone, CPF e e-mail no texto livre antes de mandar ao modelo e antes de gravar | `[x]` | — | A paciente vai digitar dado pessoal mesmo com o aviso |
 | `AST-S3` | Orçamento mensal de IA por clínica (reaproveita `ai_usage`); ao estourar, volta para os botões sem erro | `[ ]` | AST-I6 | Custo com teto previsível |
 | `AST-S4` | Retenção: conversas apagadas após 90 dias; política de privacidade cita a Groq como suboperadora | `[ ]` | AST-I6 | LGPD. Atualizar [LGPD_CONTRATO_OPERADOR.md](../LGPD_CONTRATO_OPERADOR.md) |
 | `AST-S5` | Chave `assistant` em `plan_features` e modo por clínica: `desligado` → `botoes` → `sombra` → `ativo` | `[ ]` | — | Liberação gradual e reversível |
@@ -186,7 +186,7 @@ Status: `[ ]` TODO · `[~]` WIP · `[x]` DONE · `[!]` BLOCKED · `[-]` adiado
 
 | ID | Task | Status | Depende | Nota |
 |---|---|:--:|---|---|
-| `AST-M1` | Eventos: chat aberto, botão usado, texto livre, resposta da IA, fallback (com motivo), encaminhamento (com motivo), clique em agendar | `[ ]` | AST-G1 | Reaproveita `domain/events.py` |
+| `AST-M1` | Eventos: chat aberto, botão usado, texto livre, resposta da IA, fallback (com motivo), encaminhamento (com motivo), clique em agendar | `[~]` | AST-G1 | Reaproveita `domain/events.py` |
 | `AST-M2` | "Agendamentos pela assistente": agendamento público vindo do chat (ligado pela conversa) e origem do link (`?origem=whatsapp`, `?origem=instagram`); aparece junto do ROI | `[ ]` | AST-M1 | É o número que justifica cobrar mais (`DEC-07`) |
 | `AST-M3` | Painel da profissional: perguntas sem resposta da semana, com atalho "virar dúvida frequente" | `[ ]` | AST-C2, AST-M1 | Fecha o ciclo: cada pergunta não respondida vira conteúdo |
 
@@ -194,9 +194,9 @@ Status: `[ ]` TODO · `[~]` WIP · `[x]` DONE · `[!]` BLOCKED · `[-]` adiado
 
 | ID | Task | Status | Depende | Nota |
 |---|---|:--:|---|---|
-| `AST-W1` | Botão "Copiar mensagem de saudação" com o link já com `?origem=whatsapp`, mais passo a passo de 3 telas para o WhatsApp Business | `[ ]` | AST-G1 | Avisar que a saudação vai no 1º contato ou após 14 dias, e que precisa do celular online |
-| `AST-W2` | Mesmo para mensagem de ausência e resposta rápida (`/agenda`) | `[ ]` | AST-W1 | Cobre quem escreve à noite e quem já está conversando |
-| `AST-W3` | Item no checklist de configuração inicial: "Configure a saudação no WhatsApp" | `[ ]` | AST-W1 | Para nenhuma clínica esquecer |
+| `AST-W1` | Botão "Copiar mensagem de saudação" com o link já com `?origem=whatsapp`, mais passo a passo de 3 telas para o WhatsApp Business | `[x]` | AST-G1 | Avisar que a saudação vai no 1º contato ou após 14 dias, e que precisa do celular online |
+| `AST-W2` | Mesmo para mensagem de ausência e resposta rápida (`/agenda`) | `[x]` | AST-W1 | Cobre quem escreve à noite e quem já está conversando |
+| `AST-W3` | Item no checklist de configuração inicial: "Configure a saudação no WhatsApp" | `[x]` | AST-W1 | Para nenhuma clínica esquecer |
 
 ### AST-L — Link por clínica (depois)
 
@@ -236,3 +236,12 @@ Status: `[ ]` TODO · `[~]` WIP · `[x]` DONE · `[!]` BLOCKED · `[-]` adiado
 | Limite ou mudança de preço da Groq | Respostas caem para botões | Plano pago em produção, cadeia de provedores, revalidar §2 a cada trimestre |
 | Paciente digita dado pessoal ou de saúde | Dado sensível no log e no provedor | Aviso (`AST-G4`), máscara (`AST-S2`), retenção de 90 dias (`AST-S4`) |
 | Marketing promete mais que a v1 faz | Quebra de confiança | Frase permitida: "assistente com IA que tira dúvidas a qualquer hora com o que você cadastrou e leva ao agendamento". **Não** dizer que agenda ou atende sozinha |
+
+## Evidência — Fase 1 (18/12/2026)
+
+- Backend: `pytest -q` 862 passed (inclui `tests/test_assistant_phase1.py`: isolamento entre profissionais no Postgres, mascaramento, 429, eventos); `ruff` limpo. Migration `0063` aplicada, desfeita e reaplicada.
+- Frontend: `tsc -b` limpo, `vitest` 201 passed.
+- E2E a 390px contra API e Postgres locais: chat → Preços → procedimento → "Ver horários e agendar" cai no passo de horário; dúvida livre gravada mascarada com `origem=whatsapp`; eventos no banco; tela `/assistente` salva FAQ a partir de uma pergunta recebida.
+- `[~]` AST-S1: só o limite por IP (10 dúvidas/h, 120 eventos/h). Limites por conversa e de tokens entram com a IA (Fase 2).
+- `[~]` AST-M1: eventos de chat, botão, texto livre, handoff e agendamento já existem. Resposta da IA e fallback entram na Fase 2.
+- Achados corrigidos no caminho: aceitar os termos "perdia" o link público na tela; `/users/me` nunca trazia `clinic_name`.

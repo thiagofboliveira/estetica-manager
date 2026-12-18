@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.api.deps import (
     AdminUser,
@@ -11,9 +12,11 @@ from app.api.deps import (
     EventSvc,
     UserSvc,
 )
+from app.core.phone import InvalidPhoneError, normalize_br_phone
 from app.domain.events import EventName
 from app.domain.payments.pix import InvalidPixKeyError, normalize_pix_key
 from app.models.professional import Professional
+from app.repositories.clinic import ClinicRepository
 from app.repositories.professional import ProfessionalRepository
 from app.schemas.payments import PixSettingsIn, PixSettingsOut
 from app.schemas.user import (
@@ -36,7 +39,29 @@ _PORTFOLIO_FIELDS = {
     "instagram_handle",
     "address",
     "cancellation_policy",
+    "payment_methods",
 }
+
+
+def _fill_public_profile(
+    out: UserOutput, prof: Professional | None, session: Session
+) -> UserOutput:
+    """Campos que não estão no User (perfil público e nome da clínica): toda rota
+    que devolve o usuário logado precisa deles, senão o app troca o usuário por
+    uma versão sem link e sem clínica até recarregar a página."""
+    if out.clinic_id is not None:
+        clinic = ClinicRepository(session).get_by_id(out.clinic_id)
+        out.clinic_name = clinic.name if clinic else None
+    if prof is None:
+        return out
+    out.slug = prof.slug
+    out.bio = prof.bio
+    out.avatar_url = prof.avatar_url
+    out.specialty = prof.specialty
+    for field in _PORTFOLIO_FIELDS:
+        setattr(out, field, getattr(prof, field))
+    out.phone = prof.phone
+    return out
 
 
 @router.get("/me", response_model=UserOutput)
@@ -51,29 +76,22 @@ def get_current_user_profile(
     out = UserOutput.model_validate(user)
     prof = ProfessionalRepository(session, professional_id).get_by_id(professional_id)
 
-    if prof:
-        # A conta da plataforma não atende: não ganha link público.
-        if not prof.slug and not user.is_platform_account:
-            from uuid import uuid4
+    # A conta da plataforma não atende: não ganha link público.
+    if prof and not prof.slug and not user.is_platform_account:
+        from uuid import uuid4
 
-            from app.core.slug import generate_slug
+        from app.core.slug import generate_slug
 
-            candidate_slug = generate_slug(prof.name, prof.id)
-            stmt = select(Professional).where(
-                Professional.slug == candidate_slug, Professional.id != professional_id
-            )
-            if session.scalars(stmt).first():
-                candidate_slug = f"{candidate_slug}-{uuid4().hex[:4]}"
-            prof.slug = candidate_slug
-            session.flush()
+        candidate_slug = generate_slug(prof.name, prof.id)
+        stmt = select(Professional).where(
+            Professional.slug == candidate_slug, Professional.id != professional_id
+        )
+        if session.scalars(stmt).first():
+            candidate_slug = f"{candidate_slug}-{uuid4().hex[:4]}"
+        prof.slug = candidate_slug
+        session.flush()
 
-        out.slug = prof.slug
-        out.bio = prof.bio
-        out.avatar_url = prof.avatar_url
-        out.specialty = prof.specialty
-    for field in _PORTFOLIO_FIELDS:
-        setattr(out, field, getattr(prof, field))
-    return out
+    return _fill_public_profile(out, prof, session)
 
 
 @router.patch("/me/public-profile", response_model=UserOutput)
@@ -122,6 +140,19 @@ def update_public_profile(
     if body.specialty is not None:
         prof.specialty = body.specialty.strip() or None
 
+    if "phone" in body.model_fields_set:
+        raw = (body.phone or "").strip()
+        if not raw:
+            prof.phone = None
+        else:
+            try:
+                prof.phone = normalize_br_phone(raw)
+            except InvalidPhoneError:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="WhatsApp inválido: use DDD + número, ex.: (31) 98765-4321.",
+                ) from None
+
     for field in _PORTFOLIO_FIELDS & body.model_fields_set:
         value = getattr(body, field)
         if isinstance(value, str):
@@ -130,14 +161,7 @@ def update_public_profile(
 
     session.flush()
 
-    out = UserOutput.model_validate(user)
-    out.slug = prof.slug
-    out.bio = prof.bio
-    out.avatar_url = prof.avatar_url
-    out.specialty = prof.specialty
-    for field in _PORTFOLIO_FIELDS:
-        setattr(out, field, getattr(prof, field))
-    return out
+    return _fill_public_profile(UserOutput.model_validate(user), prof, session)
 
 
 @router.post("/me/accept-terms", response_model=UserOutput)
@@ -146,6 +170,8 @@ def accept_terms(
     user: CurrentUser,
     service: UserSvc,
     request: Request,
+    session: DbSession,
+    professional_id: CurrentProfessional,
 ) -> UserOutput:
     """Registra formalmente o aceite dos Termos de Uso e DPA/LGPD pelo usuário (G-10)."""
     ip = request.client.host if request.client else None
@@ -156,7 +182,10 @@ def accept_terms(
         ip_address=ip,
         user_agent=user_agent,
     )
-    return UserOutput.model_validate(updated_user)
+    # Antes devolvia o usuário sem slug e sem o perfil público: o app trocava o
+    # usuário por esta resposta e a profissional "perdia" o link até recarregar.
+    prof = ProfessionalRepository(session, professional_id).get_by_id(professional_id)
+    return _fill_public_profile(UserOutput.model_validate(updated_user), prof, session)
 
 
 

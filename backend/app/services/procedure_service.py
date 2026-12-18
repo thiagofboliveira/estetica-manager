@@ -40,6 +40,9 @@ class ProcedureService:
             is_invasive=dto.is_invasive,
             session_plan=dto.session_plan,
             image_url=dto.image_url,
+            description=dto.description,
+            preparation=dto.preparation,
+            aftercare=dto.aftercare,
         )
         procedure = self._repo.add(procedure)
         self._repo.flush()

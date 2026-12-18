@@ -23,14 +23,21 @@ from fastapi import (
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from app.core.phone import InvalidPhoneError, normalize_br_phone
 from app.core.rate_limit import InMemoryRateLimiter
 from app.core.tz import today_in_timezone
 from app.db.session import tenant_session, unsafe_session_without_tenant
+from app.domain.assistant.privacy import mask_personal_data
 from app.domain.events import EventName
+from app.models.assistant import AssistantQuestion
 from app.models.booking import Booking
 from app.models.procedure import Procedure, ProcedureType
 from app.models.professional import Professional
 from app.models.user import PLATFORM_ROLE, User
+from app.repositories.assistant import (
+    AssistantFaqRepository,
+    AssistantQuestionRepository,
+)
 from app.repositories.booking import BookingRepository
 from app.repositories.clinic import ClinicRepository
 from app.repositories.event import EventRepository
@@ -43,11 +50,13 @@ from app.repositories.sale import SaleRepository
 from app.repositories.sale_item import SaleItemRepository
 from app.repositories.schedule import ScheduleBlockRepository, WorkDayRepository
 from app.repositories.session import SessionRepository
+from app.schemas.assistant import PublicEventIn, PublicQuestionIn
 from app.schemas.booking import (
     BookingCreate,
     PublicBookingCreate,
     PublicBookingOut,
     PublicBookingReschedule,
+    PublicFaqOut,
     PublicProcedureOut,
     PublicProfessionalInfo,
 )
@@ -59,7 +68,7 @@ from app.services.booking_service import (
 )
 from app.services.event_service import EventService
 from app.services.financial_settings_service import FinancialSettingsService
-from app.services.push_service import notify_new_booking
+from app.services.push_service import notify_new_booking, notify_new_question
 from app.services.session_service import SessionService
 
 router = APIRouter(prefix="/public", tags=["public-agenda"])
@@ -67,6 +76,28 @@ router = APIRouter(prefix="/public", tags=["public-agenda"])
 # Rate limiters por IP para proteção anti-abuso/DDoS
 _booking_rate_limiter = InMemoryRateLimiter(max_calls=20, window=timedelta(hours=1))
 _query_rate_limiter = InMemoryRateLimiter(max_calls=120, window=timedelta(hours=1))
+# Chat da página pública (AST-S1): dúvida escrita é rara e gera push; evento é barato.
+_question_rate_limiter = InMemoryRateLimiter(max_calls=10, window=timedelta(hours=1))
+_assistant_event_rate_limiter = InMemoryRateLimiter(max_calls=120, window=timedelta(hours=1))
+# Teto por profissional, além do por IP: o IP vem do X-Forwarded-For e pode ser
+# forjado, então só o limite por IP não impede encher a caixa de dúvidas (e o
+# celular dela de push) trocando o cabeçalho a cada chamada.
+_question_per_professional_limiter = InMemoryRateLimiter(
+    max_calls=30, window=timedelta(hours=1)
+)
+_assistant_event_per_professional_limiter = InMemoryRateLimiter(
+    max_calls=3000, window=timedelta(hours=1)
+)
+
+
+def _limit_professional(limiter: InMemoryRateLimiter, prof_id: UUID, detail: str) -> None:
+    retry_after = limiter.check(prof_id)
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=detail,
+            headers={"Retry-After": str(max(1, int(retry_after.total_seconds())))},
+        )
 
 
 def check_public_booking_limit(request: Request) -> None:
@@ -91,8 +122,33 @@ def check_public_query_limit(request: Request) -> None:
         )
 
 
+def _limit(limiter: InMemoryRateLimiter, request: Request, detail: str) -> None:
+    client_ip = request.client.host if request.client else "unknown"
+    retry_after = limiter.check(client_ip)
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=detail,
+            headers={"Retry-After": str(max(1, int(retry_after.total_seconds())))},
+        )
+
+
+def check_public_question_limit(request: Request) -> None:
+    _limit(
+        _question_rate_limiter,
+        request,
+        "Você já enviou várias dúvidas. Fale com a profissional pelo WhatsApp.",
+    )
+
+
+def check_assistant_event_limit(request: Request) -> None:
+    _limit(_assistant_event_rate_limiter, request, "Muitas solicitações. Aguarde um instante.")
+
+
 PublicBookingRateLimit = Annotated[None, Depends(check_public_booking_limit)]
 PublicQueryRateLimit = Annotated[None, Depends(check_public_query_limit)]
+PublicQuestionRateLimit = Annotated[None, Depends(check_public_question_limit)]
+AssistantEventRateLimit = Annotated[None, Depends(check_assistant_event_limit)]
 
 
 def booking_token_dep(
@@ -247,6 +303,18 @@ def _ensure_slot_available(
         )
 
 
+def _whatsapp_digits(*candidates: str | None) -> str | None:
+    """Primeiro telefone válido (profissional, depois clínica), só dígitos para o wa.me."""
+    for raw in candidates:
+        if not raw:
+            continue
+        try:
+            return normalize_br_phone(raw).lstrip("+")
+        except InvalidPhoneError:
+            continue
+    return None
+
+
 @router.get("/agenda/{slug}", response_model=PublicProfessionalInfo)
 def get_public_agenda_profile(
     slug: str, _rate_limit: PublicQueryRateLimit
@@ -282,8 +350,20 @@ def get_public_agenda_profile(
                 duration_minutes=p.duration_minutes,
                 session_plan=p.session_plan.value,
                 image_url=p.image_url,
+                description=p.description,
+                preparation=p.preparation,
+                aftercare=p.aftercare,
             )
             for p in procedures
+        ]
+        # Dúvidas frequentes ativas; as ligadas a procedimento inativo não aparecem.
+        visible_ids = {p.id for p in procedures}
+        faqs_out = [
+            PublicFaqOut(
+                id=f.id, question=f.question, answer=f.answer, procedure_id=f.procedure_id
+            )
+            for f in AssistantFaqRepository(session, prof_id).list_ordered(only_active=True)
+            if f.procedure_id is None or f.procedure_id in visible_ids
         ]
 
         return PublicProfessionalInfo(
@@ -299,8 +379,11 @@ def get_public_agenda_profile(
             instagram_handle=prof.instagram_handle if prof else None,
             address=prof.address if prof else None,
             cancellation_policy=prof.cancellation_policy if prof else None,
+            payment_methods=prof.payment_methods if prof else None,
+            whatsapp=_whatsapp_digits(prof.phone if prof else None, clinic.phone if clinic else None),
             clinic_name=clinic_name,
             procedures=proc_out,
+            faqs=faqs_out,
             booking_open=public_booking_open(session, prof_id),
         )
 
@@ -594,4 +677,77 @@ def cancel_public_booking(
             status=booking.status,
             note=booking.note,
             management_token=booking.management_token,
+        )
+
+
+# ---------------------------------------------------------------------------
+# Assistente da página pública, fase 1 (BACKLOG_ASSISTENTE_HIBRIDO.md)
+# ---------------------------------------------------------------------------
+
+
+@router.post(
+    "/agenda/{slug}/assistant/questions",
+    status_code=status.HTTP_201_CREATED,
+)
+def create_assistant_question(
+    slug: str,
+    body: PublicQuestionIn,
+    _rate_limit: PublicQuestionRateLimit,
+    background: BackgroundTasks,
+) -> dict[str, bool]:
+    """Dúvida escrita no campo livre do chat (AST-G3).
+
+    Fase 1: só registra e avisa a profissional; quem responde é ela. O texto é
+    mascarado (telefone, CPF, e-mail) antes de gravar (AST-S2).
+    """
+    prof_id, *_ = _resolve_slug(slug)
+    _limit_professional(
+        _question_per_professional_limiter,
+        prof_id,
+        "Muitas dúvidas chegando agora. Fale com a profissional pelo WhatsApp.",
+    )
+    text = mask_personal_data(body.text)
+
+    with tenant_session(prof_id) as session:
+        prof = ProfessionalRepository(session, prof_id).get_by_id(prof_id)
+        AssistantQuestionRepository(session, prof_id).add(
+            AssistantQuestion(
+                clinic_id=prof.clinic_id if prof else None,
+                text=text,
+                origin=body.origin,
+            )
+        )
+        EventService(EventRepository(session, prof_id)).track(
+            EventName.ASSISTANT_QUESTION_SENT, payload={"origin": body.origin}
+        )
+
+    background.add_task(notify_new_question, prof_id, text)
+    return {"ok": True}
+
+
+@router.post(
+    "/agenda/{slug}/assistant/events",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def track_assistant_event(
+    slug: str,
+    body: PublicEventIn,
+    _rate_limit: AssistantEventRateLimit,
+) -> None:
+    """Telemetria do chat (AST-M1): só nomes e detalhes de uma lista fixa."""
+    prof_id, *_ = _resolve_slug(slug)
+    _limit_professional(
+        _assistant_event_per_professional_limiter, prof_id, "Muitas solicitações. Aguarde um instante."
+    )
+    payload: dict[str, str] = {}
+    if body.origin:
+        payload["origin"] = body.origin
+    if body.detail:
+        payload["detail"] = body.detail
+    if body.procedure_id:
+        payload["procedure_id"] = str(body.procedure_id)
+
+    with tenant_session(prof_id) as session:
+        EventService(EventRepository(session, prof_id)).track(
+            EventName(body.name), payload=payload or None
         )

@@ -11,6 +11,7 @@ from app.models.anamnesis import (
     AnamnesisTemplate,
     QuestionFieldType,
 )
+from app.models.assistant import AssistantFaq, AssistantQuestion
 from app.models.base import Base, TenantModel, TimestampMixin
 from app.models.booking import Booking, BookingStatus
 from app.models.campaign import CampaignTemplate
@@ -60,6 +61,8 @@ __all__ = [
     "Plan",
     "PlanFeature",
     "AIUsage",
+    "AssistantFaq",
+    "AssistantQuestion",
     "ImpersonationAction",
     "ImpersonationAudit",
     "Base",
