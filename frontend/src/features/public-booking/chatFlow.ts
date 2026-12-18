@@ -34,6 +34,25 @@ export function actionKey(action: ChatAction): string {
   return action.type;
 }
 
+const NAME_MAX = 60;
+
+/**
+ * Nome curto para o chat. Há procedimentos cadastrados com a descrição inteira
+ * no nome ("Drenagem Facial: Técnica de massagem…"), o que vira um botão do
+ * tamanho da tela. Usa o trecho antes de ":" ou " — " quando é um título; senão
+ * corta em ~60 caracteres numa palavra inteira.
+ */
+export function shortName(name: string): string {
+  const clean = name.replace(/\s+/g, " ").trim();
+  if (clean.length <= NAME_MAX) return clean;
+  const title = clean.split(/\s*:\s|\s+—\s+/)[0].trim();
+  if (title.length >= 3 && title.length <= NAME_MAX) return title;
+  const cut = clean.slice(0, NAME_MAX - 1);
+  const space = cut.lastIndexOf(" ");
+  const atWord = space > 20 ? cut.slice(0, space) : cut;
+  return `${atWord.replace(/[\s,;.:—-]+$/, "")}…`;
+}
+
 const BOOK_ANY: ChatOption = { label: "Ver horários e agendar", action: { type: "book" }, primary: true };
 const HANDOFF: ChatOption = { label: "Falar com a profissional no WhatsApp", action: { type: "handoff" } };
 /**
@@ -84,7 +103,7 @@ export function greeting(info: PublicProfessionalInfo): ChatReply {
 
 function procedureOptions(info: PublicProfessionalInfo, kind: "procedure" | "care"): ChatOption[] {
   return info.procedures.map((p) => ({
-    label: kind === "procedure" ? `${p.name} · ${price(p)}` : p.name,
+    label: kind === "procedure" ? `${shortName(p.name)} · ${price(p)}` : shortName(p.name),
     action: { type: kind, id: p.id },
   }));
 }
@@ -106,7 +125,7 @@ export function reply(action: ChatAction, info: PublicProfessionalInfo): ChatRep
     case "procedure": {
       const p = info.procedures.find((x) => x.id === action.id);
       if (!p) return { text: "Não encontrei esse serviço.", options: menuOptions(info) };
-      const lines = [`${p.name}: ${price(p)}.`];
+      const lines = [`${shortName(p.name)}: ${price(p)}.`];
       if (p.duration_minutes) lines.push(`Duração: ${formatDuration(p.duration_minutes)}.`);
       if (p.session_plan === "MULTIPLE") lines.push("Costuma ser feito em mais de uma sessão.");
       if (p.description?.trim()) lines.push(p.description.trim());
@@ -134,11 +153,11 @@ export function reply(action: ChatAction, info: PublicProfessionalInfo): ChatRep
       if (p.aftercare?.trim()) parts.push(`Depois: ${p.aftercare.trim()}`);
       if (parts.length === 0) {
         return {
-          text: `A profissional explica o preparo e os cuidados de ${p.name} pessoalmente.`,
+          text: `A profissional explica o preparo e os cuidados de ${shortName(p.name)} pessoalmente.`,
           options: [...bookOption(info, p.id), STILL, BACK],
         };
       }
-      return { text: `${p.name}\n${parts.join("\n")}`, options: [...bookOption(info, p.id), STILL, BACK] };
+      return { text: `${shortName(p.name)}\n${parts.join("\n")}`, options: [...bookOption(info, p.id), STILL, BACK] };
     }
 
     case "logistics": {
