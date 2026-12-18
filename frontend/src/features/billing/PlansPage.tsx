@@ -116,14 +116,9 @@ export function PlansPage() {
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
 
-    // Se o usuário ainda não está logado, salva a intenção e guia para o login/cadastro
+    // Visitante não vê o formulário (B-02a); por segurança, manda ao cadastro.
     if (!user) {
-      sessionStorage.setItem("returnTo", "/assinatura");
-      sessionStorage.setItem("selectedPlanCycle", selectedCycle);
-      if (appliedCoupon) {
-        sessionStorage.setItem("selectedCouponCode", appliedCoupon.code);
-      }
-      navigate("/login");
+      navigate("/cadastro");
       return;
     }
 
@@ -365,7 +360,27 @@ export function PlansPage() {
         })}
       </div>
 
-      {/* Caixa de Checkout & Forma de Pagamento */}
+      {/* B-02a: quem ainda não tem conta começa o teste sem cartão. O plano
+          e o pagamento ficam para dentro do sistema, antes do fim do teste. */}
+      {!user ? (
+        <div className={styles.checkoutSection}>
+          <h2 className={styles.sectionHeading}>Comece sem cartão</h2>
+          <div className={styles.loginPromptBox}>
+            <IconCheck width="20" height="20" className={styles.loginPromptIcon} />
+            <div>
+              <strong>{TRIAL_DAYS} dias grátis, sem pagamento agora.</strong> Crie sua conta em 1 minuto,
+              sem cartão e sem CPF. Você escolhe o plano só se decidir continuar.
+            </div>
+          </div>
+          <Link to="/cadastro" className={styles.submitBtn} style={{ textDecoration: "none" }}>
+            <span>Criar conta e começar {TRIAL_DAYS} dias grátis</span>
+            <IconArrowRight width="18" height="18" />
+          </Link>
+          <p style={{ textAlign: "center", fontSize: "0.9rem", marginTop: "1rem" }}>
+            Já tem conta? <Link to="/login">Entrar</Link>
+          </p>
+        </div>
+      ) : (
       <div className={styles.checkoutSection}>
         <h2 className={styles.sectionHeading}>Finalizar Assinatura</h2>
 
@@ -482,29 +497,11 @@ export function PlansPage() {
             )}
           </div>
 
-          {/* Aviso se o usuário ainda não está logado */}
-          {!user && (
-            <div className={styles.loginPromptBox}>
-              <IconLock width="20" height="20" className={styles.loginPromptIcon} />
-              <div>
-                <strong>Acesso quase liberado!</strong> Para emitir seu Pix e vincular os {TRIAL_DAYS} dias grátis à sua clínica, acesse ou crie sua conta.
-              </div>
-            </div>
-          )}
-
           {checkoutError && (
             <div style={{ marginBottom: "1rem" }}>
               <p style={{ color: "#b4473c", fontSize: "0.875rem", margin: "0 0 0.5rem" }}>
                 {checkoutError}
               </p>
-              {!user && (
-                <Link
-                  to="/login"
-                  style={{ color: "var(--primary)", fontSize: "0.85rem", textDecoration: "underline", fontWeight: 600 }}
-                >
-                  Clique aqui para entrar na sua conta →
-                </Link>
-              )}
             </div>
           )}
 
@@ -515,11 +512,6 @@ export function PlansPage() {
           >
             {isSubmitting ? (
               <span>Processando no Asaas...</span>
-            ) : !user ? (
-              <>
-                <span>Entrar / Criar Conta para Liberar {TRIAL_DAYS} Dias Grátis</span>
-                <IconArrowRight width="18" height="18" />
-              </>
             ) : (
               <>
                 <span>
@@ -541,6 +533,7 @@ export function PlansPage() {
           </div>
         </form>
       </div>
+      )}
 
       {/* Lista de Recursos Incluídos */}
       <div className={styles.featuresGrid}>

@@ -69,6 +69,7 @@ from app.services.procedure_service import ProcedureService
 from app.services.retention_service import RetentionService
 from app.services.sale_service import SaleService
 from app.services.session_service import SessionService
+from app.services.signup_service import SignupService
 from app.services.supply_service import SupplyService
 from app.services.system_service import SystemService
 from app.services.user_service import UserService
@@ -127,6 +128,26 @@ def check_system_setup_rate_limit(request: Request) -> None:
 
 
 SystemSetupRateLimit = Annotated[None, Depends(check_system_setup_rate_limit)]
+
+
+# S-04 / B-02: o cadastro público manda convite pela Admin API do Supabase.
+# Sem limite, um script dispararia e-mails em nome do Lumina.
+_signup_rate_limiter = InMemoryRateLimiter(max_calls=5, window=timedelta(hours=1))
+
+
+def check_signup_rate_limit(request: Request) -> None:
+    """5 cadastros/hora por IP para POST /public/signup."""
+    client_ip = request.client.host if request.client else "unknown"
+    retry_after = _signup_rate_limiter.check(client_ip)
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Muitas tentativas de cadastro. Tente novamente em alguns minutos.",
+            headers={"Retry-After": str(max(1, int(retry_after.total_seconds())))},
+        )
+
+
+SignupRateLimit = Annotated[None, Depends(check_signup_rate_limit)]
 
 
 # REV-10: sem limite, qualquer usuário logado enumerava códigos de cupom.
@@ -445,6 +466,14 @@ def get_system_service(session: SystemDbSession) -> SystemService:
     return SystemService(UserRepository(session), session)
 
 
+def get_signup_service(session: SystemDbSession) -> SignupService:
+    return SignupService(
+        user_repo=UserRepository(session),
+        session=session,
+        terms_repo=TermsAcceptanceRepository(session),
+    )
+
+
 def get_clinic_service(
     session: DbSession, professional_id: CurrentProfessional
 ) -> ClinicService:
@@ -565,6 +594,7 @@ AITextSvc = Annotated[AITextService, Depends(get_ai_text_service)]
 BookingSvc = Annotated[BookingService, Depends(get_booking_service)]
 UserSvc = Annotated[UserService, Depends(get_user_service)]
 SystemSvc = Annotated[SystemService, Depends(get_system_service)]
+SignupSvc = Annotated[SignupService, Depends(get_signup_service)]
 ClinicSvc = Annotated[ClinicService, Depends(get_clinic_service)]
 SystemClinicSvc = Annotated[ClinicService, Depends(get_system_clinic_service)]
 SystemUserSvc = Annotated[UserService, Depends(get_system_user_service)]

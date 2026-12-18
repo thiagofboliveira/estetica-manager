@@ -34,6 +34,7 @@ from app.api.v1 import (
     sales,
     schedule,
     sessions,
+    signup,
     super_admin,
     super_admin_plans,
     supplies,
@@ -260,6 +261,7 @@ app.include_router(
     export.router, prefix="/api/v1", dependencies=_PAID
 )
 app.include_router(system.router, prefix="/api/v1")
+app.include_router(signup.router, prefix="/api/v1")
 app.include_router(push.router, prefix="/api/v1")
 app.include_router(schedule.router, prefix="/api/v1", dependencies=_PAID)
 app.include_router(cash.router, prefix="/api/v1", dependencies=_PAID)
