@@ -103,4 +103,15 @@ describe("AssistantChat", () => {
     await user.click(screen.getByRole("button", { name: "Ver horários e agendar" }));
     expect(onBook).toHaveBeenCalledWith("p1");
   });
+
+  it("depois de ir para os horários, reabrir o chat mostra os assuntos de novo", async () => {
+    window.history.pushState({}, "", "/agendar/dra-ana");
+    const user = userEvent.setup();
+    render(<AssistantChat slug="dra-ana" profile={profile} onBook={() => {}} />);
+    await user.click(screen.getByRole("button", { name: "Abrir o chat de dúvidas" }));
+    await user.click(screen.getByRole("button", { name: "Ver horários e agendar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Abrir o chat de dúvidas" }));
+    expect(screen.getByRole("button", { name: "Nenhuma dessas opções" })).toBeTruthy();
+  });
 });

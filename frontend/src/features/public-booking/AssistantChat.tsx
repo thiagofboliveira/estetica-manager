@@ -3,7 +3,7 @@ import { IconChat, IconX } from "@/ui/icons";
 import { ApiError } from "@/lib/http/client";
 import { parseOrigin } from "@/features/assistant/messages";
 import { publicBookingApi, type PublicProfessionalInfo } from "./api";
-import { greeting, reply, whatsAppLink, type ChatAction, type ChatOption } from "./chatFlow";
+import { greeting, menuOptions, reply, whatsAppLink, type ChatAction, type ChatOption } from "./chatFlow";
 import styles from "./AssistantChat.module.css";
 
 /** `automatic`: texto gerado pela IA, exibido com o rótulo "Resposta automática". */
@@ -80,6 +80,8 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
     if (action.type === "book") {
       track("assistant_booking_clicked", action.procedureId ? { procedure_id: action.procedureId } : {});
       onBook(action.procedureId);
+      // Se ela reabrir o chat, encontra os assuntos de novo (e não só o campo de texto).
+      setOptions(menuOptions(profile));
       setOpen(false);
       return;
     }

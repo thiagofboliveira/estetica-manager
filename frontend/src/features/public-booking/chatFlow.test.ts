@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PublicProfessionalInfo } from "./api";
 import { formatBRL } from "@/lib/money/format";
 import { money } from "@/lib/money/money";
-import { greeting, menuOptions, reply, whatsAppLink } from "./chatFlow";
+import { greeting, menuOptions, reply, shortName, whatsAppLink } from "./chatFlow";
 
 const info: PublicProfessionalInfo = {
   name: "Dra. Ana",
@@ -114,5 +114,22 @@ describe("chat guiado", () => {
     const url = whatsAppLink("5531987654321", "Clínica Bela", "Faz em gestante?");
     expect(url.startsWith("https://wa.me/5531987654321?text=")).toBe(true);
     expect(decodeURIComponent(url.split("text=")[1])).toContain("tenho uma dúvida: Faz em gestante?");
+  });
+
+  it("encurta nome de procedimento com a descrição colada no nome", () => {
+    expect(
+      shortName("Drenagem Facial: Técnica de massagem suave, delicada e precisa que estimula o sistema linfático do rosto"),
+    ).toBe("Drenagem Facial");
+    expect(shortName("Tratamento de Acne — Sessão")).toBe("Tratamento de Acne — Sessão");
+    expect(
+      shortName(
+        "A limpeza de pele é indicada para todos os tipos de pele — oleosa, mista, seca, normal e até sensível — desde que o protocolo seja adaptado",
+      ),
+    ).toBe("A limpeza de pele é indicada para todos os tipos de pele");
+    // Sem separador: corta numa palavra inteira, com reticências.
+    const cut = shortName("MELASMA é uma condição crônica e benigna da pele que causa manchas escuras no rosto e precisa de cuidado contínuo");
+    expect(cut.length).toBeLessThanOrEqual(60);
+    expect(cut.endsWith("…")).toBe(true);
+    expect(cut.startsWith("MELASMA é uma condição")).toBe(true);
   });
 });
