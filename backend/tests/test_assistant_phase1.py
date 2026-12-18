@@ -262,6 +262,20 @@ def test_duvida_escrita_tem_limite_por_ip(client, slug) -> None:
     assert codes[10] == 429
 
 
+def test_duvida_tem_teto_por_profissional_mesmo_trocando_de_ip(
+    client, slug, monkeypatch
+) -> None:
+    """X-Forwarded-For pode ser forjado: trocar de "IP" não enche a caixa dela."""
+    from app.api.v1 import public_agenda
+
+    # Simula um IP novo a cada chamada: o limite por IP nunca dispara.
+    monkeypatch.setattr(public_agenda._question_rate_limiter, "_max_calls", 10_000)
+    url = f"/api/v1/public/agenda/{slug}/assistant/questions"
+    codes = [client.post(url, json={"text": f"Dúvida {i}"}).status_code for i in range(31)]
+    assert codes[:30] == [201] * 30
+    assert codes[30] == 429
+
+
 def test_duvida_em_link_inexistente_404(client) -> None:
     r = client.post(
         "/api/v1/public/agenda/nao-existe-xyz/assistant/questions", json={"text": "Oi, tudo bem?"}

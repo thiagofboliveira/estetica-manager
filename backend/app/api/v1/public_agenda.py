@@ -79,6 +79,25 @@ _query_rate_limiter = InMemoryRateLimiter(max_calls=120, window=timedelta(hours=
 # Chat da página pública (AST-S1): dúvida escrita é rara e gera push; evento é barato.
 _question_rate_limiter = InMemoryRateLimiter(max_calls=10, window=timedelta(hours=1))
 _assistant_event_rate_limiter = InMemoryRateLimiter(max_calls=120, window=timedelta(hours=1))
+# Teto por profissional, além do por IP: o IP vem do X-Forwarded-For e pode ser
+# forjado, então só o limite por IP não impede encher a caixa de dúvidas (e o
+# celular dela de push) trocando o cabeçalho a cada chamada.
+_question_per_professional_limiter = InMemoryRateLimiter(
+    max_calls=30, window=timedelta(hours=1)
+)
+_assistant_event_per_professional_limiter = InMemoryRateLimiter(
+    max_calls=3000, window=timedelta(hours=1)
+)
+
+
+def _limit_professional(limiter: InMemoryRateLimiter, prof_id: UUID, detail: str) -> None:
+    retry_after = limiter.check(prof_id)
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=detail,
+            headers={"Retry-After": str(max(1, int(retry_after.total_seconds())))},
+        )
 
 
 def check_public_booking_limit(request: Request) -> None:
@@ -682,6 +701,11 @@ def create_assistant_question(
     mascarado (telefone, CPF, e-mail) antes de gravar (AST-S2).
     """
     prof_id, *_ = _resolve_slug(slug)
+    _limit_professional(
+        _question_per_professional_limiter,
+        prof_id,
+        "Muitas dúvidas chegando agora. Fale com a profissional pelo WhatsApp.",
+    )
     text = mask_personal_data(body.text)
 
     with tenant_session(prof_id) as session:
@@ -712,6 +736,9 @@ def track_assistant_event(
 ) -> None:
     """Telemetria do chat (AST-M1): só nomes e detalhes de uma lista fixa."""
     prof_id, *_ = _resolve_slug(slug)
+    _limit_professional(
+        _assistant_event_per_professional_limiter, prof_id, "Muitas solicitações. Aguarde um instante."
+    )
     payload: dict[str, str] = {}
     if body.origin:
         payload["origin"] = body.origin
