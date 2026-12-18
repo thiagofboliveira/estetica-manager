@@ -43,7 +43,8 @@ const NAME_MAX = 60;
  * corta em ~60 caracteres numa palavra inteira.
  */
 export function shortName(name: string): string {
-  const clean = name.replace(/\s+/g, " ").trim();
+  // Tira caracteres invisíveis de copia e cola (espaço de largura zero etc.).
+  const clean = name.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").replace(/\s+/g, " ").trim();
   if (clean.length <= NAME_MAX) return clean;
   const title = clean.split(/\s*:\s|\s+—\s+/)[0].trim();
   if (title.length >= 3 && title.length <= NAME_MAX) return title;

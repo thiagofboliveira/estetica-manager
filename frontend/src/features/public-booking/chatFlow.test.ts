@@ -132,4 +132,9 @@ describe("chat guiado", () => {
     expect(cut.endsWith("…")).toBe(true);
     expect(cut.startsWith("MELASMA é uma condição")).toBe(true);
   });
+
+  it("tira caracteres invisíveis do nome", () => {
+    expect(shortName("\u200bMELASMA")).toBe("MELASMA");
+    expect(shortName("Endermologia \u200b")).toBe("Endermologia");
+  });
 });

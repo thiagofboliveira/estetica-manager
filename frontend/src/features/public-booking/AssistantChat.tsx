@@ -39,9 +39,11 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
   const track = (name: string, extra: { detail?: string; procedure_id?: string } = {}) =>
     publicBookingApi.trackChatEvent(slug, { name, origin, ...extra });
 
+  // Rola até o fim ao chegar resposta, ao mudar os botões e ao reabrir o chat:
+  // os botões ficam no fim da conversa e não podem sumir fora da tela.
   useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: "end" });
-  }, [bubbles]);
+    if (open) endRef.current?.scrollIntoView?.({ block: "end" });
+  }, [bubbles, options, open]);
 
   useEffect(() => {
     if (!open) return;
