@@ -41,12 +41,17 @@ class _FakeSupabaseAdmin:
         self.ids: dict[str, UUID] = {}
         self.invited: list[str] = []
         self.deleted: list[UUID] = []
+        self.recovery_sent: list[str] = []
         self._lock = threading.Lock()
 
-    def invite_user_by_email(self, email: str, redirect_to: str | None = None) -> UUID:
+    def invite_or_find_user(self, email: str, redirect_to: str | None = None) -> tuple[UUID, bool]:
         with self._lock:
             self.invited.append(email)
-            return self.ids.setdefault(email, uuid4())
+            existed = email in self.ids
+            return self.ids.setdefault(email, uuid4()), existed
+
+    def send_password_recovery(self, email: str, redirect_to: str | None = None) -> None:
+        self.recovery_sent.append(email)
 
     def delete_user(self, user_id: UUID) -> None:
         self.deleted.append(user_id)
@@ -229,3 +234,41 @@ def test_rate_limit_por_ip(fake_admin, monkeypatch):
     client = TestClient(app)
     codes = [client.post("/api/v1/public/signup", json=_payload(_email())).status_code for _ in range(3)]
     assert codes == [202, 202, 429]
+
+
+def test_email_que_ja_existe_no_supabase_recebe_email_de_senha(fake_admin, owner_engine):
+    """Conta órfã no Supabase (sem usuário aqui): o convite não sai (HTTP
+    422), então o cadastro manda o e-mail de criar senha no lugar."""
+    email = _email()
+    orphan_id = uuid4()
+    fake_admin.ids[email] = orphan_id
+
+    resp = TestClient(app).post("/api/v1/public/signup", json=_payload(email))
+
+    assert resp.status_code == 202
+    assert fake_admin.recovery_sent == [email]
+    with owner_engine.connect() as conn:
+        role = conn.execute(
+            text("SELECT role FROM users WHERE id = :id"), {"id": orphan_id}
+        ).scalar_one()
+    assert role == "admin"
+
+
+def test_conta_nova_nao_manda_email_de_senha(fake_admin):
+    email = _email()
+    assert TestClient(app).post("/api/v1/public/signup", json=_payload(email)).status_code == 202
+    assert fake_admin.recovery_sent == []
+
+
+def test_falha_nao_apaga_conta_que_ja_existia_no_supabase(fake_admin, monkeypatch):
+    def _boom(self, **kwargs):
+        raise RuntimeError("falha simulada")
+
+    monkeypatch.setattr(TermsAcceptanceRepository, "record_acceptance", _boom)
+    email = _email()
+    fake_admin.ids[email] = uuid4()
+    resp = TestClient(app, raise_server_exceptions=False).post(
+        "/api/v1/public/signup", json=_payload(email)
+    )
+    assert resp.status_code == 500
+    assert fake_admin.deleted == []

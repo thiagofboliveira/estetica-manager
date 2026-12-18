@@ -81,7 +81,7 @@ class SignupService:
         # O lock por e-mail (liberado no fim da transação) faz o segundo
         # esperar o primeiro gravar; aí ele acha o e-mail e não cria nada.
         # Sem isso, o convite do segundo devolveria o MESMO id do Supabase
-        # (invite_user_by_email recupera o id em HTTP 422), a gravação
+        # (invite_or_find_user recupera o id em HTTP 422), a gravação
         # falharia por chave duplicada e o desfazer apagaria a conta recém
         # criada pelo primeiro pedido.
         self._lock_email(normalized_email)
@@ -90,7 +90,7 @@ class SignupService:
 
         admin = self._supabase_admin or SupabaseAdminClient()
         try:
-            user_id = admin.invite_user_by_email(
+            user_id, existed_in_auth = admin.invite_or_find_user(
                 normalized_email, redirect_to=settings.FRONTEND_URL
             )
         except SupabaseAdminError as exc:
@@ -153,9 +153,23 @@ class SignupService:
             self._session.flush()
         except Exception:
             # Mesmo cuidado do setup_root: sem as linhas locais, o login
-            # dessa pessoa nunca resolveria um professional_id.
-            admin.delete_user(user_id)
+            # dessa pessoa nunca resolveria um professional_id. Só apaga a
+            # conta que este pedido criou; uma que já existia não é nossa.
+            if not existed_in_auth:
+                admin.delete_user(user_id)
             raise
+
+        if existed_in_auth:
+            # O e-mail já tinha conta no Supabase (sem usuário aqui): o
+            # convite não sai nesse caso, então mandamos o e-mail de criar
+            # senha. Sem isso a tela dizia "enviamos um link" e nada chegava.
+            try:
+                admin.send_password_recovery(
+                    normalized_email, redirect_to=settings.FRONTEND_URL
+                )
+            except SupabaseAdminError as exc:
+                # A conta já está criada; "Esqueceu a senha?" no login resolve.
+                logger.error("signup: e-mail de senha não enviado: %s", exc)
 
         return SignupResult(email=normalized_email, created=True, user_id=user_id)
 
