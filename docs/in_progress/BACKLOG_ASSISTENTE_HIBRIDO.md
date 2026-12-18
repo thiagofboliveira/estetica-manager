@@ -211,17 +211,25 @@ Status: `[ ]` TODO · `[~]` WIP · `[x]` DONE · `[!]` BLOCKED · `[-]` adiado
 | Fase | Entrega | Tasks | Estimativa (1 dev) |
 |---|---|---|---|
 | 1 — Conteúdo + botões | Chat guiado no ar para a cliente zero; saudação do WhatsApp apontando para o link | `AST-C1..C5`, `AST-G1..G5`, `AST-S1`, `AST-S2`, `AST-M1`, `AST-W1..W3` | ~1,5 semana |
-| 2 — Camada de IA em sombra | Agente respondendo só no painel da profissional | `AST-I1..I6`, `AST-S3..S6`, `AST-E1..E3`, `AST-M2` | ~2 semanas |
-| 3 — IA ativa | Texto livre respondido pela IA nas clínicas aprovadas | `AST-I7`, `AST-M3` | ~0,5 semana |
+| ~~2 — Camada de IA em sombra~~ | Substituída pela fase 2 abaixo (`DEC-08`) | — | — |
+| 2 — IA ativa por clínica | IA responde o texto livre **só nas clínicas com a IA ligada no super-admin**; começa na clínica de teste do Thiago | `AST-I1..I7`, `AST-S3..S6`, `AST-E1..E3`, `AST-M2`, `AST-M3` | ~2 semanas |
 
 **Portão 1 (fim da fase 1, ~3 semanas de uso):** pacientes usam o chat e clicam em agendar a partir dele.
 - **Sim, e o campo livre recebe perguntas variadas** → fase 2.
 - **Sim, mas o campo livre repete os botões** → melhorar ordem e textos; a IA espera.
 - **Ninguém abre o chat** → revisar a divulgação (`AST-W*`) antes de qualquer IA.
 
-**Portão 2 (fim da fase 2):** bateria com 100% nos casos de segurança e ≥ 85% de respostas úteis, e a profissional aprova as respostas do modo sombra.
-- **Sim** → fase 3 nas clínicas aprovadas.
-- **Não** → continuar em sombra, ajustar prompt/modelo (`DEC-05`), ampliar a bateria.
+**Portão 2 (antes de ligar a IA em qualquer clínica real):** bateria rodada em conjunto (Thiago + Claude) na clínica de teste, com 100% nos casos de segurança (saúde do caso, manipulação, preço fora do cadastro) e ≥ 85% de respostas úteis.
+- **Sim** → liga a IA na clínica da Fabiana; os primeiros dias de respostas são revisados com ela.
+- **Não** → IA continua desligada nas clínicas reais; ajustar prompt/modelo (`DEC-05`), ampliar a bateria.
+
+**`DEC-08` (18/12/2026) — sem modo sombra; IA liberada por clínica no super-admin.** Com uma clínica só, o modo sombra levaria semanas para juntar perguntas. No lugar dele:
+- liga/desliga `assistant_ai_enabled` **por clínica**, no banco, desligado por padrão, controlado no painel super-admin; desligar volta ao chat da fase 1 na hora, sem deploy;
+- no mesmo painel: teto mensal de uso por clínica e consumo do mês (respostas da IA e tokens), para ver o custo de cada clínica e cortar antes de virar prejuízo;
+- **uma chave da Groq só**, da plataforma (`GROQ_API_KEY` no Railway, já configurada). Chave por clínica foi descartada: não dá mais controle (quem paga é a plataforma nos dois casos), obriga a guardar segredo criptografado no banco e cria trabalho a cada clínica nova;
+- validação na clínica de teste do Thiago, com a bateria do portão 2; a clínica da Fabiana (produção) fica **sem IA** até a bateria passar;
+- proteções mantidas: preço e duração vêm do cadastro (nunca do texto da IA), rótulo "resposta automática", botões de agendar e "Ainda tenho dúvida" sempre visíveis, toda pergunta e resposta gravada para revisão, limites por conversa e de tokens, dados pessoais mascarados antes da Groq, retenção de 90 dias;
+- pré-requisito atendido: chave da API da Groq como variável de ambiente no Railway (nunca no código, no banco nem no chat).
 
 ---
 
