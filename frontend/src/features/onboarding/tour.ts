@@ -13,8 +13,8 @@ export type TourStep = {
   text: string;
   /** Valores de data-tour, em ordem de preferência. */
   targets: string[];
-  /** Texto quando só o "Mais" (celular) está visível: o item fica dentro do menu. */
-  textInMenu?: string;
+  /** Texto conforme o destino achado (ex.: "mais" no celular, checklist já concluída). */
+  textByTarget?: Record<string, { title?: string; text: string }>;
 };
 
 export const TOUR_STEPS: TourStep[] = [
@@ -41,14 +41,23 @@ export const TOUR_STEPS: TourStep[] = [
     title: "Quem chamar de volta",
     text: "Em Relacionamento o Lumina mostra quais pacientes estão na hora de voltar, com a mensagem pronta para o WhatsApp.",
     targets: ["relacionamento", "mais"],
-    textInMenu:
-      "No menu Mais, em Relacionamento, o Lumina mostra quais pacientes estão na hora de voltar, com a mensagem pronta para o WhatsApp.",
+    textByTarget: {
+      mais: {
+        text: "No menu Mais, em Relacionamento, o Lumina mostra quais pacientes estão na hora de voltar, com a mensagem pronta para o WhatsApp.",
+      },
+    },
   },
   {
     id: "configuracao",
     title: "Agora, configure sua clínica",
     text: "Esta lista mostra o que falta: procedimentos, custos e sua página. Com ela completa, os números do Lumina ficam certos.",
-    targets: ["checklist"],
+    targets: ["checklist", "checklist-done"],
+    textByTarget: {
+      "checklist-done": {
+        title: "Sua clínica já está configurada",
+        text: "Você completou a configuração. Agora é registrar cada atendimento pelo Novo para o Lumina mostrar o seu lucro real.",
+      },
+    },
   },
 ];
 
