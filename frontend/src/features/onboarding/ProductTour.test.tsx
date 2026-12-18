@@ -88,4 +88,13 @@ describe("ProductTour", () => {
     act(() => requestTour());
     expect(await screen.findByText("1 de 5")).toBeTruthy();
   });
+
+  it("'Ver tutorial' funciona também na conta da plataforma", async () => {
+    auth.user = { ...professional, role: "superadmin" };
+    mount();
+    await wait();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    act(() => requestTour());
+    expect(await screen.findByText("1 de 5")).toBeTruthy();
+  });
 });
