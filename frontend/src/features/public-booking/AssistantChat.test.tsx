@@ -84,4 +84,23 @@ describe("AssistantChat", () => {
     expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Escreva sua dúvida" }));
     expect(screen.getByRole("button", { name: "Falar com a profissional no WhatsApp" })).toBeTruthy();
   });
+
+  it("com a IA ligada, mostra a resposta automática e leva ao agendamento do serviço citado", async () => {
+    window.history.pushState({}, "", "/agendar/dra-ana");
+    sendQuestion.mockResolvedValue({
+      ok: true,
+      answer: { text: "A limpeza custa R$ 250,00.", procedure_id: "p1", can_book: true },
+    });
+    const onBook = vi.fn();
+    const user = userEvent.setup();
+    render(<AssistantChat slug="dra-ana" profile={profile} onBook={onBook} />);
+    await user.click(screen.getByRole("button", { name: "Abrir o chat de dúvidas" }));
+    await user.type(screen.getByRole("textbox", { name: "Escreva sua dúvida" }), "quanto custa a limpeza?");
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+    expect(await screen.findByText("A limpeza custa R$ 250,00.")).toBeTruthy();
+    expect(screen.getByText("Resposta automática")).toBeTruthy();
+    expect(screen.queryByText(/Anotei e avisei/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Ver horários e agendar" }));
+    expect(onBook).toHaveBeenCalledWith("p1");
+  });
 });

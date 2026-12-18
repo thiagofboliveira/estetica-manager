@@ -174,3 +174,13 @@
   color: #fff;
   font-weight: 600;
 }
+
+.automatic {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted, #6b6b6b);
+}

@@ -60,6 +60,29 @@ class AssistantQuestionOut(OutputSchema):
     text: str
     origin: str | None = None
     created_at: datetime
+    # O que a IA fez com a dúvida (DEC-08); None = IA desligada na época.
+    status: str | None = None
+    answer: str | None = None
+
+
+class AssistantAiSettingsIn(InputSchema):
+    """Super-admin: liga/desliga e teto da IA do assistente por clínica."""
+
+    enabled: bool | None = None
+    monthly_cap: int | None = Field(default=None, ge=0, le=100_000)
+
+
+class AssistantAiSettingsOut(OutputSchema):
+    clinic_id: UUID
+    enabled: bool
+    monthly_cap: int
+    # Uso do mês corrente (fuso de Brasília), somando as profissionais da clínica.
+    month_answered: int
+    month_not_answered: int
+    month_sensitive: int
+    month_tokens_in: int
+    month_tokens_out: int
+    provider_configured: bool
 
 
 class PublicQuestionIn(InputSchema):
@@ -67,6 +90,21 @@ class PublicQuestionIn(InputSchema):
     origin: AssistantOrigin | None = None
 
     _strip = field_validator("text", mode="before")(_strip_required)
+
+
+class PublicAiAnswerOut(OutputSchema):
+    """Resposta da IA para a paciente (DEC-08). Texto puro; ações decididas pelo backend."""
+
+    text: str
+    procedure_id: UUID | None = None
+    can_book: bool = True
+
+
+class PublicQuestionOut(OutputSchema):
+    ok: bool = True
+    # None = a IA não respondeu (desligada, tema sensível, não sabia...): o chat
+    # mostra "anotei e avisei a profissional", como na fase 1.
+    answer: PublicAiAnswerOut | None = None
 
 
 class PublicEventIn(InputSchema):

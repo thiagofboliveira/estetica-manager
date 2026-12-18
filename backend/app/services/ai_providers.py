@@ -12,6 +12,7 @@ do free tier, timeout, erro). Se nenhum responder, o serviço usa o texto fixo.
 """
 
 import logging
+from dataclasses import dataclass
 from typing import Protocol
 
 import httpx
@@ -59,6 +60,17 @@ class AnthropicProvider:
         return "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
 
 
+@dataclass(frozen=True)
+class JsonChatResult:
+    text: str | None
+    tokens_in: int = 0
+    tokens_out: int = 0
+
+
+class JsonChatProvider(Protocol):
+    def chat_json(self, *, system: str, user: str, max_tokens: int) -> JsonChatResult: ...
+
+
 class OpenAICompatibleProvider:
     """Formato ``/chat/completions``: Groq, OpenAI e similares."""
 
@@ -91,6 +103,38 @@ class OpenAICompatibleProvider:
         if not choices:
             return None
         return (choices[0].get("message") or {}).get("content")
+
+    def chat_json(self, *, system: str, user: str, max_tokens: int) -> JsonChatResult:
+        """Resposta em JSON (assistente da página pública), com o uso de tokens."""
+        resp = httpx.post(
+            self._url,
+            headers={
+                "authorization": f"Bearer {self._api_key}",
+                "content-type": "application/json",
+            },
+            json={
+                "model": self._model,
+                "max_tokens": max_tokens,
+                # Baixa: a resposta precisa sair do conteúdo, não da criatividade.
+                "temperature": 0.2,
+                "response_format": {"type": "json_object"},
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+            },
+            timeout=self._timeout,
+        )
+        resp.raise_for_status()
+        body = resp.json()
+        usage = body.get("usage") or {}
+        choices = body.get("choices") or []
+        text = (choices[0].get("message") or {}).get("content") if choices else None
+        return JsonChatResult(
+            text=text,
+            tokens_in=int(usage.get("prompt_tokens") or 0),
+            tokens_out=int(usage.get("completion_tokens") or 0),
+        )
 
 
 class ChainProvider:
@@ -165,3 +209,21 @@ def build_provider(cfg: Settings) -> TextProvider | None:
     if not built:
         return None
     return built[0][1] if len(built) == 1 else ChainProvider(built)
+
+
+def build_assistant_provider(cfg: Settings) -> JsonChatProvider | None:
+    """Provedor do assistente da página pública: só formato OpenAI (JSON mode).
+
+    Groq primeiro (DEC-05). ``ASSISTANT_AI_MODEL`` troca o modelo sem mexer no
+    dos rascunhos. None = sem chave: o chat segue só com os botões."""
+    t = cfg.AI_TIMEOUT_SECONDS
+    if cfg.GROQ_API_KEY:
+        model = cfg.ASSISTANT_AI_MODEL or cfg.GROQ_MODEL
+        return OpenAICompatibleProvider(GROQ_BASE_URL, cfg.GROQ_API_KEY, model, t)
+    if cfg.OPENAI_API_KEY:
+        model = cfg.ASSISTANT_AI_MODEL or cfg.OPENAI_MODEL
+        return OpenAICompatibleProvider(OPENAI_BASE_URL, cfg.OPENAI_API_KEY, model, t)
+    if cfg.AI_API_KEY and cfg.AI_BASE_URL:
+        model = cfg.ASSISTANT_AI_MODEL or cfg.AI_MODEL
+        return OpenAICompatibleProvider(cfg.AI_BASE_URL, cfg.AI_API_KEY, model, t)
+    return None

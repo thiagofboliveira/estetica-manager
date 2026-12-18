@@ -53,3 +53,17 @@ class AssistantQuestion(TenantModel):
     text: Mapped[str] = mapped_column(String(500), nullable=False)
     # De onde a paciente veio: "whatsapp", "instagram"... (lista fixa no schema).
     origin: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    # Resposta da IA (DEC-08). status: answered | not_found | sensitive |
+    # rejected | error | cap_reached | off. Só "answered" chegou à paciente.
+    status: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    answer: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    answer_category: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    answer_procedure_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("procedures.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    # Por que a validação descartou a resposta (ex.: numero_inventado).
+    reject_reason: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    tokens_in: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    tokens_out: Mapped[int | None] = mapped_column(Integer, nullable=True)

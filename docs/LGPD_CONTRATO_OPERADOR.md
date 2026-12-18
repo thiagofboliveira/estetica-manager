@@ -44,3 +44,13 @@
 ---
 
 *Documento revisado para o lançamento e validação do cliente zero (Fase 4).*
+
+## Suboperadora de IA — assistente da página pública (DEC-08, 18/12/2026)
+
+- **Quem:** Groq, Inc., via API, chave da plataforma.
+- **Quando:** só nas clínicas em que o super-admin ligou a IA do assistente (desligada por padrão).
+- **O quê:** o texto livre que a paciente escreve no chat da página pública, **depois** de mascarar telefone, CPF e e-mail (`app/domain/assistant/privacy.py`), mais o conteúdo público da clínica (serviços, preços, preparo, cuidados, dúvidas frequentes, endereço, pagamento e política de cancelamento). Nenhum dado de cadastro, histórico, anamnese ou foto.
+- **Não vai:** dúvida com tema de saúde do caso, reação a procedimento ou reclamação (`app/domain/assistant/sensitive.py`): é encaminhada à profissional sem chamar a IA.
+- **Retenção:** pergunta e resposta ficam em `assistant_questions` por até 90 dias (apagadas a cada nova dúvida da mesma profissional) para revisão da Controladora.
+- **Transferência internacional:** a Groq pode processar fora do Brasil, inclusive nos EUA (LGPD art. 33). Informado na Política de Privacidade, seção 3.3. **Pendente:** confirmar a região de processamento e os termos de dados da Groq antes de ligar em clínica real.
+

@@ -148,6 +148,9 @@ class Settings(BaseSettings):
     AI_API_KEY: str | None = None
     AI_MODEL: str = ""
     AI_TIMEOUT_SECONDS: float = 8.0
+    # Assistente da página pública (DEC-08): modelo próprio, opcional. Vazio =
+    # o mesmo dos rascunhos (GROQ_MODEL). Liga/desliga é por clínica, no banco.
+    ASSISTANT_AI_MODEL: str | None = None
     # Teto de rascunhos por profissional por mês (protege a margem do plano).
     AI_MONTHLY_DRAFT_LIMIT: int = 100
 

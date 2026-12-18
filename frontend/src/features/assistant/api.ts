@@ -24,6 +24,9 @@ export type ReceivedQuestion = {
   text: string;
   origin: string | null;
   created_at: string;
+  /** O que a IA fez (DEC-08); null = IA desligada quando a dúvida chegou. */
+  status?: string | null;
+  answer?: string | null;
 };
 
 export const assistantApi = {
