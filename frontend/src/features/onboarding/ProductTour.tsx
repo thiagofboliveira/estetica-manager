@@ -18,8 +18,8 @@ type Phase = "idle" | "ask" | "touring";
 /**
  * Tour do primeiro acesso. Pergunta uma vez (por usuária, neste aparelho) se ela
  * quer o tour de 1 minuto; dá para rever pelo menu, em "Ver tutorial".
- * Não aparece para a conta da plataforma, durante "Entrar como" nem antes do
- * aceite dos termos (o modal dos termos vem primeiro).
+ * A pergunta automática não aparece para a conta da plataforma, durante "Entrar
+ * como" nem antes do aceite dos termos; "Ver tutorial" funciona para todas.
  */
 export function ProductTour() {
   const { user } = useAuth();
@@ -45,17 +45,18 @@ export function ProductTour() {
     return () => window.clearTimeout(t);
   }, [eligible, user, phase, pathname]);
 
-  // "Ver tutorial" no menu.
+  // "Ver tutorial" no menu: pedido explícito vale para qualquer conta logada
+  // (a regra de quem vê a pergunta automática não pode deixar o botão morto).
   useEffect(() => {
     const start = () => {
-      if (!eligible) return;
+      if (!user) return;
       navigate("/dashboard");
       setIndex(0);
       setPhase("touring");
     };
     window.addEventListener(START_TOUR_EVENT, start);
     return () => window.removeEventListener(START_TOUR_EVENT, start);
-  }, [eligible, navigate]);
+  }, [user, navigate]);
 
   const step = TOUR_STEPS[index];
 
