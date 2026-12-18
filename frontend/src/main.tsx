@@ -6,6 +6,7 @@ import { router } from '@/app/router'
 import { initSentry } from '@/lib/telemetry/sentry'
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/outfit';
 import './index.css'
 
 // G-08: Inicializa telemetria do Sentry se configurado no ambiente

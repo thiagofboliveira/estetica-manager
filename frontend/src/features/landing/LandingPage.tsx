@@ -1,14 +1,88 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styles from "./LandingPage.module.css";
+import { LuminaMark } from "./LuminaMark";
 import { TRIAL_DAYS } from "@/features/billing/trial";
-import { ThemeToggle } from "@/ui/ThemeToggle";
-import { IconSparkles } from "@/ui/icons";
+import {
+  IconCalendar,
+  IconCheck,
+  IconClock,
+  IconShield,
+  IconTrendingUp,
+  IconWhatsApp,
+} from "@/ui/icons";
 import { useAuth } from "@/lib/auth/AuthContext";
+
+type PlanId = "mensal" | "trimestral" | "anual";
+
+/** Preços de inauguração. Só exibição: strings prontas, nenhuma conta no cliente. */
+const PLANS: Record<PlanId, { label: string; price: string; billing: string; badge?: string }> = {
+  mensal: { label: "Mensal", price: "80", billing: "Cobrado R$ 80 por mês" },
+  trimestral: {
+    label: "Trimestral",
+    price: "65",
+    billing: "Cobrado R$ 195 a cada 3 meses",
+    badge: "Economize 18%",
+  },
+  anual: {
+    label: "Anual",
+    price: "50",
+    billing: "Cobrado R$ 600 por ano",
+    badge: "Economize R$ 360",
+  },
+};
+const PLAN_ORDER: PlanId[] = ["mensal", "trimestral", "anual"];
+
+const FEATURES_INCLUDED = [
+  "Retornos e aniversários do dia",
+  "Agenda com link de agendamento na bio",
+  "Controle de pacotes e sessões",
+  "Lucro de verdade e despesas fixas",
+  "Anamnese digital com assinatura",
+  "Fotos de antes e depois",
+  "Mensagens prontas para o WhatsApp",
+];
+
+const FAQ = [
+  {
+    q: "Posso usar só no celular?",
+    a: "Sim. O Lumina foi desenhado primeiro para o celular e funciona também no computador.",
+  },
+  {
+    q: "Preciso de cartão para testar?",
+    a: `Não. São ${TRIAL_DAYS} dias completos sem cartão. Só pedimos pagamento se você decidir continuar.`,
+  },
+  {
+    q: "Meus dados ficam seguros?",
+    a: "Sim. Cada clínica vê apenas os próprios dados, e o envio de mensagens respeita o consentimento de contato de cada paciente (LGPD).",
+  },
+  {
+    q: "Posso cancelar quando quiser?",
+    a: "Pode. Não há taxa de adesão nem fidelidade.",
+  },
+];
+
+/** Linhas do quadro de exemplo do hero. Nomes e procedimentos fictícios. */
+const PREVIEW_ROWS = [
+  { initials: "CS", name: "Camila S.", detail: "Toxina botulínica · venceu há 5 dias", tone: "sage" },
+  { initials: "JR", name: "Juliana R.", detail: "Pacote limpeza · 3 de 6 sessões", tone: "gold" },
+  { initials: "PM", name: "Patrícia M.", detail: "Aniversário amanhã", tone: "sage" },
+] as const;
+
+function Brand() {
+  return (
+    <Link to="/" className={styles.brand} aria-label="Lumina Manager, página inicial">
+      <LuminaMark className={styles.brandMark} />
+      <span className={styles.brandName}>Lumina</span>
+      <span className={styles.brandSuffix}>Manager</span>
+    </Link>
+  );
+}
 
 export function LandingPage() {
   const { user, isLoading } = useAuth();
   const navigate = useNavigate();
+  const [plan, setPlan] = useState<PlanId>("anual");
 
   useEffect(() => {
     if (!isLoading && user) {
@@ -30,355 +104,362 @@ export function LandingPage() {
     return null;
   }
 
+  const current = PLANS[plan];
+  const ctaLabel = `Testar ${TRIAL_DAYS} dias grátis`;
+
   return (
-    <div className={styles.landingContainer}>
-      {/* Header / Navbar */}
-      <header className={styles.navbar}>
-        <div className={styles.navBrand}>
-          <div className={styles.logoBadge}>
-            <IconSparkles width="18" height="18" />
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={`${styles.wrap} ${styles.headerInner}`}>
+          <Brand />
+          <nav className={styles.nav} aria-label="Seções da página">
+            <a href="#recursos">Recursos</a>
+            <a href="#como-funciona">Como funciona</a>
+            <a href="#planos">Planos</a>
+            <a href="#duvidas">Dúvidas</a>
+          </nav>
+          <div className={styles.headerActions}>
+            <Link to="/login" className={styles.linkEnter}>
+              Entrar
+            </Link>
+            <Link to="/cadastro" className={styles.btnHeader}>
+              <span className={styles.onlyMobile}>Testar grátis</span>
+              <span className={styles.onlyDesktop}>{ctaLabel}</span>
+            </Link>
           </div>
-          <span className={styles.brandTitle}>
-            Lumina <span className={styles.brandSubtitle}>Estética</span>
-          </span>
-        </div>
-
-        <nav className={styles.navLinks}>
-          <a href="#recursos">Recursos</a>
-          <a href="#como-funciona">Como Funciona</a>
-          <a href="#retencao">Régua de Retorno</a>
-          <a href="#precos">Preços</a>
-          <a href="#depoimentos">Resultados</a>
-        </nav>
-
-
-        <div className={styles.navActions}>
-          <ThemeToggle />
-          <Link to="/login" className={styles.btnSecondary}>
-            Entrar
-          </Link>
-          <Link to="/cadastro" className={styles.btnPrimary}>
-            Começar {TRIAL_DAYS} Dias Grátis →
-          </Link>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className={styles.heroSection}>
-        <div className={styles.heroBadge}>
-          <span className={styles.heroBadgeIcon}>🚀</span>
-          <span>A plataforma inteligente para clínicas de estética de alta performance</span>
-        </div>
+      <main>
+        {/* Hero */}
+        <section className={`${styles.wrap} ${styles.hero}`}>
+          <div className={styles.heroText}>
+            <p className={styles.eyebrow}>Para esteticistas e clínicas de estética</p>
+            <h1 className={styles.heroTitle}>Agenda cheia, sem esquecer nenhuma paciente.</h1>
+            <p className={styles.heroLead}>
+              O Lumina avisa quem está na hora de voltar, organiza seus pacotes e mostra quanto
+              sobra de verdade no fim do mês.
+            </p>
+            <div className={styles.heroCtas}>
+              <Link to="/cadastro" className={styles.btnPrimary}>
+                {ctaLabel}
+              </Link>
+              <a href="#como-funciona" className={styles.btnGhost}>
+                Ver como funciona
+              </a>
+            </div>
+            <p className={styles.heroNote}>
+              Sem cartão de crédito · cancele quando quiser
+            </p>
+          </div>
 
-        <h1 className={styles.heroTitle}>
-          Recupere pacientes esquecidos e blinde seu{" "}
-          <span className={styles.gradientText}>Lucro Real</span>
-        </h1>
-
-        <p className={styles.heroSubtitle}>
-          Chega de perder faturamento com retornos atrasados e planilhas confusas. 
-          O sistema com régua ativa no WhatsApp, controle rigoroso de sessões de pacotes 
-          e cálculo financeiro de alta precisão.
-        </p>
-
-        <div className={styles.heroCtaGroup}>
-          <Link to="/cadastro" className={styles.heroBtnMain}>
-            Começar {TRIAL_DAYS} Dias Grátis
-          </Link>
-          <Link to="/dashboard" className={styles.heroBtnDemo}>
-            Ver Demonstração ao Vivo ↗
-          </Link>
-        </div>
-
-        {/* Live Interactive Preview / Mockup */}
-        <div className={styles.previewCardWrapper}>
-          <div className={styles.previewCard}>
-            <div className={styles.previewHeader}>
-              <div className={styles.previewDots}>
-                <span className={styles.dotRed} />
-                <span className={styles.dotYellow} />
-                <span className={styles.dotGreen} />
+          <div className={styles.heroVisual}>
+            <figure className={styles.previewCard} aria-label="Exemplo da lista Quem chamar hoje">
+              <div className={styles.previewHead}>
+                <span className={styles.previewTitle}>Quem chamar hoje</span>
+                <span className={styles.previewTag}>Exemplo</span>
               </div>
-              <div className={styles.previewAddress}>
-                luminamanager.com/retornos
+              <ul className={styles.previewList}>
+                {PREVIEW_ROWS.map((row) => (
+                  <li key={row.initials} className={styles.previewRow}>
+                    <span
+                      className={`${styles.avatar} ${row.tone === "gold" ? styles.avatarGold : ""}`}
+                      aria-hidden="true"
+                    >
+                      {row.initials}
+                    </span>
+                    <span className={styles.previewInfo}>
+                      <span className={styles.previewName}>{row.name}</span>
+                      <span className={styles.previewDetail}>{row.detail}</span>
+                    </span>
+                    <span className={styles.previewAction} aria-hidden="true">
+                      <IconWhatsApp width="18" height="18" />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </figure>
+          </div>
+        </section>
+
+        {/* Faixa de credibilidade: só o que é verdade */}
+        <section className={styles.proof}>
+          <div className={`${styles.wrap} ${styles.proofInner}`}>
+            <p className={styles.proofQuote}>
+              “Criado junto com uma esteticista que usa o Lumina todos os dias no próprio espaço.”
+            </p>
+            <p className={styles.proofMeta}>Feito em Belo Horizonte · dados protegidos conforme a LGPD</p>
+          </div>
+        </section>
+
+        {/* Problema */}
+        <section className={`${styles.wrap} ${styles.section}`}>
+          <p className={styles.eyebrow}>O problema</p>
+          <h2 className={styles.h2}>A paciente não some. Ela só não foi lembrada.</h2>
+          <ol className={styles.problems}>
+            <li className={styles.problemCard}>
+              <span className={styles.problemNum} aria-hidden="true">01</span>
+              <div>
+                <h3 className={styles.h3}>Retornos esquecidos</h3>
+                <p className={styles.muted}>
+                  Ninguém tem tempo de folhear fichas para saber quem precisa retocar.
+                </p>
+              </div>
+            </li>
+            <li className={styles.problemCard}>
+              <span className={styles.problemNum} aria-hidden="true">02</span>
+              <div>
+                <h3 className={styles.h3}>Pacotes no caderno</h3>
+                <p className={styles.muted}>
+                  Quantas sessões ainda faltam? Ficam no papel ou na memória.
+                </p>
+              </div>
+            </li>
+            <li className={styles.problemCard}>
+              <span className={styles.problemNum} aria-hidden="true">03</span>
+              <div>
+                <h3 className={styles.h3}>Dinheiro que parece sobra</h3>
+                <p className={styles.muted}>
+                  Pacote pago adiantado entra no caixa, mas as sessões ainda vão acontecer.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        {/* Recursos */}
+        <section id="recursos" className={styles.band}>
+          <div className={`${styles.wrap} ${styles.section}`}>
+            <p className={styles.eyebrow}>O que o Lumina faz</p>
+            <h2 className={styles.h2}>Tudo o que a sua rotina pede, e nada a mais.</h2>
+            <div className={styles.features}>
+              <article className={styles.feature}>
+                <span className={styles.featureIcon} aria-hidden="true"><IconClock width="24" height="24" /></span>
+                <div>
+                  <h3 className={styles.h3}>Retornos na hora certa</h3>
+                  <p className={styles.muted}>
+                    Cada procedimento tem seu prazo de retorno. Todo dia aparece a lista de quem
+                    chamar, com a mensagem pronta para o WhatsApp.
+                  </p>
+                </div>
+              </article>
+              <article className={styles.feature}>
+                <span className={styles.featureIcon} aria-hidden="true"><IconCalendar width="24" height="24" /></span>
+                <div>
+                  <h3 className={styles.h3}>Agenda + link na bio</h3>
+                  <p className={styles.muted}>
+                    Suas pacientes marcam sozinhas pelo link do Instagram. Você só confirma.
+                  </p>
+                </div>
+              </article>
+              <article className={styles.feature}>
+                <span className={styles.featureIcon} aria-hidden="true"><IconTrendingUp width="24" height="24" /></span>
+                <div>
+                  <h3 className={styles.h3}>Lucro de verdade</h3>
+                  <p className={styles.muted}>
+                    Pacote vendido conta como lucro conforme cada sessão é feita. Você sabe o que
+                    já é seu e o que ainda é compromisso.{" "}
+                    <Link to="/como-calculamos">Veja como calculamos</Link>.
+                  </p>
+                </div>
+              </article>
+              <article className={styles.feature}>
+                <span className={styles.featureIcon} aria-hidden="true"><IconShield width="24" height="24" /></span>
+                <div>
+                  <h3 className={styles.h3}>Ficha, fotos e LGPD</h3>
+                  <p className={styles.muted}>
+                    Anamnese digital com assinatura, fotos de antes e depois e consentimento de
+                    contato de cada paciente.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* Como funciona */}
+        <section id="como-funciona" className={`${styles.wrap} ${styles.section}`}>
+          <p className={styles.eyebrow}>Como começa</p>
+          <h2 className={styles.h2}>Pronta para usar em uma tarde.</h2>
+          <ol className={styles.steps}>
+            <li className={styles.step}>
+              <span className={styles.stepNum} aria-hidden="true">1</span>
+              <div>
+                <h3 className={styles.h3}>Cadastre seus procedimentos</h3>
+                <p className={styles.muted}>Preço, duração e prazo de retorno.</p>
+              </div>
+            </li>
+            <li className={styles.step}>
+              <span className={styles.stepNum} aria-hidden="true">2</span>
+              <div>
+                <h3 className={styles.h3}>Coloque o link na bio</h3>
+                <p className={styles.muted}>As pacientes já começam a agendar.</p>
+              </div>
+            </li>
+            <li className={styles.step}>
+              <span className={`${styles.stepNum} ${styles.stepNumSolid}`} aria-hidden="true">3</span>
+              <div>
+                <h3 className={styles.h3}>Abra a lista do dia</h3>
+                <p className={styles.muted}>Chame quem está na hora de voltar.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        {/* Planos */}
+        <section id="planos" className={styles.band}>
+          <div className={`${styles.wrap} ${styles.section}`}>
+            <div className={styles.pricingHead}>
+              <p className={styles.eyebrow}>Preço de inauguração</p>
+              <h2 className={styles.h2}>Um plano, com tudo incluso.</h2>
+              <p className={styles.lead}>
+                Escolha só como prefere pagar. Preço travado por 12 meses para as primeiras clínicas.
+              </p>
+            </div>
+
+            {/* Mobile: seletor + um cartão */}
+            <div className={styles.pricingMobile}>
+              <div className={styles.segmented} role="radiogroup" aria-label="Forma de pagamento">
+                {PLAN_ORDER.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={plan === id}
+                    className={plan === id ? styles.segmentOn : styles.segment}
+                    onClick={() => setPlan(id)}
+                  >
+                    {PLANS[id].label}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.planCard}>
+                <div className={styles.planTop}>
+                  <span className={styles.planName}>Lumina Pro</span>
+                  {current.badge && <span className={styles.badgeGold}>{current.badge}</span>}
+                </div>
+                <PriceRow price={current.price} />
+                <p className={styles.planBilling}>{current.billing}</p>
+                <hr className={styles.divider} />
+                <FeatureList />
+                <Link to="/cadastro" className={`${styles.btnPrimary} ${styles.btnBlock}`}>
+                  Começar {TRIAL_DAYS} dias grátis
+                </Link>
+                <p className={styles.planFoot}>A primeira cobrança só acontece depois do teste.</p>
               </div>
             </div>
 
-            <div className={styles.previewBody}>
-              <div className={styles.previewStatsGrid}>
-                <div className={styles.previewStatCard}>
-                  <span className={styles.statLabel}>Potencial a Recuperar Hoje</span>
-                  <span className={styles.statValue}>R$ 14.850,00</span>
-                  <span className={styles.statTrend}>↑ +28% vs mês anterior</span>
-                </div>
-                <div className={styles.previewStatCard}>
-                  <span className={styles.statLabel}>Pacientes na Janela Ideal</span>
-                  <span className={styles.statValue}>18 pacientes</span>
-                  <span className={styles.statBadge}>⏰ Ação Imediata</span>
-                </div>
-                <div className={styles.previewStatCard}>
-                  <span className={styles.statLabel}>Lucro Real Executado</span>
-                  <span className={styles.statValue}>R$ 42.190,00</span>
-                  <span className={styles.statSub}>100% livre de flutuação</span>
-                </div>
+            {/* Desktop: três formas de pagar lado a lado */}
+            <div className={styles.pricingDesktop}>
+              <div className={styles.planGrid}>
+                {PLAN_ORDER.map((id) => {
+                  const p = PLANS[id];
+                  const featured = id === "anual";
+                  return (
+                    <div key={id} className={featured ? styles.planColFeatured : styles.planCol}>
+                      <div className={styles.planTop}>
+                        <span className={styles.planName}>{p.label}</span>
+                        {featured ? (
+                          <span className={styles.badgeLight}>Maior economia</span>
+                        ) : (
+                          p.badge && <span className={styles.badgeGold}>{p.badge}</span>
+                        )}
+                      </div>
+                      <PriceRow price={p.price} />
+                      <p className={styles.planBilling}>
+                        {p.billing}
+                        {featured && p.badge ? ` · ${p.badge}` : ""}
+                      </p>
+                      <Link
+                        to="/cadastro"
+                        className={featured ? styles.btnLight : styles.btnOutline}
+                      >
+                        Começar grátis
+                      </Link>
+                    </div>
+                  );
+                })}
               </div>
-
-              {/* Mini Item Demo */}
-              <div className={styles.previewDemoCard}>
-                <div className={styles.demoAvatar}>CS</div>
-                <div className={styles.demoInfo}>
-                  <strong>Dra. Camila Silveira</strong>
-                  <span>Toxina Botulínica (Venceu há 5 dias) • Tel: (11) 98765-4321</span>
-                </div>
-                <div className={styles.demoValue}>
-                  <span>Potencial</span>
-                  <strong>R$ 1.400,00</strong>
-                </div>
-                <div className={styles.demoAction}>
-                  <span className={styles.zapBadge}>💬 Chamar WhatsApp</span>
-                </div>
-              </div>
+              <ul className={styles.includedInline}>
+                {FEATURES_INCLUDED.map((f) => (
+                  <li key={f}>
+                    <IconCheck width="16" height="16" aria-hidden="true" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Feature Bento Grid */}
-      <section id="recursos" className={styles.featuresSection}>
-        <div className={styles.sectionHeader}>
-          <span className={styles.sectionCategory}>Funcionalidades Essenciais</span>
-          <h2 className={styles.sectionTitle}>
-            Desenvolvido sob medida para a rotina da estética
-          </h2>
-          <p className={styles.sectionDesc}>
-            Eliminamos a complexidade para focar no que realmente move o caixa da sua clínica.
-          </p>
-        </div>
-
-        <div className={styles.bentoGrid}>
-          {/* Card 1 */}
-          <div className={`${styles.bentoCard} ${styles.bentoHighlight}`}>
-            <div className={styles.cardIcon}>🎯</div>
-            <h3>Régua Ativa de Retorno ("Quem chamar hoje?")</h3>
-            <p>
-              O algoritmo rastreia o tempo de durabilidade de cada procedimento (Botox 4 a 6 meses, 
-              Bioestimuladores 1 ano) e avisa exatamente o dia de mandar mensagem personalizada 
-              pelo WhatsApp com 1 clique.
-            </p>
-            <div className={styles.cardFooterTag}>Aumento de até 40% em recompra</div>
+        {/* Dúvidas */}
+        <section id="duvidas" className={`${styles.wrap} ${styles.section} ${styles.faqSection}`}>
+          <div className={styles.faqIntro}>
+            <h2 className={styles.h2}>Perguntas frequentes</h2>
+            <p className={styles.muted}>Ainda com dúvida? Comece o teste e fale com a gente por lá.</p>
           </div>
-
-          {/* Card 2 */}
-          <div className={styles.bentoCard}>
-            <div className={styles.cardIcon}>💎</div>
-            <h3>Lucro Real vs. Lucro Provisório</h3>
-            <p>
-              Vendeu um pacote de 10 sessões? O sistema reconhece o lucro proporcionalmente à medida 
-              que as sessões são executadas, protegendo seu fluxo de caixa contra retiradas ilusórias.
-            </p>
-            <div className={styles.cardFooterTag}>Precisão Contábil Real</div>
+          <div className={styles.faqList}>
+            {FAQ.map((item, i) => (
+              <details key={item.q} className={styles.faqItem} open={i === 0}>
+                <summary className={styles.faqQ}>{item.q}</summary>
+                <p className={styles.faqA}>{item.a}</p>
+              </details>
+            ))}
           </div>
+        </section>
 
-          {/* Card 3 */}
-          <div className={styles.bentoCard}>
-            <div className={styles.cardIcon}>🗓️</div>
-            <h3>Agenda Fluída com Conversão em Venda</h3>
-            <p>
-              Agende contatos provisórios e, assim que a paciente sentar na maca, transforme a 
-              sessão em venda e baixa de estoque de insumos instantaneamente.
-            </p>
-            <div className={styles.cardFooterTag}>Sem retrabalho na recepção</div>
-          </div>
-
-          {/* Card 4 */}
-          <div className={styles.bentoCard}>
-            <div className={styles.cardIcon}>🔒</div>
-            <h3>Blindagem LGPD & Consentimento</h3>
-            <p>
-              Controle estrito de consentimento de contato por paciente. Se o paciente não optou por 
-              receber avisos no WhatsApp, o sistema protege sua clínica bloqueando envios indevidos.
-            </p>
-            <div className={styles.cardFooterTag}>Segurança Jurídica Total</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Social Proof / Numbers */}
-      <section id="depoimentos" className={styles.statsSection}>
-        <div className={styles.statsWrapper}>
-          <div className={styles.statBigItem}>
-            <h3>+R$ 4.8M</h3>
-            <p>Em faturamento reativado de retornos</p>
-          </div>
-          <div className={styles.statDivider} />
-          <div className={styles.statBigItem}>
-            <h3>98.5%</h3>
-            <p>De precisão em conciliação de sessões</p>
-          </div>
-          <div className={styles.statDivider} />
-          <div className={styles.statBigItem}>
-            <h3>1-Click</h3>
-            <p>Contato direto via WhatsApp oficial</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonial Quote */}
-      <section className={styles.testimonialSection}>
-        <div className={styles.testimonialCard}>
-          <p className={styles.quoteText}>
-            “Antes do Lumina, nossa secretária gastava horas folheando fichas para descobrir quem 
-            precisava retocar o Botox. Hoje, a tela 'Quem devo chamar hoje' é a primeira coisa que 
-            abrimos de manhã. Recuperamos mais de R$ 12.000 já na primeira quinzena.”
-          </p>
-          <div className={styles.authorInfo}>
-            <div className={styles.authorAvatar}>👩‍⚕️</div>
-            <div>
-              <strong>Dra. Mariana Vasconcelos</strong>
-              <span>Clínica Essence • São Paulo / SP</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section (Promoção de Inauguração) */}
-      <section id="precos" className={styles.pricingSection}>
-        <div className={styles.pricingHeader}>
-          <h2>Promoção de inauguração — preço garantido por 12 meses</h2>
-          <p>
-            Garanta o preço de inauguração por 12 meses sendo uma das primeiras clínicas.
-            Sem taxa de adesão, sem fidelidade e cancele quando quiser.
-          </p>
-          <div className={styles.pricingTrialPill}>
-            <span>✨</span>
-            <span>{TRIAL_DAYS} dias grátis, sem cobrança imediata</span>
-          </div>
-        </div>
-
-        <div className={styles.pricingGrid}>
-          {/* Card Mensal */}
-          <div className={styles.pricingCardItem}>
-            <div>
-              <h3 className={styles.cardTitle}>Plano Mensal</h3>
-              <p className={styles.cardDesc}>Flexibilidade total mês a mês, sem compromisso de longo prazo.</p>
-              <div className={styles.pricingPriceRow}>
-                <span className={styles.pricingCurrency}>R$</span>
-                <span className={styles.pricingAmount}>80</span>
-                <span className={styles.pricingPeriod}>/mês</span>
-              </div>
-              <div className={styles.pricingBillingSub}>Cobrado R$ 80 a cada mês</div>
-            </div>
-
-            <ul className={styles.pricingFeaturesMini}>
-              <li><span>✓</span><span>Lucro Real por atendimento</span></li>
-              <li><span>✓</span><span>Régua "Quem chamar hoje?"</span></li>
-              <li><span>✓</span><span>Agenda pública na bio</span></li>
-              <li><span>✓</span><span>Prontuário e fotos Antes/Depois</span></li>
-              <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
-            </ul>
-
-            <Link to="/cadastro" className={styles.pricingBtn}>
-              Começar {TRIAL_DAYS} Dias Grátis
+        {/* CTA final */}
+        <section className={styles.wrap}>
+          <div className={styles.finalCta}>
+            <LuminaMark className={styles.finalMark} ink="#F7F4EE" gold="#E2C48E" />
+            <h2 className={styles.finalTitle}>Comece hoje. A primeira lista sai amanhã cedo.</h2>
+            <Link to="/cadastro" className={styles.btnLight}>
+              {ctaLabel}
             </Link>
           </div>
+        </section>
+      </main>
 
-          {/* Card Trimestral (Destaque) */}
-          <div className={styles.pricingCardItem}>
-            <div>
-              <h3 className={styles.cardTitle}>Plano Trimestral</h3>
-              <p className={styles.cardDesc}>Mais tranquilidade e economia para o planejamento da sua clínica.</p>
-              <div className={styles.pricingPriceRow}>
-                <span className={styles.pricingCurrency}>R$</span>
-                <span className={styles.pricingAmount}>65</span>
-                <span className={styles.pricingPeriod}>/mês</span>
-              </div>
-              <div className={styles.pricingBillingSub}>Cobrado R$ 195 a cada 3 meses</div>
-              <div className={styles.savingsTag}>Economize 18%</div>
-            </div>
-
-            <ul className={styles.pricingFeaturesMini}>
-              <li><span>✓</span><span>Todos os recursos do Lumina Pro</span></li>
-              <li><span>✓</span><span>Preço de inauguração por 12 meses</span></li>
-              <li><span>✓</span><span>Mensagens prontas para o WhatsApp</span></li>
-              <li><span>✓</span><span>Confirmação de presença pelo WhatsApp</span></li>
-              <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
-            </ul>
-
-            <Link to="/cadastro" className={`${styles.pricingBtn} ${styles.featuredBtn}`}>
-              Garantir Vaga Trimestral
-            </Link>
-          </div>
-
-          {/* Card Anual */}
-          <div className={`${styles.pricingCardItem} ${styles.annualCard}`}>
-            <div className={`${styles.cardTopBadge} ${styles.annualBadge}`}>Maior economia: 37% OFF</div>
-            <div>
-              <h3 className={styles.cardTitle}>Plano Anual</h3>
-              <p className={styles.cardDesc}>O melhor custo-benefício para quem já decidiu usar o Lumina.</p>
-              <div className={styles.pricingPriceRow}>
-                <span className={styles.pricingCurrency}>R$</span>
-                <span className={styles.pricingAmount}>50</span>
-                <span className={styles.pricingPeriod}>/mês</span>
-              </div>
-              <div className={styles.pricingBillingSub}>Cobrado R$ 600 anualmente</div>
-              <div className={styles.savingsTag}>Economize R$ 360 no ano</div>
-            </div>
-
-            <ul className={styles.pricingFeaturesMini}>
-              <li><span>✓</span><span>Todos os recursos liberados</span></li>
-              <li><span>✓</span><span>Maior desconto, pago uma vez por ano</span></li>
-              <li><span>✓</span><span>Custos fixos e ponto de equilíbrio</span></li>
-              <li><span>✓</span><span>Anamnese digital com assinatura</span></li>
-              <li><span>✓</span><span>{TRIAL_DAYS} dias grátis de degustação</span></li>
-            </ul>
-
-            <Link to="/cadastro" className={styles.pricingBtn}>
-              Garantir Vaga Anual
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Final Call to Action */}
-      <section className={styles.ctaSection}>
-        <div className={styles.ctaContent}>
-          <h2>Pronto para transformar a retenção da sua clínica?</h2>
-          <p>
-            Acesse o sistema agora mesmo com {TRIAL_DAYS} dias de degustação gratuita
-            e garanta seu preço promocional de inauguração travado.
-          </p>
-          <div className={styles.ctaButtons}>
-            <Link to="/cadastro" className={styles.ctaBtnInverse}>
-              Começar {TRIAL_DAYS} Dias Grátis Agora →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
       <footer className={styles.footer}>
-        <div className={styles.footerTop}>
-          <div className={styles.navBrand}>
-            <div className={styles.logoBadge}>
-              <IconSparkles width="18" height="18" />
-            </div>
-            <span className={styles.brandTitle}>Lumina Estética</span>
+        <div className={`${styles.wrap} ${styles.footerInner}`}>
+          <div>
+            <Brand />
+            <p className={styles.footerTag}>Gestão para clínicas de estética</p>
           </div>
-          <p className={styles.footerTagline}>
-            Software de gestão e inteligência de retorno para clínicas estéticas.
-          </p>
-        </div>
-        <div className={styles.footerBottom}>
-          <span>© {new Date().getFullYear()} Lumina Estética Manager. Todos os direitos reservados.</span>
-          <div className={styles.footerLinks}>
+          <nav className={styles.footerLinks} aria-label="Rodapé">
             <Link to="/login">Entrar</Link>
-            <Link to="/dashboard">Painel</Link>
-            <Link to="/como-calculamos">Como calculamos seus números</Link>
-            <a href="#recursos">Termos</a>
-            <a href="#recursos">Privacidade</a>
-          </div>
+            <Link to="/como-calculamos">Como calculamos</Link>
+            <Link to="/termos">Termos de uso</Link>
+            <Link to="/privacidade">Privacidade (LGPD)</Link>
+          </nav>
         </div>
+        <p className={`${styles.wrap} ${styles.copyright}`}>
+          © {new Date().getFullYear()} Lumina Manager. Todos os direitos reservados.
+        </p>
       </footer>
     </div>
+  );
+}
+
+function PriceRow({ price }: { price: string }) {
+  return (
+    <p className={styles.priceRow}>
+      <span className={styles.priceCur}>R$</span>
+      <span className={styles.priceVal}>{price}</span>
+      <span className={styles.pricePer}>/mês</span>
+    </p>
+  );
+}
+
+function FeatureList() {
+  return (
+    <ul className={styles.featureList}>
+      {FEATURES_INCLUDED.map((f) => (
+        <li key={f}>
+          <IconCheck width="20" height="20" aria-hidden="true" />
+          <span>{f}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
