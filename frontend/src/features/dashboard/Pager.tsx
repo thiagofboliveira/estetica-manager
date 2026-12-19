@@ -7,13 +7,44 @@ export function Pager({
   pageCount,
   onChange,
   label,
+  compact = false,
 }: {
   page: number;
   pageCount: number;
   onChange: (page: number) => void;
   label: string;
+  /** "‹ 1/2 ›" no cabeçalho do cartão (computador). Sem isso: rodapé com
+   *  "‹ Anterior · Página X de Y · Próxima ›" (celular, alvos de 48px). */
+  compact?: boolean;
 }) {
   if (pageCount <= 1) return null;
+  if (compact) {
+    return (
+      <nav className={styles.pagerCompact} aria-label={label}>
+        <button
+          type="button"
+          className={styles.pagerArrow}
+          aria-label="Página anterior"
+          disabled={page === 0}
+          onClick={() => onChange(page - 1)}
+        >
+          ‹
+        </button>
+        <span aria-live="polite">
+          {page + 1}/{pageCount}
+        </span>
+        <button
+          type="button"
+          className={styles.pagerArrow}
+          aria-label="Próxima página"
+          disabled={page === pageCount - 1}
+          onClick={() => onChange(page + 1)}
+        >
+          ›
+        </button>
+      </nav>
+    );
+  }
   return (
     <nav className={styles.pager} aria-label={label}>
       <button
