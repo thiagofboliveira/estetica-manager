@@ -38,6 +38,8 @@ class SubscriptionState:
     code: str
     has_access: bool
     is_trial_active: bool
+    # Só em PAST_DUE: até quando o acesso segue valendo (fim da tolerância).
+    grace_ends_at: datetime | None = None
 
 
 def resolve_subscription_state(
@@ -69,7 +71,10 @@ def resolve_subscription_state(
 
     if status == "PAST_DUE":
         base = current_period_end or trial_ends_at
-        in_grace = base is not None and now <= base + timedelta(days=PAST_DUE_GRACE_DAYS)
-        return SubscriptionState(PAST_DUE, has_access=in_grace, is_trial_active=False)
+        grace_ends_at = base + timedelta(days=PAST_DUE_GRACE_DAYS) if base is not None else None
+        in_grace = grace_ends_at is not None and now <= grace_ends_at
+        return SubscriptionState(
+            PAST_DUE, has_access=in_grace, is_trial_active=False, grace_ends_at=grace_ends_at
+        )
 
     return SubscriptionState(NONE, has_access=False, is_trial_active=False)

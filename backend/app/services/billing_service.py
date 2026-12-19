@@ -193,6 +193,7 @@ class BillingService:
             display_status=state.code,
             current_period_start=sub.current_period_start,
             current_period_end=sub.current_period_end,
+            access_until=state.grace_ends_at,
             invoice_url=sub.invoice_url,
         )
 

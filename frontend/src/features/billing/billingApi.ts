@@ -70,6 +70,8 @@ export type SubscriptionStatus = {
   display_status?: string;
   current_period_start?: string | null;
   current_period_end?: string | null;
+  /** Só em renovação não paga (PAST_DUE): até quando o acesso segue. */
+  access_until?: string | null;
   invoice_url?: string | null;
 };
 
