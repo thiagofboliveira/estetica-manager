@@ -24,6 +24,7 @@ import { firstChargeInfo, freeDaysPhrase } from "./firstCharge";
 import { CancelSubscriptionCard } from "./CancelSubscriptionCard";
 import { ZERO, money } from "@/lib/money/money";
 import { formatBRL, formatPercentRounded } from "@/lib/money/format";
+import { couponDurationNote } from "./couponDuration";
 import styles from "./PlansPage.module.css";
 
 const CYCLE_DETAILS: Record<
@@ -479,6 +480,9 @@ export function PlansPage() {
                 <span>Desconto Cupom ({appliedCoupon.code})</span>
                 <span>- {formatBRL(discountAmount)}</span>
               </div>
+            )}
+            {appliedCoupon && couponDurationNote(appliedCoupon) && (
+              <p className={styles.summaryNote}>{couponDurationNote(appliedCoupon)}</p>
             )}
 
             {chargeInfo?.trialRunning && (

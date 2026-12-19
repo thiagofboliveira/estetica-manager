@@ -100,3 +100,26 @@ def test_allowed_cycles_restriction():
             cycle=BillingCycle.MONTHLY,
             allowed_cycles=(BillingCycle.YEARLY,),
         )
+
+
+# --- Duração do desconto -------------------------------------------------------
+
+
+def test_consume_sem_prazo_nao_baixa_nada():
+    from app.domain.billing.coupons import consume_discounted_charge
+
+    assert consume_discounted_charge(None) == (None, False)
+
+
+def test_consume_baixa_uma_e_avisa_so_na_ultima():
+    from app.domain.billing.coupons import consume_discounted_charge
+
+    assert consume_discounted_charge(3) == (2, False)
+    assert consume_discounted_charge(2) == (1, False)
+    assert consume_discounted_charge(1) == (0, True)
+
+
+def test_consume_depois_de_zerar_nao_avisa_de_novo():
+    from app.domain.billing.coupons import consume_discounted_charge
+
+    assert consume_discounted_charge(0) == (0, False)

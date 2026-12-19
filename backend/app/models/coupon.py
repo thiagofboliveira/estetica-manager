@@ -27,3 +27,5 @@ class Coupon(Base, TimestampMixin):
     max_redemptions: Mapped[int | None] = mapped_column(Integer, nullable=True)
     times_redeemed: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     allowed_cycles: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    # Por quantas cobranças o desconto vale: None = para sempre; 1 = só a primeira.
+    duration_charges: Mapped[int | None] = mapped_column(Integer, nullable=True)

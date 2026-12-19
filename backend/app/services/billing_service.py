@@ -9,6 +9,7 @@ from app.core.asaas import AsaasClient
 from app.domain.billing.coupons import (
     CouponValidationError,
     apply_coupon,
+    consume_discounted_charge,
 )
 from app.domain.billing.pricing import (
     LUMINA_PRO_PLAN,
@@ -247,6 +248,7 @@ class BillingService:
                 discount_amount=str(evaluation.discount_amount),
                 final_amount=str(evaluation.final_amount),
                 savings_percentage=str(evaluation.savings_percentage),
+                duration_charges=coupon.duration_charges,
                 message="Cupom aplicado com sucesso!",
             )
         except CouponValidationError as err:
@@ -308,6 +310,7 @@ class BillingService:
         pricing = get_cycle_pricing(payload.cycle, CHECKOUT_PLAN_ID)
         final_amount = pricing.total_amount
         coupon_id = None
+        discounted_charges: int | None = None
 
         if payload.coupon_code:
             coupon = self._coupon_repo.get_by_code(payload.coupon_code)
@@ -319,10 +322,12 @@ class BillingService:
                         raise ValueError("Este cupom atingiu o limite de usos.")
                     final_amount = Decimal(val_res.final_amount)
                     coupon_id = coupon.id
+                    discounted_charges = coupon.duration_charges
 
         try:
             return self._checkout_with_asaas(
-                clinic, sub, user_email, user_name, payload, final_amount, coupon_id
+                clinic, sub, user_email, user_name, payload, final_amount, coupon_id,
+                discounted_charges,
             )
         except Exception:
             # Não queima o cupom se a cobrança não saiu.
@@ -339,6 +344,7 @@ class BillingService:
         payload: CheckoutIn,
         final_amount: Decimal,
         coupon_id: UUID | None,
+        discounted_charges: int | None = None,
     ) -> CheckoutOut:
         # Determina a data do primeiro vencimento:
         # Se ainda está em trial, preserva os dias grátis restantes!
@@ -389,6 +395,7 @@ class BillingService:
         sub.asaas_customer_id = asaas_customer_id
         sub.asaas_subscription_id = asaas_sub.get("id")
         sub.coupon_id = coupon_id
+        sub.discounted_charges_left = discounted_charges
         sub.payment_method = payload.billing_type
         sub.invoice_url = self._payment_link(asaas_sub)
         self._sub_repo.flush()
@@ -418,6 +425,33 @@ class BillingService:
             logger.exception(
                 "Não consegui cancelar a assinatura anterior %s no Asaas; cancelar à mão",
                 asaas_subscription_id,
+            )
+
+    def _end_discount_if_due(self, sub: Subscription) -> None:
+        """Cupom com duração: baixa uma cobrança paga e, na última, volta ao preço cheio."""
+        left, ended = consume_discounted_charge(sub.discounted_charges_left)
+        if left == sub.discounted_charges_left:
+            return
+        sub.discounted_charges_left = left
+        if not ended:
+            return
+        full_price = get_cycle_pricing(BillingCycle(_enum_str(sub.cycle)), CHECKOUT_PLAN_ID).total_amount
+        sub.amount = full_price
+        asaas_id = sub.asaas_subscription_id
+        if asaas_id and sub.status not in (SubscriptionStatus.CANCELED, SubscriptionStatus.CANCELED.value):
+            self._sub_repo.run_after_commit(lambda: self._restore_full_price(asaas_id, full_price))
+        logger.info("Desconto da assinatura %s acabou; volta a R$ %s", sub.id, full_price)
+
+    def _restore_full_price(self, asaas_subscription_id: str, full_price: Decimal) -> None:
+        try:
+            self._asaas.update_subscription_value(asaas_subscription_id, full_price)
+        except Exception:
+            # A cliente não é cobrada a mais (segue no valor com desconto), mas
+            # perdemos receita: precisa de ajuste manual no Asaas.
+            logger.exception(
+                "Não consegui voltar a assinatura %s ao preço cheio (R$ %s) no Asaas; ajustar à mão",
+                asaas_subscription_id,
+                full_price,
             )
 
     def _payment_link(self, asaas_sub: dict) -> str | None:
@@ -492,6 +526,7 @@ class BillingService:
                 return
             if payment_id:
                 sub.last_payment_id = str(payment_id)
+            self._end_discount_if_due(sub)
             # Pagou o preço do plano vendido no checkout: fica nesse plano, mesmo
             # tendo começado o teste no plano padrão (Essencial).
             if sub.plan_id != CHECKOUT_PLAN_ID:

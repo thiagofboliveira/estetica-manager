@@ -152,6 +152,25 @@ class AsaasClient:
                     status_code=resp.status_code,
                 )
 
+    def update_subscription_value(self, subscription_id: str, value: Decimal) -> None:
+        """Muda o valor das próximas cobranças (e das pendentes já geradas).
+
+        Usado quando acaba o desconto de um cupom com duração: sem isso o Asaas
+        seguiria cobrando o valor com desconto para sempre."""
+        if not self.is_configured:
+            return
+
+        with httpx.Client(base_url=self.base_url, headers=self._headers(), timeout=15.0) as client:
+            resp = client.put(
+                f"/subscriptions/{subscription_id}",
+                json={"value": float(value), "updatePendingPayments": True},
+            )
+            if not resp.is_success:
+                raise AsaasError(
+                    f"Erro ao atualizar o valor da assinatura no Asaas: {resp.text}",
+                    status_code=resp.status_code,
+                )
+
     def get_subscription_payments(self, subscription_id: str) -> list[dict]:
         """Obtém as cobranças de uma assinatura."""
         if not self.is_configured:

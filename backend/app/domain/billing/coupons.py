@@ -97,3 +97,16 @@ def apply_coupon(
         final_amount=final_amount,
         savings_percentage=savings_percentage,
     )
+
+
+def consume_discounted_charge(left: int | None) -> tuple[int | None, bool]:
+    """Baixa uma cobrança com desconto depois de um pagamento confirmado.
+
+    Devolve (restantes, desconto_acabou_agora). `None` = desconto sem prazo (ou
+    sem cupom): nada a baixar e nunca acaba. `desconto_acabou_agora` só é True
+    na transição para 0: é quando o valor da recorrência volta ao preço cheio.
+    """
+    if left is None or left <= 0:
+        return left, False
+    left -= 1
+    return left, left == 0
