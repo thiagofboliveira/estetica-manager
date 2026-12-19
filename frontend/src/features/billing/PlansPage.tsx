@@ -78,7 +78,6 @@ export function PlansPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutSuccess, setCheckoutSuccess] = useState<CheckoutResponse | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [copiedPix, setCopiedPix] = useState(false);
 
   const { data: plans, isLoading, isError } = useQuery({
     queryKey: ["billing-plans"],
@@ -211,26 +210,6 @@ export function PlansPage() {
               </>
             ) : null}
           </p>
-
-          {/* Se houver código Pix copia e cola */}
-          {checkoutSuccess.pix_qrcode_payload && (
-            <div className={styles.pixBox}>
-              <div className={styles.pixLabel}>Código Pix Copia e Cola:</div>
-              <div className={styles.pixCode}>{checkoutSuccess.pix_qrcode_payload}</div>
-              <button
-                type="button"
-                className={styles.copyPixBtn}
-                onClick={() => {
-                  navigator.clipboard.writeText(checkoutSuccess.pix_qrcode_payload || "");
-                  setCopiedPix(true);
-                  setTimeout(() => setCopiedPix(false), 2500);
-                }}
-              >
-                <IconCheck width="16" height="16" />
-                <span>{copiedPix ? "Código Pix Copiado!" : "Copiar Código Pix"}</span>
-              </button>
-            </div>
-          )}
 
           {checkoutSuccess.invoice_url && (
             <div style={{ marginTop: "1.5rem" }}>
@@ -525,11 +504,7 @@ export function PlansPage() {
             ) : (
               <>
                 <span>
-                  {(billingType === "PIX"
-                    ? "Gerar Pix"
-                    : billingType === "CREDIT_CARD"
-                    ? "Cadastrar cartão"
-                    : "Gerar boleto") +
+                  {"Continuar para o pagamento" +
                     (chargeInfo?.trialRunning ? " (sem cobrança hoje)" : "")}
                 </span>
                 <IconArrowRight width="18" height="18" />
