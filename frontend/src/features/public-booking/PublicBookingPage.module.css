@@ -2,7 +2,7 @@
   min-height: 100vh;
   background: var(--bg);
   padding: 32px 16px 64px;
-  font-family: var(--sans);
+  font-family: "Outfit Variable", var(--sans);
   color: var(--text-h);
   display: flex;
   justify-content: center;
@@ -253,6 +253,40 @@
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-h);
+}
+
+/* Celular: o resumo ocupava meia tela antes dos procedimentos. Compacto: título some,
+   procedimento e horário lado a lado, valor embaixo. */
+@media (max-width: 919px) {
+  .summaryCard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .summaryTitle {
+    display: none;
+  }
+
+  .summaryItem {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .summaryItem:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .summaryValue {
+    font-size: 0.9rem;
+  }
 }
 
 .summaryPrice {
@@ -522,9 +556,10 @@
 }
 
 .slotBtn {
+  min-height: 48px;
   padding: 12px 8px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  border: 1px solid var(--border-input);
   background: var(--bg-card);
   color: var(--text-h);
   font-weight: 700;
@@ -544,7 +579,7 @@
   background: var(--accent);
   border-color: var(--accent);
   color: #ffffff;
-  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+  box-shadow: 0 4px 10px rgba(46, 77, 63, 0.25);
 }
 
 .emptyNotice {
@@ -608,12 +643,13 @@
   background: var(--accent);
   color: #ffffff;
   border: none;
-  padding: 18px 24px;
-  border-radius: 14px;
-  font-size: 1.1rem;
-  font-weight: 700;
+  min-height: 54px;
+  padding: 16px 24px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(15, 118, 110, 0.35);
+  box-shadow: 0 4px 18px rgba(46, 77, 63, 0.35);
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
@@ -959,10 +995,11 @@
   background: var(--accent);
   color: #fff;
   border: none;
-  border-radius: 14px;
+  min-height: 54px;
+  border-radius: 999px;
   padding: 14px 24px;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.05rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
   text-align: center;
@@ -971,7 +1008,7 @@
 .nextBtn:hover:not(:disabled) {
   background: var(--accent-dark, #2e4d3f);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.35);
+  box-shadow: 0 4px 14px rgba(46, 77, 63, 0.35);
 }
 
 .nextBtn:disabled {
@@ -982,8 +1019,9 @@
 .backBtn {
   background: var(--bg-card);
   color: var(--text-muted);
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--border-input);
+  border-radius: 999px;
+  min-height: 54px;
   padding: 14px 20px;
   font-size: 0.95rem;
   font-weight: 600;

@@ -168,7 +168,9 @@ export function AssistantChat({ slug, profile, onBook }: Props) {
         {/* Espaço no fim da página para o botão flutuante não cobrir o último conteúdo. */}
         <div className={styles.spacer} aria-hidden="true" />
         <button type="button" className={styles.launcher} onClick={start} aria-label="Abrir o chat de dúvidas">
-          <IconChat width="22" height="22" />
+          <span className={styles.launcherIcon}>
+            <IconChat width="20" height="20" />
+          </span>
           <span>Dúvidas? Fale com a assistente</span>
         </button>
       </>
