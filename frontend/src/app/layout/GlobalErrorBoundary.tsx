@@ -2,6 +2,7 @@ import { Component, Suspense } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 
+import { isStaleBuildError, reloadOnceForNewVersion } from "@/lib/app/staleBuild";
 import { Logger } from "@/lib/telemetry/logger";
 
 interface Props {
@@ -27,6 +28,8 @@ export class GlobalErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    // Versão antiga aberta depois de um deploy: recarrega e some sozinho.
+    if (isStaleBuildError(error) && reloadOnceForNewVersion()) return;
     Logger.captureException(error, { extra: errorInfo });
   }
 
@@ -41,7 +44,9 @@ export class GlobalErrorBoundary extends Component<Props, State> {
         <div className="page" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '100vh', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <h2>Ops! Algo deu errado.</h2>
           <p className="page__subtitle">
-            {this.state.error?.message || "Ocorreu um erro inesperado ao renderizar esta página."}
+            {isStaleBuildError(this.state.error)
+              ? "Saiu uma versão nova do Lumina. Recarregue a página para continuar."
+              : "Ocorreu um erro inesperado ao abrir esta página."}
           </p>
           <button type="button" onClick={this.handleReset} className="button tap-target">
             Voltar ao Início
