@@ -286,6 +286,10 @@ class BillingService:
             and _enum_str(sub.payment_method) == _enum_str(payload.billing_type)
             and not payload.coupon_code
         ):
+            if not sub.invoice_url:
+                # Retry de quem ficou sem link: tenta buscar a cobrança de novo.
+                sub.invoice_url = self._payment_link({"id": sub.asaas_subscription_id})
+                self._sub_repo.flush()
             status_str = (
                 sub.status.value if hasattr(sub.status, "value") else str(sub.status)
             )
@@ -378,7 +382,7 @@ class BillingService:
         sub.asaas_subscription_id = asaas_sub.get("id")
         sub.coupon_id = coupon_id
         sub.payment_method = payload.billing_type
-        sub.invoice_url = asaas_sub.get("invoiceUrl")
+        sub.invoice_url = self._payment_link(asaas_sub)
         self._sub_repo.flush()
 
         status_str = sub.status.value if hasattr(sub.status, "value") else str(sub.status)
@@ -392,6 +396,27 @@ class BillingService:
             first_due_date=first_due_date.isoformat(),
             is_trial_included=is_trial_active,
         )
+
+    def _payment_link(self, asaas_sub: dict) -> str | None:
+        """Link da página de pagamento do Asaas (cartão, Pix ou boleto).
+
+        O Asaas não devolve `invoiceUrl` ao criar a assinatura: o link mora na
+        primeira cobrança. Sem ele a cliente vê "sucesso" e não tem onde pagar.
+        O cartão é digitado na página do Asaas — nunca passa por aqui."""
+        if asaas_sub.get("invoiceUrl"):
+            return str(asaas_sub["invoiceUrl"])
+        sub_id = asaas_sub.get("id")
+        if not sub_id:
+            return None
+        try:
+            payments = self._asaas.get_subscription_payments(sub_id)
+        except Exception:
+            logger.exception("Não consegui buscar a primeira cobrança no Asaas")
+            return None
+        for payment in payments:
+            if payment.get("invoiceUrl"):
+                return str(payment["invoiceUrl"])
+        return None
 
     def cancel(self, clinic_id: UUID) -> SubscriptionStatusOut:
         """Cancela a recorrência a pedido da cliente.

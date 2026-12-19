@@ -433,3 +433,35 @@ def test_checkout_cobra_o_pro_mas_nao_troca_o_plano_antes_de_pagar():
     assert kwargs["value"] == Decimal("80.00")
     assert kwargs["description"].startswith("Lumina Pro")
     assert sub.plan_id == "essencial"
+
+
+def test_checkout_busca_o_link_de_pagamento_na_primeira_cobranca():
+    """O Asaas não devolve invoiceUrl na assinatura; o link vem da cobrança."""
+    sub = _sub()
+    svc, _, asaas = _service(sub)
+    asaas.create_subscription.return_value = {"id": "sub_new"}
+    asaas.get_subscription_payments.return_value = [{"invoiceUrl": "https://pay/abc"}]
+    out = _checkout(svc)
+    assert out.invoice_url == "https://pay/abc"
+    assert sub.invoice_url == "https://pay/abc"
+    asaas.get_subscription_payments.assert_called_once_with("sub_new")
+
+
+def test_checkout_sem_cobranca_ainda_nao_quebra():
+    svc, _, asaas = _service(_sub())
+    asaas.create_subscription.return_value = {"id": "sub_new"}
+    asaas.get_subscription_payments.side_effect = RuntimeError("fora do ar")
+    assert _checkout(svc).invoice_url is None
+
+
+def test_retry_sem_link_tenta_buscar_a_cobranca_de_novo():
+    sub = _sub(
+        asaas_subscription_id="sub_old",
+        cycle=BillingCycle.MONTHLY,
+        payment_method="CREDIT_CARD",
+    )
+    svc, _, asaas = _service(sub)
+    asaas.get_subscription_payments.return_value = [{"invoiceUrl": "https://pay/xyz"}]
+    out = _checkout(svc, billing_type="CREDIT_CARD")
+    assert out.invoice_url == "https://pay/xyz"
+    asaas.create_subscription.assert_not_called()

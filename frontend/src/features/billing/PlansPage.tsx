@@ -190,9 +190,19 @@ export function PlansPage() {
           <div className={styles.successIcon}>
             <IconCheck width="32" height="32" />
           </div>
-          <h2 className={styles.successTitle}>Assinatura Registrada!</h2>
+          <h2 className={styles.successTitle}>
+            {checkoutSuccess.is_trial_included ? "Assinatura registrada!" : "Falta pagar para liberar o plano"}
+          </h2>
           <p className={styles.successDesc}>
-            Seu plano <strong>Lumina Pro ({CYCLE_DETAILS[selectedCycle]?.name})</strong> foi vinculado à sua conta com sucesso.
+            Seu plano <strong>Lumina Pro ({CYCLE_DETAILS[selectedCycle]?.name})</strong> foi registrado na sua conta.
+            {!checkoutSuccess.is_trial_included ? (
+              <>
+                <br />
+                {checkoutSuccess.invoice_url
+                  ? "O acesso só é liberado depois do pagamento. Use o botão abaixo para pagar com cartão, Pix ou boleto."
+                  : "O acesso só é liberado depois do pagamento. Não conseguimos gerar o link agora: volte e confirme a assinatura de novo em instantes."}
+              </>
+            ) : null}
             {checkoutSuccess.is_trial_included ? (
               <>
                 <br />
@@ -230,7 +240,7 @@ export function PlansPage() {
                 rel="noopener noreferrer"
                 className={styles.asaasLinkBtn}
               >
-                <span>Acessar Fatura Completa no Asaas</span>
+                <span>{checkoutSuccess.is_trial_included ? "Ver a fatura no Asaas" : "Pagar agora"}</span>
                 <IconArrowRight width="16" height="16" />
               </a>
             </div>
