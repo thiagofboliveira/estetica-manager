@@ -18,7 +18,7 @@
   flex-wrap: wrap;
   background: var(--bg-card);
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: 20px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
 }
@@ -27,7 +27,7 @@
   display: flex;
   background: var(--bg-subtle);
   padding: 3px;
-  border-radius: 8px;
+  border-radius: 999px;
   gap: 3px;
 }
 
@@ -36,7 +36,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
@@ -70,7 +70,7 @@
   color: var(--text) !important;
   border: 1px solid var(--border-input) !important;
   padding: 6px 10px !important;
-  border-radius: 6px !important;
+  border-radius: 999px !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   min-height: auto !important;
@@ -99,7 +99,7 @@
   gap: 16px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 20px;
   padding: 12px 18px;
   box-shadow: var(--shadow-sm);
   flex-wrap: wrap;
@@ -199,7 +199,7 @@
 .dayStripCard {
   background: var(--bg-card);
   border: 1.5px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 10px 12px;
   text-align: center;
   cursor: pointer;
@@ -494,7 +494,7 @@
   min-width: 260px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 16px;
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
@@ -584,8 +584,8 @@
   background: var(--bg-card) !important;
   color: var(--text-h) !important;
   border: 1px solid var(--border-input) !important;
-  padding: 4px 8px !important;
-  border-radius: 6px !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
   font-size: 11.5px !important;
   font-weight: 600 !important;
   min-height: auto !important;
@@ -602,7 +602,7 @@
   color: #ffffff !important;
   border: none !important;
   padding: 4px 10px !important;
-  border-radius: 6px !important;
+  border-radius: 999px !important;
   font-size: 11.5px !important;
   font-weight: 600 !important;
   min-height: auto !important;
@@ -621,7 +621,7 @@
   color: #3b5846 !important;
   border: 1px solid rgba(37, 211, 102, 0.3) !important;
   padding: 4px 8px !important;
-  border-radius: 6px !important;
+  border-radius: 999px !important;
   font-size: 11.5px !important;
   font-weight: 600 !important;
   text-decoration: none;
@@ -641,7 +641,7 @@
   color: #3b5846 !important;
   border: 1px solid rgba(46, 77, 63, 0.25) !important;
   padding: 4px 8px !important;
-  border-radius: 6px !important;
+  border-radius: 999px !important;
   font-size: 11.5px !important;
   font-weight: 600 !important;
   cursor: pointer;
