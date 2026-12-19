@@ -528,3 +528,26 @@ def test_run_after_commit_nao_roda_se_a_transacao_for_desfeita():
         session.execute(text("select 1"))
         session.rollback()
     assert chamadas == []
+
+
+def test_recontratar_com_periodo_pago_restante_cobra_so_no_fim_do_periodo():
+    sub = _sub(status=SubscriptionStatus.CANCELED, asaas_subscription_id="sub_old")
+    sub.trial_ends_at = datetime.now(UTC) - timedelta(days=60)
+    sub.current_period_end = datetime.now(UTC) + timedelta(days=20)
+    svc, _, asaas = _service(sub)
+    out = _checkout(svc)
+    due = asaas.create_subscription.call_args.kwargs["next_due_date"]
+    assert due == sub.current_period_end.date()
+    assert out.first_due_date == due.isoformat()
+    assert out.is_trial_included  # tela diz "até lá você não paga nada"
+
+
+def test_recontratar_sem_periodo_pago_vence_amanha():
+    sub = _sub(status=SubscriptionStatus.CANCELED)
+    sub.trial_ends_at = datetime.now(UTC) - timedelta(days=60)
+    sub.current_period_end = datetime.now(UTC) - timedelta(days=1)
+    svc, _, asaas = _service(sub)
+    out = _checkout(svc)
+    due = asaas.create_subscription.call_args.kwargs["next_due_date"]
+    assert due == (datetime.now(UTC) + timedelta(days=1)).date()
+    assert not out.is_trial_included

@@ -343,8 +343,13 @@ class BillingService:
         # Se ainda está em trial, preserva os dias grátis restantes!
         now = datetime.now(UTC)
         is_trial_active = now < sub.trial_ends_at
+        paid_until = sub.current_period_end
         if is_trial_active:
             first_due_date = sub.trial_ends_at.date()
+        elif paid_until is not None and paid_until > now:
+            # Quem cancelou e volta antes do fim do período já pago não paga duas
+            # vezes o mesmo mês: a nova recorrência começa quando o período acaba.
+            first_due_date = paid_until.date()
         else:
             # Vence amanhã se o trial já acabou
             first_due_date = (now + timedelta(days=1)).date()
@@ -398,7 +403,8 @@ class BillingService:
             invoice_url=sub.invoice_url,
             pix_qrcode_payload=sub.pix_qrcode_payload,
             first_due_date=first_due_date.isoformat(),
-            is_trial_included=is_trial_active,
+            # "Não paga hoje": teste grátis ou período já pago ainda em curso.
+            is_trial_included=first_due_date > now.date() + timedelta(days=1),
         )
 
     def _cancel_superseded(self, asaas_subscription_id: str) -> None:

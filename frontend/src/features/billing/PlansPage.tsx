@@ -67,9 +67,12 @@ export function PlansPage() {
     queryFn: getSubscriptionStatus,
     enabled: Boolean(user),
     retry: false,
-    refetchInterval: awaitingPayment ? 5000 : false,
+    refetchInterval: (query) =>
+      awaitingPayment && query.state.data?.status !== "ACTIVE" ? 5000 : false,
   });
-  const paymentConfirmed = awaitingPayment && Boolean(billing?.is_subscription_active);
+  // Só o status ACTIVE prova pagamento: em teste grátis `is_subscription_active`
+  // já é true antes de pagar e mostraria "confirmado" na hora.
+  const paymentConfirmed = awaitingPayment && billing?.status === "ACTIVE";
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inactive = searchParams.get("inativa") === "1";
@@ -138,7 +141,8 @@ export function PlansPage() {
         phone: phone.trim() || undefined,
       });
       setCheckoutSuccess(res);
-      setAwaitingPayment(true);
+      // Em teste grátis a cobrança só vence no fim do teste: não há o que esperar.
+      setAwaitingPayment(!res.is_trial_included);
     } catch (err: any) {
       if (err?.status === 401 || err?.status === 403 || err?.code === "UNAUTHENTICATED") {
         setCheckoutError(
@@ -214,7 +218,9 @@ export function PlansPage() {
               <>
                 <br />
                 {checkoutSuccess.invoice_url
-                  ? "O acesso só é liberado depois do pagamento. Use o botão abaixo para pagar com cartão, Pix ou boleto."
+                  ? billingType === "BOLETO"
+                    ? "O acesso é liberado quando o banco confirmar o boleto, o que pode levar até 3 dias úteis. Use o botão abaixo para pagar."
+                    : "O acesso é liberado assim que o pagamento for confirmado. Use o botão abaixo para pagar; esta tela atualiza sozinha."
                   : "O acesso só é liberado depois do pagamento. Não conseguimos gerar o link agora: volte e confirme a assinatura de novo em instantes."}
               </>
             ) : null}
