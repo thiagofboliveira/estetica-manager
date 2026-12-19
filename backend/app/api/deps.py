@@ -310,6 +310,7 @@ def get_patient_service(
         procedure_repo=ProcedureRepository(session, professional_id),
         return_opportunity_repo=ReturnOpportunityRepository(session, professional_id),
         professional_repo=ProfessionalRepository(session, professional_id),
+        evaluation_repo=EvaluationRepository(session, professional_id),
     )
 
 

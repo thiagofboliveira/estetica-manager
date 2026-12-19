@@ -5,7 +5,7 @@ por paciente e data. O enunciado das perguntas é copiado para o registro, entã
 editar a ficha depois não reescreve avaliações antigas.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from app.models.evaluation import Evaluation, EvaluationFieldType, EvaluationQuestion
@@ -37,7 +37,7 @@ class EvaluationQuestionNotFoundError(Exception):
 
 
 class InvalidAnswerError(Exception):
-    """Resposta que não bate com a pergunta (opção inexistente, obrigatória vazia…)."""
+    """Dado inválido: resposta que não bate com a pergunta, opções insuficientes, data futura."""
 
 
 S4 = "Avaliação física e diagnóstico da pele"
@@ -95,6 +95,7 @@ class EvaluationService:
         Semeia só quando não há nenhuma linha (nem inativa): quem desativou
         tudo de propósito não vê a ficha padrão voltar.
         """
+        self.question_repo.lock_seed()
         if self.question_repo.count_all() == 0:
             for idx, (section, title, field_type, options) in enumerate(
                 DEFAULT_QUESTIONS
@@ -196,12 +197,24 @@ class EvaluationService:
             raise InvalidAnswerError(f"Texto longo demais: {question.title}")
         return text
 
+    @staticmethod
+    def _check_not_future(moment: datetime | None) -> datetime:
+        now = datetime.now(UTC)
+        if moment is None:
+            return now
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=UTC)
+        # Folga de um dia: o fuso da profissional pode estar à frente do UTC.
+        if moment > now + timedelta(days=1):
+            raise InvalidAnswerError("A data da avaliação não pode ser no futuro")
+        return moment
+
     def create_evaluation(self, data: EvaluationCreate) -> Evaluation:
         if self.patient_repo.get(data.patient_id) is None:
             raise PatientNotFoundError
         evaluation = Evaluation(
             patient_id=data.patient_id,
-            evaluated_at=data.evaluated_at or datetime.now(UTC),
+            evaluated_at=self._check_not_future(data.evaluated_at),
             answers=self._build_answers(data.answers),
         )
         return self.evaluation_repo.add(evaluation)
@@ -213,7 +226,7 @@ class EvaluationService:
         if evaluation is None:
             raise EvaluationNotFoundError
         if data.evaluated_at is not None:
-            evaluation.evaluated_at = data.evaluated_at
+            evaluation.evaluated_at = self._check_not_future(data.evaluated_at)
         if data.answers is not None:
             rebuilt = self._build_answers(data.answers)
             # Respostas de perguntas que hoje estão desativadas continuam no

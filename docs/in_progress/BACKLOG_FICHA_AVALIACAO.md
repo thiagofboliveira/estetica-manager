@@ -12,6 +12,7 @@
 | `EV-D2` | `answers` guarda cópia do enunciado (`section`, `title`, `field_type`) junto do valor | Editar ou apagar uma pergunta depois não pode reescrever avaliações antigas (mesma lógica do I3) |
 | `EV-D3` | Editar avaliação antiga preserva respostas de perguntas hoje desativadas | Sem isso, abrir e salvar uma avaliação antiga apagaria dado clínico em silêncio |
 | `EV-D4` | Ficha padrão semeada só quando a profissional não tem **nenhuma** pergunta (nem inativa) | Quem desativou tudo de propósito não vê a ficha padrão voltar |
+| `EV-D6` | Anonimizar a paciente apaga as avaliações; exportar os dados da titular inclui as avaliações | Dado de saúde não pode sobreviver à anonimização (LGPD Art. 18 VI) e a portabilidade tem de ser completa. Achado no code review do PR #41 |
 | `EV-D5` | Dado de saúde (LGPD): RLS ENABLE+FORCE, 404 e nunca 403, **fora do contexto do assistente de IA** | Melasma, rosácea e afins são dado sensível; vazar entre profissionais é evento de extinção |
 
 ## Fase 1 — Registro e histórico

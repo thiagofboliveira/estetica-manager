@@ -10,6 +10,7 @@ from app.domain.messaging.templates import build_whatsapp_link
 from app.domain.retention.enums import ReturnOpportunityStatus
 from app.models.patient import Gender, Patient
 from app.models.return_opportunity import ReturnOpportunity
+from app.repositories.evaluation import EvaluationRepository
 from app.repositories.patient import PatientRepository
 from app.repositories.procedure import ProcedureRepository
 from app.repositories.professional import ProfessionalRepository
@@ -37,11 +38,13 @@ class PatientService:
         procedure_repo: ProcedureRepository | None = None,
         return_opportunity_repo: ReturnOpportunityRepository | None = None,
         professional_repo: ProfessionalRepository | None = None,
+        evaluation_repo: EvaluationRepository | None = None,
     ) -> None:
         self._repo = repo
         self._procedures = procedure_repo
         self._return_opportunities = return_opportunity_repo
         self._professionals = professional_repo
+        self._evaluations = evaluation_repo
 
     def list_by_phone(self, phone: str) -> list[Patient]:
         return self._repo.list_by_phone(phone)
@@ -270,6 +273,9 @@ class PatientService:
         patient.notes = None
         patient.birth_date = None
         patient.consent_whatsapp = False
+        # Dado de saúde (avaliações de pele) não sobrevive à anonimização.
+        if self._evaluations is not None:
+            self._evaluations.delete_for_patient(patient_id)
         patient.anonymized_at = datetime.now(UTC)
         patient.is_active = False
         self._repo.flush()
@@ -312,6 +318,17 @@ class PatientService:
             "updated_at": patient.updated_at.isoformat()
             if patient.updated_at
             else None,
+            "evaluations": [
+                {
+                    "evaluated_at": e.evaluated_at.isoformat(),
+                    "answers": e.answers,
+                }
+                for e in (
+                    self._evaluations.list_by_patient(patient_id)
+                    if self._evaluations is not None
+                    else []
+                )
+            ],
         }
 
     def list_birthdays(self, month: int | None = None) -> list[PatientBirthdayOut]:

@@ -271,3 +271,54 @@ def test_avaliacao_de_outra_profissional_e_invisivel_e_intocavel(
     with tenant_session(other) as s:
         assert s.get(Evaluation, evaluation_id).answers == [{"title": "x", "value": "segredo"}]
         assert s.get(EvaluationQuestion, question_id).title == "Pergunta secreta de B"
+
+
+def test_anonimizar_apaga_avaliacoes_e_exportar_inclui(client, headers, patient_id) -> None:
+    qid = _form(client, headers)["Fototipo (Fitzpatrick)"]["id"]
+    client.post(BASE, json={"patient_id": patient_id, "answers": {qid: "Tipo II"}}, headers=headers)
+
+    exported = client.get(f"/api/v1/patients/{patient_id}/export", headers=headers).json()
+    assert [a["value"] for a in exported["evaluations"][0]["answers"]] == ["Tipo II"]
+
+    assert client.post(f"/api/v1/patients/{patient_id}/anonymize", headers=headers).status_code == 200
+    with tenant_session(uuid.UUID("00000000-0000-0000-0000-000000000001")) as s:
+        left = s.query(Evaluation).filter(Evaluation.patient_id == uuid.UUID(patient_id)).count()  # noqa: TID251
+    assert left == 0
+
+
+def test_data_futura_e_recusada(client, headers, patient_id) -> None:
+    r = client.post(
+        BASE,
+        json={"patient_id": patient_id, "evaluated_at": "2099-01-01T12:00:00Z", "answers": {}},
+        headers=headers,
+    )
+    assert r.status_code == 422
+
+
+def test_tornar_pergunta_obrigatoria_exige_resposta_ao_editar_avaliacao_antiga(
+    client, headers, patient_id
+) -> None:
+    ev = client.post(BASE, json={"patient_id": patient_id, "answers": {}}, headers=headers).json()
+    q = client.post(
+        f"{BASE}/questions",
+        json={"section": "Seção de teste", "title": f"Nova {uuid.uuid4().hex[:6]}", "field_type": "text", "is_required": True},
+        headers=headers,
+    ).json()
+    assert client.put(f"{BASE}/{ev['id']}", json={"answers": {}}, headers=headers).status_code == 422
+    assert client.put(f"{BASE}/{ev['id']}", json={"answers": {q["id"]: "ok"}}, headers=headers).status_code == 200
+    client.delete(f"{BASE}/questions/{q['id']}", headers=headers)
+
+
+def test_assistente_de_ia_nao_toca_na_avaliacao() -> None:
+    """Dado de saúde: nada do assistente (serviços, domínio, repositórios) pode ler avaliações."""
+    import pathlib
+
+    root = pathlib.Path(__file__).parent.parent / "app"
+    files = [
+        *root.rglob("*assistant*.py"),
+        *(root / "domain" / "assistant").rglob("*.py"),
+    ]
+    assert files
+    for f in files:
+        text = f.read_text(encoding="utf-8").lower()
+        assert "evaluation" not in text, f"{f.name} referencia avaliações (dado de saúde)"
