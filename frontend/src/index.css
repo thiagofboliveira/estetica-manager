@@ -463,6 +463,16 @@ button:disabled, .button:disabled {
   transform: translateY(-1px);
 }
 
+.list__item.agenda-item {
+  border-radius: 20px;
+  background: #fffdf9;
+}
+
+/* Botões da lista da Agenda em pílula, como no mockup. */
+.agenda-item .button {
+  border-radius: 999px;
+}
+
 .list__item-btn {
   width: 100%;
   display: flex;
