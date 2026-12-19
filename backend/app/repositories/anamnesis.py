@@ -189,6 +189,37 @@ class AnamnesisSubmissionRepository(TenantRepository[AnamnesisSubmission]):
         )
         return list(self._session.scalars(stmt))
 
+    def form_titles(
+        self, template_ids: list[UUID]
+    ) -> dict[UUID, tuple[str, dict[str, str]]]:
+        """Título de cada modelo e o texto de cada pergunta (por id em
+        texto, como as respostas são gravadas), inclusive perguntas já
+        desativadas: a exportação precisa dizer o que foi perguntado."""
+        if not template_ids:
+            return {}
+        templates = self._session.execute(
+            select(AnamnesisTemplate.id, AnamnesisTemplate.title).where(
+                AnamnesisTemplate.id.in_(template_ids),
+                AnamnesisTemplate.professional_id == self._professional_id,
+            )
+        ).all()
+        out: dict[UUID, tuple[str, dict[str, str]]] = {
+            tid: (title, {}) for tid, title in templates
+        }
+        questions = self._session.execute(
+            select(
+                AnamnesisQuestion.template_id,
+                AnamnesisQuestion.id,
+                AnamnesisQuestion.title,
+            ).where(
+                AnamnesisQuestion.template_id.in_(list(out)),
+                AnamnesisQuestion.professional_id == self._professional_id,
+            )
+        ).all()
+        for tid, qid, title in questions:
+            out[tid][1][str(qid)] = title
+        return out
+
     def list_submitted_for_patient(
         self, patient_id: UUID, limit: int
     ) -> list[AnamnesisSubmission]:

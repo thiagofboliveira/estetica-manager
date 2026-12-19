@@ -423,16 +423,19 @@ class PatientService:
     def _export_anamneses(self, patient_id: UUID) -> list[dict]:
         if self._anamneses is None:
             return []
+        subs = [
+            s
+            for s in self._anamneses.list_by_patient(patient_id)
+            # link enviado e nunca preenchido: não há dado
+            if s.submitted_at is not None
+        ]
+        forms = self._anamneses.form_titles(list({s.template_id for s in subs}))
         out: list[dict] = []
-        for sub in self._anamneses.list_by_patient(patient_id):
-            if sub.submitted_at is None:
-                continue  # link enviado e nunca preenchido: não há dado
-            titles = {
-                str(q.id): q.title for q in (sub.template.questions if sub.template else [])
-            }
+        for sub in subs:
+            form_title, titles = forms.get(sub.template_id, (None, {}))
             out.append(
                 {
-                    "form": sub.template.title if sub.template else None,
+                    "form": form_title,
                     "submitted_at": _iso(sub.submitted_at),
                     "answers": [
                         {"question": titles.get(qid, qid), "answer": value}
