@@ -85,3 +85,12 @@ export function firstOfQueue(items: TodoItem[], limit: number): TodoItem[] {
   );
   return items.filter((i) => picked.has(i));
 }
+
+/** Fila inteira na ordem de exibição paginada: a 1ª página é `firstOfQueue`
+ *  (mistura os tipos para nada urgente ficar escondido) e o resto segue na
+ *  ordem original. Nenhum item some nem se repete entre páginas. */
+export function pagedQueueOrder(items: TodoItem[], pageSize: number): TodoItem[] {
+  const first = firstOfQueue(items, pageSize);
+  const firstSet = new Set(first);
+  return [...first, ...items.filter((i) => !firstSet.has(i))];
+}

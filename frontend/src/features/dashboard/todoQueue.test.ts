@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PatientRetentionCard } from "@/features/retention/api";
-import { buildTodoQueue, firstOfQueue, returnsToCall } from "./todoQueue";
+import { buildTodoQueue, firstOfQueue, pagedQueueOrder, returnsToCall, type TodoItem } from "./todoQueue";
 
 function card(id: string, over: Partial<PatientRetentionCard["primary_opportunity"]>, value = "100.00") {
   return {
@@ -83,5 +83,16 @@ describe("fila do Início", () => {
     expect(buildTodoQueue({ ...base, hoursConfigured: true }).map((i) => i.key)).toEqual(["return:c"]);
     // Enquanto o horário carrega, não acusa link fechado.
     expect(buildTodoQueue(base).map((i) => i.key)).toEqual(["return:c"]);
+  });
+});
+
+
+describe("pagedQueueOrder", () => {
+  it("põe a 1ª página de firstOfQueue e o resto depois, sem perder nem repetir itens", () => {
+    const items = Array.from({ length: 12 }, (_, n) => ({ key: `k${n}`, kind: n < 9 ? "booking" : "return" }) as TodoItem);
+    const ordered = pagedQueueOrder(items, 5);
+    expect(ordered).toHaveLength(12);
+    expect(new Set(ordered.map((i) => i.key)).size).toBe(12);
+    expect(ordered.slice(0, 5)).toEqual(firstOfQueue(items, 5));
   });
 });

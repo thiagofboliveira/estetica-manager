@@ -10,8 +10,10 @@
   align-items: center;
   gap: 3px;
   background: var(--bg-subtle);
+  height: 40px;
+  box-sizing: border-box;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 1px solid var(--border);
 }
 
@@ -19,8 +21,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 7px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
@@ -44,13 +48,17 @@
   font-weight: 600;
 }
 
+/* Os três controles do topo (botões, select, selo) com a mesma altura de 40px
+   e cantos de pílula, alinhados entre si. */
 .scopeSelect {
-  padding: 6px 10px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 14px;
   font-size: 12.5px;
   background: var(--bg-subtle);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 999px;
   cursor: pointer;
   outline: none;
   transition: all 0.15s ease;
@@ -72,8 +80,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 20px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: 999px;
   background: rgba(184, 150, 106, 0.12);
   border: 1px solid rgba(184, 150, 106, 0.25);
   color: var(--accent);

@@ -9,7 +9,7 @@
 .alert { font-size: 13px; color: var(--danger); margin: 0; }
 .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .sectionHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-5); align-items: start; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-5); align-items: stretch; }
 
 /* Fila */
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -85,3 +85,8 @@
   .nextActions { width: 100%; }
   .nextActions > * { flex: 1; }
 }
+
+/* Paginação das listas do Início ("Hoje" e "Para fazer agora"). */
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+.pagerBtn { min-height: var(--tap); padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pagerBtn:disabled { color: var(--text-muted); opacity: 0.5; cursor: default; }
