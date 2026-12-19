@@ -81,29 +81,30 @@
 .tabGroup {
   display: flex;
   gap: 8px;
-  border-bottom: 1px solid var(--border, #e7e1d8);
-  padding-bottom: 8px;
+  padding-bottom: 4px;
   /* Quebra em linhas em vez de rolar: com rolagem, a última aba
      ("Modelos de mensagem") ficava escondida atrás de uma barra em ~1000px. */
   flex-wrap: wrap;
 }
 
 .tabBtn {
-  background: transparent;
-  border: none;
-  padding: 8px 16px;
+  min-height: 40px;
+  padding: 0 16px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-muted, #766d62);
-  border-radius: 8px;
+  font-weight: 500;
+  color: var(--text, #1e2420);
+  border: 1px solid var(--border-input, #d9d2c3);
+  background: #fffdf9;
+  border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
 
 .tabBtnActive {
-  background: var(--surface-hover, rgba(46, 77, 63, 0.1));
-  color: var(--accent, #2e4d3f);
+  background: var(--accent, #2e4d3f);
+  border-color: var(--accent, #2e4d3f);
+  color: #fffdf9;
 }
 
 /* Toolbar */
@@ -686,3 +687,10 @@
   background: rgba(46, 77, 63, 0.08);
 }
 
+
+/* Lista de cartões de retorno: o espaçamento entre eles. */
+.retentionList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

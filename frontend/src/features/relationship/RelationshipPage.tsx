@@ -194,7 +194,7 @@ export function RelationshipPage() {
                 .sort((a, b) => cmp(money(b.total_potential_value), money(a.total_potential_value)));
               return (
                 <>
-                  <div className="retention-list">
+                  <div className={styles.retentionList}>
                     {pageSlice(sorted).map((card) => (
                       <RetentionCard key={card.patient_id} card={card} />
                     ))}
