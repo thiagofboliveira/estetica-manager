@@ -33,6 +33,8 @@ def test_patient_anonymize() -> None:
     assert anonymized.email is None
     assert anonymized.notes is None
     assert anonymized.birth_date is None
+    assert anonymized.gender is None
+    assert anonymized.referral_code is None
     assert anonymized.consent_whatsapp is False
     assert anonymized.is_active is False
     assert anonymized.anonymized_at is not None

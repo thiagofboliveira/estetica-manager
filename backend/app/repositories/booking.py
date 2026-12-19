@@ -73,3 +73,13 @@ class BookingRepository(TenantRepository[Booking]):
             .limit(limit)
         )
         return list(self._session.scalars(stmt))
+
+    def list_all_for_patient(self, patient_id: UUID) -> list[Booking]:
+        """Todas as reservas da paciente, em qualquer status, mais recentes
+        primeiro (LGPD: anonimizar e exportar)."""
+        stmt = (
+            self._scoped()
+            .where(Booking.patient_id == patient_id)
+            .order_by(Booking.scheduled_at.desc(), Booking.id.desc())
+        )
+        return list(self._session.scalars(stmt))

@@ -311,6 +311,12 @@ def get_patient_service(
         return_opportunity_repo=ReturnOpportunityRepository(session, professional_id),
         professional_repo=ProfessionalRepository(session, professional_id),
         evaluation_repo=EvaluationRepository(session, professional_id),
+        anamnesis_repo=AnamnesisSubmissionRepository(session, professional_id),
+        photo_repo=PatientPhotoRepository(session, professional_id),
+        booking_repo=BookingRepository(session, professional_id),
+        session_repo=SessionRepository(session, professional_id),
+        sale_repo=SaleRepository(session, professional_id),
+        sale_item_repo=SaleItemRepository(session, professional_id),
     )
 
 

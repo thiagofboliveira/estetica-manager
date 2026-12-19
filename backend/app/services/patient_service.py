@@ -10,11 +10,17 @@ from app.domain.messaging.templates import build_whatsapp_link
 from app.domain.retention.enums import ReturnOpportunityStatus
 from app.models.patient import Gender, Patient
 from app.models.return_opportunity import ReturnOpportunity
+from app.repositories.anamnesis import AnamnesisSubmissionRepository
+from app.repositories.booking import BookingRepository
 from app.repositories.evaluation import EvaluationRepository
 from app.repositories.patient import PatientRepository
+from app.repositories.patient_photo_repository import PatientPhotoRepository
 from app.repositories.procedure import ProcedureRepository
 from app.repositories.professional import ProfessionalRepository
 from app.repositories.return_opportunity import ReturnOpportunityRepository
+from app.repositories.sale import SaleRepository
+from app.repositories.sale_item import SaleItemRepository
+from app.repositories.session import SessionRepository
 from app.schemas.patient import (
     PatientBatchImportError,
     PatientBatchImportItem,
@@ -39,12 +45,24 @@ class PatientService:
         return_opportunity_repo: ReturnOpportunityRepository | None = None,
         professional_repo: ProfessionalRepository | None = None,
         evaluation_repo: EvaluationRepository | None = None,
+        anamnesis_repo: AnamnesisSubmissionRepository | None = None,
+        photo_repo: PatientPhotoRepository | None = None,
+        booking_repo: BookingRepository | None = None,
+        session_repo: SessionRepository | None = None,
+        sale_repo: SaleRepository | None = None,
+        sale_item_repo: SaleItemRepository | None = None,
     ) -> None:
         self._repo = repo
         self._procedures = procedure_repo
         self._return_opportunities = return_opportunity_repo
         self._professionals = professional_repo
         self._evaluations = evaluation_repo
+        self._anamneses = anamnesis_repo
+        self._photos = photo_repo
+        self._bookings = booking_repo
+        self._sessions = session_repo
+        self._sales = sale_repo
+        self._sale_items = sale_item_repo
 
     def list_by_phone(self, phone: str) -> list[Patient]:
         return self._repo.list_by_phone(phone)
@@ -264,18 +282,53 @@ class PatientService:
 
     def anonymize(self, patient_id: UUID) -> Patient:
         """Anonimização do paciente (LGPD Art. 18 VI + Art. 16 II, TASK-061).
-        Preserva a integridade de vendas e sessões contábeis, mascarando
-        todos os dados de identificação pessoal."""
+
+        Preserva vendas e sessões para a guarda contábil (valores, datas,
+        procedimentos), mas tira tudo que identifica a pessoa ou é dado de
+        saúde: cadastro, fichas de anamnese (respostas, assinatura, IP),
+        avaliações de pele, fotos e textos livres de reservas, sessões e
+        vendas. Irreversível."""
         patient = self.get(patient_id)
-        patient.name = f"Anonimizado_{str(patient_id)[:8]}"
+        label = f"Anonimizado_{str(patient_id)[:8]}"
+        patient.name = label
         patient.phone = None
         patient.email = None
         patient.notes = None
         patient.birth_date = None
+        patient.gender = None
+        # O código de indicação é derivado do nome (generate_referral_code).
+        patient.referral_code = None
         patient.consent_whatsapp = False
         # Dado de saúde (avaliações de pele) não sobrevive à anonimização.
         if self._evaluations is not None:
             self._evaluations.delete_for_patient(patient_id)
+        # Fichas de anamnese: a linha fica (histórico de que houve ficha e
+        # aceite do termo), mas sem nada que identifique ou seja de saúde.
+        if self._anamneses is not None:
+            for sub in self._anamneses.list_by_patient(patient_id):
+                sub.patient_name = label
+                sub.patient_phone = None
+                sub.answers = {}
+                sub.has_risk_alerts = False
+                sub.risk_alerts_summary = []
+                sub.signature_name = None
+                sub.signature_image = None
+                sub.client_ip = None
+        # Foto do rosto ou do corpo identifica a pessoa: apaga.
+        if self._photos is not None:
+            for photo in self._photos.list_all_for_patient(patient_id):
+                self._photos.delete(photo)
+        if self._bookings is not None:
+            for booking in self._bookings.list_all_for_patient(patient_id):
+                booking.patient_name_hint = None
+                booking.patient_phone = None
+                booking.note = None
+        if self._sessions is not None:
+            for session, _ in self._sessions.list_all_for_patient(patient_id):
+                session.notes = None
+        if self._sales is not None:
+            for sale in self._sales.list_all_for_patient(patient_id):
+                sale.notes = None
         patient.anonymized_at = datetime.now(UTC)
         patient.is_active = False
         self._repo.flush()
@@ -290,34 +343,26 @@ class PatientService:
         return patient
 
     def export_data(self, patient_id: UUID) -> dict:
-        """Exportação estruturada de dados do titular para portabilidade (LGPD Art. 18, V, TASK-062)."""
+        """Exportação estruturada de dados do titular para portabilidade
+        (LGPD Art. 18, II e V, TASK-062): cadastro, fichas de anamnese com
+        as perguntas, avaliações, fotos, reservas, sessões e vendas."""
         patient = self.get(patient_id)
         return {
             "id": str(patient.id),
             "name": patient.name,
             "phone": patient.phone,
             "email": patient.email,
-            "birth_date": patient.birth_date.isoformat()
-            if patient.birth_date
-            else None,
+            "birth_date": _iso(patient.birth_date),
+            "gender": str(patient.gender) if patient.gender else None,
             "notes": patient.notes,
             "consent_whatsapp": patient.consent_whatsapp,
-            "consent_at": patient.consent_at.isoformat()
-            if patient.consent_at
-            else None,
-            "opted_out_at": patient.opted_out_at.isoformat()
-            if patient.opted_out_at
-            else None,
-            "anonymized_at": patient.anonymized_at.isoformat()
-            if patient.anonymized_at
-            else None,
+            "consent_at": _iso(patient.consent_at),
+            "opted_out_at": _iso(patient.opted_out_at),
+            "anonymized_at": _iso(patient.anonymized_at),
             "is_active": patient.is_active,
-            "created_at": patient.created_at.isoformat()
-            if patient.created_at
-            else None,
-            "updated_at": patient.updated_at.isoformat()
-            if patient.updated_at
-            else None,
+            "loyalty_points": patient.loyalty_points,
+            "created_at": _iso(patient.created_at),
+            "updated_at": _iso(patient.updated_at),
             "evaluations": [
                 {
                     "evaluated_at": e.evaluated_at.isoformat(),
@@ -329,7 +374,99 @@ class PatientService:
                     else []
                 )
             ],
+            "anamneses": self._export_anamneses(patient_id),
+            "photos": [
+                {
+                    "photo_type": str(p.photo_type),
+                    "procedure": p.procedure.name if p.procedure else None,
+                    "caption": p.caption,
+                    "captured_at": _iso(p.captured_at),
+                    "authorized_social_media": p.authorized_social_media,
+                    "image_url": p.image_url,
+                }
+                for p in (
+                    self._photos.list_all_for_patient(patient_id)
+                    if self._photos is not None
+                    else []
+                )
+            ],
+            "bookings": [
+                {
+                    "scheduled_at": _iso(b.scheduled_at),
+                    "status": str(b.status),
+                    "procedure": b.procedure.name if b.procedure else None,
+                    "note": b.note,
+                }
+                for b in (
+                    self._bookings.list_all_for_patient(patient_id)
+                    if self._bookings is not None
+                    else []
+                )
+            ],
+            "sessions": [
+                {
+                    "procedure": proc_name,
+                    "status": str(s.status),
+                    "scheduled_at": _iso(s.scheduled_at),
+                    "completed_at": _iso(s.completed_at),
+                    "notes": s.notes,
+                }
+                for s, proc_name in (
+                    self._sessions.list_all_for_patient(patient_id)
+                    if self._sessions is not None
+                    else []
+                )
+            ],
+            "sales": self._export_sales(patient_id),
         }
+
+    def _export_anamneses(self, patient_id: UUID) -> list[dict]:
+        if self._anamneses is None:
+            return []
+        out: list[dict] = []
+        for sub in self._anamneses.list_by_patient(patient_id):
+            if sub.submitted_at is None:
+                continue  # link enviado e nunca preenchido: não há dado
+            titles = {
+                str(q.id): q.title for q in (sub.template.questions if sub.template else [])
+            }
+            out.append(
+                {
+                    "form": sub.template.title if sub.template else None,
+                    "submitted_at": _iso(sub.submitted_at),
+                    "answers": [
+                        {"question": titles.get(qid, qid), "answer": value}
+                        for qid, value in (sub.answers or {}).items()
+                    ],
+                    "risk_alerts": sub.risk_alerts_summary or [],
+                    "terms_accepted": sub.tcle_accepted,
+                    "terms_accepted_at": _iso(sub.tcle_accepted_at),
+                    "signature_name": sub.signature_name,
+                }
+            )
+        return out
+
+    def _export_sales(self, patient_id: UUID) -> list[dict]:
+        if self._sales is None:
+            return []
+        sales = self._sales.list_all_for_patient(patient_id)
+        names = (
+            self._sale_items.procedure_names_by_sale([s.id for s in sales])
+            if self._sale_items is not None and sales
+            else {}
+        )
+        return [
+            {
+                "sold_at": _iso(s.sold_at),
+                "status": str(s.status),
+                "procedures": names.get(s.id, []),
+                # I1: dinheiro sai como string, nunca float.
+                "gross_amount": str(s.gross_amount),
+                "payment_method": str(s.payment_method),
+                "installments": s.installments,
+            }
+            for s in sales
+        ]
 
     def list_birthdays(self, month: int | None = None) -> list[PatientBirthdayOut]:
         patients = self._repo.list_birthdays(month=month)
@@ -397,3 +534,6 @@ class PatientService:
         result.sort(key=lambda item: item.days_until)
         return result
 
+
+def _iso(value: date | datetime | None) -> str | None:
+    return value.isoformat() if value is not None else None

@@ -78,7 +78,7 @@ export function PatientDetailPage() {
   async function handleAnonymize() {
     if (
       await confirmDialog(
-        "Atenção: A anonimização é irreversível e substituirá nome, telefone e dados pessoais por identificadores anônimos para conformidade com a LGPD. Confirmar?"
+        "Atenção: a anonimização é irreversível. Ela apaga nome, telefone, e-mail, observações, fichas de anamnese, avaliações e fotos desta paciente. As vendas ficam, sem o nome, para a contabilidade. Confirmar?"
       )
     ) {
       await anonymize.mutateAsync();
