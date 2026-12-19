@@ -197,3 +197,19 @@ class SessionRepository(TenantRepository[Session]):
             .limit(limit)
         )
         return [(row[0], row[1], row[2]) for row in self._session.execute(stmt)]
+
+    def list_all_for_patient(self, patient_id: UUID) -> list[tuple[Session, str]]:
+        """Todas as sessões da paciente, em qualquer status, com o nome do
+        procedimento (LGPD: anonimizar e exportar). A paciente vem da Sale
+        do item, como em list_timeline_for_patient."""
+        stmt = (
+            select(Session, Procedure.name)
+            .select_from(Session)
+            .join(SaleItem, SaleItem.id == Session.sale_item_id)
+            .join(Sale, Sale.id == SaleItem.sale_id)
+            .join(Procedure, Procedure.id == SaleItem.procedure_id)
+            .where(Session.professional_id == self._professional_id)
+            .where(Sale.patient_id == patient_id)
+            .order_by(Session.created_at.desc(), Session.id.desc())
+        )
+        return [(row[0], row[1]) for row in self._session.execute(stmt)]

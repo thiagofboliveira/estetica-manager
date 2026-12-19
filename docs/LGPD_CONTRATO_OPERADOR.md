@@ -21,8 +21,8 @@
 | Lembretes de retorno e mensagens de WhatsApp | Paciente / Cliente | **Consentimento** (Art. 7º, I e Art. 11, I) | Campo explícito `consent_whatsapp` + data de consentimento `consent_at` |
 | Revogação de contato (Opt-out) | Paciente / Cliente | **Direito do Titular** (Art. 18, IX) | Endpoint `POST /api/v1/patients/{id}/opt-out` com timestamp `opted_out_at` |
 | Guarda contábil e fiscal de vendas e notas | Paciente e Profissional | **Obrigação Legal / Fiscal** (Art. 7º, II e Art. 16, I) | Retenção por 5 anos (Código Tributário e Civil) |
-| Anonimização / Eliminação a pedido do titular | Paciente / Cliente | **Direito de Eliminação / Anonimização** (Art. 18, VI e Art. 16, II) | Endpoint `POST /api/v1/patients/{id}/anonymize` (mascara PII e mantém registros fiscais agregados) |
-| Portabilidade de Dados | Paciente / Cliente | **Direito de Portabilidade** (Art. 18, V) | Endpoint `GET /api/v1/patients/{id}/export` em formato JSON estruturado |
+| Anonimização / Eliminação a pedido do titular | Paciente / Cliente | **Direito de Eliminação / Anonimização** (Art. 18, VI e Art. 16, II) | Endpoint `POST /api/v1/patients/{id}/anonymize` (mascara PII; limpa respostas, assinatura e IP das fichas de anamnese; apaga avaliações e fotos; limpa textos livres de reservas, sessões e vendas; mantém valores e datas das vendas para a guarda fiscal) |
+| Portabilidade de Dados | Paciente / Cliente | **Direito de Portabilidade** (Art. 18, V) | Endpoint `GET /api/v1/patients/{id}/export` em JSON: cadastro, fichas de anamnese com as perguntas, avaliações, fotos, reservas, sessões e vendas |
 
 ---
 

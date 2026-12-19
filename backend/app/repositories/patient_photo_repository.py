@@ -59,3 +59,14 @@ class PatientPhotoRepository(TenantRepository[PatientPhoto]):
             .limit(limit)
         )
         return list(self._session.scalars(stmt).unique())
+
+    def list_all_for_patient(self, patient_id: UUID) -> list[PatientPhoto]:
+        """Todas as fotos da paciente, inclusive as arquivadas (LGPD:
+        anonimizar e exportar não podem deixar foto de fora)."""
+        stmt = (
+            self._scoped()
+            .options(joinedload(PatientPhoto.procedure))
+            .where(PatientPhoto.patient_id == patient_id)
+            .order_by(PatientPhoto.captured_at.desc(), PatientPhoto.id.desc())
+        )
+        return list(self._session.scalars(stmt).unique())
