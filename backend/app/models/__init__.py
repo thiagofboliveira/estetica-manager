@@ -17,6 +17,7 @@ from app.models.booking import Booking, BookingStatus
 from app.models.campaign import CampaignTemplate
 from app.models.clinic import Clinic
 from app.models.coupon import Coupon
+from app.models.evaluation import Evaluation, EvaluationQuestion
 from app.models.financial_settings import (
     FeePayer,
     FinancialSettings,
@@ -114,6 +115,8 @@ __all__ = [
     "CampaignTemplate",
     "LoyaltyTransaction",
     "LoyaltyTransactionType",
+    "Evaluation",
+    "EvaluationQuestion",
     "AnamnesisTemplate",
     "AnamnesisQuestion",
     "AnamnesisSubmission",

@@ -16,6 +16,7 @@ from app.api.v1 import (
     campaigns,
     cash,
     dashboard,
+    evaluations,
     export,
     financial_settings,
     fixed_expenses,
@@ -277,6 +278,7 @@ app.include_router(
     anamnesis.router, prefix="/api/v1", dependencies=_PAID
 )
 app.include_router(public_anamnesis.router, prefix="/api/v1")
+app.include_router(evaluations.router, prefix="/api/v1", dependencies=_PAID)
 app.include_router(
     patient_photos.router, prefix="/api/v1", dependencies=_PAID
 )
