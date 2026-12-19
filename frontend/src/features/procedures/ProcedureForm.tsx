@@ -16,7 +16,7 @@ import { isUploadedImage, MAX_UPLOADED_IMAGE_CHARS } from "./procedureImage";
 import { IconTrash } from "@/ui/icons";
 
 const schema = z.object({
-  name: z.string().min(1, "Nome é obrigatório"),
+  name: z.string().min(1, "Nome é obrigatório").max(120, "Até 120 caracteres. Use a descrição para o texto longo"),
   type: z.enum(["SERVICE", "PRODUCT"]),
   price: z.string().refine((v) => Number(v) > 0, "Preço deve ser maior que zero"),
   estimated_cost: z.string(),
@@ -226,7 +226,7 @@ export function ProcedureForm({ initial, onSubmit, submitLabel }: Props) {
     <form onSubmit={submit} noValidate className="form">
       <label className="form__field">
         <span>Nome *</span>
-        <input {...register("name")} />
+        <input {...register("name")} maxLength={120} />
         {errors.name && <span role="alert">{errors.name.message}</span>}
       </label>
 
