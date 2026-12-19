@@ -348,17 +348,17 @@ export function SuperAdminClinicsPage() {
                 <button
                   key={u.id}
                   type="button"
-                  className={styles.btnSubmit}
-                  style={{ textAlign: "left", minHeight: 48 }}
+                  className={styles.pickerItem}
                   onClick={() => {
                     const target = picker;
                     setPicker(null);
                     void enterAs(u, target.clinic);
                   }}
                 >
-                  <strong>{u.name}</strong> · {ROLE_LABEL[u.role] ?? u.role}
-                  <br />
-                  <span style={{ fontSize: 12.5, opacity: 0.85 }}>{u.email}</span>
+                  <span className={styles.pickerName}>
+                    <strong>{u.name}</strong> · {ROLE_LABEL[u.role] ?? u.role}
+                  </span>
+                  <span className={styles.pickerEmail}>{u.email}</span>
                 </button>
               ))}
             </div>
