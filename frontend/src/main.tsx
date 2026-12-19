@@ -5,6 +5,7 @@ import { Providers } from '@/app/providers'
 import { router } from '@/app/router'
 import { Analytics } from '@vercel/analytics/react'
 import { initSentry } from '@/lib/telemetry/sentry'
+import { reloadOnceForNewVersion } from '@/lib/app/staleBuild'
 import { captureAttribution, isTrackedUrl } from '@/lib/telemetry/attribution'
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/dm-sans';
@@ -26,3 +27,9 @@ createRoot(document.getElementById('root')!).render(
     <Analytics beforeSend={(event) => (isTrackedUrl(event.url) ? event : null)} />
   </StrictMode>,
 )
+
+// Vite avisa quando não consegue baixar um arquivo de tela (versão antiga
+// aberta depois de um deploy): recarrega uma vez em vez de quebrar a tela.
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnceForNewVersion()) event.preventDefault()
+})
