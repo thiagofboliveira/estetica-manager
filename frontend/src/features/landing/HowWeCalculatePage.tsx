@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import landingStyles from "./LandingPage.module.css";
+import { LuminaMark } from "./LuminaMark";
 import styles from "./HowWeCalculatePage.module.css";
 
 const RULES = [
@@ -27,26 +27,27 @@ const RULES = [
 
 export function HowWeCalculatePage() {
   return (
-    <div className={landingStyles.landingContainer}>
-      <header className={landingStyles.navbar}>
-        <Link to="/" className={landingStyles.navBrand}>
-          <div className={landingStyles.logoBadge}>✨</div>
-          <span className={landingStyles.brandTitle}>
-            Lumina <span className={landingStyles.brandSubtitle}>Estética</span>
-          </span>
-        </Link>
-
-        <div className={landingStyles.navActions}>
-          <Link to="/login" className={landingStyles.btnSecondary}>
-            Entrar
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <Link to="/" className={styles.brand} aria-label="Lumina Manager, página inicial">
+            <LuminaMark className={styles.brandMark} />
+            <span className={styles.brandName}>Lumina</span>
+            <span className={styles.brandSuffix}>Manager</span>
           </Link>
-          <Link to="/login" className={landingStyles.btnPrimary}>
-            Começar Grátis →
-          </Link>
+          <div className={styles.headerActions}>
+            <Link to="/login" className={styles.linkEnter}>
+              Entrar
+            </Link>
+            <Link to="/cadastro" className={styles.btnHeader}>
+              Começar grátis
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className={styles.content}>
+        <div className={styles.eyebrow}>Transparência</div>
         <h1 className={styles.title}>Como calculamos a receita de pacientes contatadas</h1>
         <p className={styles.intro}>
           A maioria dos sistemas mostra um número de "receita recuperada" que conta qualquer
@@ -55,14 +56,19 @@ export function HowWeCalculatePage() {
           provavelmente não teria acontecido sem você ter contatado a paciente.
         </p>
 
-        <div className={styles.rules}>
-          {RULES.map((rule) => (
-            <div key={rule.title} className={styles.rule}>
-              <h2 className={styles.ruleTitle}>{rule.title}</h2>
-              <p className={styles.ruleBody}>{rule.body}</p>
-            </div>
+        <ol className={styles.rules}>
+          {RULES.map((rule, i) => (
+            <li key={rule.title} className={styles.rule}>
+              <span className={styles.ruleNum} aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h2 className={styles.ruleTitle}>{rule.title}</h2>
+                <p className={styles.ruleBody}>{rule.body}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
         <p className={styles.footer}>
           Por isso chamamos de "receita de pacientes contatadas pelo sistema" — não de "receita
