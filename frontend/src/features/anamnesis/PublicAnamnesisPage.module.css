@@ -16,7 +16,7 @@
 }
 
 .headerCard {
-  background: linear-gradient(135deg, var(--accent, #4a6b57) 0%, var(--accent) 100%);
+  background: linear-gradient(135deg, var(--accent, #2e4d3f) 0%, var(--accent) 100%);
   color: #ffffff;
   padding: 28px 24px;
   border-radius: 20px;
@@ -127,12 +127,12 @@
 }
 
 .pillBtn:hover {
-  border-color: var(--accent, #4a6b57);
+  border-color: var(--accent, #2e4d3f);
 }
 
 .pillBtnActiveYes {
   background: #eef3ef;
-  border-color: #4a6b57;
+  border-color: #2e4d3f;
   color: #3b5846;
 }
 
@@ -160,7 +160,7 @@
 .textarea:focus,
 .select:focus {
   outline: none;
-  border-color: var(--accent, #4a6b57);
+  border-color: var(--accent, #2e4d3f);
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
@@ -187,7 +187,7 @@
   width: 100%;
   padding: 16px;
   border-radius: 12px;
-  background: var(--accent, #4a6b57);
+  background: var(--accent, #2e4d3f);
   color: #ffffff;
   font-size: 1.05rem;
   font-weight: 700;
@@ -225,7 +225,7 @@
   height: 64px;
   border-radius: 50%;
   background: #eef3ef;
-  color: #4a6b57;
+  color: #2e4d3f;
   display: flex;
   align-items: center;
   justify-content: center;

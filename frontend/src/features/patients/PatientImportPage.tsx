@@ -309,7 +309,7 @@ export function PatientImportPage() {
             
             <div className={styles.resultStats}>
               <div className={styles.statItem}>
-                <span className={styles.statValue} style={{ color: "#4a6b57" }}>{result.created_count}</span>
+                <span className={styles.statValue} style={{ color: "#2e4d3f" }}>{result.created_count}</span>
                 <span className={styles.statLabel}>Cadastrados</span>
               </div>
               <div className={styles.statItem}>

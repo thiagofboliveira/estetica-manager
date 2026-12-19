@@ -463,7 +463,7 @@ export function PatientDetailPage() {
                               ) : (
                                 <span style={{
                                   background: "#eef3ef",
-                                  color: "#4a6b57",
+                                  color: "#2e4d3f",
                                   border: "1px solid #cfdcd3",
                                   padding: "3px 8px",
                                   borderRadius: "6px",
@@ -514,7 +514,7 @@ export function PatientDetailPage() {
                                   <span
                                     style={{
                                       background: "#eef3ef",
-                                      color: "#4a6b57",
+                                      color: "#2e4d3f",
                                       border: "1px solid #cfdcd3",
                                       padding: "3px 8px",
                                       borderRadius: "6px",

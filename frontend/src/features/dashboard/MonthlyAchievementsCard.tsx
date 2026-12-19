@@ -411,7 +411,7 @@ ${
                 className={styles.shareBtn}
                 onClick={handleCopy}
               >
-                {copied ? <IconCheck width="14" height="14" color="#4a6b57" /> : <IconCopy width="14" height="14" />}
+                {copied ? <IconCheck width="14" height="14" color="#2e4d3f" /> : <IconCopy width="14" height="14" />}
                 <span>{copied ? "Copiado!" : "Copiar texto"}</span>
               </button>
               <a

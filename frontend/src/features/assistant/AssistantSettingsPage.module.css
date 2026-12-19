@@ -208,7 +208,7 @@
   display: block;
   margin-top: 4px;
   padding: 6px 8px;
-  border-left: 3px solid var(--accent, #4a6b57);
+  border-left: 3px solid var(--accent, #2e4d3f);
   border-radius: 4px;
   background: var(--surface-muted, #f6f4f0);
   font-size: 13px;

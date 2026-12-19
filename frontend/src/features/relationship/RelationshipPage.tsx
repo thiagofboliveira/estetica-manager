@@ -294,7 +294,7 @@ export function RelationshipPage() {
             </button>
           </div>
 
-          <div style={{ background: "rgba(74, 107, 87, 0.08)", padding: "12px 16px", borderRadius: "10px", fontSize: "13px", color: "var(--text)" }}>
+          <div style={{ background: "rgba(46, 77, 63, 0.08)", padding: "12px 16px", borderRadius: "10px", fontSize: "13px", color: "var(--text)" }}>
             <IconInfo width="14" height="14" style={{ verticalAlign: "-2px", marginRight: "6px", color: "var(--accent)" }} />
             Modelos de copywriting com gatilhos mentais para estética. Você pode personalizar o texto, criar novos modelos exclusivos para sua clínica ou disparar diretamente para qualquer paciente cadastrada no WhatsApp.
           </div>

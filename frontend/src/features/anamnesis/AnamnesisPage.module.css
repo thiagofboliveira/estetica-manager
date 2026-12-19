@@ -48,7 +48,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--accent, #4a6b57);
+  background: var(--accent, #2e4d3f);
   color: #ffffff;
   font-weight: 600;
   font-size: 0.9rem;
@@ -143,8 +143,8 @@
 }
 
 .tabBtnActive {
-  color: var(--accent, #4a6b57);
-  border-bottom-color: var(--accent, #4a6b57);
+  color: var(--accent, #2e4d3f);
+  border-bottom-color: var(--accent, #2e4d3f);
   font-weight: 600;
 }
 
@@ -299,7 +299,7 @@
   background: transparent;
   border: 2px dashed var(--border, #d6cec2);
   border-radius: 12px;
-  color: var(--accent, #4a6b57);
+  color: var(--accent, #2e4d3f);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -308,7 +308,7 @@
 
 .addQuestionDashedBtn:hover {
   background: #f0fdfa;
-  border-color: var(--accent, #4a6b57);
+  border-color: var(--accent, #2e4d3f);
 }
 
 /* Modal Styles */
@@ -439,7 +439,7 @@
 .select:focus,
 .textarea:focus {
   outline: none;
-  border-color: var(--accent, #4a6b57);
+  border-color: var(--accent, #2e4d3f);
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
@@ -550,7 +550,7 @@
   align-items: center;
   gap: 4px;
   background: #eef3ef;
-  color: #4a6b57;
+  color: #2e4d3f;
   border: 1px solid #cfdcd3;
   padding: 3px 8px;
   border-radius: 6px;

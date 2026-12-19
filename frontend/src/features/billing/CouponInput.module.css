@@ -41,7 +41,7 @@
 
 .input:focus {
   outline: none;
-  border-color: var(--primary, #4a6b57);
+  border-color: var(--primary, #2e4d3f);
   box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
 }
 
@@ -59,9 +59,9 @@
 }
 
 .applyBtn:hover:not(:disabled) {
-  background: var(--primary, #4a6b57);
+  background: var(--primary, #2e4d3f);
   color: #ffffff;
-  border-color: var(--primary, #4a6b57);
+  border-color: var(--primary, #2e4d3f);
 }
 
 .applyBtn:disabled {
@@ -74,8 +74,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.6rem 0.85rem;
-  background: rgba(74, 107, 87, 0.1);
-  border: 1px solid rgba(74, 107, 87, 0.3);
+  background: rgba(46, 77, 63, 0.1);
+  border: 1px solid rgba(46, 77, 63, 0.3);
   border-radius: 8px;
   color: #2c4335;
   font-size: 0.875rem;

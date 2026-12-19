@@ -184,7 +184,7 @@ export function RetentionCard({ card }: Props) {
             </button>
           )}
           {feedback && (
-            <span style={{ fontSize: "12px", color: feedback.includes("não") ? "#b4473c" : "#4a6b57", marginTop: "4px", display: "block" }}>
+            <span style={{ fontSize: "12px", color: feedback.includes("não") ? "#b4473c" : "#2e4d3f", marginTop: "4px", display: "block" }}>
               {feedback}
             </span>
           )}

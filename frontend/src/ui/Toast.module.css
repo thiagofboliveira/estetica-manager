@@ -26,7 +26,7 @@
 }
 
 .toastSuccess {
-  background-color: #4a6b57;
+  background-color: #2e4d3f;
   color: #ffffff;
   border: 1px solid #3b5846;
 }
@@ -38,7 +38,7 @@
 }
 
 .toastInfo {
-  background-color: #4a6b57;
+  background-color: #2e4d3f;
   color: #ffffff;
   border: 1px solid #0369a1;
 }

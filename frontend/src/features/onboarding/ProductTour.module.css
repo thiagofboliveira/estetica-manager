@@ -22,7 +22,7 @@
   position: fixed;
   border-radius: 12px;
   box-shadow: 0 0 0 9999px rgba(20, 20, 20, 0.55);
-  outline: 2px solid var(--accent, #4a6b57);
+  outline: 2px solid var(--accent, #2e4d3f);
   pointer-events: none;
   transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
 }
@@ -102,7 +102,7 @@
 
 .primary {
   border: none;
-  background: var(--accent, #4a6b57);
+  background: var(--accent, #2e4d3f);
   color: #fff;
 }
 

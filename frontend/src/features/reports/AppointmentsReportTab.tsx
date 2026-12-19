@@ -215,7 +215,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
 
               <div className={styles.kpiCard}>
                 <span className={styles.kpiLabel}>Realizados / Concluídos</span>
-                <strong className={styles.kpiValue} style={{ color: "#4a6b57" }}>
+                <strong className={styles.kpiValue} style={{ color: "#2e4d3f" }}>
                   {stats.completed}
                 </strong>
                 <span className={styles.kpiNote}>
@@ -270,7 +270,7 @@ export function AppointmentsReportTab({ dateRange }: Props) {
                       className={styles.rateBarFill}
                       style={{
                         width: `${stats.attendanceRate ?? 0}%`,
-                        background: "#4a6b57",
+                        background: "#2e4d3f",
                       }}
                     />
                   </div>
