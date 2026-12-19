@@ -1,6 +1,7 @@
+from collections.abc import Callable
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from app.models.subscription import Subscription
@@ -43,3 +44,7 @@ class SubscriptionRepository:
 
     def flush(self) -> None:
         self._session.flush()
+
+    def run_after_commit(self, fn: Callable[[], None]) -> None:
+        """Roda `fn` uma vez, logo depois do commit desta transação."""
+        event.listen(self._session, "after_commit", lambda _session: fn(), once=True)

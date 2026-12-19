@@ -78,13 +78,23 @@ def test_assinatura_ativa_nao_permite_novo_checkout():
     asaas.create_subscription.assert_not_called()
 
 
-def test_checkout_cancela_assinatura_anterior_antes_de_criar_a_nova():
+def test_checkout_cancela_a_anterior_so_depois_do_commit():
+    """Cancelar antes do commit deixa o webhook do Asaas marcar a nova como CANCELED."""
     svc, _, asaas = _service(_sub(asaas_subscription_id="sub_old"))
     out = _checkout(svc)
+    asaas.create_subscription.assert_called_once()
+    asaas.cancel_subscription.assert_not_called()
+    svc._sub_repo.run_after_commit.assert_called_once()
+    svc._sub_repo.run_after_commit.call_args[0][0]()  # simula o commit
     asaas.cancel_subscription.assert_called_once_with("sub_old")
-    names = [c[0] for c in asaas.method_calls]
-    assert names.index("cancel_subscription") < names.index("create_subscription")
     assert out.status
+
+
+def test_falha_ao_cancelar_a_anterior_nao_derruba_o_checkout():
+    svc, _, asaas = _service(_sub(asaas_subscription_id="sub_old"))
+    asaas.cancel_subscription.side_effect = RuntimeError("asaas fora")
+    _checkout(svc)
+    svc._sub_repo.run_after_commit.call_args[0][0]()  # não levanta
 
 
 def test_mesmo_pedido_repetido_devolve_a_pendente_sem_tocar_no_asaas():
@@ -486,3 +496,35 @@ def test_payment_created_nao_mexe_em_assinatura_cancelada():
         "PAYMENT_CREATED", {"subscription": "sub_1", "invoiceUrl": "https://pay/new"}
     )
     assert sub.invoice_url is None
+
+
+def test_run_after_commit_roda_so_depois_do_commit_e_uma_vez():
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import Session
+
+    from app.repositories.subscription_repository import SubscriptionRepository
+
+    chamadas: list[int] = []
+    with Session(create_engine("sqlite://")) as session:
+        repo = SubscriptionRepository(session)
+        repo.run_after_commit(lambda: chamadas.append(1))
+        session.execute(text("select 1"))
+        assert chamadas == []
+        session.commit()
+        assert chamadas == [1]
+        session.commit()
+        assert chamadas == [1]
+
+
+def test_run_after_commit_nao_roda_se_a_transacao_for_desfeita():
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import Session
+
+    from app.repositories.subscription_repository import SubscriptionRepository
+
+    chamadas: list[int] = []
+    with Session(create_engine("sqlite://")) as session:
+        SubscriptionRepository(session).run_after_commit(lambda: chamadas.append(1))
+        session.execute(text("select 1"))
+        session.rollback()
+    assert chamadas == []

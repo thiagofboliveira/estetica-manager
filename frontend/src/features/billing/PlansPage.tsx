@@ -59,12 +59,17 @@ export function PlansPage() {
   const { user } = useAuth();
   // Dias grátis e data da 1ª cobrança vêm do status real (firstChargeInfo);
   // quem já usou o teste não vê promessa de dias grátis.
+  // Depois do checkout a cliente paga na página do Asaas (outra aba): a tela
+  // consulta o status até o webhook confirmar, sem ela precisar recarregar.
+  const [awaitingPayment, setAwaitingPayment] = useState(false);
   const { data: billing } = useQuery({
     queryKey: ["billing-status"],
     queryFn: getSubscriptionStatus,
     enabled: Boolean(user),
     retry: false,
+    refetchInterval: awaitingPayment ? 5000 : false,
   });
+  const paymentConfirmed = awaitingPayment && Boolean(billing?.is_subscription_active);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inactive = searchParams.get("inativa") === "1";
@@ -133,6 +138,7 @@ export function PlansPage() {
         phone: phone.trim() || undefined,
       });
       setCheckoutSuccess(res);
+      setAwaitingPayment(true);
     } catch (err: any) {
       if (err?.status === 401 || err?.status === 403 || err?.code === "UNAUTHENTICATED") {
         setCheckoutError(
@@ -190,11 +196,21 @@ export function PlansPage() {
             <IconCheck width="32" height="32" />
           </div>
           <h2 className={styles.successTitle}>
-            {checkoutSuccess.is_trial_included ? "Assinatura registrada!" : "Falta pagar para liberar o plano"}
+            {paymentConfirmed
+              ? "Pagamento confirmado!"
+              : checkoutSuccess.is_trial_included
+                ? "Assinatura registrada!"
+                : "Falta pagar para liberar o plano"}
           </h2>
           <p className={styles.successDesc}>
             Seu plano <strong>Lumina Pro ({CYCLE_DETAILS[selectedCycle]?.name})</strong> foi registrado na sua conta.
-            {!checkoutSuccess.is_trial_included ? (
+            {paymentConfirmed ? (
+              <>
+                <br />
+                Recebemos o pagamento e o plano já está liberado.
+              </>
+            ) : null}
+            {!paymentConfirmed && !checkoutSuccess.is_trial_included ? (
               <>
                 <br />
                 {checkoutSuccess.invoice_url
@@ -202,7 +218,7 @@ export function PlansPage() {
                   : "O acesso só é liberado depois do pagamento. Não conseguimos gerar o link agora: volte e confirme a assinatura de novo em instantes."}
               </>
             ) : null}
-            {checkoutSuccess.is_trial_included ? (
+            {!paymentConfirmed && checkoutSuccess.is_trial_included ? (
               <>
                 <br />
                 Até lá você não paga nada. Seu primeiro vencimento está agendado para{" "}
@@ -211,7 +227,7 @@ export function PlansPage() {
             ) : null}
           </p>
 
-          {checkoutSuccess.invoice_url && (
+          {checkoutSuccess.invoice_url && !paymentConfirmed && (
             <div style={{ marginTop: "1.5rem" }}>
               <a
                 href={checkoutSuccess.invoice_url}
