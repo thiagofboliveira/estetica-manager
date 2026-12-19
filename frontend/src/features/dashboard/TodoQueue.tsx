@@ -24,7 +24,8 @@ import { buildTodoQueue, pagedQueueOrder, returnsToCall, type TodoItem } from ".
 import { useDeferredAction } from "./useDeferredAction";
 import styles from "./Home.module.css";
 
-const LIMIT = 5;
+/** Pendências por página: 4 deixa o cartão da altura do "Hoje" num dia típico. */
+const LIMIT = 4;
 
 function when(iso: string) {
   return new Date(iso).toLocaleString("pt-BR", {
@@ -263,6 +264,9 @@ export function TodoQueue({
             {items.length} {items.length === 1 ? "pendência" : "pendências"}
             {onlyMine ? " · só as suas" : ""}
           </span>
+        )}
+        {!isLoading && (
+          <Pager compact page={currentPage} pageCount={pageCount} onChange={setPage} label="Páginas de pendências" />
         )}
       </div>
 

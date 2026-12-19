@@ -102,6 +102,9 @@ export function TodaySection({
             {whose ? ` · ${whose}` : ""}
           </span>
         )}
+        {!isLoading && !isError && (
+          <Pager compact page={current} pageCount={pageCount} onChange={setPage} label="Páginas da agenda de hoje" />
+        )}
       </div>
       {isError ? (
         <p role="alert" className={styles.alert}>Não consegui carregar a agenda de hoje.</p>

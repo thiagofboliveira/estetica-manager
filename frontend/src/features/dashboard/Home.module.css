@@ -9,7 +9,8 @@
 .alert { font-size: 13px; color: var(--danger); margin: 0; }
 .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .sectionHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-5); align-items: stretch; }
+.sectionHead > .title + * { margin-left: auto; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-5); align-items: start; }
 
 /* Fila */
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -87,6 +88,25 @@
 }
 
 /* Paginação das listas do Início ("Hoje" e "Para fazer agora"). */
-.pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+.pager { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
 .pagerBtn { min-height: var(--tap); padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .pagerBtn:disabled { color: var(--text-muted); opacity: 0.5; cursor: default; }
+.pagerCompact { display: inline-flex; align-items: center; gap: 2px; align-self: center; color: var(--text-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pagerArrow { min-width: 32px; min-height: 32px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: 18px; font-weight: 600; line-height: 1; cursor: pointer; }
+.pagerArrow:hover:not(:disabled) { background: var(--bg-subtle); }
+.pagerArrow:disabled { color: var(--text-muted); opacity: 0.4; cursor: default; }
+
+/* Computador: cartões lado a lado alinhados pela base, paginação no cabeçalho
+   e linhas de pendência compactas (o mouse não precisa de alvo de 48px). */
+@media (min-width: 901px) {
+  .columns { align-items: stretch; }
+  .row { padding: 8px 12px; }
+  .row .primaryBtn, .row .softBtn, .row .outlineBtn { min-height: 38px; padding: 0 14px; font-size: 13px; }
+  .row .rowIcon { width: 30px; height: 30px; }
+}
+
+/* Celular: cartões empilhados, paginação no rodapé com alvos de 48px. */
+@media (max-width: 900px) {
+  .pagerCompact { display: none; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+}
