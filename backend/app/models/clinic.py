@@ -1,5 +1,7 @@
 from uuid import UUID, uuid4
 
+from sqlalchemy import JSON
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -36,4 +38,10 @@ class Clinic(Base, TimestampMixin):
     )
     assistant_ai_monthly_cap: Mapped[int] = mapped_column(
         default=300, server_default="300", nullable=False
+    )
+    # Origem do cadastro público (0065): utm_*, domínio de origem e página de
+    # entrada, gravados uma vez no POST /public/signup. NULL = cadastro antigo
+    # ou criado pelo super-admin.
+    signup_attribution: Mapped[dict | None] = mapped_column(
+        JSONB().with_variant(JSON(), "sqlite"), nullable=True
     )

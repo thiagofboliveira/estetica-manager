@@ -272,3 +272,53 @@ def test_falha_nao_apaga_conta_que_ja_existia_no_supabase(fake_admin, monkeypatc
     )
     assert resp.status_code == 500
     assert fake_admin.deleted == []
+
+
+def test_cadastro_grava_a_origem_da_campanha(fake_admin, owner_engine):
+    email = _email()
+    attribution = {
+        "utm_source": "instagram",
+        "utm_medium": "social",
+        "utm_campaign": "bio",
+        "referrer": "l.instagram.com",
+        "landing_path": "/",
+    }
+    resp = TestClient(app).post(
+        "/api/v1/public/signup", json=_payload(email, attribution=attribution)
+    )
+    assert resp.status_code == 202, resp.text
+
+    with owner_engine.connect() as conn:
+        saved = conn.execute(
+            text(
+                "SELECT c.signup_attribution FROM clinics c "
+                "JOIN users u ON u.clinic_id = c.id WHERE u.id = :id"
+            ),
+            {"id": fake_admin.ids[email]},
+        ).scalar_one()
+    assert saved == attribution
+
+
+def test_cadastro_sem_origem_fica_nulo(fake_admin, owner_engine):
+    email = _email()
+    resp = TestClient(app).post(
+        "/api/v1/public/signup", json=_payload(email, attribution={"utm_source": ""})
+    )
+    assert resp.status_code == 202, resp.text
+    with owner_engine.connect() as conn:
+        saved = conn.execute(
+            text(
+                "SELECT c.signup_attribution FROM clinics c "
+                "JOIN users u ON u.clinic_id = c.id WHERE u.id = :id"
+            ),
+            {"id": fake_admin.ids[email]},
+        ).scalar_one()
+    assert saved is None
+
+
+def test_origem_rejeita_chave_desconhecida(fake_admin):
+    resp = TestClient(app).post(
+        "/api/v1/public/signup",
+        json=_payload(_email(), attribution={"utm_source": "x", "professional_id": "y"}),
+    )
+    assert resp.status_code == 422

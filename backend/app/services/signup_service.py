@@ -70,6 +70,7 @@ class SignupService:
         phone: str,
         ip_address: str | None = None,
         user_agent: str | None = None,
+        attribution: dict[str, str] | None = None,
     ) -> SignupResult:
         normalized_email = email.lower().strip()
         try:
@@ -111,6 +112,8 @@ class SignupService:
                 email=normalized_email,
                 plan="standard",
                 is_active=True,
+                # Só as chaves preenchidas; sem nenhuma, fica NULL.
+                signup_attribution={k: v for k, v in (attribution or {}).items() if v} or None,
             )
             self._session.add(clinic)
             self._session.flush()

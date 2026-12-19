@@ -13,6 +13,8 @@ export interface ClinicMetrics {
   sales_30d: number;
   last_activity_at: string | null;
   risk_reasons: string[];
+  /** De onde veio o cadastro (utm ou site de origem). null = sem registro. */
+  signup_origin: string | null;
 }
 
 export interface SaasMetrics {

@@ -58,3 +58,14 @@ def test_risco_inadimplente_e_ativa_sem_atividade():
         m.churn_risk_reasons(display_status=m.PAST_DUE, last_activity_at=None, clinic_active=False, now=NOW)
         == []
     )
+
+
+def test_signup_origin_prioriza_utm_depois_referrer():
+    from app.domain.billing.saas_metrics import signup_origin
+
+    assert signup_origin(None) is None
+    assert signup_origin({}) == "direto"
+    assert signup_origin({"utm_source": "instagram", "utm_campaign": "bio"}) == "instagram / bio"
+    assert signup_origin({"utm_source": "instagram"}) == "instagram"
+    assert signup_origin({"referrer": "l.instagram.com", "landing_path": "/"}) == "l.instagram.com"
+    assert signup_origin({"landing_path": "/cadastro"}) == "direto"

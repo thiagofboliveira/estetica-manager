@@ -21,6 +21,9 @@ class ClinicMetricsOut(OutputSchema):
     last_activity_at: datetime | None
     # PAST_DUE | NO_RECENT_ACTIVITY
     risk_reasons: list[str]
+    # De onde veio o cadastro ("instagram / bio", "l.instagram.com", "direto").
+    # None = sem registro (clínica antiga ou criada pelo super-admin).
+    signup_origin: str | None = None
 
 
 class SaasMetricsTotalsOut(OutputSchema):
