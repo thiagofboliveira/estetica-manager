@@ -98,6 +98,7 @@ class SaasMetricsService:
                         last_activity_at=last_activity,
                         now=now,
                     ),
+                    signup_origin=dm.signup_origin(row.signup_attribution),
                 )
             )
 

@@ -37,6 +37,9 @@ def public_signup(
             phone=body.phone,
             ip_address=request.client.host if request.client else None,
             user_agent=request.headers.get("user-agent"),
+            attribution=body.attribution.model_dump(exclude_none=True)
+            if body.attribution
+            else None,
         )
     except ValueError as exc:
         raise HTTPException(

@@ -108,6 +108,16 @@ export function PrivacyPolicyPage() {
           até <strong>90 dias</strong> para revisão da Controladora e depois são apagadas.
         </p>
 
+        <h3>3.4. Medição de Visitas ao Site</h3>
+        <p>
+          Nas páginas públicas do site (página inicial, cadastro, login, termos, privacidade e "Como calculamos"),
+          contamos visitas com o <strong>Vercel Web Analytics</strong> (Vercel Inc., suboperadora que pode processar
+          os dados fora do Brasil), que não usa cookies e não identifica a pessoa. As telas do sistema, depois do
+          login, e as páginas de agendamento das pacientes não são medidas. Ao criar uma conta, registramos também
+          de qual campanha ou site a visita veio (parâmetros do link e o domínio de origem), apenas para saber
+          quais canais de divulgação funcionam.
+        </p>
+
         <h2>4. Gestão de Incidentes e Resposta a Titulares</h2>
         <p>
           A Operadora compromete-se a notificar a Controladora e a Autoridade Nacional de Proteção de Dados (ANPD)

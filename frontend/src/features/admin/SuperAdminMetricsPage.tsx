@@ -90,6 +90,7 @@ export function SuperAdminMetricsPage() {
                   <th>Vendas 30d</th>
                   <th>Última atividade (venda ou agendamento)</th>
                   <th>Risco</th>
+                  <th>Origem do cadastro</th>
                 </tr>
               </thead>
               <tbody>
@@ -108,6 +109,7 @@ export function SuperAdminMetricsPage() {
                     <td className={c.risk_reasons.length ? styles.risk : styles.ok}>
                       {c.risk_reasons.length ? c.risk_reasons.map(riskLabel).join("; ") : "—"}
                     </td>
+                    <td>{c.signup_origin ?? "Sem registro"}</td>
                   </tr>
                 ))}
               </tbody>

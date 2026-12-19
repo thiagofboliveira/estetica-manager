@@ -87,3 +87,20 @@ def churn_risk_reasons(
 def latest(*moments: datetime | None) -> datetime | None:
     present = [m for m in moments if m is not None]
     return max(present) if present else None
+
+
+def signup_origin(attribution: dict | None) -> str | None:
+    """Rótulo curto de onde veio o cadastro, para a tela de métricas.
+
+    utm_source (+ campanha) tem prioridade; sem UTM, o domínio de origem;
+    cadastro registrado sem nenhum dos dois é "direto". None = clínica sem
+    registro de origem (anterior à medição ou criada pelo super-admin).
+    """
+    if attribution is None:
+        return None
+    source = (attribution.get("utm_source") or "").strip()
+    if source:
+        campaign = (attribution.get("utm_campaign") or "").strip()
+        return f"{source} / {campaign}" if campaign else source
+    referrer = (attribution.get("referrer") or "").strip()
+    return referrer or "direto"

@@ -5,6 +5,7 @@ import { api, ApiError } from "@/lib/http/client";
 import { IconSparkles, IconCheck, IconAlertTriangle } from "@/ui/icons";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import styles from "./LoginPage.module.css";
+import { getAttribution } from "@/lib/telemetry/attribution";
 
 type SignupResponse = { status: "invite_sent"; email: string };
 
@@ -42,6 +43,7 @@ export function SignupPage() {
           email,
           phone,
           accepted_terms: true,
+          attribution: getAttribution(),
         },
         { public: true },
       );

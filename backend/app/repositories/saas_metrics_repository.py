@@ -46,6 +46,7 @@ class ClinicSubscriptionRow:
     trial_ends_at: datetime | None
     current_period_end: datetime | None = None
     clinic_created_at: datetime | None = None
+    signup_attribution: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,7 @@ class PlatformMetricsRepository:
                 Subscription.trial_ends_at,
                 Subscription.current_period_end,
                 Clinic.created_at,
+                Clinic.signup_attribution,
             )
             .outerjoin(Subscription, Subscription.clinic_id == Clinic.id)
             .order_by(Clinic.created_at.asc())
@@ -92,6 +94,7 @@ class PlatformMetricsRepository:
                     trial_ends_at=r[7],
                     current_period_end=r[8],
                     clinic_created_at=r[9],
+                    signup_attribution=r[10],
                 )
             )
         return rows
