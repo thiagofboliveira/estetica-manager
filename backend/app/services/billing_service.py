@@ -343,8 +343,13 @@ class BillingService:
         # Se ainda está em trial, preserva os dias grátis restantes!
         now = datetime.now(UTC)
         is_trial_active = now < sub.trial_ends_at
+        paid_until = sub.current_period_end
         if is_trial_active:
             first_due_date = sub.trial_ends_at.date()
+        elif paid_until is not None and paid_until > now:
+            # Quem cancelou e volta antes do fim do período já pago não paga duas
+            # vezes o mesmo mês: a nova recorrência começa quando o período acaba.
+            first_due_date = paid_until.date()
         else:
             # Vence amanhã se o trial já acabou
             first_due_date = (now + timedelta(days=1)).date()
@@ -359,10 +364,12 @@ class BillingService:
             phone=customer_phone,
         )
 
-        # 2. Cancela a assinatura pendente anterior (troca de ciclo / duplo clique)
-        #    antes de criar a nova — senão a cliente é cobrada em duplicidade.
-        if sub.asaas_subscription_id:
-            self._asaas.cancel_subscription(sub.asaas_subscription_id)
+        # 2. A assinatura pendente anterior (troca de ciclo / duplo clique) precisa
+        #    ser cancelada, senão a cliente é cobrada em duplicidade. Mas só DEPOIS
+        #    de gravarmos o id da nova: o Asaas avisa o cancelamento por webhook na
+        #    hora, e se ele chegasse antes do commit acharia esta linha ainda com o
+        #    id antigo e a marcaria como CANCELED (aconteceu no 1º teste em produção).
+        superseded_id = sub.asaas_subscription_id
 
         # 3. Cria a assinatura no Asaas
         description = f"{LUMINA_PRO_PLAN.name} — Plano {payload.cycle.value}"
@@ -384,6 +391,8 @@ class BillingService:
         sub.payment_method = payload.billing_type
         sub.invoice_url = self._payment_link(asaas_sub)
         self._sub_repo.flush()
+        if superseded_id and superseded_id != sub.asaas_subscription_id:
+            self._sub_repo.run_after_commit(lambda: self._cancel_superseded(superseded_id))
 
         status_str = sub.status.value if hasattr(sub.status, "value") else str(sub.status)
         return CheckoutOut(
@@ -394,8 +403,21 @@ class BillingService:
             invoice_url=sub.invoice_url,
             pix_qrcode_payload=sub.pix_qrcode_payload,
             first_due_date=first_due_date.isoformat(),
-            is_trial_included=is_trial_active,
+            # "Não paga hoje": teste grátis ou período já pago ainda em curso.
+            is_trial_included=first_due_date > now.date() + timedelta(days=1),
         )
+
+    def _cancel_superseded(self, asaas_subscription_id: str) -> None:
+        """Cancela no Asaas a assinatura que o checkout acabou de substituir."""
+        try:
+            self._asaas.cancel_subscription(asaas_subscription_id)
+        except Exception:
+            # A nova já está salva: não derruba a resposta, mas deixa rastro,
+            # porque a antiga pendente ainda pode gerar cobrança em duplicidade.
+            logger.exception(
+                "Não consegui cancelar a assinatura anterior %s no Asaas; cancelar à mão",
+                asaas_subscription_id,
+            )
 
     def _payment_link(self, asaas_sub: dict) -> str | None:
         """Link da página de pagamento do Asaas (cartão, Pix ou boleto).
