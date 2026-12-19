@@ -465,3 +465,24 @@ def test_retry_sem_link_tenta_buscar_a_cobranca_de_novo():
     out = _checkout(svc, billing_type="CREDIT_CARD")
     assert out.invoice_url == "https://pay/xyz"
     asaas.create_subscription.assert_not_called()
+
+
+def test_payment_created_guarda_o_link_de_pagamento():
+    sub = _sub(asaas_subscription_id="sub_1")
+    svc, _, _ = _service(sub)
+    svc._sub_repo.get_by_asaas_subscription_id.return_value = sub
+    svc.handle_asaas_webhook(
+        "PAYMENT_CREATED", {"subscription": "sub_1", "invoiceUrl": "https://pay/new"}
+    )
+    assert sub.invoice_url == "https://pay/new"
+    assert sub.status == SubscriptionStatus.TRIALING
+
+
+def test_payment_created_nao_mexe_em_assinatura_cancelada():
+    sub = _sub(status=SubscriptionStatus.CANCELED, asaas_subscription_id="sub_1")
+    svc, _, _ = _service(sub)
+    svc._sub_repo.get_by_asaas_subscription_id.return_value = sub
+    svc.handle_asaas_webhook(
+        "PAYMENT_CREATED", {"subscription": "sub_1", "invoiceUrl": "https://pay/new"}
+    )
+    assert sub.invoice_url is None

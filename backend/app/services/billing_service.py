@@ -492,6 +492,16 @@ class BillingService:
                 sub.invoice_url = payment_data["invoiceUrl"]
             logger.info("Assinatura %s paga; período até %s", sub.id, sub.current_period_end)
 
+        elif event == "PAYMENT_CREATED":
+            # A assinatura não devolve a primeira cobrança na criação; o Asaas
+            # avisa por este evento. Guardamos o link para a cliente poder pagar.
+            if payment_data.get("invoiceUrl") and sub.status not in (
+                SubscriptionStatus.CANCELED,
+                SubscriptionStatus.CANCELED.value,
+            ):
+                sub.invoice_url = payment_data["invoiceUrl"]
+                logger.info("Link de pagamento atualizado na assinatura %s", sub.id)
+
         elif event == "PAYMENT_OVERDUE":
             # Evento atrasado/fora de ordem: se já há período pago vigente, esta
             # cobrança vencida é antiga e não pode rebaixar quem pagou depois.
