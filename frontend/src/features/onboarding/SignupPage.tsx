@@ -2,8 +2,8 @@ import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { TRIAL_DAYS } from "@/features/billing/trial";
 import { api, ApiError } from "@/lib/http/client";
-import { IconSparkles, IconCheck, IconAlertTriangle } from "@/ui/icons";
-import { ThemeToggle } from "@/ui/ThemeToggle";
+import { IconCheck, IconAlertTriangle } from "@/ui/icons";
+import { LuminaMark } from "@/features/landing/LuminaMark";
 import styles from "./LoginPage.module.css";
 import { getAttribution } from "@/lib/telemetry/attribution";
 
@@ -67,9 +67,9 @@ export function SignupPage() {
         <div className={styles.brandSide}>
           <div className={styles.brandHeader}>
             <div className={styles.logoBadge}>
-              <IconSparkles width="20" height="20" />
+              <LuminaMark ink="#F7F4EE" gold="#E2C48E" />
             </div>
-            <span className={styles.brandName}>Lumina</span>
+            <span className={styles.brandName}>Lumina Manager</span>
           </div>
 
           <div className={styles.brandBody}>
@@ -107,14 +107,18 @@ export function SignupPage() {
 
         <div className={styles.formSide}>
           <div className={styles.formHeader}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div>
-                <h3>{sentTo ? "Confira seu e-mail" : "Crie sua conta grátis"}</h3>
-                <p>{sentTo ? "Falta só um passo" : `${TRIAL_DAYS} dias de teste, sem pagamento agora`}</p>
+            <div>
+                <h3>{sentTo ? "Confira seu e-mail" : "Crie sua conta"}</h3>
+                <p>{sentTo ? "Falta só um passo" : "Leva menos de um minuto."}</p>
               </div>
-              <ThemeToggle />
-            </div>
           </div>
+
+          {!sentTo && (
+            <div className={styles.chips}>
+              <span className={styles.chip}>{TRIAL_DAYS} dias grátis</span>
+              <span className={styles.chip}>Sem cartão</span>
+            </div>
+          )}
 
           {sentTo ? (
             <div className={styles.devBox}>
@@ -157,7 +161,7 @@ export function SignupPage() {
               </div>
 
               <div className={styles.inputGroup}>
-                <label htmlFor="signup-clinic">Nome da clínica ou do seu espaço</label>
+                <label htmlFor="signup-clinic">Nome do seu espaço</label>
                 <input
                   id="signup-clinic"
                   type="text"
