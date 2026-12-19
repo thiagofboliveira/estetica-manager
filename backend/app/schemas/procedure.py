@@ -58,7 +58,7 @@ class ProcedureSupplyItem(BaseModel):
 
 
 class ProcedureCreate(InputSchema):
-    name: str = Field(min_length=1)
+    name: str = Field(min_length=1, max_length=120)
     type: ProcedureType = ProcedureType.SERVICE
     price: str = Field(description="Valor decimal, ex: '150.00'")
     estimated_cost: str = Field(description="Valor decimal, ex: '40.00'")
@@ -118,7 +118,7 @@ class ProcedureCreate(InputSchema):
 
 
 class ProcedureUpdate(InputSchema):
-    name: str | None = Field(default=None, min_length=1)
+    name: str | None = Field(default=None, min_length=1, max_length=120)
     type: ProcedureType | None = None
     price: str | None = None
     estimated_cost: str | None = None
