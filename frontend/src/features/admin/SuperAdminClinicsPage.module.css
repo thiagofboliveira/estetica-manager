@@ -360,6 +360,45 @@
   cursor: not-allowed;
 }
 
+/* Escolha de usuária no "Entrar como": nome e e-mail empilhados, com quebra de
+   linha. O botão herda display:flex do global, e sem isso o conteúdo vira
+   colunas lado a lado e estoura no celular. */
+.pickerItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  text-align: left;
+  font-size: 13.5px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.pickerItem:hover {
+  background: var(--accent-hover);
+}
+
+.pickerName,
+.pickerEmail {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.pickerEmail {
+  font-size: 12.5px;
+  opacity: 0.85;
+}
+
 /* ==========================================================================
    Responsividade Mobile (<= 768px)
    ========================================================================== */
