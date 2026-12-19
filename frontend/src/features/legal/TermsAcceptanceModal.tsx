@@ -33,7 +33,7 @@ export function TermsAcceptanceModal() {
     <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="terms-title">
       <div className={styles.modalBox}>
         <div className={styles.modalTitle} id="terms-title">
-          <IconShield width="24" height="24" color="#4a6b57" />
+          <IconShield width="24" height="24" color="#2e4d3f" />
           <span>Atualização de Termos e LGPD</span>
         </div>
 

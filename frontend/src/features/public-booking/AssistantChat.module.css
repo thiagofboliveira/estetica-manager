@@ -14,7 +14,7 @@
   padding: 0 18px;
   border: none;
   border-radius: 999px;
-  background: var(--accent, #4a6b57);
+  background: var(--accent, #2e4d3f);
   color: #fff;
   font-size: 0.95rem;
   font-weight: 600;
@@ -112,7 +112,7 @@
 
 .fromPatient {
   align-self: flex-end;
-  background: var(--accent, #4a6b57);
+  background: var(--accent, #2e4d3f);
   color: #fff;
   border-bottom-right-radius: 4px;
 }
@@ -127,10 +127,10 @@
 .option {
   min-height: 48px;
   padding: 8px 14px;
-  border: 1px solid var(--accent, #4a6b57);
+  border: 1px solid var(--accent, #2e4d3f);
   border-radius: 999px;
   background: var(--surface, #fff);
-  color: var(--accent, #4a6b57);
+  color: var(--accent, #2e4d3f);
   font-size: 0.9rem;
   text-align: left;
   cursor: pointer;
@@ -158,7 +158,7 @@
   min-height: 48px;
   border: none;
   border-radius: 12px;
-  background: var(--accent, #4a6b57);
+  background: var(--accent, #2e4d3f);
   color: #fff;
   font-weight: 600;
   cursor: pointer;
@@ -170,7 +170,7 @@
 }
 
 .optionPrimary {
-  background: var(--accent, #4a6b57);
+  background: var(--accent, #2e4d3f);
   color: #fff;
   font-weight: 600;
 }

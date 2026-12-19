@@ -58,10 +58,10 @@
 .capRow button {
   min-height: 48px;
   padding: 0 16px;
-  border: 1px solid var(--accent, #4a6b57);
+  border: 1px solid var(--accent, #2e4d3f);
   border-radius: 8px;
   background: var(--surface, #fff);
-  color: var(--accent, #4a6b57);
+  color: var(--accent, #2e4d3f);
   font-weight: 600;
   cursor: pointer;
 }

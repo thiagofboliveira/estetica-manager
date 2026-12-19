@@ -28,7 +28,7 @@
   height: 56px;
   border-radius: 16px;
   background: var(--accent-bg, #eef3ef);
-  color: var(--accent, #4a6b57);
+  color: var(--accent, #2e4d3f);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,7 +53,7 @@
   padding: 0 20px;
   border: none;
   border-radius: 12px;
-  background: var(--accent, #4a6b57);
+  background: var(--accent, #2e4d3f);
   color: #ffffff;
   font-size: 1rem;
   font-weight: 600;

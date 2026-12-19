@@ -25,7 +25,7 @@
 }
 
 .voucherHeader {
-  background: linear-gradient(135deg, var(--accent) 0%, #4a6b57 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, #2e4d3f 100%);
   color: #ffffff;
   padding: 32px 24px;
   display: flex;

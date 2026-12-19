@@ -140,7 +140,7 @@ export function EstoquePage() {
 
         <div className={styles.metricCard}>
           <span className={styles.metricLabel}>Frascos Abertos em Uso</span>
-          <span className={styles.metricValue} style={{ color: "var(--accent, #4a6b57)" }}>
+          <span className={styles.metricValue} style={{ color: "var(--accent, #2e4d3f)" }}>
             {activeVials.length}
           </span>
           <span className={styles.metricNote}>Toxinas / Bioestimuladores com validade</span>
@@ -315,7 +315,7 @@ export function EstoquePage() {
                   let label = "Entrada / Compra";
 
                   if (mov.movement_type === "EXIT") {
-                    badgeBg = "rgba(74, 107, 87, 0.12)";
+                    badgeBg = "rgba(46, 77, 63, 0.12)";
                     badgeColor = "#2c4335";
                     label = "Saída / Atendimento";
                   } else if (mov.movement_type === "LOSS") {

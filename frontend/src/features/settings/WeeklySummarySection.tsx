@@ -141,7 +141,7 @@ export function WeeklySummarySection() {
             </div>
             <div style={{ background: "#fff", padding: "10px", borderRadius: "6px", border: "1px solid #e7e1d8" }}>
               <span style={{ fontSize: "0.72rem", color: "#6a6157", display: "block" }}>Lucro Real</span>
-              <strong style={{ fontSize: "0.95rem", color: "#4a6b57" }}>{formatBRL(summary.net_profit as Money)}</strong>
+              <strong style={{ fontSize: "0.95rem", color: "#2e4d3f" }}>{formatBRL(summary.net_profit as Money)}</strong>
             </div>
             <div style={{ background: "#fff", padding: "10px", borderRadius: "6px", border: "1px solid #e7e1d8" }}>
               <span style={{ fontSize: "0.72rem", color: "#6a6157", display: "block" }}>Atendimentos</span>

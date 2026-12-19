@@ -138,7 +138,7 @@
   gap: 0.5rem;
   font-size: 0.88rem;
   font-weight: 600;
-  color: #4a6b57;
+  color: #2e4d3f;
   background: #eef3ef;
   padding: 0.45rem 0.75rem;
   border-radius: 8px;
@@ -284,8 +284,8 @@
 
 .formGroup input:focus,
 .formGroup textarea:focus {
-  border-color: #4a6b57;
-  box-shadow: 0 0 0 3px rgba(74, 107, 87, 0.15);
+  border-color: #2e4d3f;
+  box-shadow: 0 0 0 3px rgba(46, 77, 63, 0.15);
 }
 
 .formRow {
@@ -307,7 +307,7 @@
 .checkboxRow input {
   width: 17px;
   height: 17px;
-  accent-color: #4a6b57;
+  accent-color: #2e4d3f;
 }
 
 .modalFooter {

@@ -244,8 +244,8 @@
 }
 
 .kpiCardSuccess {
-  border-color: #4a6b57;
-  background: rgba(74, 107, 87, 0.04);
+  border-color: #2e4d3f;
+  background: rgba(46, 77, 63, 0.04);
 }
 
 /* Charts Grid */
@@ -358,8 +358,8 @@
 }
 
 .badgeSuccess {
-  background: rgba(74, 107, 87, 0.12);
-  color: #4a6b57;
+  background: rgba(46, 77, 63, 0.12);
+  color: #2e4d3f;
 }
 
 .badgeWarning {

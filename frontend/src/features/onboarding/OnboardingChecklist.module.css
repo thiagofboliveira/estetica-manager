@@ -116,7 +116,7 @@
 
 .progressBarFill {
   height: 100%;
-  background: linear-gradient(90deg, #4a6b57 0%, #4a6b57 50%, #4a6b57 100%);
+  background: linear-gradient(90deg, #2e4d3f 0%, #2e4d3f 50%, #2e4d3f 100%);
   border-radius: 5px;
   transition: width 0.5s ease-out;
 }
@@ -168,7 +168,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #4a6b57;
+  background: #2e4d3f;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -218,7 +218,7 @@
   gap: 4px;
   background: var(--surface, #ffffff);
   border: 1px solid var(--border, #d6cec2);
-  color: var(--accent, #4a6b57);
+  color: var(--accent, #2e4d3f);
   border-radius: 6px;
   padding: 6px 12px;
   font-size: 12px;
@@ -230,8 +230,8 @@
 }
 
 .stepActionBtn:hover {
-  background: rgba(74, 107, 87, 0.08);
-  border-color: var(--accent, #4a6b57);
+  background: rgba(46, 77, 63, 0.08);
+  border-color: var(--accent, #2e4d3f);
 }
 
 .rewardBox {
@@ -265,7 +265,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #4a6b57;
+  background: #2e4d3f;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -412,7 +412,7 @@
 }
 
 .modalInput:focus {
-  border-color: var(--primary, #4a6b57);
+  border-color: var(--primary, #2e4d3f);
 }
 
 .chipRow {
@@ -464,7 +464,7 @@
 }
 
 .saveBtn {
-  background: var(--primary, #4a6b57);
+  background: var(--primary, #2e4d3f);
   color: #ffffff;
   border: none;
   border-radius: 8px;

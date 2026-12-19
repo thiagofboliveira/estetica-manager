@@ -5,34 +5,34 @@
 
 :root, [data-theme="light"] {
   /* Surface & Base (Light Mode) */
-  --bg: #faf8f5;
-  --bg-card: #fffefc;
-  --bg-subtle: #f3efe9;
-  --bg-muted: #e7e1d8;
+  --bg: #f7f4ee;
+  --bg-card: #fffdf9;
+  --bg-subtle: #f1ede4;
+  --bg-muted: #e6e0d4;
   
   /* Typography Colors */
-  --text-h: #2a2622;
-  --text: #4a443d;
-  --text-muted: #6a6157;
+  --text-h: #1e2420;
+  --text: #4a524d;
+  --text-muted: #5e6660;
   --text-placeholder: #a39a8e;
   
   /* Borders */
-  --border: #e7e1d8;
-  --border-input: #d6cec2;
-  --border-focus: #4a6b57;
+  --border: #e6e0d4;
+  --border-input: #d9d2c3;
+  --border-focus: #2e4d3f;
   
-  /* Brand Luxury Accent: Deep Medical Teal & Rose Gold */
-  --accent: #4a6b57;
-  --accent-hover: #3b5846;
-  --accent-active: #2c4335;
-  --accent-bg: rgba(74,107,87,0.09);
-  --accent-border: rgba(74,107,87,0.28);
+  /* Brand Luxury Accent: Verde-floresta (identidade Lumina) & Rose Gold */
+  --accent: #2e4d3f;
+  --accent-hover: #1f3a2e;
+  --accent-active: #162b22;
+  --accent-bg: rgba(46,77,63,0.09);
+  --accent-border: rgba(46,77,63,0.28);
   --accent-rose: #a3485a;
   --accent-rose-bg: rgba(163,72,90,0.08);
 
   /* Status Colors */
-  --success: #4a6b57;
-  --success-bg: #eef3ef;
+  --success: #2e4d3f;
+  --success-bg: #e4ece6;
   --success-border: #cfdcd3;
   --warning: #8a5a14;
   --warning-bg: #fbf6e9;
@@ -48,12 +48,12 @@
   --shadow-card: none;
 
   /* Form & Input Variables */
-  --input-bg: #fffefc;
-  --input-text: #2a2622;
-  --input-border: #d6cec2;
+  --input-bg: #fffdf9;
+  --input-text: #1e2420;
+  --input-border: #d9d2c3;
   --input-placeholder: #a39a8e;
-  --input-focus-border: #4a6b57;
-  --input-focus-ring: rgba(74,107,87,0.18);
+  --input-focus-border: #2e4d3f;
+  --input-focus-ring: rgba(46,77,63,0.18);
 
   /* Typography */
   --sans: "DM Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -132,8 +132,8 @@
 
   /* Status Colors */
   --success: #10b981;
-  --success-bg: rgba(74, 107, 87, 0.15);
-  --success-border: rgba(74, 107, 87, 0.3);
+  --success-bg: rgba(46, 77, 63, 0.15);
+  --success-border: rgba(46, 77, 63, 0.3);
   --warning: #f59e0b;
   --warning-bg: rgba(183, 121, 31, 0.15);
   --warning-border: rgba(183, 121, 31, 0.3);

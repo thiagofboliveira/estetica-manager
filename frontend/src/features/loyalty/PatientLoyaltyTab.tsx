@@ -237,7 +237,7 @@ export function PatientLoyaltyTab({
 
 
           {emailSuccessMsg && (
-            <div style={{ fontSize: "0.85rem", color: "#4a6b57", fontWeight: 600, width: "100%", textAlign: "right" }}>
+            <div style={{ fontSize: "0.85rem", color: "#2e4d3f", fontWeight: 600, width: "100%", textAlign: "right" }}>
               {emailSuccessMsg}
             </div>
           )}
@@ -275,13 +275,13 @@ export function PatientLoyaltyTab({
               <p className={styles.statLabel}>Amigas Indicadas</p>
             </div>
             <div className={styles.statCard}>
-              <p className={styles.statVal} style={{ color: "#4a6b57" }}>
+              <p className={styles.statVal} style={{ color: "#2e4d3f" }}>
                 {referral.friends_converted_count}
               </p>
               <p className={styles.statLabel}>Sessões Realizadas</p>
             </div>
             <div className={styles.statCard}>
-              <p className={styles.statVal} style={{ color: "#4a6b57" }}>
+              <p className={styles.statVal} style={{ color: "#2e4d3f" }}>
                 +{referral.total_points_earned_from_referrals} pts
               </p>
               <p className={styles.statLabel}>Pontos Ganhos por Indicação</p>

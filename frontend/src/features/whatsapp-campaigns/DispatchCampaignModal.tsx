@@ -200,7 +200,7 @@ export function DispatchCampaignModal({
                       </span>
                     )}
                     {vipEnabled && p.loyalty_points ? (
-                      <span style={{ fontSize: "11px", color: "#4a6b57", fontWeight: 700 }}>
+                      <span style={{ fontSize: "11px", color: "#2e4d3f", fontWeight: 700 }}>
                         {p.loyalty_points} pts
                       </span>
                     ) : null}

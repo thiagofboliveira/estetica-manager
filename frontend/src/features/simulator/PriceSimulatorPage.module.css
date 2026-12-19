@@ -167,11 +167,11 @@
 }
 
 .profitAmountPositive {
-  color: #4a6b57;
+  color: #2e4d3f;
 }
 
 :global([data-theme="dark"]) .profitAmountPositive {
-  color: #4a6b57;
+  color: #2e4d3f;
 }
 
 .profitAmountNegative {

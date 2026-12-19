@@ -19,7 +19,7 @@
   gap: 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #4a6b57;
+  color: #2e4d3f;
   text-decoration: none;
   margin-bottom: 1rem;
 }
@@ -71,7 +71,7 @@
 
 .callout {
   background-color: #faf8f5;
-  border-left: 4px solid #4a6b57;
+  border-left: 4px solid #2e4d3f;
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
   border-radius: 0 6px 6px 0;
@@ -161,7 +161,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #4a6b57;
+  color: #2e4d3f;
   font-weight: 500;
   text-decoration: none;
 }
@@ -186,7 +186,7 @@
 }
 
 .acceptBtn {
-  background-color: #4a6b57;
+  background-color: #2e4d3f;
   color: #ffffff;
   border: none;
   border-radius: 6px;

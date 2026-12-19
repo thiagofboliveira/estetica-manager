@@ -51,7 +51,7 @@
 
 .profileCover {
   height: 90px;
-  background: linear-gradient(135deg, var(--accent) 0%, #4a6b57 50%, #4a6b57 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, #2e4d3f 50%, #2e4d3f 100%);
   position: relative;
 }
 
@@ -969,7 +969,7 @@
 }
 
 .nextBtn:hover:not(:disabled) {
-  background: var(--accent-dark, #4a6b57);
+  background: var(--accent-dark, #2e4d3f);
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(15, 118, 110, 0.35);
 }

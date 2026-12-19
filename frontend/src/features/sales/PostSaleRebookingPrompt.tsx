@@ -48,7 +48,7 @@ export function PostSaleRebookingPrompt({
           <IconSparkles width="13" height="13" />
           <span>Próxima Sessão na Saída</span>
         </div>
-        <span style={{ fontSize: "12px", color: "#4a6b57", fontWeight: 600 }}>
+        <span style={{ fontSize: "12px", color: "#2e4d3f", fontWeight: 600 }}>
           Retorno em ~{days} dias
         </span>
       </div>
@@ -71,7 +71,7 @@ export function PostSaleRebookingPrompt({
 
       <div className={styles.actions}>
         {booked ? (
-          <span style={{ color: "#4a6b57", fontWeight: 600, fontSize: "13.5px" }}>
+          <span style={{ color: "#2e4d3f", fontWeight: 600, fontSize: "13.5px" }}>
             Próxima sessão agendada com sucesso!
           </span>
         ) : (

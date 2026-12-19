@@ -101,7 +101,7 @@
 
 .pointsEquiv {
   font-weight: 700;
-  color: #4a6b57;
+  color: #2e4d3f;
 }
 
 .vipActions {
@@ -111,7 +111,7 @@
 }
 
 .whatsappButton {
-  background: #4a6b57;
+  background: #2e4d3f;
   color: #ffffff;
   border: none;
   font-weight: 600;
@@ -128,11 +128,11 @@
 }
 
 .whatsappButton:hover {
-  background: #4a6b57;
+  background: #2e4d3f;
 }
 
 .emailButton {
-  background: #4a6b57;
+  background: #2e4d3f;
   color: #ffffff;
   border: none;
   font-weight: 600;
@@ -235,7 +235,7 @@
   font-family: monospace;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #4a6b57;
+  color: #2e4d3f;
   letter-spacing: 0.05em;
 }
 
@@ -360,7 +360,7 @@
 }
 
 .pointsEarned {
-  color: #4a6b57;
+  color: #2e4d3f;
   font-weight: 700;
 }
 

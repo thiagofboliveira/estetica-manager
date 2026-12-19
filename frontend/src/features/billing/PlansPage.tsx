@@ -464,7 +464,7 @@ export function PlansPage() {
             </div>
 
             {appliedCoupon && (
-              <div className={styles.summaryRow} style={{ color: "#4a6b57" }}>
+              <div className={styles.summaryRow} style={{ color: "#2e4d3f" }}>
                 <span>Desconto Cupom ({appliedCoupon.code})</span>
                 <span>- {formatBRL(discountAmount)}</span>
               </div>
@@ -473,7 +473,7 @@ export function PlansPage() {
             {chargeInfo?.trialRunning && (
               <div className={styles.summaryRow}>
                 <span>Dias grátis restantes</span>
-                <span style={{ color: "#4a6b57", fontWeight: 600 }}>
+                <span style={{ color: "#2e4d3f", fontWeight: 600 }}>
                   {chargeInfo.daysLeft === 0
                     ? "último dia"
                     : `${chargeInfo.daysLeft} ${chargeInfo.daysLeft === 1 ? "dia" : "dias"}`}
