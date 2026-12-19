@@ -3,11 +3,16 @@ import { Link } from "react-router-dom";
 import type { AgendaItem } from "@/features/agenda/api";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./Home.module.css";
+import { Pager } from "./Pager";
+import { clampPage } from "./paging";
 
 const SOON_MS = 2 * 60 * 60 * 1000;
 /** Quem já começou há pouco ainda é o atendimento "de agora". */
 const STARTED_MS = 15 * 60 * 1000;
 const ACTIVE = ["SCHEDULED", "CONFIRMED"];
+
+/** Atendimentos por página no "Hoje". */
+const TODAY_PAGE = 5;
 
 function time(iso: string) {
   return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -85,6 +90,8 @@ export function TodaySection({
   /** De quem são os atendimentos ("toda a clínica", "só você"); null para quem atende sozinha. */
   whose?: string | null;
 }) {
+  const [page, setPage] = useState(0);
+  const { pageCount, current } = clampPage(page, sessions.length, TODAY_PAGE);
   return (
     <section className={styles.card} aria-label="Hoje">
       <div className={styles.sectionHead}>
@@ -104,7 +111,7 @@ export function TodaySection({
         <p className={styles.muted}>Nenhum atendimento marcado para hoje.</p>
       ) : (
         <ul className={styles.timeline}>
-          {sessions.map((s) => (
+          {sessions.slice(current * TODAY_PAGE, (current + 1) * TODAY_PAGE).map((s) => (
             <li key={s.id}>
               <strong>{time(s.scheduled_at)}</strong>
               <div>
@@ -117,6 +124,9 @@ export function TodaySection({
             </li>
           ))}
         </ul>
+      )}
+      {!isLoading && !isError && (
+        <Pager page={current} pageCount={pageCount} onChange={setPage} label="Páginas da agenda de hoje" />
       )}
       <div className={styles.links}>
         <Link to="/agenda?visao=lista">Ver próximos agendamentos →</Link>

@@ -18,7 +18,9 @@ import { money, sum } from "@/lib/money/money";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import { toast } from "@/ui/ToastContext";
 import { IconAlertTriangle, IconCalendar, IconClock, IconDroplet, IconTarget, IconWhatsApp } from "@/ui/icons";
-import { buildTodoQueue, firstOfQueue, returnsToCall, type TodoItem } from "./todoQueue";
+import { Pager } from "./Pager";
+import { clampPage } from "./paging";
+import { buildTodoQueue, pagedQueueOrder, returnsToCall, type TodoItem } from "./todoQueue";
 import { useDeferredAction } from "./useDeferredAction";
 import styles from "./Home.module.css";
 
@@ -86,7 +88,7 @@ export function TodoQueue({
   const deferred = useDeferredAction();
   const [done, setDone] = useState<string[]>([]);
   const [asking, setAsking] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [page, setPage] = useState(0);
   // Pendência que foi remarcada por conversa: reagenda daqui mesmo (e avisa no WhatsApp).
   const [rescheduling, setRescheduling] = useState<AgendaItem | null>(null);
 
@@ -104,7 +106,10 @@ export function TodoQueue({
     // Recepção não tem link próprio de agendamento.
     hoursConfigured: user?.role === "receptionist" ? undefined : hoursQuery.data?.configured,
   }).filter((i) => !done.includes(i.key) && i.key !== deferred.pending?.key);
-  const visible = showAll ? items : firstOfQueue(items, LIMIT);
+  const ordered = pagedQueueOrder(items, LIMIT);
+  // Resolver itens encolhe a fila: nunca fica numa página que deixou de existir.
+  const { pageCount, current: currentPage } = clampPage(page, ordered.length, LIMIT);
+  const visible = ordered.slice(currentPage * LIMIT, (currentPage + 1) * LIMIT);
   const waiting = sum(
     returnsToCall(cards).map((c) => money(c.total_potential_value || "0.00")),
   );
@@ -274,10 +279,8 @@ export function TodoQueue({
         !hasError && <p className={styles.muted}>Nada pendente. Bom atendimento!</p>
       )}
 
-      {!isLoading && items.length > LIMIT && (
-        <button type="button" className={styles.textBtn} onClick={() => setShowAll((v) => !v)}>
-          {showAll ? "Mostrar menos" : `Ver todas (${items.length})`}
-        </button>
+      {!isLoading && (
+        <Pager page={currentPage} pageCount={pageCount} onChange={setPage} label="Páginas de pendências" />
       )}
       {!isLoading && hasReturns && !hideValues && (
         <span className={styles.muted}>{formatBRL(waiting)} em retornos esperando (estimado)</span>
