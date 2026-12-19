@@ -32,6 +32,8 @@ export type CouponValidation = {
   discount_amount: string;
   final_amount: string;
   savings_percentage: string;
+  /** Por quantas cobranças o desconto vale (null = para sempre). */
+  duration_charges?: number | null;
   message: string | null;
 };
 

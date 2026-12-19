@@ -3,7 +3,7 @@ from decimal import Decimal
 from enum import Enum
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Numeric, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -68,6 +68,8 @@ class Subscription(Base, TimestampMixin):
         index=True,
         nullable=True,
     )
+    # Cobranças com desconto que ainda restam (None = sem prazo). Ver coupons.py.
+    discounted_charges_left: Mapped[int | None] = mapped_column(Integer, nullable=True)
     payment_method: Mapped[str | None] = mapped_column(String(30), nullable=True)
     invoice_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     pix_qrcode_payload: Mapped[str | None] = mapped_column(Text, nullable=True)

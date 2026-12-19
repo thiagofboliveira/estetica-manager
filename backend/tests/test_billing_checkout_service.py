@@ -34,6 +34,7 @@ def _sub(
         last_payment_id=None,
         pix_qrcode_payload=None,
         invoice_url=None,
+        discounted_charges_left=None,
     )
 
 
@@ -114,7 +115,7 @@ def test_primeiro_checkout_nao_cancela_nada():
 
 
 def test_cupom_reservado_e_cobrado_com_desconto():
-    svc, coupon_repo, asaas = _service(_sub(), coupon=SimpleNamespace(id=uuid4()))
+    svc, coupon_repo, asaas = _service(_sub(), coupon=SimpleNamespace(id=uuid4(), duration_charges=None))
     _valid_coupon(svc)
     out = _checkout(svc, coupon_code="PROMO")
     coupon_repo.increment_redemption.assert_called_once()
@@ -125,7 +126,7 @@ def test_cupom_reservado_e_cobrado_com_desconto():
 
 def test_cupom_esgotado_recusa_sem_chamar_asaas():
     svc, coupon_repo, asaas = _service(
-        _sub(), coupon=SimpleNamespace(id=uuid4()), reserve_ok=False
+        _sub(), coupon=SimpleNamespace(id=uuid4(), duration_charges=None), reserve_ok=False
     )
     _valid_coupon(svc)
     with pytest.raises(ValueError, match="limite de usos"):
@@ -135,7 +136,7 @@ def test_cupom_esgotado_recusa_sem_chamar_asaas():
 
 
 def test_falha_no_asaas_devolve_o_cupom():
-    coupon = SimpleNamespace(id=uuid4())
+    coupon = SimpleNamespace(id=uuid4(), duration_charges=None)
     svc, coupon_repo, _ = _service(
         _sub(), coupon=coupon, asaas_error=RuntimeError("asaas fora")
     )
@@ -579,3 +580,116 @@ def test_recontratar_sem_periodo_pago_vence_amanha():
     due = asaas.create_subscription.call_args.kwargs["next_due_date"]
     assert due == (datetime.now(UTC) + timedelta(days=1)).date()
     assert not out.is_trial_included
+
+
+# --- Cupom com duração: o desconto acaba e o preço volta ao cheio ---------------
+
+
+def _webhook_apos_commit(sub, event, payload=None):
+    """Como _webhook, mas executa o que ficou para depois do commit."""
+    sub_repo, asaas = MagicMock(), MagicMock()
+    sub_repo.get_by_asaas_subscription_id.return_value = sub
+    sub_repo.run_after_commit.side_effect = lambda fn: fn()
+    svc = BillingService(sub_repo, MagicMock(), MagicMock(), asaas)
+    svc.handle_asaas_webhook(event, {"subscription": "sub_1", **(payload or {})})
+    return asaas
+
+
+def _com_desconto(restantes, status=SubscriptionStatus.TRIALING):
+    sub = _sub(status=status, asaas_subscription_id="sub_1", cycle=BillingCycle.MONTHLY)
+    sub.amount = Decimal("5.00")
+    sub.discounted_charges_left = restantes
+    return sub
+
+
+def test_checkout_com_cupom_de_duracao_grava_quantas_cobrancas_tem_desconto():
+    svc, _, _ = _service(_sub(), coupon=SimpleNamespace(id=uuid4(), duration_charges=3))
+    _valid_coupon(svc)
+    _checkout(svc, coupon_code="PROMO")
+    assert svc._sub_repo.get_by_clinic_id.return_value.discounted_charges_left == 3
+
+
+def test_checkout_com_cupom_permanente_ou_sem_cupom_nao_tem_prazo():
+    sub = _sub()
+    sub.discounted_charges_left = 2  # sobra de um cupom anterior
+    svc, _, _ = _service(sub, coupon=SimpleNamespace(id=uuid4(), duration_charges=None))
+    _valid_coupon(svc)
+    _checkout(svc, coupon_code="PROMO")
+    assert sub.discounted_charges_left is None
+
+    sub = _sub()
+    sub.discounted_charges_left = 2
+    svc, _, _ = _service(sub)
+    _checkout(svc)
+    assert sub.discounted_charges_left is None
+
+
+def test_primeira_cobranca_paga_volta_ao_preco_cheio_no_asaas():
+    sub = _com_desconto(1)
+    asaas = _webhook_apos_commit(sub, "PAYMENT_CONFIRMED", {"id": "pay_1", "paymentDate": "2026-12-01"})
+    assert sub.discounted_charges_left == 0
+    assert sub.amount == Decimal("80.00")
+    asaas.update_subscription_value.assert_called_once_with("sub_1", Decimal("80.00"))
+
+
+def test_desconto_por_varias_cobrancas_so_volta_ao_cheio_na_ultima():
+    sub = _com_desconto(3)
+    asaas = _webhook_apos_commit(sub, "PAYMENT_CONFIRMED", {"id": "pay_1", "paymentDate": "2026-12-01"})
+    assert sub.discounted_charges_left == 2
+    assert sub.amount == Decimal("5.00")
+    asaas.update_subscription_value.assert_not_called()
+
+
+def test_cupom_permanente_nunca_mexe_no_valor():
+    sub = _com_desconto(None)
+    asaas = _webhook_apos_commit(sub, "PAYMENT_CONFIRMED", {"id": "pay_1", "paymentDate": "2026-12-01"})
+    assert sub.discounted_charges_left is None
+    assert sub.amount == Decimal("5.00")
+    asaas.update_subscription_value.assert_not_called()
+
+
+def test_webhook_repetido_nao_gasta_duas_cobrancas_com_desconto():
+    sub = _com_desconto(2)
+    payload = {"id": "pay_1", "paymentDate": "2026-12-01"}
+    _webhook_apos_commit(sub, "PAYMENT_CONFIRMED", payload)
+    _webhook_apos_commit(sub, "PAYMENT_RECEIVED", payload)
+    assert sub.discounted_charges_left == 1
+
+
+def test_falha_ao_voltar_ao_preco_cheio_nao_derruba_o_webhook():
+    sub = _com_desconto(1)
+    sub_repo, asaas = MagicMock(), MagicMock()
+    sub_repo.get_by_asaas_subscription_id.return_value = sub
+    sub_repo.run_after_commit.side_effect = lambda fn: fn()
+    asaas.update_subscription_value.side_effect = RuntimeError("asaas fora")
+    svc = BillingService(sub_repo, MagicMock(), MagicMock(), asaas)
+    svc.handle_asaas_webhook(
+        "PAYMENT_CONFIRMED", {"subscription": "sub_1", "id": "pay_1", "paymentDate": "2026-12-01"}
+    )
+    assert sub.status == "ACTIVE"
+    assert sub.discounted_charges_left == 0
+
+
+def test_assinatura_cancelada_nao_chama_o_asaas_para_mudar_o_valor():
+    sub = _com_desconto(1, status=SubscriptionStatus.CANCELED)
+    asaas = _webhook_apos_commit(sub, "PAYMENT_CONFIRMED", {"id": "pay_1", "paymentDate": "2026-12-01"})
+    asaas.update_subscription_value.assert_not_called()
+
+
+def test_validar_cupom_informa_por_quantas_cobrancas_vale():
+    coupon = SimpleNamespace(
+        code="TESTE",
+        discount_type="FIXED",
+        discount_value=Decimal("20.00"),
+        is_active=True,
+        valid_from=None,
+        valid_until=None,
+        max_redemptions=None,
+        times_redeemed=0,
+        allowed_cycles=None,
+        duration_charges=1,
+    )
+    svc, _, _ = _service(_sub(), coupon=coupon)
+    out = svc.validate_coupon("TESTE", BillingCycle.MONTHLY)
+    assert out.is_valid is True
+    assert out.duration_charges == 1

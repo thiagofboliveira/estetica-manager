@@ -50,6 +50,8 @@ class CouponValidateOut(OutputSchema):
     discount_amount: str
     final_amount: str
     savings_percentage: str
+    # Por quantas cobranças o desconto vale (None = para sempre; 1 = só a primeira).
+    duration_charges: int | None = None
     message: str | None = None
 
 
