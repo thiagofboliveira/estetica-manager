@@ -2,8 +2,8 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { devLogin, getSessionToken } from "@/lib/auth/session";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { IconSparkles, IconCheck, IconShield, IconAlertTriangle } from "@/ui/icons";
-import { ThemeToggle } from "@/ui/ThemeToggle";
+import { IconCheck, IconShield, IconAlertTriangle } from "@/ui/icons";
+import { LuminaMark } from "@/features/landing/LuminaMark";
 import { TRIAL_DAYS } from "@/features/billing/trial";
 import styles from "./LoginPage.module.css";
 
@@ -128,9 +128,9 @@ export function LoginPage() {
         <div className={styles.brandSide}>
           <div className={styles.brandHeader}>
             <div className={styles.logoBadge}>
-              <IconSparkles width="20" height="20" />
+              <LuminaMark ink="#F7F4EE" gold="#E2C48E" />
             </div>
-            <span className={styles.brandName}>Lumina</span>
+            <span className={styles.brandName}>Lumina Manager</span>
           </div>
 
           <div className={styles.brandBody}>
@@ -172,16 +172,14 @@ export function LoginPage() {
         {/* Right Side: Login Form */}
         <div className={styles.formSide}>
           <div className={styles.formHeader}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div>
-                <h3>Acesse sua conta</h3>
-                <p>Selecione a modalidade de acesso</p>
+            <div>
+                <h3>Que bom te ver de novo</h3>
+                <p>Entre para ver quem chamar hoje e o seu lucro real.</p>
               </div>
-              <ThemeToggle />
-            </div>
           </div>
 
-          {/* Quick Tab Switcher */}
+          {/* Troca de modo só existe em desenvolvimento: em produção não há login "dev". */}
+          {DEV_AUTH && (
           <div className={styles.tabSwitcher}>
             <button
               type="button"
@@ -198,6 +196,7 @@ export function LoginPage() {
               Acesso Rápido Dev
             </button>
           </div>
+          )}
 
           {error && (
             <div role="alert" className={styles.alertError}>
@@ -273,7 +272,7 @@ export function LoginPage() {
           ) : authMode === "standard" ? (
             <form onSubmit={handleStandardSubmit} className={styles.form}>
               <div className={styles.inputGroup}>
-                <label htmlFor="email">E-mail de Acesso</label>
+                <label htmlFor="email">E-mail</label>
                 <input
                   id="email"
                   type="email"
@@ -294,7 +293,7 @@ export function LoginPage() {
                     className={styles.forgotLink}
                     onClick={() => setShowForgotPassword(true)}
                   >
-                    Esqueceu a senha?
+                    Esqueci a senha
                   </button>
                 </div>
                 <input
@@ -313,7 +312,7 @@ export function LoginPage() {
                 disabled={isPending}
                 className={styles.submitBtn}
               >
-                {isPending ? "Autenticando…" : "Entrar no Sistema"}
+                {isPending ? "Autenticando…" : "Entrar"}
               </button>
             </form>
           ) : (

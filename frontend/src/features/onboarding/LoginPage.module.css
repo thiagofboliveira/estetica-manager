@@ -1,98 +1,101 @@
-﻿/* ==========================================================================
-   Modern Quiet Luxury Login Page Styles with Dual-Theme Support
-   ========================================================================== */
+/* Entrar e Cadastro, na identidade da landing: verde-floresta, linho, Fraunces nos títulos.
+   Celular primeiro: a marca vira um cabeçalho verde no topo; no desktop ela é o painel da esquerda. */
 
 .loginContainer {
+  --a-forest-900: #1f3a2e;
+  --a-forest-700: #2e4d3f;
+  --a-sage-100: #e4ece6;
+  --a-gold: #e2c48e;
+  --a-linen: #f7f4ee;
+  --a-paper: #fffdf9;
+  --a-ink: #1e2420;
+  --a-body: #4a524d;
+  --a-muted: #5e6660;
+  --a-line: #d9d2c3;
+
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg);
+  background: var(--a-linen);
   padding: 24px;
   box-sizing: border-box;
+  font-family: "Outfit Variable", "DM Sans Variable", system-ui, sans-serif;
+  color: var(--a-ink);
 }
 
 .loginCardWrapper {
   width: 100%;
-  max-width: 920px;
-  background: var(--bg-card);
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
+  max-width: 940px;
+  background: var(--a-paper);
+  border-radius: 24px;
+  border: 1px solid #e6e0d4;
+  box-shadow: 0 12px 40px -16px rgba(31, 58, 46, 0.25);
   display: flex;
   overflow: hidden;
-  min-height: 520px;
+  min-height: 560px;
 }
 
-@media (max-width: 768px) {
-  .loginCardWrapper {
-    flex-direction: column;
-    max-width: 480px;
-  }
-}
-
-/* Left: Brand Side */
+/* ---- Marca ---- */
 .brandSide {
   flex: 1;
-  background-color: #2a2622;
-  color: #ffffff;
+  background: var(--a-forest-900);
+  color: var(--a-linen);
   padding: 44px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-}
-
-@media (max-width: 768px) {
-  .brandSide {
-    display: none;
-  }
+  overflow: hidden;
 }
 
 .brandHeader {
   display: flex;
   align-items: center;
   gap: 12px;
+  position: relative;
 }
 
 .logoBadge {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #ffffff;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.3);
+}
+
+.logoBadge svg {
+  width: 100%;
+  height: 100%;
 }
 
 .brandName {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #ffffff;
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--a-linen);
 }
 
 .brandBody {
   margin: 32px 0;
+  position: relative;
 }
 
 .brandBody h2 {
-  font-size: 24px;
-  line-height: 1.35;
-  font-weight: 700;
-  color: #ffffff;
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: var(--a-linen);
   margin: 0 0 16px;
-  letter-spacing: -0.02em;
 }
 
 .brandBody p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
-  color: #6a6157;
+  color: #c9d3cc;
   margin: 0 0 24px;
 }
 
@@ -106,16 +109,16 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13.5px;
-  color: #d6cec2;
+  font-size: 15px;
+  color: #e4ece6;
 }
 
 .featureDot {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: rgba(15, 118, 110, 0.25);
-  color: #2dd4bf;
+  background: rgba(226, 196, 142, 0.18);
+  color: var(--a-gold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -124,34 +127,31 @@
 
 .brandFooter {
   padding-top: 16px;
+  position: relative;
 }
 
 .backLink {
-  color: #6a6157;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #c9d3cc;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  transition: color 0.15s ease;
 }
 
 .backLink:hover {
   color: #ffffff;
 }
 
-/* Right: Form Side */
+/* ---- Formulário ---- */
 .formSide {
   flex: 1.1;
   padding: 44px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: var(--bg-card);
-}
-
-@media (max-width: 768px) {
-  .formSide {
-    padding: 32px 24px;
-  }
+  background: var(--a-paper);
 }
 
 .formHeader {
@@ -159,61 +159,70 @@
 }
 
 .formHeader h3 {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text-h);
-  margin: 0 0 6px;
-  letter-spacing: -0.02em;
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 500;
+  color: var(--a-forest-900);
+  margin: 0 0 8px;
 }
 
 .formHeader p {
-  font-size: 13.5px;
-  color: var(--text-muted);
+  font-size: 15px;
+  color: var(--a-muted);
   margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.chip {
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--a-sage-100);
+  color: var(--a-forest-900);
 }
 
 .tabSwitcher {
   display: flex;
-  background: var(--bg-subtle);
+  background: var(--a-sage-100);
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 12px;
   gap: 3px;
   margin-bottom: 20px;
 }
 
 .tabBtn {
   flex: 1;
+  min-height: 44px;
   padding: 8px 12px;
   border: none;
   background: transparent;
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 7px;
+  color: var(--a-muted);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 9px;
   cursor: pointer;
   box-shadow: none !important;
-  transition: all 0.15s ease;
-  min-height: auto;
-}
-
-.tabBtn:hover {
-  color: var(--text-h);
-  transform: none;
 }
 
 .tabBtnActive {
-  background: var(--bg-card) !important;
-  color: var(--text-h) !important;
-  box-shadow: var(--shadow-sm) !important;
+  background: var(--a-paper) !important;
+  color: var(--a-forest-900) !important;
 }
 
 .alertError {
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
   color: var(--danger);
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -229,14 +238,14 @@
 .inputGroup {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   text-align: left;
 }
 
 .inputGroup label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--a-ink);
 }
 
 .labelRow {
@@ -246,17 +255,16 @@
 }
 
 .forgotLink {
-  font-size: 12px;
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-  /* B-05: virou <button> (era <a href="#recuperar">, âncora morta) —
-     reseta a aparência padrão de botão para continuar parecendo link. */
+  font-size: 14px;
+  color: var(--a-forest-700);
+  font-weight: 500;
   background: none;
   border: none;
   padding: 0;
+  min-height: 44px;
   cursor: pointer;
   font-family: inherit;
+  text-align: left;
 }
 
 .forgotLink:hover {
@@ -264,44 +272,47 @@
 }
 
 .inputGroup input {
-  padding: 11px 14px;
-  border-radius: 8px;
-  border: 1.5px solid var(--input-border) !important;
-  font-size: 14px;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--a-line) !important;
+  font-size: 16px;
+  font-family: inherit;
   outline: none;
-  background-color: var(--input-bg) !important;
-  color: var(--input-text) !important;
-  transition: all 0.15s ease;
+  background: var(--a-paper) !important;
+  color: var(--a-ink) !important;
 }
 
 .inputGroup input::placeholder {
-  color: var(--input-placeholder) !important;
+  color: #8a918c !important;
 }
 
 .inputGroup input:focus {
-  border-color: var(--input-focus-border) !important;
-  box-shadow: 0 0 0 3px var(--input-focus-ring) !important;
+  border-color: var(--a-forest-700) !important;
+  box-shadow: 0 0 0 3px rgba(46, 77, 63, 0.18) !important;
 }
 
 .submitBtn {
   margin-top: 6px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
+  min-height: 54px;
+  border-radius: 999px;
+  background: var(--a-forest-700);
+  color: var(--a-paper);
+  font-size: 17px;
+  font-weight: 500;
+  font-family: inherit;
   border: none;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.15s ease;
   width: 100%;
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+  background: var(--a-forest-900);
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 .devBox {
@@ -311,96 +322,141 @@
 }
 
 .devCardInfo {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: var(--a-sage-100);
+  border: 1px solid #cfdcd3;
+  border-radius: 14px;
   padding: 16px;
-  font-size: 13px;
-  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--a-body);
+}
+
+.devCardInfo p {
+  margin: 8px 0 0;
 }
 
 .devCardHeader {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--text-h);
-  margin-bottom: 6px;
+  gap: 8px;
+  color: var(--a-forest-900);
 }
 
 .devCardInfo code {
-  background: var(--bg-muted);
+  background: rgba(46, 77, 63, 0.1);
   padding: 2px 6px;
   border-radius: 4px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text-h);
+  font-size: 13px;
 }
 
 .devSubmitBtn {
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  color: var(--text-h);
-  border: 1px solid var(--border-input);
-  font-size: 14px;
-  font-weight: 600;
+  min-height: 54px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--a-forest-700);
+  border: 1px solid var(--a-forest-700);
+  font-size: 16px;
+  font-weight: 500;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.15s ease;
   width: 100%;
 }
 
 .devSubmitBtn:hover:not(:disabled) {
-  background: var(--bg-muted);
-  transform: translateY(-1px);
+  background: var(--a-sage-100);
 }
 
 .termsNote {
-  margin-top: 24px;
+  margin-top: 20px;
   font-size: 12px;
-  color: var(--text-placeholder);
+  color: var(--a-muted);
   text-align: center;
   line-height: 1.5;
 }
 
-/* B-02a: link para o cadastro público, abaixo do formulário de login. */
+.termsNote a,
+.checkboxRow a,
+.signupPrompt a {
+  color: var(--a-forest-700);
+  font-weight: 500;
+}
+
 .signupPrompt {
   margin: 20px 0 0;
   font-size: 15px;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--a-muted);
 }
 
-.signupPrompt a {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* Caixa de aceite dos termos no cadastro. */
 .checkboxRow {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   font-size: 14px;
   line-height: 1.45;
-  color: var(--text-muted);
+  color: var(--a-body);
   cursor: pointer;
   min-height: 48px;
 }
 
 .checkboxRow input {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   margin-top: 1px;
   flex-shrink: 0;
-  accent-color: var(--accent);
-}
-
-.checkboxRow a {
-  color: var(--accent);
+  accent-color: var(--a-forest-700);
 }
 
 .fieldHint {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 13px;
-  color: var(--text-placeholder);
+  color: var(--a-muted);
+}
+
+/* ---- Celular: a marca vira o cabeçalho verde, o formulário ocupa a tela ---- */
+@media (max-width: 768px) {
+  .loginContainer {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .loginCardWrapper {
+    flex-direction: column;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--a-linen);
+  }
+
+  .brandSide {
+    flex: none;
+    padding: 28px 22px 32px;
+    border-radius: 0 0 32px 32px;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .brandHeader {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .logoBadge {
+    width: 56px;
+    height: 56px;
+  }
+
+  .brandBody,
+  .brandFooter {
+    display: none;
+  }
+
+  .formSide {
+    flex: 1;
+    padding: 28px 22px 32px;
+    background: var(--a-linen);
+    justify-content: flex-start;
+  }
 }

@@ -1,8 +1,8 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { IconSparkles, IconCheck, IconAlertTriangle, IconLock } from "@/ui/icons";
-import { ThemeToggle } from "@/ui/ThemeToggle";
+import { IconCheck, IconAlertTriangle, IconLock } from "@/ui/icons";
+import { LuminaMark } from "@/features/landing/LuminaMark";
 import styles from "./LoginPage.module.css";
 
 const DEV_AUTH = import.meta.env.VITE_DEV_AUTH === "true";
@@ -225,9 +225,9 @@ export function ResetPasswordPage() {
         <div className={styles.brandSide}>
           <div className={styles.brandHeader}>
             <div className={styles.logoBadge}>
-              <IconSparkles width="20" height="20" />
+              <LuminaMark ink="#F7F4EE" gold="#E2C48E" />
             </div>
-            <span className={styles.brandName}>Lumina</span>
+            <span className={styles.brandName}>Lumina Manager</span>
           </div>
 
           <div className={styles.brandBody}>
@@ -269,13 +269,10 @@ export function ResetPasswordPage() {
         {/* Right Side: Form / Status */}
         <div className={styles.formSide}>
           <div className={styles.formHeader}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div>
+            <div>
                 <h3>Redefinição de Senha</h3>
                 <p>Crie uma nova senha para sua conta</p>
               </div>
-              <ThemeToggle />
-            </div>
           </div>
 
           {status === "loading" && (
