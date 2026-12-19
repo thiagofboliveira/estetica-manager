@@ -96,4 +96,6 @@ class SubscriptionStatusOut(OutputSchema):
     display_status: str = "NONE"
     current_period_start: datetime | None = None
     current_period_end: datetime | None = None
+    # Só quando a renovação não foi paga (PAST_DUE): até quando o acesso segue.
+    access_until: datetime | None = None
     invoice_url: str | None = None

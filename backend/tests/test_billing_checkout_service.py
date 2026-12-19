@@ -396,6 +396,34 @@ def test_past_due_tem_tolerancia_de_2_dias():
     assert status_com_vencimento(3).is_subscription_active is False
 
 
+def test_status_inadimplente_expoe_prazo_do_acesso_e_link_da_fatura():
+    sub = _sub(status=SubscriptionStatus.PAST_DUE)
+    sub.trial_ends_at = datetime.now(UTC) - timedelta(days=60)
+    sub.cycle, sub.plan_id, sub.amount = BillingCycle.MONTHLY, "pro", Decimal("80.00")
+    sub.trial_started_at = sub.trial_ends_at - timedelta(days=14)
+    sub.current_period_start = None
+    sub.current_period_end = datetime.now(UTC) - timedelta(hours=6)
+    sub.invoice_url = "https://www.asaas.com/i/renovacao"
+    repo = MagicMock()
+    repo.get_by_clinic_id.return_value = sub
+    out = BillingService(repo, MagicMock(), MagicMock(), MagicMock()).get_status(uuid4())
+    assert out.display_status == "PAST_DUE"
+    assert out.access_until == sub.current_period_end + timedelta(days=2)
+    assert out.invoice_url == "https://www.asaas.com/i/renovacao"
+
+
+def test_status_de_quem_esta_em_dia_nao_tem_prazo_de_tolerancia():
+    sub = _ativa(datetime.now(UTC) + timedelta(days=20))
+    sub.trial_ends_at = datetime.now(UTC) - timedelta(days=10)
+    sub.trial_started_at = sub.trial_ends_at - timedelta(days=30)
+    sub.plan_id, sub.amount, sub.current_period_start = "pro", Decimal("80.00"), None
+    repo = MagicMock()
+    repo.get_by_clinic_id.return_value = sub
+    out = BillingService(repo, MagicMock(), MagicMock(), MagicMock()).get_status(uuid4())
+    assert out.display_status == "ACTIVE"
+    assert out.access_until is None
+
+
 def test_clinica_nova_ganha_30_dias_de_teste():
     """PV-07: com ~10 atendimentos/mês, 14 dias não fecham um ciclo de uso."""
     svc, _, _ = _service(None)

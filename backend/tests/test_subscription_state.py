@@ -73,6 +73,19 @@ def test_inadimplente_tem_tolerancia_de_dois_dias():
     assert _state(status="PAST_DUE", current_period_end=ontem).code == st.PAST_DUE
 
 
+def test_inadimplente_informa_ate_quando_o_acesso_vale():
+    ontem = NOW - timedelta(days=1)
+    assert _state(status="PAST_DUE", current_period_end=ontem).grace_ends_at == ontem + timedelta(days=2)
+    # Sem período pago, a base é o fim do teste.
+    assert _state(status="PAST_DUE", trial_ends_at=ontem).grace_ends_at == ontem + timedelta(days=2)
+    # Depois do prazo o acesso acaba, e o prazo continua informado.
+    vencido = _state(status="PAST_DUE", current_period_end=NOW - timedelta(days=3))
+    assert vencido.has_access is False and vencido.grace_ends_at is not None
+    # Fora de PAST_DUE não existe prazo de tolerância.
+    assert _state(status="ACTIVE").grace_ends_at is None
+    assert _state(status="CANCELED", current_period_end=FUTURE).grace_ends_at is None
+
+
 def test_sem_assinatura_nao_tem_acesso():
     s = _state(status=None)
     assert (s.code, s.has_access) == (st.NONE, False)

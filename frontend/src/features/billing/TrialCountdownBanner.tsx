@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { IconClock, IconAlertTriangle, IconArrowRight, IconSparkles } from "@/ui/icons";
 import { getSubscriptionStatus } from "./billingApi";
+import { accessNotice } from "./accessNotice";
 import styles from "./TrialCountdownBanner.module.css";
 
 export function TrialCountdownBanner() {
@@ -15,11 +16,6 @@ export function TrialCountdownBanner() {
 
   // Passe livre (Super Admin): não há teste nem cobrança a lembrar.
   if (status.is_free_pass) return null;
-
-  // Se já tem assinatura ativa paga, não precisa exibir o countdown de trial
-  if (status.is_subscription_active && !status.is_trial_active) {
-    return null;
-  }
 
   // Caso: Período de Teste Grátis Ativo
   if (status.is_trial_active) {
@@ -46,25 +42,39 @@ export function TrialCountdownBanner() {
     );
   }
 
-  // Caso: Trial Expirado sem Assinatura Ativa
-  if (!status.is_subscription_active) {
-    return (
-      <div className={`${styles.banner} ${styles.bannerWarning}`} role="alert">
-        <div className={styles.content}>
-          <div className={`${styles.iconWrapper} ${styles.iconWarning}`}>
-            <IconAlertTriangle width="16" height="16" />
-          </div>
-          <div className={styles.message}>
-            <strong>Período de degustação encerrado.</strong> Ative seu plano para continuar acessando todos os recursos da Lumina sem interrupções.
-          </div>
-        </div>
-        <Link to="/assinatura" className={`${styles.ctaBtn} ${styles.ctaWarning}`}>
-          <span>Escolher Plano</span>
-          <IconArrowRight width="14" height="14" />
-        </Link>
-      </div>
-    );
-  }
+  // Fora do teste: renovação recusada, assinatura encerrada ou teste vencido.
+  // Quem está em dia (ou cancelou mas ainda tem período pago) não vê faixa.
+  const notice = accessNotice(status);
+  if (!notice) return null;
 
-  return null;
+  const cta = (
+    <>
+      <span>{notice.cta}</span>
+      <IconArrowRight width="14" height="14" />
+    </>
+  );
+  return (
+    <div className={`${styles.banner} ${styles.bannerWarning}`} role="alert">
+      <div className={styles.content}>
+        <div className={`${styles.iconWrapper} ${styles.iconWarning}`}>
+          <IconAlertTriangle width="16" height="16" />
+        </div>
+        <div className={styles.message}>{notice.text}</div>
+      </div>
+      {notice.invoiceUrl ? (
+        <a
+          href={notice.invoiceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${styles.ctaBtn} ${styles.ctaWarning}`}
+        >
+          {cta}
+        </a>
+      ) : (
+        <Link to="/assinatura" className={`${styles.ctaBtn} ${styles.ctaWarning}`}>
+          {cta}
+        </Link>
+      )}
+    </div>
+  );
 }
