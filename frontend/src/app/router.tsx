@@ -51,6 +51,7 @@ const PrivacyPolicyPage = lazy(() => import("@/features/legal/PrivacyPolicyPage"
 const PublicBookingPage = lazy(() => import("@/features/public-booking/PublicBookingPage").then((m) => ({ default: m.PublicBookingPage })));
 const BookingManagementPage = lazy(() => import("@/features/public-booking/BookingManagementPage").then((m) => ({ default: m.BookingManagementPage })));
 const AnamnesisPage = lazy(() => import("@/features/anamnesis/AnamnesisPage").then((m) => ({ default: m.AnamnesisPage })));
+const EvaluationFormPage = lazy(() => import("@/features/evaluations/EvaluationFormPage").then((m) => ({ default: m.EvaluationFormPage })));
 const PublicAnamnesisPage = lazy(() => import("@/features/anamnesis/PublicAnamnesisPage").then((m) => ({ default: m.PublicAnamnesisPage })));
 const PlansPage = lazy(() => import("@/features/billing/PlansPage").then((m) => ({ default: m.PlansPage })));
 const PublicVipCardPage = lazy(() => import("@/features/loyalty/PublicVipCardPage").then((m) => ({ default: m.PublicVipCardPage })));
@@ -112,6 +113,7 @@ export const router = createBrowserRouter([
               { path: "/pacientes/duplicadas", element: <DuplicatePatientsPage /> },
               { path: "/pacientes/:id", element: <PatientDetailPage /> },
               { path: "/anamnese", element: <AnamnesisPage /> },
+              { path: "/ficha-avaliacao", element: <EvaluationFormPage /> },
               { path: "/procedimentos", element: <ProceduresPage /> },
               { path: "/procedimentos/novo", element: <NewProcedurePage /> },
               { path: "/procedimentos/:id", element: <ProcedureDetailPage /> },

@@ -66,6 +66,7 @@ const NAV_GROUPS: NavGroup[] = [
       { to: "/procedimentos", label: "Procedimentos", Icon: IconSparkles },
       { to: "/estoque", label: "Estoque e insumos", Icon: IconDroplet, feature: "stock" },
       { to: "/anamnese", label: "Anamnese", Icon: IconEdit },
+      { to: "/ficha-avaliacao", label: "Ficha de avaliação", Icon: IconClipboard },
     ],
   },
 ];

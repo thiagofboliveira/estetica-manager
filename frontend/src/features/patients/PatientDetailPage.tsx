@@ -12,12 +12,13 @@ import { patientsApi } from "./api";
 import { PatientPhotosGallery } from "./PatientPhotosGallery";
 import { usePatientPhotos } from "./usePatientPhotos";
 import { PatientTimelineTab } from "./PatientTimelineTab";
+import { EvaluationsTab } from "@/features/evaluations/EvaluationsTab";
 import { PatientLoyaltyTab } from "@/features/loyalty/PatientLoyaltyTab";
 import { useFeatureEnabled } from "@/features/plan-features/usePlanFeatures";
 import { toWhatsAppUrl } from "@/lib/whatsapp";
 import { confirmDialog } from "@/ui/confirmDialog";
 
-type Tab = "data" | "history" | "anamnesis" | "photos" | "loyalty" | "timeline";
+type Tab = "data" | "history" | "anamnesis" | "evaluations" | "photos" | "loyalty" | "timeline";
 
 export function PatientDetailPage() {
   const { id = "" } = useParams();
@@ -267,6 +268,15 @@ export function PatientDetailPage() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={tab === "evaluations"}
+                  className="tab-button tap-target"
+                  onClick={() => setTab("evaluations")}
+                >
+                  Avaliações
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={tab === "photos"}
                   className="tab-button tap-target"
                   onClick={() => setTab("photos")}
@@ -301,6 +311,8 @@ export function PatientDetailPage() {
                     <PatientForm initial={patient} onSubmit={handleSubmit} submitLabel="Salvar alterações" />
                   </div>
                 )}
+
+                {tab === "evaluations" && <EvaluationsTab patientId={patient.id} />}
 
                 {tab === "history" && (
                   <div className="card patient-summary" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>

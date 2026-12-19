@@ -25,6 +25,10 @@ from app.repositories.anamnesis import (
 )
 from app.repositories.booking import BookingRepository
 from app.repositories.clinic import ClinicRepository
+from app.repositories.evaluation import (
+    EvaluationQuestionRepository,
+    EvaluationRepository,
+)
 from app.repositories.event import EventRepository
 from app.repositories.financial_settings import FinancialSettingsRepository
 from app.repositories.fixed_expense import FixedExpenseRepository
@@ -52,6 +56,7 @@ from app.services.attribution_service import AttributionService
 from app.services.booking_service import BookingService
 from app.services.clinic_service import ClinicService
 from app.services.dashboard_service import DashboardService
+from app.services.evaluation_service import EvaluationService
 from app.services.event_service import EventService
 from app.services.expenses_by_category_service import ExpensesByCategoryService
 from app.services.export_service import ExportService
@@ -305,6 +310,7 @@ def get_patient_service(
         procedure_repo=ProcedureRepository(session, professional_id),
         return_opportunity_repo=ReturnOpportunityRepository(session, professional_id),
         professional_repo=ProfessionalRepository(session, professional_id),
+        evaluation_repo=EvaluationRepository(session, professional_id),
     )
 
 
@@ -624,6 +630,19 @@ def get_anamnesis_service(
 
 
 AnamnesisSvc = Annotated[AnamnesisService, Depends(get_anamnesis_service)]
+
+
+def get_evaluation_service(
+    session: DbSession, professional_id: CurrentProfessional
+) -> EvaluationService:
+    return EvaluationService(
+        question_repo=EvaluationQuestionRepository(session, professional_id),
+        evaluation_repo=EvaluationRepository(session, professional_id),
+        patient_repo=PatientRepository(session, professional_id),
+    )
+
+
+EvaluationSvc = Annotated[EvaluationService, Depends(get_evaluation_service)]
 WeeklySummarySvc = Annotated[WeeklySummaryService, Depends(get_weekly_summary_service)]
 
 
